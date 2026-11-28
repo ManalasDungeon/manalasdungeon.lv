@@ -60,10 +60,28 @@ AddType font/woff2 .woff2
     ExpiresByType text/html              "access plus 0 seconds"
 </IfModule>
 
+# ----- Pääsyrajoitukset -----
+# Ei hakemistolistauksia (kansiot ilman index-tiedostoa antavat 403)
+Options -Indexes
+
+# Piilotiedostot (.git, .env, .htaccess …) eivät näy selaimella.
+# Ei koske .well-known-kansion tiedostoja (SSL-varmenteen uusinta), koska niiden nimet eivät ala pisteellä.
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
     # HSTS: selain käyttää tätä sivustoa vuoden ajan aina HTTPS:llä (myös ensimmäinen pyyntö).
     # Ei includeSubDomains, jotta mahdolliset alidomainit ilman varmennetta eivät katkea.
     Header always set Strict-Transport-Security "max-age=31536000"
+
+    # Tietoturvaotsakkeet kaikille tiedostoille (myös CSS, JS, kuvat ja alikansiot ilman omaa PHP:tä).
+    # "set" eikä "always set": korvaa PHP-sivujen (includes/bootstrap.php) samat otsakkeet
+    # eikä monista niitä — testattu Apache + PHP. Arvot samat kuin PHP:ssä.
+    Header set X-Content-Type-Options "nosniff"
+    Header set X-Frame-Options "SAMEORIGIN"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set Permissions-Policy "camera=(), microphone=(), geolocation=(), payment=()"
 
     <FilesMatch "\.(css|js|woff2)$">
         Header set Cache-Control "public, max-age=31536000, immutable"
