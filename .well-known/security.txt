@@ -1,0 +1,9 @@
+# Tietoturva-asioiden yhteystiedot (RFC 9116) — manalasdungeon.lv
+# Jos löydät sivustolta haavoittuvuuden, ilmoita siitä sähköpostilla. Kiitos!
+# Ja jūs atrodat ievainojamību, lūdzu, ziņojiet pa e-pastu. Paldies!
+# If you find a vulnerability on this site, please report it by email. Thank you!
+
+Contact: mailto:marko.nakari@inbox.lv
+Expires: 2027-11-28T00:00:00.000Z
+Preferred-Languages: lv, en, fi
+Canonical: https://manalasdungeon.lv/.well-known/security.txt

@@ -69,7 +69,7 @@
     dlg.showModal();
     fetchToken();
     setTimeout(function () { form.elements.name.focus(); }, 30);
-    if (window.gtag) gtag('event', 'palaute_avattu');
+    if (window.laskuri) window.laskuri('palaute_avattu');
   }
 
   function close() { dlg.close(); }
@@ -110,7 +110,7 @@
           formView.hidden = true;
           thanks.hidden = false;
           thanks.querySelector('.fb-send').focus();
-          if (window.gtag) gtag('event', 'palaute_lahetetty');
+          if (window.laskuri) window.laskuri('palaute_lahetetty');
         } else {
           showErrors(d.errors);
         }

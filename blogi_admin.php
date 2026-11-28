@@ -121,6 +121,7 @@ $nowval = $edit ? date('Y-m-d\TH:i', strtotime($edit['izveidots'])) : date('Y-m-
   <div class="ba-head">
     <h1>Ziņas · administrācija</h1>
     <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+      <a class="ba-logout" href="/tilastot.php">Statistika</a>
       <a class="ba-logout" href="/passkey/manage.php">Ierīces</a>
       <a class="ba-logout" href="?logout=1&amp;t=<?= h($csrf) ?>">Iziet</a>
     </div>

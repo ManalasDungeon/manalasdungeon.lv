@@ -102,6 +102,7 @@ $approved = db()->query('SELECT id, nosaukums, zina, saite, tips, izveidots FROM
         <div class="ga-head">
             <h1>Viesu grāmata · administrācija</h1>
             <div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap">
+                <a class="ga-logout" href="/tilastot.php">Statistika</a>
                 <a class="ga-logout" href="/passkey/manage.php">Ierīces</a>
                 <a class="ga-logout" href="?logout=1&amp;t=<?= h($csrf) ?>">Iziet</a>
             </div>

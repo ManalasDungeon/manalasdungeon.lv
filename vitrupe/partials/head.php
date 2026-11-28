@@ -6,7 +6,7 @@ $locales = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <!-- Google Analytics vain kävijän suostumuksella (pääsivuston analytics.js näyttää evästevalinnan) -->
+    <!-- Pääsivuston oma kävijälaskuri ilman evästeitä (analytics.js → /laskuri.php) -->
     <script src="/analytics.js?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/analytics.js') ?: 1) ?>"></script>
     <link rel="stylesheet" href="/fonts.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/fonts.css') ?: 1) ?>">
     <title><?= e($page_title) ?></title>

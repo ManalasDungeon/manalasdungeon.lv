@@ -17,8 +17,8 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Passwordless admin** — admin pages open only on a registered device with a fingerprint, face, device PIN or security key. The server side is plain PHP with no external libraries: CBOR decoding, COSE → PEM key conversion and ES256 / RS256 signature verification with OpenSSL.
 - **Three languages on every page** — Latvian (default), English and Finnish, with `hreflang`, canonical URLs, Open Graph and a multilingual sitemap built from the database.
 - **Security by design** — follows the OWASP Top 10: prepared statements, output escaping, CSRF tokens, an enforced Content-Security-Policy with nonces, HTTPS with HSTS, safe uploads.
-- **Privacy by default** — Google Analytics loads only after the visitor agrees; declining is as easy as accepting, and the choice can be changed with a switch on the trilingual privacy policy page. Fonts are self-hosted, so visitor IPs don’t reach Google Fonts.
-- **Tested on every push** — 134 automated tests (Playwright) run in GitHub Actions: 21 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 38 unit tests for the passkey cryptography and browser tests with a virtual FIDO2 authenticator.
+- **Privacy by default** — no tracking and no cookie banner: a home-made counter replaces Google Analytics and stores only the page, day and language (no cookies, IP addresses or identifiers). Fonts are self-hosted, so visitor IPs don’t reach Google either.
+- **Tested on every push** — 146 automated tests (Playwright) run in GitHub Actions: 21 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 38 unit tests for the passkey cryptography and browser tests with a virtual FIDO2 authenticator.
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -55,7 +55,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Images | Python + Pillow (resizing, WebP, duotone tints, line art → transparent PNG, Open Graph images) |
 | Fonts | Self-hosted variable WOFF2 (Fontsource, OFL), latin + latin-ext subsets via `unicode-range` |
 | Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHP unit tests; Chromium’s virtual WebAuthn authenticator |
-| Analytics | Google Analytics 4, loaded only after consent (link clicks as events) |
+| Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php` |
 
 ## Security
 
@@ -72,10 +72,10 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Feedback form abuse | CSRF token, honeypot, time trap (under 3 s = bot), limits per IP (1 / min, 5 / day) and site-wide (40 / day); the limit file lives outside the web root and stores only IP hashes |
 | Email header injection | Name and email are stripped of line breaks and RFC 2047-encoded; the email is validated with `filter_var` |
 | Image hotlinking | Blocked for other sites; social-media preview bots, share images and direct requests are allowed |
-| Injected scripts | Enforced Content-Security-Policy: scripts only from the site itself and Google Analytics, inline scripts need a per-request nonce; violations are reported to a size- and rate-limited log outside the web root |
+| Injected scripts | Enforced Content-Security-Policy: scripts only from the site itself, inline scripts need a per-request nonce; violations are reported to a size- and rate-limited log outside the web root |
 | Framing (clickjacking) | `X-Frame-Options: SAMEORIGIN`, plus `nosniff`, `Referrer-Policy` and `Permissions-Policy` |
 | Connection downgrade | HSTS for one year, so browsers use HTTPS even on the first request |
-| Visitor tracking | Analytics only with consent; declining deletes the `_ga` cookies and stops sending; IP addresses are stored only as hashes |
+| Visitor tracking | No tracking: the counter stores no IP address, browser data or identifier; bots and automated browsers are ignored; only real page paths are counted and new rows are capped per day; form IP addresses are stored only as hashes |
 
 ### How the passkey sign-in works
 
@@ -94,7 +94,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Feedback pop-up:** a native `<dialog>` sized to its content. The CSRF token is fetched only when the dialog opens (`palaute.php?token=1`), so the home page sets no cookies for ordinary visitors. The form is sent with `fetch` and gets JSON back; without JavaScript the same form works as a normal page. The texts for all three languages are in `palaute_tekstit.php`.
 - **Data-driven pages:** links, timelines and cards are PHP arrays rendered in loops, so adding content is one line of code.
 - **Shared bootstrap:** every page first loads `includes/bootstrap.php` — language selection, `h()`, `asset()`, `page_url()`, the `<head>` helpers (hreflang, fonts, analytics) and the security headers live in one place.
-- **Consent without a third party:** `analytics.js` defines `gtag()` at once (so page events never fail) but injects the Google script only after consent. The choice is kept in `localStorage` for 12 months; `privatums.php` shows the current state with a switch.
+- **Statistics without cookies:** `analytics.js` sends only the page path and language with `navigator.sendBeacon` to `laskuri.php`, which accepts same-origin requests only, ignores bots, maps paths to known pages (`/blogi/12-title` → `/blogi/12`) and increments a daily counter. Named events (`window.laskuri('link_click', 'github')`) work the same way. The table is created automatically, rows older than two years are pruned, and `tilastot.php` (behind the passkey) shows daily views, top pages, languages and events. On the first visit it also removes the old Google Analytics cookies and consent choice.
 - **Backups:** a CLI-only script in the home folder (outside the web root) dumps the database every week via cron and keeps the latest eight gzipped copies.
 
 ## Project structure
@@ -116,7 +116,8 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 ├── linkit.php, linkit.css         Links page
 ├── arhitektura.php/.css/.js       Architecture overview
 ├── privatums.php, privatums.css   Privacy policy + cookie switch
-├── analytics.js, consent.css      GA4 only after consent
+├── analytics.js, laskuri.php      Cookie-free counter (browser → server)
+├── tilastot.php                   Statistics view (behind the passkey)
 ├── 404.php, 404.css               Custom 404 page
 ├── rss.php                        News RSS feed
 ├── csp-raportti.php               CSP violation reports → log outside the web root

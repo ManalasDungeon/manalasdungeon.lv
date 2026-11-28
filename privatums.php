@@ -2,36 +2,33 @@
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
 /**
  * Tietosuojaseloste / privātuma politika / privacy policy — kolmikielinen.
- * Evästevalintapaneeli: kytkin [data-consent-toggle] ja tila [data-consent-status] (analytics.js).
+ * Sivusto ei käytä seurantaevästeitä: kävijätilasto on oma ja evästeetön (analytics.js → laskuri.php).
  */
 
 $lang = site_lang();
 $flag = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
-const PR_UPDATED = '2026-11-20';
+const PR_UPDATED = '2026-11-28';
 $CONTACT = 'marko.nakari(at)inbox.lv';
 
 $TT = [
   'lv' => [
     'title'   => 'Privātuma politika — Manalas Dungeon',
-    'desc'    => 'Kādus datus vietne manalasdungeon.lv apstrādā, kāpēc un kā mainīt sīkdatņu izvēli.',
+    'desc'    => 'Kādus datus vietne manalasdungeon.lv apstrādā un kāpēc. Vietne neizmanto izsekošanas sīkdatnes.',
     'eyebrow' => 'manalasdungeon.lv',
     'h1'      => 'Privātuma politika',
-    'lead'    => 'Šī ir personīga vietne. Es apkopoju pēc iespējas mazāk datu un nekad tos nepārdodu.',
+    'lead'    => 'Šī ir personīga vietne. Es apkopoju pēc iespējas mazāk datu un nekad tos nepārdodu. Vietne neizmanto izsekošanas sīkdatnes un ārējus analītikas pakalpojumus.',
     'updated' => 'Atjaunināts',
     'back'    => '← Uz sākumlapu',
-    'panel_h' => 'Jūsu sīkdatņu izvēle',
-    'nec'     => 'Nepieciešamās sīkdatnes', 'nec_d' => 'Vajadzīgas veidlapu drošībai. Vienmēr ieslēgtas.', 'nec_s' => 'Vienmēr',
-    'ana'     => 'Analītikas sīkdatnes (Google Analytics)', 'ana_d' => 'Palīdz man redzēt, kuras lapas tiek apmeklētas.',
-    'st_yes'  => 'Atļautas', 'st_no' => 'Atteiktas', 'st_none' => 'Izvēle vēl nav izdarīta', 'nojs' => 'Lai mainītu izvēli, ieslēdziet JavaScript.',
     'sections' => [
       ['Pārzinis', [
         'Personas datu pārzinis ir Marko Nakari, Heinola, Somija. Saziņa: ' . $CONTACT . '.',
       ]],
-      ['Apmeklējumu statistika (Google Analytics)', [
-        'Ja jūs piekrītat, vietne izmanto Google Analytics 4 (Google Ireland Limited), lai redzētu, cik apmeklētāju ir vietnē, kuras lapas tiek skatītas un no kurienes apmeklētāji atnāk. Google saņem jūsu IP adresi, pārlūka un ierīces informāciju un aptuveno atrašanās vietu, un saglabā pseidonīmu identifikatoru sīkdatnēs. Google Analytics glabā datus par atsevišķiem apmeklējumiem 2 mēnešus, pēc tam tie tiek dzēsti; paliek tikai apkopota statistika.',
-        'Bez jūsu piekrišanas Google skripts netiek ielādēts un Google netiek nosūtīti nekādi dati. Juridiskais pamats ir jūsu piekrišana (VDAR 6. panta 1. punkta a) apakšpunkts). Piekrišanu var atsaukt jebkurā laikā ar pogu šajā lapā. Google var pārsūtīt datus uz ASV saskaņā ar ES un ASV datu privātuma regulējumu.',
+      ['Apmeklējumu statistika (bez sīkdatnēm)', [
+        'Vietne pati skaita lapu skatījumus — bez sīkdatnēm un bez ārējiem pakalpojumiem. Kad atverat lapu, pārlūks nosūta uz manu serveri tikai lapas adresi un valodu. Saglabāts tiek tikai skaitlis: cik reižu lapa tika skatīta attiecīgajā dienā. Tāpat tiek skaitīti daži klikšķi (piemēram, kura saite saišu lapā tika atvērta).',
+        'Netiek saglabāta ne IP adrese, ne pārlūka vai ierīces informācija, ne kāds identifikators, tāpēc statistiku nevar saistīt ar konkrētu personu, un tā nesatur personas datus. Dienas skaitļi tiek glabāti 2 gadus.',
+        'Līdz 2026. gada novembrim vietne izmantoja Google Analytics (tikai ar jūsu piekrišanu). Tas ir noņemts; ja jūsu pārlūkā vēl ir tā sīkdatnes, vietne tās izdzēš nākamajā apmeklējumā.',
       ]],
       ['Atsauksmju veidlapa', [
         'Ja nosūtāt atsauksmi, jūsu vārds, ziņa un (ja to norādāt) e-pasta adrese tiek nosūtīti uz manu e-pastu. Tie netiek publicēti un netiek glabāti datubāzē. E-pastu glabāju tikai tik ilgi, cik nepieciešams, lai atbildētu.',
@@ -48,33 +45,29 @@ $TT = [
     'cookies_h'  => 'Sīkdatnes un pārlūka krātuve',
     'cookies_th' => ['Nosaukums', 'Mērķis', 'Glabāšanas laiks'],
     'cookies' => [
-      ['md_consent', 'Jūsu sīkdatņu izvēle (pārlūka krātuvē, nevis sīkdatne)', '12 mēneši'],
-      ['_ga, _ga_*', 'Google Analytics — tikai ar jūsu piekrišanu', 'līdz 2 gadiem'],
       ['PHPSESSID', 'Veidlapu aizsardzība (atsauksme, viesu grāmata), nepieciešama', 'līdz pārlūka aizvēršanai'],
-      ['lv18_seen', 'Neatkarības dienas apsveikums parādīts vienreiz', '1 diena'],
+      ['lv18_seen, samhain_seen', 'Svētku apsveikums sākumlapā parādīts tikai vienreiz', '1 diena'],
+      ['zina_seen_ts', 'Jaunāko ziņu atzīme sākumlapā pazūd, kad tās ir izlasītas (pārlūka krātuvē, nevis sīkdatne)', 'līdz izdzēšanai'],
     ],
     'rights_h' => 'Jūsu tiesības',
-    'rights'   => 'Jums ir tiesības piekļūt saviem datiem, tos labot vai dzēst, ierobežot to apstrādi, iebilst pret to un atsaukt piekrišanu. Rakstiet man uz ' . $CONTACT . '. Jums ir arī tiesības iesniegt sūdzību uzraudzības iestādei: Somijā Tietosuojavaltuutetun toimisto (tietosuoja.fi), Latvijā Datu valsts inspekcija (dvi.gov.lv).',
+    'rights'   => 'Jums ir tiesības piekļūt saviem datiem, tos labot vai dzēst, ierobežot to apstrādi un iebilst pret to. Rakstiet man uz ' . $CONTACT . '. Jums ir arī tiesības iesniegt sūdzību uzraudzības iestādei: Somijā Tietosuojavaltuutetun toimisto (tietosuoja.fi), Latvijā Datu valsts inspekcija (dvi.gov.lv).',
   ],
   'en' => [
     'title'   => 'Privacy policy — Manalas Dungeon',
-    'desc'    => 'What data manalasdungeon.lv processes, why, and how to change your cookie choice.',
+    'desc'    => 'What data manalasdungeon.lv processes and why. The site uses no tracking cookies.',
     'eyebrow' => 'manalasdungeon.lv',
     'h1'      => 'Privacy policy',
-    'lead'    => 'This is a personal website. I collect as little data as possible and never sell it.',
+    'lead'    => 'This is a personal website. I collect as little data as possible and never sell it. The site uses no tracking cookies and no external analytics services.',
     'updated' => 'Updated',
     'back'    => '← Back to the home page',
-    'panel_h' => 'Your cookie choice',
-    'nec'     => 'Necessary cookies', 'nec_d' => 'Needed to protect the forms. Always on.', 'nec_s' => 'Always',
-    'ana'     => 'Analytics cookies (Google Analytics)', 'ana_d' => 'Help me see which pages are visited.',
-    'st_yes'  => 'Allowed', 'st_no' => 'Declined', 'st_none' => 'No choice made yet', 'nojs' => 'Turn on JavaScript to change your choice.',
     'sections' => [
       ['Controller', [
         'The data controller is Marko Nakari, Heinola, Finland. Contact: ' . $CONTACT . '.',
       ]],
-      ['Visitor statistics (Google Analytics)', [
-        'If you accept, the site uses Google Analytics 4 (Google Ireland Limited) to see how many people visit, which pages they view and where they come from. Google receives your IP address, browser and device details and approximate location, and stores a pseudonymous identifier in cookies. Google Analytics keeps data about individual visits for 2 months, after which it is deleted; only aggregated statistics remain.',
-        'Without your consent the Google script is not loaded and no data is sent to Google. The legal basis is your consent (GDPR Article 6(1)(a)). You can withdraw it at any time with the button on this page. Google may transfer data to the United States under the EU–US Data Privacy Framework.',
+      ['Visitor statistics (without cookies)', [
+        'The site counts page views itself — without cookies and without external services. When you open a page, your browser sends my server only the page address and language. All that is stored is a number: how many times the page was viewed that day. A few clicks are counted the same way (for example, which link on the links page was opened).',
+        'No IP address, browser or device details or identifier are stored, so the statistics cannot be linked to any person and are not personal data. The daily counts are kept for 2 years.',
+        'Until November 2026 the site used Google Analytics (only with your consent). It has been removed; if your browser still has its cookies, the site deletes them on your next visit.',
       ]],
       ['Feedback form', [
         'If you send feedback, your name, message and (if you give it) email address are sent to my email. They are not published or stored in a database. I keep the email only as long as needed to reply.',
@@ -91,33 +84,29 @@ $TT = [
     'cookies_h'  => 'Cookies and browser storage',
     'cookies_th' => ['Name', 'Purpose', 'Kept for'],
     'cookies' => [
-      ['md_consent', 'Your cookie choice (browser storage, not a cookie)', '12 months'],
-      ['_ga, _ga_*', 'Google Analytics — only with your consent', 'up to 2 years'],
       ['PHPSESSID', 'Form protection (feedback, guestbook), necessary', 'until the browser closes'],
-      ['lv18_seen', 'Independence Day greeting shown once', '1 day'],
+      ['lv18_seen, samhain_seen', 'A holiday greeting on the home page is shown only once', '1 day'],
+      ['zina_seen_ts', 'The new-post badge on the home page disappears once you have read the news (browser storage, not a cookie)', 'until deleted'],
     ],
     'rights_h' => 'Your rights',
-    'rights'   => 'You have the right to access, correct or delete your data, to restrict or object to its processing, and to withdraw your consent. Write to me at ' . $CONTACT . '. You may also lodge a complaint with a supervisory authority: in Finland the Data Protection Ombudsman (tietosuoja.fi), in Latvia the Data State Inspectorate (dvi.gov.lv).',
+    'rights'   => 'You have the right to access, correct or delete your data, and to restrict or object to its processing. Write to me at ' . $CONTACT . '. You may also lodge a complaint with a supervisory authority: in Finland the Data Protection Ombudsman (tietosuoja.fi), in Latvia the Data State Inspectorate (dvi.gov.lv).',
   ],
   'fi' => [
     'title'   => 'Tietosuojaseloste — Manalas Dungeon',
-    'desc'    => 'Mitä tietoja manalasdungeon.lv käsittelee, miksi ja miten evästevalinnan voi muuttaa.',
+    'desc'    => 'Mitä tietoja manalasdungeon.lv käsittelee ja miksi. Sivusto ei käytä seurantaevästeitä.',
     'eyebrow' => 'manalasdungeon.lv',
     'h1'      => 'Tietosuojaseloste',
-    'lead'    => 'Tämä on henkilökohtainen sivusto. Kerään mahdollisimman vähän tietoja enkä koskaan myy niitä.',
+    'lead'    => 'Tämä on henkilökohtainen sivusto. Kerään mahdollisimman vähän tietoja enkä koskaan myy niitä. Sivusto ei käytä seurantaevästeitä eikä ulkoisia analytiikkapalveluja.',
     'updated' => 'Päivitetty',
     'back'    => '← Etusivulle',
-    'panel_h' => 'Evästevalintasi',
-    'nec'     => 'Välttämättömät evästeet', 'nec_d' => 'Tarvitaan lomakkeiden suojaukseen. Aina käytössä.', 'nec_s' => 'Aina',
-    'ana'     => 'Analytiikkaevästeet (Google Analytics)', 'ana_d' => 'Auttavat minua näkemään, mitä sivuja luetaan.',
-    'st_yes'  => 'Sallittu', 'st_no' => 'Estetty', 'st_none' => 'Valintaa ei ole vielä tehty', 'nojs' => 'Ota JavaScript käyttöön muuttaaksesi valintaa.',
     'sections' => [
       ['Rekisterinpitäjä', [
         'Rekisterinpitäjä on Marko Nakari, Heinola. Yhteys: ' . $CONTACT . '.',
       ]],
-      ['Kävijätilastot (Google Analytics)', [
-        'Jos hyväksyt, sivusto käyttää Google Analytics 4:ää (Google Ireland Limited) nähdäkseen, kuinka moni käy sivustolla, mitä sivuja katsotaan ja mistä kävijät tulevat. Google saa IP-osoitteesi, selaimen ja laitteen tiedot sekä likimääräisen sijainnin ja tallentaa evästeisiin salanimisen tunnisteen. Google Analytics säilyttää yksittäisten käyntien tiedot 2 kuukautta, minkä jälkeen ne poistetaan; jäljelle jää vain koostettu tilasto.',
-        'Ilman suostumustasi Googlen skriptiä ei ladata eikä Googlelle lähetetä mitään. Oikeusperuste on suostumuksesi (tietosuoja-asetuksen 6 artiklan 1 kohdan a alakohta). Voit perua sen milloin tahansa tämän sivun painikkeella. Google voi siirtää tietoja Yhdysvaltoihin EU:n ja Yhdysvaltojen tietosuojakehyksen perusteella.',
+      ['Kävijätilastot (ilman evästeitä)', [
+        'Sivusto laskee sivujen katselut itse — ilman evästeitä ja ilman ulkoisia palveluja. Kun avaat sivun, selain lähettää palvelimelleni vain sivun osoitteen ja kielen. Tallennetaan vain luku: kuinka monta kertaa sivua katsottiin kyseisenä päivänä. Samoin lasketaan muutama klikkaus (esimerkiksi mikä linkkisivun linkki avattiin).',
+        'IP-osoitetta, selaimen tai laitteen tietoja tai mitään tunnistetta ei tallenneta, joten tilastoa ei voi yhdistää kehenkään, eikä se sisällä henkilötietoja. Päiväkohtaiset luvut säilytetään 2 vuotta.',
+        'Marraskuuhun 2026 asti sivusto käytti Google Analyticsia (vain suostumuksellasi). Se on poistettu; jos selaimessasi on vielä sen evästeitä, sivusto poistaa ne seuraavalla käynnilläsi.',
       ]],
       ['Palautelomake', [
         'Jos lähetät palautetta, nimesi, viestisi ja (jos annat sen) sähköpostiosoitteesi lähetetään sähköpostiini. Niitä ei julkaista eikä tallenneta tietokantaan. Säilytän viestin vain niin kauan kuin vastaaminen vaatii.',
@@ -134,13 +123,12 @@ $TT = [
     'cookies_h'  => 'Evästeet ja selaimen tallennustila',
     'cookies_th' => ['Nimi', 'Tarkoitus', 'Säilytysaika'],
     'cookies' => [
-      ['md_consent', 'Evästevalintasi (selaimen tallennustila, ei eväste)', '12 kuukautta'],
-      ['_ga, _ga_*', 'Google Analytics — vain suostumuksellasi', 'enintään 2 vuotta'],
       ['PHPSESSID', 'Lomakkeiden suojaus (palaute, vieraskirja), välttämätön', 'kunnes selain suljetaan'],
-      ['lv18_seen', 'Itsenäisyyspäivän tervehdys näytetään kerran', '1 päivä'],
+      ['lv18_seen, samhain_seen', 'Etusivun juhlapäivätervehdys näytetään vain kerran', '1 päivä'],
+      ['zina_seen_ts', 'Etusivun uutismerkki katoaa, kun olet lukenut uutiset (selaimen tallennustila, ei eväste)', 'kunnes poistetaan'],
     ],
     'rights_h' => 'Oikeutesi',
-    'rights'   => 'Sinulla on oikeus saada pääsy tietoihisi, korjata tai poistaa ne, rajoittaa niiden käsittelyä, vastustaa sitä ja perua suostumuksesi. Kirjoita osoitteeseen ' . $CONTACT . '. Voit myös tehdä valituksen valvontaviranomaiselle: Suomessa tietosuojavaltuutetun toimisto (tietosuoja.fi), Latviassa Datu valsts inspekcija (dvi.gov.lv).',
+    'rights'   => 'Sinulla on oikeus saada pääsy tietoihisi, korjata tai poistaa ne, rajoittaa niiden käsittelyä ja vastustaa sitä. Kirjoita osoitteeseen ' . $CONTACT . '. Voit myös tehdä valituksen valvontaviranomaiselle: Suomessa tietosuojavaltuutetun toimisto (tietosuoja.fi), Latviassa Datu valsts inspekcija (dvi.gov.lv).',
   ],
 ];
 $T = $TT[$lang];
@@ -179,32 +167,6 @@ $home = page_url('', $lang);
     <p class="pr-lead"><?= h($T['lead']) ?></p>
     <p class="pr-meta"><?= h($T['updated']) ?> <time datetime="<?= PR_UPDATED ?>"><?= h($updated) ?></time></p>
 
-    <section class="pr-panel" id="evasteet" aria-labelledby="pr-panel-h">
-      <h2 id="pr-panel-h"><?= h($T['panel_h']) ?></h2>
-      <div class="pr-row">
-        <div class="pr-row__text">
-          <strong><?= h($T['nec']) ?></strong>
-          <span><?= h($T['nec_d']) ?></span>
-        </div>
-        <span class="pr-switch pr-switch--locked">
-          <input type="checkbox" checked disabled aria-label="<?= h($T['nec']) ?>">
-          <span class="pr-switch__track" aria-hidden="true"></span>
-        </span>
-      </div>
-      <div class="pr-row">
-        <div class="pr-row__text">
-          <strong id="pr-ana-l"><?= h($T['ana']) ?></strong>
-          <span><?= h($T['ana_d']) ?></span>
-          <span class="pr-status" data-consent-status
-                data-yes="<?= h($T['st_yes']) ?>" data-no="<?= h($T['st_no']) ?>" data-none="<?= h($T['st_none']) ?>"><?= h($T['nojs']) ?></span>
-        </div>
-        <label class="pr-switch">
-          <input type="checkbox" role="switch" data-consent-toggle aria-labelledby="pr-ana-l" disabled>
-          <span class="pr-switch__track" aria-hidden="true"></span>
-        </label>
-      </div>
-    </section>
-
     <?php foreach ($T['sections'] as [$head, $paras]): ?>
     <section class="pr-sec">
       <h2><?= h($head) ?></h2>
@@ -212,7 +174,7 @@ $home = page_url('', $lang);
     </section>
     <?php endforeach; ?>
 
-    <section class="pr-sec">
+    <section class="pr-sec" id="evasteet">
       <h2><?= h($T['cookies_h']) ?></h2>
       <div class="pr-table-wrap">
         <table class="pr-table">

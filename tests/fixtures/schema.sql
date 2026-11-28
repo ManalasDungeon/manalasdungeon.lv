@@ -1,5 +1,5 @@
 -- Testitietokannan taulut (samat rakenteet kuin tuotannossa).
-DROP TABLE IF EXISTS zinas, viesu_gramata, admin_passkeys;
+DROP TABLE IF EXISTS zinas, viesu_gramata, admin_passkeys, statistika;   -- statistika: laskuri.php luo taulun itse
 
 CREATE TABLE zinas (
     id         INT UNSIGNED NOT NULL AUTO_INCREMENT,

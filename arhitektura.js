@@ -80,7 +80,7 @@
       fig.classList.remove('is-in');
       void fig.offsetWidth;                            /* pakottaa animaation alkamaan alusta */
       fig.classList.add('is-in');
-      if (window.gtag) gtag('event', 'arkkitehtuuri_toisto');
+      if (window.laskuri) window.laskuri('arkkitehtuuri_toisto');
     });
   });
 })();

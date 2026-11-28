@@ -72,13 +72,13 @@ function vitrupe_security_headers(): void
     if (headers_sent()) { return; }
     $policy = [
         "default-src 'self'",
-        "script-src 'self' https://*.googletagmanager.com",
+        "script-src 'self'",
         "style-src 'self' 'unsafe-inline'",                // style="background-image:…" -attribuutit
-        "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net",
+        "img-src 'self' data:",
         "font-src 'self'",
         "media-src 'self'",
         "frame-src https://www.google.com https://maps.google.com",
-        "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",
+        "connect-src 'self'",
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

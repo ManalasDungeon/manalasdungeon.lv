@@ -41,7 +41,7 @@ module.exports = {
     { name: 'passkey-kirjautuminen', path: '/passkey/login.php', noindex: true, langs: false, visual: false },
   ],
   /* Ylläpitosivujen pitää ohjata kirjautumiseen ilman passkeytä */
-  protectedPages: ['/blogi_admin.php', '/viesu_admin.php', '/passkey/manage.php'],
+  protectedPages: ['/blogi_admin.php', '/viesu_admin.php', '/tilastot.php', '/passkey/manage.php'],
   langs: ['lv', 'en', 'fi'],
   viewports: { tietokone: { width: 1366, height: 900 }, puhelin: { width: 390, height: 844 } },
   visualMaxDiff: 0.003,        // sallittu ero kuvavertailussa (0,3 % pikseleistä)

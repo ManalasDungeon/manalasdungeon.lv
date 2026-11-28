@@ -207,12 +207,10 @@ $ogImage = $base . 'images/linkit_og.jpg';
     </main>
 
     <script nonce="<?= csp_nonce() ?>">
-    // GA4: mitä linkkejä klikataan
+    // Oma laskuri (analytics.js): mitä linkkejä klikataan — vain linkin tunnus, ei kävijän tietoja
     document.querySelectorAll('.lk-link').forEach(function (a) {
       a.addEventListener('click', function () {
-        if (typeof gtag === 'function') {
-          gtag('event', 'link_click', { link_id: a.dataset.id, link_url: a.href, transport_type: 'beacon' });
-        }
+        if (typeof window.laskuri === 'function') window.laskuri('link_click', a.dataset.id);
       });
     });
     // Sähköpostin kopiointi (osoite kootaan vasta tässä)
@@ -224,7 +222,7 @@ $ogImage = $base . 'images/linkit_og.jpg';
         var done = function () {
           btn.textContent = btn.dataset.copied; btn.classList.add('is-done');
           setTimeout(function () { btn.textContent = label; btn.classList.remove('is-done'); }, 1800);
-          if (typeof gtag === 'function') gtag('event', 'link_click', { link_id: 'email_copy' });
+          if (typeof window.laskuri === 'function') window.laskuri('email_copy');
         };
         if (navigator.clipboard && navigator.clipboard.writeText) {
           navigator.clipboard.writeText(addr).then(done, function () { el.textContent = addr; });

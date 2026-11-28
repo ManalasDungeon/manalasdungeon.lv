@@ -1,0 +1,39 @@
+/* Kävijätilastot — täydentää blogi_admin.css:ää */
+.ti-nav{ display:flex; gap:.5rem; flex-wrap:wrap; }
+.ti-jaksot{ display:flex; gap:.4rem; flex-wrap:wrap; margin:0 0 1.2rem; }
+.ti-jaksot a{ font-family:'Nunito Sans',system-ui,sans-serif; font-weight:700; font-size:.85rem; text-decoration:none;
+  color:#4a3d34; border:2px solid var(--line); border-radius:30px; padding:.35rem .95rem; background:#fff; }
+.ti-jaksot a[aria-current="page"]{ background:var(--red); border-color:var(--red); color:#fff; }
+
+.ti-kortit{ display:grid; grid-template-columns:repeat(3,1fr); gap:1rem; margin-bottom:1.4rem; }
+.ti-luku{ background:var(--card); border:1px solid var(--line); border-radius:8px; padding:14px 16px;
+  font-family:'Nunito Sans',system-ui,sans-serif; font-size:.85rem; color:var(--muted); }
+.ti-luku span{ display:block; font-family:Georgia,serif; font-size:1.9rem; font-weight:700; color:var(--red); line-height:1.15; }
+
+.ti-pylvaat{ display:flex; align-items:flex-end; gap:2px; height:160px; border-bottom:1px solid var(--line); }
+.ti-pylvas{ flex:1; height:100%; display:flex; align-items:flex-end; min-width:0; }
+.ti-pylvas span{ display:block; width:100%; min-height:1px; background:var(--red); border-radius:3px 3px 0 0; }
+.ti-pylvas:hover span{ background:var(--gold); }
+.ti-akseli{ display:flex; justify-content:space-between; font-family:'Nunito Sans',system-ui,sans-serif;
+  font-size:.78rem; color:var(--muted); margin-top:.35rem; }
+
+.ti-kaksi{ display:grid; grid-template-columns:1.4fr 1fr; gap:1.4rem; align-items:start; }
+.ti-taulu{ width:100%; border-collapse:collapse; font-family:'Nunito Sans',system-ui,sans-serif; font-size:.9rem; }
+.ti-taulu th, .ti-taulu td{ text-align:left; padding:.4rem .3rem; border-bottom:1px solid var(--line); vertical-align:top; }
+.ti-taulu th{ font-size:.72rem; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); }
+.ti-taulu td:last-child, .ti-taulu th:last-child{ text-align:right; white-space:nowrap; font-variant-numeric:tabular-nums; }
+.ti-taulu td:first-child{ overflow-wrap:anywhere; }
+
+.ti-kieli{ display:grid; grid-template-columns:2.2rem 1fr 3rem; align-items:center; gap:.6rem;
+  font-family:'Nunito Sans',system-ui,sans-serif; font-size:.9rem; margin:.4rem 0; }
+.ti-kieli > span:last-child{ text-align:right; }
+.ti-palkki{ height:10px; background:#efe8dc; border-radius:6px; overflow:hidden; }
+.ti-palkki span{ display:block; height:100%; background:var(--gold); }
+
+.ti-tyhja{ color:var(--muted); font-style:italic; margin:0; }
+.ti-huom{ font-family:'Nunito Sans',system-ui,sans-serif; font-size:.82rem; color:var(--muted); line-height:1.5; }
+
+@media (max-width:700px){
+  .ti-kortit{ grid-template-columns:1fr; }
+  .ti-kaksi{ grid-template-columns:1fr; }
+}

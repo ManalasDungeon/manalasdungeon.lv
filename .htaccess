@@ -50,6 +50,9 @@ DirectoryIndex index.php index.html
 # Fonttien MIME-tyyppi (fonts/-kansio, omalta palvelimelta)
 AddType font/woff2 .woff2
 
+# Tekstitiedostot (robots.txt, .well-known/security.txt) UTF-8:na, jotta ä, ö ja ā näkyvät oikein
+AddCharset utf-8 .txt
+
 # ----- Selaimen välimuisti -----
 # Turvallista cache-bustingin kanssa: css/js-linkeissä on ?v=<muokkausaika>.
 <IfModule mod_expires.c>

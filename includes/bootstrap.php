@@ -11,7 +11,7 @@
  *   page_url('sivu.php', $lang)       kanoninen osoite kieliversiolle ('' = etusivu)
  *   head_alternates($urlFn, $lang)    canonical + hreflang (lv, en, fi, x-default)
  *   head_fonts($preload)              omat fontit (fonts.css) + tärkeimmän fontin preload
- *   head_analytics()                  Google Analytics 4 (ulkoinen tiedosto, ei inline-skriptiä)
+ *   head_analytics()                  oma evästeetön kävijälaskuri (analytics.js → laskuri.php)
  *   csp_nonce()                       sivukohtainen tunniste inline-skripteille: <script nonce="<?= csp_nonce() ?>">
  *
  * Turvaotsakkeet (CSP ym.) lähetetään automaattisesti, kun tämä tiedosto ladataan.
@@ -22,7 +22,6 @@ define('MANALA_BOOT', true);
 const SITE_URL          = 'https://manalasdungeon.lv/';
 const SITE_LANGS        = ['lv', 'en', 'fi'];
 const SITE_DEFAULT_LANG = 'lv';
-const GA_ID             = 'G-0Q1HVYWR72';
 
 /* Content-Security-Policy:
  *   false = Report-Only: rikkeet kirjataan lokiin (csp-raportti.php), mitään ei estetä
@@ -83,10 +82,9 @@ function head_fonts(string $preload = 'playfair-display-latin-wght-normal.woff2'
     return implode("\n" . $indent, $lines) . "\n";
 }
 
-/** Google Analytics 4: gtag.js + asetukset tiedostosta analytics.js (ei inline-koodia → tiukempi CSP). */
+/** Oma kävijälaskuri: analytics.js lähettää sivun ja kielen laskuri.php:lle (ei evästeitä, ei ulkoisia palveluja). */
 function head_analytics(string $indent = '    '): string
 {
-    // Google-skripti ladataan vasta suostumuksen jälkeen (analytics.js näyttää valinnan).
     return '<script src="/' . h(asset('analytics.js')) . '"></script>' . "\n";
 }
 
@@ -118,11 +116,11 @@ function send_security_headers(): void
     $n = csp_nonce();
     $policy = [
         "default-src 'self'",
-        "script-src 'self' 'nonce-{$n}' https://*.googletagmanager.com",
+        "script-src 'self' 'nonce-{$n}'",
         "style-src 'self' 'unsafe-inline'",                // style="--i:…" -attribuutit ja <style>-lohkot
-        "img-src 'self' data: https://*.google-analytics.com https://*.googletagmanager.com https://*.g.doubleclick.net",
+        "img-src 'self' data:",
         "font-src 'self'",
-        "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://*.analytics.google.com https://*.googletagmanager.com https://*.g.doubleclick.net",   // analytics.google.com ei kuulu *.analytics.google.com -merkintään
+        "connect-src 'self'",                                   // vain oma palvelin (laskuri.php, palaute)
         "object-src 'none'",
         "base-uri 'self'",
         "form-action 'self'",

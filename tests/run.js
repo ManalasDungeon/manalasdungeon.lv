@@ -310,6 +310,44 @@ async function checkZinas(api, haveDb) {
   }
 }
 
+/* ---------- 7c. security.txt ja kävijälaskuri ---------- */
+async function checkSecurityTxt(api) {
+  const r = await api.get(ORIGIN + '/.well-known/security.txt');
+  const t = r.status() === 200 ? await r.text() : '';
+  const exp = Date.parse((t.match(/^Expires:\s*(\S+)/m) || [])[1] || '');
+  rec('security.txt', 'löytyy ja sisältää yhteystiedon', /^Contact: mailto:/m.test(t), `HTTP ${r.status()}`);
+  rec('security.txt', 'voimassa vielä yli 30 päivää (päivitä Expires ajoissa)', exp > Date.now() + 30 * 864e5,
+      isNaN(exp) ? 'Expires puuttuu' : new Date(exp).toISOString().slice(0, 10));
+}
+
+async function checkLaskuri(api, haveDb) {
+  if (!haveDb) return;
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36';
+  const send = (form, headers = {}) => api.post(ORIGIN + '/laskuri.php',
+    { form, headers: { Origin: ORIGIN, 'User-Agent': ua, ...headers }, maxRedirects: 0 });
+  const count = (obj) => Number(dbQuery(`SELECT COALESCE(SUM(skaits),0) FROM statistika WHERE objekts='${obj}'`) || 0);
+
+  let r = await send({ t: 'sivu', p: '/blogi/1-marraskuinen-aamu', k: 'fi' });
+  rec('laskuri', 'sivun katselu tallentuu (taulu luodaan itse)', r.status() === 204 && count('/blogi/1') === 1, `HTTP ${r.status()}`);
+  await send({ t: 'sivu', p: '/blogi.php', k: 'lv' });
+  rec('laskuri', 'vanha osoite blogi.php lasketaan sivulle /blogi', count('/blogi') === 1);
+  await send({ t: 'tapahtuma', n: 'link_click', c: 'github', k: 'lv' });
+  rec('laskuri', 'tapahtuma (linkkiklikkaus) tallentuu', count('link_click:github') === 1);
+  for (const [nimi, form, headers] of [
+    ['tuntematon polku', { t: 'sivu', p: '/wp-login.php', k: 'lv' }, {}],
+    ['julkaisematon luonnos', { t: 'sivu', p: '/blogi/3-piilotettu', k: 'lv' }, {}],
+    ['tuntematon tapahtuma', { t: 'tapahtuma', n: 'hakkeri', c: 'x', k: 'lv' }, {}],
+    ['vieras sivusto (Origin)', { t: 'sivu', p: '/joga', k: 'lv' }, { Origin: 'https://paha.example' }],
+    ['robotti', { t: 'sivu', p: '/joga', k: 'lv' }, { 'User-Agent': 'Googlebot/2.1' }],
+  ]) {
+    const ennen = Number(dbQuery('SELECT COALESCE(SUM(skaits),0) FROM statistika') || 0);
+    await send(form, headers);
+    rec('laskuri', `${nimi} ei kasvata laskuria`, Number(dbQuery('SELECT COALESCE(SUM(skaits),0) FROM statistika') || 0) === ennen);
+  }
+  const rivi = dbQuery("SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'statistika'");
+  rec('laskuri', 'taulussa ei ole kävijäkohtaisia sarakkeita (vain päivä, tyyppi, kohde, kieli, määrä)', String(rivi).trim() === '5', `sarakkeita ${rivi}`);
+}
+
 /* ---------- 8. Lomakkeet ---------- */
 async function checkForms(mailDir, haveDb) {
   const mails = () => fs.readdirSync(mailDir).filter(f => f.endsWith('.eml'));
@@ -381,6 +419,8 @@ async function checkForms(mailDir, haveDb) {
     await checkLinks(api, linkSet);
     await checkProtected(api);
     await checkZinas(api, haveDb);
+    await checkSecurityTxt(api);
+    await checkLaskuri(api, haveDb);
     await api.dispose();
     if (!ONLY.length) await checkForms(mailDir, haveDb);
 

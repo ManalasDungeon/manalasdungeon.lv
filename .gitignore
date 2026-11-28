@@ -13,6 +13,7 @@ tarkista-*.php
 *_esikatselu*.png
 *.txt
 !robots.txt
+!.well-known/security.txt
 
 # --- Käyttöjärjestelmä ja editorit ---
 .DS_Store
