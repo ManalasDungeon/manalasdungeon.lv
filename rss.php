@@ -1,9 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, turvaotsakkeet
+require_once __DIR__ . '/includes/zinas.php';       // päivitysten osoitteet
 /**
  * RSS 2.0 -syöte uutisille (Ziņas). Osoite: https://manalasdungeon.lv/rss
- * 20 uusinta julkaistua uutista, koko teksti kuvineen. Linkit osoittavat blogi.php-sivun
- * kyseiseen uutiseen (#zina-ID). Luonnoksia ja matkablogin merkintöjä ei näytetä.
+ * 20 uusinta julkaistua uutista, koko teksti kuvineen. Linkit osoittavat päivityksen omalle
+ * sivulle (/blogi/ID-otsikko). Luonnoksia ja matkablogin merkintöjä ei näytetä.
  */
 require __DIR__ . '/db_config.php';
 
@@ -45,12 +46,13 @@ echo '<?xml version="1.0" encoding="UTF-8"?>', "\n";
   <language>lv</language>
   <lastBuildDate><?= $last->format(DATE_RSS) ?></lastBuildDate>
 <?php foreach ($rows as $r):
-    $url  = SITE_URL . 'blogi#zina-' . (int)$r['id'];
+    $url  = zina_url($r);                                   // oma sivu: /blogi/12-otsikko
+    $guid = SITE_URL . 'blogi#zina-' . (int)$r['id'];      // pysyvä tunniste ennallaan → lukijat eivät näytä vanhoja uusina
     $date = new DateTimeImmutable($r['izveidots'], $tz); ?>
   <item>
     <title><?= x($r['virsraksts']) ?></title>
     <link><?= x($url) ?></link>
-    <guid isPermaLink="true"><?= x($url) ?></guid>
+    <guid isPermaLink="false"><?= x($guid) ?></guid>
     <pubDate><?= $date->format(DATE_RSS) ?></pubDate>
     <description><?= x(rss_html($r['teksts'])) ?></description>
   </item>

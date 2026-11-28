@@ -2,8 +2,23 @@
 /* PHP:n kehityspalvelimen reititin: jäljittelee .htaccess-sääntöjä, joita php -S ei lue. */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 $root = $_SERVER['DOCUMENT_ROOT'];
+/* Ziņas-päivityksen sivu: /blogi/12-otsikko → zina.php?id=12 */
+if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
+    $_GET['id'] = $m[1];
+    $_SERVER['SCRIPT_NAME'] = '/zina.php';
+    chdir($root);
+    require $root . '/zina.php';
+    return true;
+}
+/* Sivukartta: /sitemap.xml → sitemap.php */
+if ($path === '/sitemap.xml') {
+    chdir($root);
+    require $root . '/sitemap.php';
+    return true;
+}
+
 /* Siistit osoitteet: /blogi → blogi.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
-$siistit = 'arhitektura|blogi|celojums|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata';
+$siistit = 'arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata';
 if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /blogi/ → 301 /blogi
     $qs = $_SERVER['QUERY_STRING'] ?? '';
     header('Location: /' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);

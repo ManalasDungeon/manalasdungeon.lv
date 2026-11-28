@@ -16,6 +16,10 @@ module.exports = {
     { name: 'uutiset',     path: '/blogi',         db: true,
       contains: ['Marraskuinen aamu', 'Testiuutinen kaksi'],
       notContains: ['Piilotettu luonnos'], notInHtml: ['<script>alert(1)</script>', '<b>ei saa</b>'] },
+    { name: 'uutinen',     path: '/blogi/1-marraskuinen-aamu', db: true,
+      contains: ['Marraskuinen aamu', 'Testiuutinen kaksi'] },          // oma sivu + linkki vanhempaan päivitykseen
+    { name: 'uutisarkisto', path: '/blogi?kk=2026-11', db: true, noindex: true, langs: false,
+      contains: ['Marraskuinen aamu', 'Novembris 2026'], notContains: ['Piilotettu luonnos'] },
     { name: 'matkablogi',  path: '/celojums',      db: true, contains: ['Valmiera'] },
     { name: 'vieraskirja', path: '/viesu_gramata', db: true,
       contains: ['Terveisiä Heinolasta'],
@@ -23,6 +27,7 @@ module.exports = {
     { name: 'vidzeme',     path: '/vidzeme' },
     { name: 'jooga',       path: '/joga' },
     { name: 'portfolio',   path: '/portfolio' },
+    { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },
     { name: 'linkit',      path: '/linkit' },
     { name: 'arkkitehtuuri', path: '/arhitektura' },
     { name: 'tietosuoja',  path: '/privatums' },

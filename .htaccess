@@ -16,16 +16,23 @@ RewriteRule ^ https://manalasdungeon.lv%{REQUEST_URI} [R=301,L]
 # Sama lista on includes/bootstrap.php:n CLEAN_PAGES-vakiossa ja testien reitittimessä.
 
 # 1) Kauttaviiva lopussa → ilman (/blogi/ → /blogi), jotta suhteelliset polut toimivat
-RewriteRule ^(arhitektura|blogi|celojums|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)/$ https://manalasdungeon.lv/$1 [R=301,L,QSA]
+RewriteRule ^(arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)/$ https://manalasdungeon.lv/$1 [R=301,L,QSA]
 
 # 2) Vanha osoite blogi.php → siisti osoite. Vain selaimen suora GET/HEAD-pyyntö:
 #    THE_REQUEST ei muutu sisäisessä uudelleenkirjoituksessa (ei silmukkaa), ja
 #    lomakkeiden POST-lähetykset (palaute.php, viesu_gramata.php) eivät katoa ohjaukseen.
-RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/(arhitektura|blogi|celojums|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)\.php[\s?] [NC]
-RewriteRule ^(arhitektura|blogi|celojums|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)\.php$ https://manalasdungeon.lv/$1 [R=301,L,QSA]
+RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/(arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)\.php[\s?] [NC]
+RewriteRule ^(arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)\.php$ https://manalasdungeon.lv/$1 [R=301,L,QSA]
+
+# Ziņas-päivityksen oma sivu: /blogi/12-novembra-pedeja-lapa → zina.php?id=12
+# (otsikko-osa vain luettavuutta varten; zina.php ohjaa väärän tai vanhan muodon oikeaan 301:llä)
+RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ zina.php?id=$1 [L,QSA]
+
+# Sivukartta muodostetaan tietokannasta (uudet päivitykset mukana automaattisesti)
+RewriteRule ^sitemap\.xml$ sitemap.php [L]
 
 # 3) Siisti osoite avaa sisäisesti PHP-tiedoston
-RewriteRule ^(arhitektura|blogi|celojums|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)$ $1.php [L,QSA]
+RewriteRule ^(arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata)$ $1.php [L,QSA]
 
 # 4) /index.php → / (etusivun yksi osoite)
 RewriteCond %{THE_REQUEST} ^(GET|HEAD)\s/index\.php[\s?] [NC]

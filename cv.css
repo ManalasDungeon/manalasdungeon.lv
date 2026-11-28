@@ -1,0 +1,98 @@
+/* CV — ansioluettelo. Paperiarkki sivuston väreillä; tulostuu A4:lle (myös PDF:t tehdään tästä). */
+:root{
+  --red:#8d2027; --red-dark:#6e1223; --gold:#c08a2e; --gold-text:#8a5e14; --gold-light:#e4c77a;
+  --ink:#2b211c; --quiet:#5f5148; --paper:#fffdf9; --bg:#f3ece2; --line:#e6dccb;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%; background:var(--bg)}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:16px/1.6 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  padding:0 16px 56px;
+}
+a{color:var(--red)}
+a:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius:3px}
+
+/* Yläpalkki: paluu + kielet */
+.cv-top{max-width:980px; margin:0 auto; padding:16px 0; display:flex; justify-content:space-between; align-items:center; gap:12px}
+.cv-back{color:var(--red); font-weight:700; text-decoration:none}
+.cv-back:hover{text-decoration:underline; text-underline-offset:3px}
+.cv-lang{display:flex; gap:6px}
+.cv-lang a{padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink);
+  text-decoration:none; font-size:.85rem; font-weight:700; background:var(--paper)}
+.cv-lang a.active{background:var(--red); border-color:var(--red); color:#fff}
+
+/* Arkki */
+.cv-paper{max-width:980px; margin:0 auto; background:var(--paper); border-radius:14px; overflow:hidden;
+  box-shadow:0 18px 50px rgba(60,30,20,.14); border:1px solid var(--line)}
+.cv-head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
+  padding:34px 40px 28px; color:#fff;
+  background:linear-gradient(120deg, var(--red-dark), var(--red) 60%, #9e3039);
+  border-bottom:4px solid var(--gold-light)}
+.cv-head h1{font-family:'Playfair Display', Georgia, serif; font-size:clamp(2.1rem, 6vw, 3rem); line-height:1.05; margin:0}
+.cv-role{margin:.4rem 0 0; color:var(--gold-light); font-weight:600; letter-spacing:.02em}
+.cv-pdf{display:inline-flex; align-items:center; gap:.5rem; padding:.6rem 1.2rem; border-radius:999px;
+  background:#fff; color:var(--red-dark); font-weight:800; text-decoration:none; border:2px solid var(--gold-light);
+  transition:transform .15s, box-shadow .15s}
+.cv-pdf::before{content:'↓'; font-weight:900}
+.cv-pdf:hover{transform:translateY(-2px); box-shadow:0 8px 18px rgba(0,0,0,.25)}
+
+.cv-grid{display:grid; grid-template-columns:300px 1fr}
+.cv-side{background:#faf4ea; border-right:1px solid var(--line); padding:28px 26px}
+.cv-main{padding:28px 40px 34px}
+
+h2{font-family:'Playfair Display', Georgia, serif; font-size:1.2rem; color:var(--red-dark); margin:0 0 .7rem;
+  padding-bottom:.3rem; border-bottom:2px solid var(--gold-light)}
+section + section{margin-top:1.6rem}
+h3{font-size:1.02rem; margin:0; line-height:1.35}
+h3 a{color:inherit; text-decoration:underline; text-decoration-color:var(--gold); text-underline-offset:3px}
+p{margin:0 0 .7rem}
+.cv-main section > p:last-child{margin-bottom:0}
+
+.cv-contact, .cv-langs, .cv-edu{list-style:none; padding:0; margin:0}
+.cv-contact li{margin:.15rem 0; overflow-wrap:anywhere}
+.cv-contact a{text-decoration:none}
+.cv-contact a:hover{text-decoration:underline}
+.cv-note{font-size:.88rem; color:var(--quiet); margin:.6rem 0 0}
+.cv-skills{margin:0; display:grid; gap:.15rem}
+.cv-skills dt{font-weight:800; font-size:.82rem; text-transform:uppercase; letter-spacing:.06em; color:var(--gold-text); margin-top:.45rem}
+.cv-skills dd{margin:0; font-size:.93rem}
+.cv-langs li{margin:.2rem 0}
+.cv-edu li{margin:.5rem 0; display:flex; flex-direction:column}
+.cv-edu span{font-size:.88rem; color:var(--quiet)}
+
+.cv-item{padding:.75rem 0; border-top:1px solid var(--line)}
+h2 + .cv-item{border-top:0; padding-top:.1rem}
+.cv-item__head{display:flex; justify-content:space-between; gap:1rem; align-items:baseline; flex-wrap:wrap}
+.cv-years{font-size:.88rem; font-weight:700; color:var(--gold-text); white-space:nowrap}
+.cv-place, .cv-tech{font-size:.9rem; color:var(--quiet); margin:.1rem 0 .35rem}
+.cv-tech{font-style:italic}
+.cv-item ul{margin:.2rem 0 0; padding-left:1.15rem}
+.cv-item li{margin:.15rem 0}
+.cv-more{margin-top:.6rem; font-weight:700}
+
+@media (max-width:760px){
+  .cv-grid{grid-template-columns:1fr}
+  .cv-side{border-right:0; border-top:1px solid var(--line); order:2}
+  .cv-main{padding:24px 22px 28px}
+  .cv-side{padding:24px 22px}
+  .cv-head{padding:28px 22px 24px}
+}
+
+/* Tulostus ja PDF: A4, ei navigointia eikä latausnappia, tiiviimpi rivitys */
+@page{size:A4; margin:12mm 12mm 14mm}
+@media print{
+  html, body{background:#fff}
+  body{padding:0; font-size:10pt; line-height:1.45}
+  .cv-top, .cv-pdf{display:none}
+  .cv-paper{box-shadow:none; border:0; border-radius:0; max-width:none}
+  .cv-head{padding:16px 22px 14px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .cv-head h1{font-size:24pt}
+  .cv-grid{grid-template-columns:62mm 1fr}
+  .cv-side{padding:14px 14px; -webkit-print-color-adjust:exact; print-color-adjust:exact}
+  .cv-main{padding:14px 20px}
+  section + section{margin-top:.9rem}
+  h2{font-size:12pt; margin-bottom:.4rem}
+  .cv-item{padding:.4rem 0; break-inside:avoid}
+  a{color:inherit; text-decoration:none}
+}

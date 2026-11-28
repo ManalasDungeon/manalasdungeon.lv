@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
 /* Ziņas / Uutiset — julkinen blogisivu. Taustana info_bg.jpg,
    uutiskortit liukuvat esiin oikealta, järjestys lisäyspäivän mukaan. */
+require_once __DIR__ . '/includes/zinas.php';    // osoitteet, tekstin renderöinti, kuukausien nimet
 require __DIR__ . '/db_config.php';
 
 $supported = ['lv','en','fi'];
@@ -11,9 +12,12 @@ if (!in_array($lang, $supported, true)) { $lang = $default; }
 $base = 'https://manalasdungeon.lv/';
 
 $TT = [
-  'lv' => ['title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>'Sākums','empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju'],
-  'en' => ['title'=>'My news','lead'=>'Updates and notes','back'=>'Home','empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia'],
-  'fi' => ['title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>'Etusivu','empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa'],
+  'lv' => ['title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>'Sākums','empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
+           'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.'],
+  'en' => ['title'=>'My news','lead'=>'Updates and notes','back'=>'Home','empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
+           'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.'],
+  'fi' => ['title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>'Etusivu','empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
+           'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.'],
 ];
 $T = $TT[$lang];
 
@@ -21,26 +25,39 @@ function home_url(string $lg): string { return page_url('', $lg); }
 function blog_url(string $lg): string { return page_url('blogi', $lg); }
 function celojums_url(string $lg): string { return page_url('celojums', $lg); }
 
-/* Renderöi uutistekstin: suojaa HTML, muuttaa [kuva:tiedosto.jpg] kuvaksi. */
-function render_teksts(string $t): string {
-    $s = htmlspecialchars($t, ENT_QUOTES, 'UTF-8');
-    $s = nl2br($s);
-    $s = preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', function ($m) {
-        $f = $m[1];
-        if (strpos($f, '..') !== false) return '';
-        return '<figure class="zina-fig"><img src="blogi_kuvat/' . rawurlencode($f) . '" alt="" loading="lazy"></figure>';
-    }, $s);
-    // siisti ylimääräiset rivinvaihdot kuvan ympäriltä
-    $s = preg_replace('#(<br\s*/?>\s*)+<figure#', '<figure', $s);
-    $s = preg_replace('#</figure>(\s*<br\s*/?>)+#', '</figure>', $s);
-    return $s;
+/* Kuukausiarkisto: ?kk=2026-11 näyttää vain sen kuukauden päivitykset */
+$kk = (isset($_GET['kk']) && preg_match('/^(20\d\d)-(0[1-9]|1[0-2])$/', (string)$_GET['kk'])) ? (string)$_GET['kk'] : null;
+
+/** Blogisivun osoite valitulla kielellä, valittu kuukausi mukana. */
+function blog_kk_url(string $lg, ?string $kk): string {
+    $u = page_url('blogi', $lg);
+    return $kk === null ? $u : $u . (str_contains($u, '?') ? '&' : '?') . 'kk=' . $kk;
 }
 
-$rows = db()->query(
-  "SELECT id, virsraksts, teksts, izveidots
+if ($kk !== null) {
+    $stmt = db()->prepare(
+      "SELECT id, virsraksts, teksts, izveidots
+       FROM zinas WHERE publicets = 1 AND kategorija = 'zina'
+         AND izveidots >= ? AND izveidots < ? + INTERVAL 1 MONTH
+       ORDER BY izveidots DESC, id DESC"
+    );
+    $stmt->execute([$kk . '-01', $kk . '-01']);
+    $rows = $stmt->fetchAll();
+} else {
+    $rows = db()->query(
+      "SELECT id, virsraksts, teksts, izveidots
+       FROM zinas WHERE publicets = 1 AND kategorija = 'zina'
+       ORDER BY izveidots DESC, id DESC LIMIT 100"
+    )->fetchAll();
+}
+
+/* Arkiston kuukaudet ja päivitysten määrä kuukaudessa */
+$kuukaudet = db()->query(
+  "SELECT DATE_FORMAT(izveidots, '%Y-%m') AS kk, COUNT(*) AS n
    FROM zinas WHERE publicets = 1 AND kategorija = 'zina'
-   ORDER BY izveidots DESC, id DESC LIMIT 100"
+   GROUP BY kk ORDER BY kk DESC"
 )->fetchAll();
+$kkNimi = static fn(string $k): string => zina_kuukausi((int)substr($k, 5, 2), $lang) . ' ' . substr($k, 0, 4);
 
 /* Uusimman ziņan aikaleima — tallennetaan selaimeen, jotta etusivun
    "uusi"-merkki katoaa, kun kävijä on nähnyt uutiset. */
@@ -59,7 +76,7 @@ $latestTs = (int) db()->query(
 <title><?= e($T['title']) ?> — Manalas Dungeon</title>
 <meta name="description" content="<?= e($T['title']) ?> — Manalas Dungeon">
 <meta name="author" content="Marko Nakari">
-<meta name="robots" content="index, follow">
+<meta name="robots" content="<?= $kk === null ? 'index, follow' : 'noindex, follow' ?>">
 <meta name="theme-color" content="#8d2027">
 <?= head_alternates('blog_url', $lang, '') ?><meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
@@ -77,23 +94,33 @@ $latestTs = (int) db()->query(
   <!-- Kielivalitsin -->
   <div class="zinas-lang">
     <?php foreach ($supported as $lg): ?>
-      <a href="<?= e(blog_url($lg)) ?>" class="<?= $lg===$lang?'active':'' ?>"><?= strtoupper($lg) ?></a>
+      <a href="<?= e(blog_kk_url($lg, $kk)) ?>" class="<?= $lg===$lang?'active':'' ?>"><?= strtoupper($lg) ?></a>
     <?php endforeach; ?>
   </div>
 
   <header class="zinas-hero">
     <h1><?= e($T['title']) ?></h1>
-    <p class="zinas-lead"><?= e($T['lead']) ?></p>
+    <p class="zinas-lead"><?= e($kk === null ? $T['lead'] : $kkNimi($kk)) ?></p>
   </header>
+
+  <?php if (count($kuukaudet) > 1 || $kk !== null): ?>
+  <nav class="zinas-arch" aria-label="<?= e($T['arch']) ?>">
+    <span class="zinas-arch__label"><?= e($T['arch']) ?></span>
+    <a href="<?= e(blog_kk_url($lang, null)) ?>"<?= $kk === null ? ' aria-current="page"' : '' ?>><?= e($T['all']) ?></a>
+    <?php foreach ($kuukaudet as $m): ?>
+      <a href="<?= e(blog_kk_url($lang, $m['kk'])) ?>"<?= $kk === $m['kk'] ? ' aria-current="page"' : '' ?>><?= e($kkNimi($m['kk'])) ?> <span class="zinas-arch__n">(<?= (int)$m['n'] ?>)</span></a>
+    <?php endforeach; ?>
+  </nav>
+  <?php endif; ?>
 
   <main class="zinas-wrap">
     <?php if (!$rows): ?>
-      <p class="zinas-empty"><?= e($T['empty']) ?></p>
+      <p class="zinas-empty"><?= e($kk === null ? $T['empty'] : $T['month_empty']) ?></p>
     <?php else: foreach ($rows as $r): ?>
       <article class="zina reveal" id="zina-<?= (int)$r['id'] ?>">
         <time class="zina-date"><?= e(date($T['fmt'], strtotime($r['izveidots']))) ?></time>
-        <h2 class="zina-title"><?= e($r['virsraksts']) ?></h2>
-        <div class="zina-text"><?= render_teksts($r['teksts']) ?></div>
+        <h2 class="zina-title"><a href="<?= e(zina_url($r, $lang)) ?>"><?= e($r['virsraksts']) ?></a></h2>
+        <div class="zina-text"><?= zina_html($r['teksts']) ?></div>
       </article>
     <?php endforeach; endif; ?>
   </main>

@@ -283,6 +283,33 @@ async function checkProtected(api) {
   }
 }
 
+/* ---------- 7b. Ziņas-päivitysten osoitteet, sivukartta, RSS ja CV:n PDF:t ---------- */
+async function checkZinas(api, haveDb) {
+  if (haveDb) {
+    let r = await api.get(ORIGIN + '/blogi/1', { maxRedirects: 0 });
+    rec('ziņas', 'lyhyt osoite /blogi/1 ohjaa otsikolliseen osoitteeseen (301)',
+        r.status() === 301 && (r.headers()['location'] || '').endsWith('/blogi/1-marraskuinen-aamu'), `HTTP ${r.status()} ${r.headers()['location'] || ''}`);
+    r = await api.get(ORIGIN + '/blogi/3-piilotettu-luonnos', { maxRedirects: 0 });
+    rec('ziņas', 'julkaisematon luonnos ei näy omalla osoitteellaan (404)', r.status() === 404, `HTTP ${r.status()}`);
+    r = await api.get(ORIGIN + '/blogi/4', { maxRedirects: 0 });
+    rec('ziņas', 'matkablogin merkintä ei avaudu uutisena (404)', r.status() === 404, `HTTP ${r.status()}`);
+    r = await api.get(ORIGIN + '/blogi?kk=2025-01');
+    rec('ziņas', 'tyhjä arkistokuukausi näyttää ilmoituksen', r.status() === 200 && (await r.text()).includes('Šajā mēnesī ziņu nav'));
+    r = await api.get(ORIGIN + '/sitemap.xml');
+    let x = await r.text();
+    rec('ziņas', 'sivukartta sisältää päivitykset ja CV:n, ei luonnoksia',
+        r.status() === 200 && x.includes('/blogi/1-marraskuinen-aamu') && x.includes('manalasdungeon.lv/cv<') && !x.includes('piilotettu'),
+        `HTTP ${r.status()}`);
+    r = await api.get(ORIGIN + '/rss');
+    x = await r.text();
+    rec('ziņas', 'RSS linkittää päivitysten omille sivuille', x.includes('/blogi/1-marraskuinen-aamu</link>'));
+  }
+  for (const l of ['LV', 'EN', 'FI']) {
+    const r = await api.get(ORIGIN + `/pdf/Marko_Nakari_CV_${l}.pdf`);
+    rec('cv', `PDF ${l} on saatavilla`, r.status() === 200 && (await r.body()).subarray(0, 5).toString() === '%PDF-', `HTTP ${r.status()}`);
+  }
+}
+
 /* ---------- 8. Lomakkeet ---------- */
 async function checkForms(mailDir, haveDb) {
   const mails = () => fs.readdirSync(mailDir).filter(f => f.endsWith('.eml'));
@@ -353,6 +380,7 @@ async function checkForms(mailDir, haveDb) {
     const api = await request.newContext();
     await checkLinks(api, linkSet);
     await checkProtected(api);
+    await checkZinas(api, haveDb);
     await api.dispose();
     if (!ONLY.length) await checkForms(mailDir, haveDb);
 

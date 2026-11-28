@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/henkilo.php';      // Person-rakenne hakukoneille
 /**
  * Julkinen projektiesittely (portfolio) — jaettavaksi esim. LinkedInissä.
  * Kolmikielinen: ?lang=en / ?lang=fi, oletus lv.
@@ -81,7 +82,7 @@ $C = [
     's_stack'   => 'Tehnoloģijas',
     's_quality' => 'Kvalitāte un testēšana',
     'quality'   => [
-      ['Automātiski testi', '38 vienībtesti passkey kriptogrāfijai, pārlūka testi ar virtuālu FIDO2 autentifikatoru un 87 lapu testi (Playwright): trīs valodas, dators un tālrunis, pikseļu salīdzināšana un pieejamība (axe, WCAG 2.1 AA).'],
+      ['Automātiski testi', '38 vienībtesti passkey kriptogrāfijai, pārlūka testi ar virtuālu FIDO2 autentifikatoru un 134 lapu testi (Playwright): trīs valodas, dators un tālrunis, pikseļu salīdzināšana un pieejamība (axe, WCAG 2.1 AA).'],
       ['Responsīvs dizains', 'Pielāgojas tālruņiem, planšetēm un datoriem, ieskaitot iPad fona attēla tālummaiņas kļūdas labojumu.'],
       ['Ātrdarbība', 'Kešatmiņas atjaunināšana pēc faila laika zīmoga, gzip saspiešana un WebP attēli.'],
       ['Rezerves kopijas', 'Datubāze tiek automātiski saglabāta katru nedēļu; glabājas pēdējās astoņas kopijas.'],
@@ -159,7 +160,7 @@ $C = [
     's_stack'   => 'Tech stack',
     's_quality' => 'Quality & testing',
     'quality'   => [
-      ['Automated tests', '38 unit tests for the passkey cryptography, browser tests with a virtual FIDO2 authenticator and 87 page tests (Playwright): three languages, desktop and phone, pixel comparison and accessibility (axe, WCAG 2.1 AA).'],
+      ['Automated tests', '38 unit tests for the passkey cryptography, browser tests with a virtual FIDO2 authenticator and 134 page tests (Playwright): three languages, desktop and phone, pixel comparison and accessibility (axe, WCAG 2.1 AA).'],
       ['Responsive design', 'Works on phones, tablets and desktops, including a fix for the iPad background-zoom bug.'],
       ['Performance', 'Cache busting by file timestamp, gzip compression and WebP images.'],
       ['Backups', 'The database is backed up automatically every week; the latest eight copies are kept.'],
@@ -237,7 +238,7 @@ $C = [
     's_stack'   => 'Tekniikat',
     's_quality' => 'Laatu ja testaus',
     'quality'   => [
-      ['Automaattiset testit', '38 yksikkötestiä passkey-kryptografialle, selaintestit virtuaalisella FIDO2-autentikaattorilla ja 87 sivutestiä (Playwright): kolme kieltä, tietokone ja puhelin, pikselivertailu ja saavutettavuus (axe, WCAG 2.1 AA).'],
+      ['Automaattiset testit', '38 yksikkötestiä passkey-kryptografialle, selaintestit virtuaalisella FIDO2-autentikaattorilla ja 134 sivutestiä (Playwright): kolme kieltä, tietokone ja puhelin, pikselivertailu ja saavutettavuus (axe, WCAG 2.1 AA).'],
       ['Responsiivinen ulkoasu', 'Toimii puhelimilla, tableteilla ja tietokoneilla, mukana korjaus iPadin taustakuvan zoomausbugiin.'],
       ['Suorituskyky', 'Välimuistin ohitus tiedoston aikaleimalla, gzip-pakkaus ja WebP-kuvat.'],
       ['Varmuuskopiot', 'Tietokanta varmuuskopioidaan automaattisesti viikoittain; kahdeksan uusinta kopiota säilytetään.'],
@@ -262,6 +263,7 @@ $vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 $vidzemeUrl = $base . 'vidzeme' . $q;
 $jogaUrl    = $base . 'joga' . $q;
 $archUrl    = $base . 'arhitektura' . $q;
+$cvUrl      = $base . 'cv' . $q;
 $ogImage    = $base . 'images/portfolio_linkedin.jpg';   // baseline-JPEG, uusi nimi ohittaa LinkedInin välimuistin
 
 $ld = [
@@ -271,13 +273,7 @@ $ld = [
     'description' => $T['desc'],
     'url'         => pf_url($lang),
     'inLanguage'  => $lang,
-    'author'      => [
-        '@type'    => 'Person',
-        'name'     => 'Marko Nakari',
-        'jobTitle' => $T['role'],
-        'url'      => $base,
-        'sameAs'   => ['https://github.com/ManalasDungeon', 'https://www.linkedin.com/in/manalainen'],
-    ],
+    'author'      => array_diff_key(henkilo_ld($lang), ['@context' => 1]),   // includes/henkilo.php
 ];
 
 /* Pienet ikonit */
@@ -341,6 +337,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     <div class="pf-cta">
       <a class="pf-btn pf-btn--gold" href="<?= h($homeUrl) ?>"><?= h($T['cta_site']) ?> &rarr;</a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
+      <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>
     <p class="pf-byline">Marko Nakari · <?= h($T['role']) ?></p>
@@ -418,6 +415,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <a class="pf-btn pf-btn--ghost" href="<?= h($vidzemeUrl) ?>"><?= h($T['l_vidzeme']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($jogaUrl) ?>"><?= h($T['l_joga']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
+      <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>
   </div>

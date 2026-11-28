@@ -146,3 +146,40 @@ html { background-color: #1a0d0d; }   /* vain html: body:n tausta peittäisi ::b
       var(--blogi-bg-m, url('images/blogi_bg_m.webp')) center/cover no-repeat;
   }
 }
+
+/* Päivityksen otsikko on linkki omalle sivulleen */
+.zina-title a{ color:inherit; text-decoration:none; background-image:linear-gradient(var(--gold),var(--gold));
+  background-size:0 2px; background-position:0 100%; background-repeat:no-repeat; transition:background-size .3s; }
+.zina-title a:hover, .zina-title a:focus-visible{ background-size:100% 2px; }
+.zina-title a:focus-visible{ outline:2px solid var(--gold); outline-offset:3px; border-radius:2px; }
+
+/* Kuukausiarkisto */
+.zinas-arch{ max-width:760px; margin:.4rem auto 0; display:flex; flex-wrap:wrap; justify-content:center;
+  align-items:center; gap:.45rem; }
+.zinas-arch__label{ font-family:'Playfair Display',serif; letter-spacing:.22em; text-transform:uppercase;
+  font-size:.72rem; color:var(--gold); margin-right:.3rem; text-shadow:0 1px 4px rgba(0,0,0,.6); }
+.zinas-arch a{ color:var(--cream); text-decoration:none; font-size:.92rem; padding:.28rem .8rem;
+  border-radius:20px; border:1px solid rgba(228,197,106,.4); background:rgba(20,10,10,.5);
+  backdrop-filter:blur(4px); transition:background .2s, border-color .2s; }
+.zinas-arch a:hover{ border-color:var(--gold); background:rgba(141,32,39,.6); }
+.zinas-arch a[aria-current="page"]{ background:var(--red); border-color:var(--gold); color:#fff; }
+.zinas-arch__n{ opacity:.75; font-size:.85em; }
+
+/* Yksittäisen päivityksen sivu */
+.zinas-hero--zina{ padding-bottom:.4rem; }
+.zinas-eyebrow a{ color:inherit; text-decoration:none; }
+.zinas-eyebrow a:hover{ text-decoration:underline; text-underline-offset:4px; }
+.zina-title--sivu{ font-size:clamp(1.8rem,4.6vw,2.7rem); }
+.zina-nav{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+.zina-nav__link{ display:flex; flex-direction:column; gap:.2rem; padding:1rem 1.2rem; border-radius:14px;
+  background:var(--card); border:1px solid rgba(255,255,255,.1); text-decoration:none; color:var(--cream);
+  backdrop-filter:blur(7px); transition:border-color .2s, transform .2s; }
+.zina-nav__link:hover{ border-color:var(--gold); transform:translateY(-2px); }
+.zina-nav__link--newer{ grid-column:2; text-align:right; }
+.zina-nav__label{ font-family:'Playfair Display',serif; font-size:.78rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--gold-soft); }
+.zina-nav__title{ font-family:'Playfair Display',serif; font-weight:700; color:#fff; line-height:1.3; }
+@media (max-width:560px){
+  .zina-nav{ grid-template-columns:1fr; }
+  .zina-nav__link--newer{ grid-column:auto; }
+}

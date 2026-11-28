@@ -52,7 +52,7 @@ function asset(string $path): string
  * Sivut ovat siistein osoittein ilman .php-päätettä (.htaccess: /joga avaa joga.php:n).
  * Jos kutsussa on vielä vanha muoto 'joga.php', pääte jätetään pois.
  */
-const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'joga', 'linkit', 'palaute', 'portfolio',
+const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'joga', 'linkit', 'palaute', 'portfolio',
                      'privatums', 'rss', 'vidzeme', 'viesu_gramata'];
 function page_url(string $file, string $lang): string
 {

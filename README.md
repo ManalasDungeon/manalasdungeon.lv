@@ -15,10 +15,10 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 ## Highlights
 
 - **Passwordless admin** — admin pages open only on a registered device with a fingerprint, face, device PIN or security key. The server side is plain PHP with no external libraries: CBOR decoding, COSE → PEM key conversion and ES256 / RS256 signature verification with OpenSSL.
-- **Three languages on every page** — Latvian (default), English and Finnish, with `hreflang`, canonical URLs, Open Graph and a multilingual sitemap.
+- **Three languages on every page** — Latvian (default), English and Finnish, with `hreflang`, canonical URLs, Open Graph and a multilingual sitemap built from the database.
 - **Security by design** — follows the OWASP Top 10: prepared statements, output escaping, CSRF tokens, an enforced Content-Security-Policy with nonces, HTTPS with HSTS, safe uploads.
 - **Privacy by default** — Google Analytics loads only after the visitor agrees; declining is as easy as accepting, and the choice can be changed with a switch on the trilingual privacy policy page. Fonts are self-hosted, so visitor IPs don’t reach Google Fonts.
-- **Tested on every push** — 87 automated page tests (Playwright) run in GitHub Actions: 14 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 38 unit tests for the passkey cryptography and browser tests with a virtual FIDO2 authenticator.
+- **Tested on every push** — 134 automated tests (Playwright) run in GitHub Actions: 21 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 38 unit tests for the passkey cryptography and browser tests with a virtual FIDO2 authenticator.
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -27,15 +27,18 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | --- | --- | --- |
 | Home | `index.php` | Entry page with links, language picker, a “new post” badge and a **Comment** button |
 | Feedback | `palaute.php` → `/palaute` | Private feedback sent straight to email (pop-up on the home page; also a standalone page without JavaScript) |
-| News (Ziņas) | `blogi.php` → `/blogi` | News blog, read from the database |
+| News (Ziņas) | `blogi.php` → `/blogi` | News blog, read from the database, with a monthly archive (`?kk=2026-11`) |
+| News post | `zina.php` → `/blogi/12-title` | One post on its own page, with its own share image (first picture) and description |
 | Travel (Ceļojums) | `celojums.php` → `/celojums` | Travel blog; same table as news, separated by category |
 | Experience Vidzeme | `vidzeme.php` → `/vidzeme` | Travel guide to Vidzeme: food, sights, nature trails, accommodation — by municipality and town, plus a history section (the three stars of the Freedom Monument, coat of arms, timeline) |
 | Yoga | `joga.php` → `/joga` | History and philosophy of yoga, Vinyasa and Core yoga |
 | Guestbook | `viesu_gramata.php` → `/viesu_gramata` | Moderated guestbook with spam protection |
 | Portfolio | `portfolio.php` → `/portfolio` | Public case study of this project |
+| CV | `cv.php` → `/cv` | Résumé in three languages; prints to A4, PDFs in `pdf/` (made with `tests/cv_pdf.js`) |
 | Architecture | `arhitektura.php` → `/arhitektura` | Animated public architecture overview |
 | Privacy | `privatums.php` → `/privatums` | Privacy policy with a cookie-choice switch |
 | News feed | `rss.php` → `/rss` | RSS 2.0 feed of the latest news |
+| Sitemap | `sitemap.php` → `/sitemap.xml` | Built from the database: every page in three languages and every published post |
 | Not found | `404.php` | Custom trilingual 404 page (`ErrorDocument`) |
 | Links | `linkit.php` → `/linkit` | Link-in-bio page with QR code |
 | Vitrupe Beach | `vitrupe/` | Separate travel site with a gallery and lightbox (own `.htaccess`, clean `/en/` and `/fi/` URLs) |
@@ -118,6 +121,8 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 ├── rss.php                        News RSS feed
 ├── csp-raportti.php               CSP violation reports → log outside the web root
 ├── includes/bootstrap.php         Shared helpers and security headers
+├── includes/zinas.php             News post URLs, text rendering, excerpts, month names
+├── includes/henkilo.php           schema.org Person (JSON-LD) for home, CV and portfolio
 ├── fonts.css, fonts/              Self-hosted fonts + OFL licences
 ├── varmuuskopio/                  Weekly DB backup script (goes OUTSIDE public_html)
 ├── tests/                         Automated tests (not uploaded to the server)
@@ -136,7 +141,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 ├── celojums_taulu.sql             Adds the category column
 ├── db_config.example.php          Database connection template
 ├── mail_config.example.php        Admin email address template (real file stays on the server)
-├── sitemap.xml, robots.txt
+├── sitemap.php, robots.txt
 └── .htaccess                      HTTPS, clean URLs, caching, hotlink protection
 ```
 

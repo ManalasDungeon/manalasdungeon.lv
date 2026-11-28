@@ -56,6 +56,7 @@ $T = [
     'org' => 'Heinolas bibliotēka',
     'bio'   => 'Man ir {ika} gadi, <strong>programmatūras izstrādātājs</strong> un mediju instruktors no Heinolas. Veidoju mājaslapas un lietotnes, un sirds mani atkal un atkal velk uz Latvijas Vidzemes krastu.',
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projekti un to tehniskais apraksts',
+    'l_cv' => 'CV',                           'l_cv_sub' => 'Pieredze, prasmes un izglītība',
     'l_vitrupe' => 'Vitrupes Pludmale',        'l_vitrupe_sub' => 'Vidzemes krasta fotogalerija',
     'l_blog' => 'Ziņas',                        'l_blog_sub' => 'Jaunumi un pieraksti',
     'l_priv' => 'Privātums', 'l_guest' => 'Viesu grāmata',               'l_guest_sub' => 'Atstāj savu ierakstu',
@@ -72,6 +73,7 @@ $T = [
     'org' => 'Heinola library',
     'bio'   => "I'm {ika}, a <strong>software developer</strong> and media instructor from Heinola. I make websites and apps, and my heart keeps pulling me back to the Vidzeme coast of Latvia.",
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projects and how they are built',
+    'l_cv' => 'CV',                           'l_cv_sub' => 'Experience, skills and education',
     'l_vitrupe' => 'Vitrupes Pludmale',         'l_vitrupe_sub' => 'Photo gallery of the Vidzeme coast',
     'l_blog' => 'News',                          'l_blog_sub' => 'Updates and travel notes',
     'l_priv' => 'Privacy', 'l_guest' => 'Guestbook',                    'l_guest_sub' => 'Leave a message',
@@ -88,6 +90,7 @@ $T = [
     'org' => 'Heinolan kirjasto',
     'bio'   => 'Olen {ika}-vuotias <strong>ohjelmistokehittäjä</strong> ja mediaohjaaja Heinolasta. Teen verkkosivuja ja sovelluksia, ja sydämeni vetää yhä uudelleen Latvian Vidzemen rannikolle.',
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projektit ja niiden toteutus',
+    'l_cv' => 'CV',                           'l_cv_sub' => 'Kokemus, osaaminen ja koulutus',
     'l_vitrupe' => 'Vitrupes Pludmale',        'l_vitrupe_sub' => 'Vidzemen rannikon kuvagalleria',
     'l_blog' => 'Uutiset',                      'l_blog_sub' => 'Päivitykset ja matkamerkinnät',
     'l_priv' => 'Tietosuoja', 'l_guest' => 'Vieraskirja',                 'l_guest_sub' => 'Jätä terveiset',
@@ -102,6 +105,7 @@ $L['bio'] = str_replace('{ika}', (string)$age, $L['bio']); // ikä esittelytekst
 
 function purl(string $lg): string { return page_url('', $lg); }
 $portfolioUrl = $base . 'portfolio' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+$cvUrl        = $base . 'cv' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $vitrupeUrl = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
 $blogUrl    = $base . 'blogi' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $vidzemeUrl = $base . 'vidzeme' . ($lang === 'lv' ? '' : '?lang=' . $lang);
@@ -131,6 +135,7 @@ if ($latestTs > 0) {
 
 /* Linkit ikoneineen (pienet inline-SVG:t) */
 $icons = [
+  'cv'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="12" r="2"/><path d="M7 17c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2"/><path d="M15 12h2M15 15h2"/></svg>',
   'case' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/><path d="M12 12v2"/></svg>',
   'wave' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>',
   'news' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6z"/></svg>',
@@ -139,6 +144,7 @@ $icons = [
 ];
 $links = [
   ['url' => $portfolioUrl,                                    'label' => $L['l_pf'],      'sub' => $L['l_pf_sub'],      'icon' => $icons['case']],
+  ['url' => $cvUrl,                                           'label' => $L['l_cv'],      'sub' => $L['l_cv_sub'],      'icon' => $icons['cv']],
   ['url' => $vitrupeUrl,                                      'label' => $L['l_vitrupe'], 'sub' => $L['l_vitrupe_sub'], 'icon' => $icons['wave']],
   ['url' => $blogUrl,                                         'label' => $L['l_blog'],    'sub' => $L['l_blog_sub'],    'icon' => $icons['news'], 'ts' => $latestTs, 'date' => $latestDate],
   ['url' => $vidzemeUrl,                                      'label' => $L['l_vidzeme'], 'sub' => $L['l_vidzeme_sub'], 'icon' => $icons['map']],
@@ -183,20 +189,9 @@ $links = [
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
     <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
 <?php
-$ld = [
-    '@context'      => 'https://schema.org',
-    '@type'         => 'Person',
-    'name'          => 'Marko Nakari',
-    'alternateName' => 'Mana',
-    'url'           => $base,
-    'image'         => $base . 'images/self.jpg',
-    'jobTitle'      => $L['jobtitle'],
-    'description'   => $L['desc'],
-    'worksFor'      => ['@type' => 'Organization', 'name' => $L['org']],
-    'address'       => ['@type' => 'PostalAddress', 'addressLocality' => 'Heinola', 'addressCountry' => 'FI'],
-    'sameAs'        => ['https://github.com/ManalasDungeon'],
-    'knowsLanguage' => ['lv', 'en', 'fi'],
-];
+// Henkilötiedot hakukoneille: yhteinen lähde includes/henkilo.php (sama CV-sivulla ja portfoliossa)
+require_once __DIR__ . '/includes/henkilo.php';
+$ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 ?>
     <script type="application/ld+json">
     <?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>
