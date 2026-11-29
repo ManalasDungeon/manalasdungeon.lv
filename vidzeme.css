@@ -380,3 +380,12 @@ html { scroll-behavior: smooth; }
 
 /* Sama laatikon korkeus kaikille srcset-ko'oille (800/1200/1855 px), ettei sisältö siirry puolta pikseliä */
 .vz-hero__img { aspect-ratio: 1855 / 576; object-fit: cover; }
+
+/* Puhelimet: iPhonen Safarin alapalkki. Kun palkki on pienenneenä ja alareunan
+   lähellä olevaa nappia napautetaan, Safari ensin avaa palkin ja sivu nousee
+   n. 50 px — seuraava napautus osui silloin napin alla olevaan etusivulinkkiin.
+   Väliä kasvatetaan niin, ettei nousu tuo linkkiä sormen alle. */
+@media (max-width: 760px){
+  .vz-footer__copy{ margin-top: 5.5rem; }
+  .vz-footer{ padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
+}

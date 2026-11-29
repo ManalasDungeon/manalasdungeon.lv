@@ -183,3 +183,12 @@ html { background-color: #1a0d0d; }   /* vain html: body:n tausta peittäisi ::b
   .zina-nav{ grid-template-columns:1fr; }
   .zina-nav__link--newer{ grid-column:auto; }
 }
+
+/* Puhelimet: iPhonen Safarin alapalkki. Kun palkki on pienenneenä ja alareunan
+   lähellä olevaa nappia napautetaan, Safari ensin avaa palkin ja sivu nousee
+   n. 50 px — seuraava napautus osui silloin napin alla olevaan etusivulinkkiin.
+   Väliä kasvatetaan niin, ettei nousu tuo linkkiä sormen alle. */
+@media (max-width: 760px){
+  .zinas-footer{ margin-top: 6.5rem; }
+  body{ padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+}

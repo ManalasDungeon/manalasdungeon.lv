@@ -179,3 +179,12 @@ body::before{
       url('images/celojums_bg_m.webp') center center / cover no-repeat;
   }
 }
+
+/* Puhelimet: iPhonen Safarin alapalkki. Kun palkki on pienenneenä ja alareunan
+   lähellä olevaa nappia napautetaan, Safari ensin avaa palkin ja sivu nousee
+   n. 50 px — seuraava napautus osui silloin napin alla olevaan etusivulinkkiin.
+   Väliä kasvatetaan niin, ettei nousu tuo linkkiä sormen alle. */
+@media (max-width: 760px){
+  .cel-footer{ margin-top: 6.5rem; }
+  body{ padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
+}
