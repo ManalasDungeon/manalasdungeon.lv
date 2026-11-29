@@ -264,7 +264,8 @@
 .ar-dl dd { margin: .1rem 0 0; color: #5b4c41; font-size: .94rem; }
 
 /* ---------- Data ---------- */
-.ar-tables { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
+.ar-tables { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; }
+@media (max-width: 1100px) { .ar-tables { grid-template-columns: repeat(2, 1fr); } }
 .ar-table {
   position: relative; border-radius: 16px; padding: 1.3rem 1.2rem 1.1rem; color: #fff; overflow: hidden;
   background: radial-gradient(90% 120% at 100% 0%, rgba(192, 138, 46, .35), transparent 60%), linear-gradient(140deg, var(--lv-red), var(--lv-red-dark));
