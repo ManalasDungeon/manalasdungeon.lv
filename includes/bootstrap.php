@@ -27,7 +27,7 @@ const SITE_DEFAULT_LANG = 'lv';
  *   false = Report-Only: rikkeet kirjataan lokiin (csp-raportti.php), mitään ei estetä
  *   true  = sääntö on voimassa ja selain estää kaiken muun
  * Ota käyttöön (true), kun loki on ollut tyhjä viikon tai pari. */
-const CSP_ENFORCE       = true;
+define('CSP_ENFORCE', true);              // define(), jotta PHPStan käsittelee tätä kytkimenä (dynamicConstantNames)
 define('SITE_ROOT', dirname(__DIR__));
 
 function site_lang(): string

@@ -1,0 +1,86 @@
+<?php
+declare(strict_types=1);
+
+namespace Manala\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/** includes/bootstrap.php ja includes/henkilo.php: osoitteet, kieli, HTML-suojaus, JSON-LD. */
+final class SivustoTest extends TestCase
+{
+    protected function tearDown(): void
+    {
+        $_GET = [];
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function osoitteet(): array
+    {
+        return [
+            'siisti osoite, oletuskieli'     => ['joga', 'lv', 'https://manalasdungeon.lv/joga'],
+            'vanha .php-muoto siistitään'     => ['joga.php', 'lv', 'https://manalasdungeon.lv/joga'],
+            'muu kieli parametrina'          => ['cv', 'fi', 'https://manalasdungeon.lv/cv?lang=fi'],
+            'etusivu'                        => ['', 'en', 'https://manalasdungeon.lv/?lang=en'],
+            'tuntematon sivu pitää päätteen' => ['zina.php', 'lv', 'https://manalasdungeon.lv/zina.php'],
+        ];
+    }
+
+    #[DataProvider('osoitteet')]
+    public function testPageUrl(string $sivu, string $kieli, string $odotettu): void
+    {
+        self::assertSame($odotettu, page_url($sivu, $kieli));
+    }
+
+    public function testKieliVainSallituista(): void
+    {
+        $_GET['lang'] = 'fi';
+        self::assertSame('fi', site_lang());
+
+        foreach (['de', 'FI', '../lv', ''] as $huono) {
+            $_GET['lang'] = $huono;
+            self::assertSame('lv', site_lang(), "?lang=$huono");
+        }
+
+        $_GET['lang'] = ['fi'];                       // ?lang[]=fi
+        self::assertSame('lv', site_lang());
+    }
+
+    public function testHtmlSuojaus(): void
+    {
+        self::assertSame('&lt;script&gt;alert(&quot;x&quot;)&lt;/script&gt;', h('<script>alert("x")</script>'));
+        self::assertSame('&#039;', h("'"));
+        self::assertSame('', h(null));
+        self::assertSame("\u{FFFD}", h("\xff"), 'virheellinen UTF-8 korvataan, ei tyhjennetä');
+    }
+
+    public function testCspNonceSamaKokoSivulle(): void
+    {
+        $n = csp_nonce();
+        self::assertSame($n, csp_nonce());
+        self::assertSame(16, strlen(base64_decode($n, true) ?: ''));
+    }
+
+    public function testHenkiloJsonLd(): void
+    {
+        foreach (SITE_LANGS as $kieli) {
+            $ld = henkilo_ld($kieli);
+            self::assertSame('Person', $ld['@type']);
+            self::assertSame('Marko Nakari', $ld['name']);
+            self::assertNotSame('', $ld['jobTitle']);
+            self::assertContains('https://github.com/ManalasDungeon', $ld['sameAs']);
+        }
+        self::assertSame('Ohjelmistokehittäjä', henkilo_ld('fi')['jobTitle']);
+        self::assertSame('Software developer', henkilo_ld('xx')['jobTitle'], 'tuntematon kieli → englanti');
+    }
+
+    public function testHenkiloEiYhteystietoja(): void
+    {
+        $json = json_encode(henkilo_ld('lv'), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?: '';
+        self::assertStringNotContainsString('@inbox', $json, 'ei sähköpostia');
+        self::assertDoesNotMatchRegularExpression('/\d{3}[ -]?\d{3}[ -]?\d{3,4}/', $json, 'ei puhelinnumeroa');
+        self::assertDoesNotMatchRegularExpression('/\d{6}-\d{5}/', $json, 'ei henkilökoodia');
+        self::assertArrayNotHasKey('telephone', henkilo_ld('lv'));
+        self::assertArrayNotHasKey('email', henkilo_ld('lv'));
+    }
+}

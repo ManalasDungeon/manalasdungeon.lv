@@ -133,11 +133,13 @@ final class PkCbor
  *  Perusapurit
  * ===================================================================== */
 
+/** @return array<string, mixed> */
 function pk_config(): array
 {
     static $cfg = null;
     if ($cfg === null) {
-        $cfg = require __DIR__ . '/config.php';
+        // PK_CONFIG_FILE: yksikkötestit käyttävät mallitiedostoa (oikeaa config.php:tä ei ole repossa)
+        $cfg = require (defined('PK_CONFIG_FILE') ? PK_CONFIG_FILE : __DIR__ . '/config.php');
     }
     return $cfg;
 }
@@ -285,6 +287,7 @@ function pk_check_client_data(string $cdj, string $type, string $challenge): voi
     }
 }
 
+/** @return array{rpIdHash: string, flags: int, signCount: int, credId?: string, cose?: mixed} */
 function pk_parse_authdata(string $ad): array
 {
     if (strlen($ad) < 37) {
@@ -309,6 +312,7 @@ function pk_parse_authdata(string $ad): array
     return $r;
 }
 
+/** @param array{rpIdHash: string, flags: int, signCount: int, credId?: string, cose?: mixed} $ad */
 function pk_check_authdata_common(array $ad): void
 {
     if (!hash_equals(hash('sha256', pk_config()['rp_id'], true), $ad['rpIdHash'])) {
@@ -403,6 +407,9 @@ function pk_cose_to_pem(mixed $k): string
  * Tarkistaa rekisteröinnin (navigator.credentials.create -vastaus).
  * Palauttaa tallennettavat tiedot. Attestaatiota ei vaadita ('none') —
  * kyse on omien laitteiden rekisteröinnistä.
+ *
+ * @param array<string, mixed> $p  selaimen PublicKeyCredential JSON-muodossa
+ * @return array{raw_id: string, credential_id: string, public_key: string, sign_count: int}
  */
 function pk_verify_registration(array $p, string $challenge): array
 {
@@ -435,6 +442,9 @@ function pk_verify_registration(array $p, string $challenge): array
 /**
  * Tarkistaa kirjautumisen (navigator.credentials.get -vastaus) tallennettua avainta vasten.
  * Palauttaa uuden allekirjoituslaskurin arvon.
+ *
+ * @param array<string, mixed> $p       selaimen PublicKeyCredential JSON-muodossa
+ * @param array<string, mixed> $stored  tallennettu avain (public_key, sign_count)
  */
 function pk_verify_assertion(array $p, string $challenge, array $stored): int
 {
@@ -516,6 +526,7 @@ function pk_count(): int
     return (int)pk_db()->query('SELECT COUNT(*) FROM ' . pk_table())->fetchColumn();
 }
 
+/** @return list<array<string, mixed>> */
 function pk_all(): array
 {
     return pk_db()->query(
@@ -523,6 +534,7 @@ function pk_all(): array
     )->fetchAll(PDO::FETCH_ASSOC);
 }
 
+/** @return array<string, mixed>|null */
 function pk_find(string $rawId): ?array
 {
     $s = pk_db()->prepare('SELECT * FROM ' . pk_table() . ' WHERE credential_hash = ?');
@@ -531,6 +543,7 @@ function pk_find(string $rawId): ?array
     return $r ?: null;
 }
 
+/** @param array{raw_id: string, credential_id: string, public_key: string, sign_count: int} $c */
 function pk_insert(array $c, string $label): void
 {
     $s = pk_db()->prepare(

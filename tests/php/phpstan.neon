@@ -1,0 +1,20 @@
+# Staattinen analyysi (PHPStan). Ajo kansiossa tests/php:  composer analyse
+parameters:
+    level: 6
+    phpVersion: 80400        # palvelimella PHP 8.4
+    paths:
+        - ../../includes
+        - ../../passkey/lib.php
+        - ../../laskuri.php
+        - ../../blogi.php
+        - ../../zina.php
+        - ../../rss.php
+        - ../../sitemap.php
+        - ../../palaute.php
+        - ../../csp-raportti.php
+        - ../../passkey/api.php
+        - tests
+    scanFiles:
+        - ../../db_config.example.php     # db() määritellään palvelimen db_config.php:ssä (ei repossa)
+    dynamicConstantNames:
+        CSP_ENFORCE: bool                 # kytkin: CSP voidaan vaihtaa raportointitilaan

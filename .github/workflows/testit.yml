@@ -73,3 +73,33 @@ jobs:
           name: testitulokset
           path: tests/output/
           if-no-files-found: ignore
+
+  # PHP-yksikkötestit (PHPUnit) ja staattinen analyysi (PHPStan, taso 6).
+  # Eivät tarvitse tietokantaa eivätkä selainta, joten ne ajetaan omana, nopeana työnään.
+  php:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+
+    steps:
+      - name: Hae koodi
+        uses: actions/checkout@v7
+
+      - name: PHP 8.4
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          extensions: mbstring, openssl
+          coverage: none
+          tools: composer:v2
+
+      - name: Asenna PHPUnit ja PHPStan
+        working-directory: tests/php
+        run: composer install --no-interaction --no-progress
+
+      - name: PHPUnit
+        working-directory: tests/php
+        run: vendor/bin/phpunit
+
+      - name: PHPStan
+        working-directory: tests/php
+        run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M

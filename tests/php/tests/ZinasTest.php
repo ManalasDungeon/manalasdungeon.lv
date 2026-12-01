@@ -1,0 +1,100 @@
+<?php
+declare(strict_types=1);
+
+namespace Manala\Tests;
+
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/** includes/zinas.php: päivitysten osoitteet, tekstin muotoilu, otteet ja arkiston kuukaudet. */
+final class ZinasTest extends TestCase
+{
+    /** @return array<string, array{string, string}> */
+    public static function otsikot(): array
+    {
+        return [
+            'latvian diakriitit'  => ['Novembra pēdējā lapa', 'novembra-pedeja-lapa'],
+            'isot kirjaimet'      => ['ŠĶĒRSIELA Ūdens', 'skersiela-udens'],
+            'suomi'               => ['Äidin kesämökki Öljymäellä', 'aidin-kesamokki-oljymaella'],
+            'välimerkit pois'     => ['  Sveiki, Latvija!!  ', 'sveiki-latvija'],
+            'vain merkkejä'       => ['⸻ ✶ ⸻', ''],
+            'numerot säilyvät'    => ['Latvija 108', 'latvija-108'],
+        ];
+    }
+
+    #[DataProvider('otsikot')]
+    public function testSlug(string $otsikko, string $odotettu): void
+    {
+        self::assertSame($odotettu, zina_slug($otsikko));
+    }
+
+    public function testPitkaSlugEiKatkeaSananKeskelta(): void
+    {
+        $slug = zina_slug(str_repeat('ziemeļblāzma ', 10));
+        self::assertLessThanOrEqual(60, strlen($slug));
+        self::assertMatchesRegularExpression('/^(ziemelblazma-)*ziemelblazma$/', $slug);
+    }
+
+    public function testUrl(): void
+    {
+        $r = ['id' => 12, 'virsraksts' => 'Novembra pēdējā lapa'];
+        self::assertSame('https://manalasdungeon.lv/blogi/12-novembra-pedeja-lapa', zina_url($r));
+        self::assertSame('https://manalasdungeon.lv/blogi/12-novembra-pedeja-lapa?lang=fi', zina_url($r, 'fi'));
+        self::assertSame('https://manalasdungeon.lv/blogi/7', zina_url(['id' => '7', 'virsraksts' => '✶']));
+    }
+
+    public function testHtmlSuojaaJaMuotoilee(): void
+    {
+        $html = zina_html("Rinda <b>viens</b>\nRinda \"divi\"");
+        self::assertSame('Rinda &lt;b&gt;viens&lt;/b&gt;<br />' . "\n" . 'Rinda &quot;divi&quot;', $html);
+    }
+
+    public function testHtmlKuva(): void
+    {
+        $html = zina_html("Teksts\n[kuva:jura_2026.jpg]\nVēl");
+        self::assertStringContainsString('<figure class="zina-fig"><img src="/blogi_kuvat/jura_2026.jpg" alt="" loading="lazy"></figure>', $html);
+        self::assertStringNotContainsString('<br />' . "\n" . '<figure', $html, 'ylimääräinen rivinvaihto kuvan edeltä pois');
+    }
+
+    public function testHtmlKuvaEiPaaseKansionUlkopuolelle(): void
+    {
+        self::assertStringNotContainsString('<img', zina_html('[kuva:../db_config.php]'));
+        self::assertStringNotContainsString('<img', zina_html('[kuva:/etc/passwd]'));
+        $html = zina_html('[kuva:x.jpg" onerror="alert(1)]');
+        self::assertStringNotContainsString('<img', $html, 'lainausmerkki ei kelpaa tiedostonimeen');
+        self::assertStringNotContainsString('"', $html, 'lainausmerkit suojattu');
+    }
+
+    public function testEnsimmainenKuva(): void
+    {
+        self::assertSame('a.webp', zina_kuva("x [kuva:a.webp] y [kuva:b.jpg]"));
+        self::assertNull(zina_kuva('ei kuvaa'));
+        self::assertNull(zina_kuva('[kuva:..secret.jpg]'));
+    }
+
+    public function testOteKieliOsasta(): void
+    {
+        $t = "Latviešu teksts [kuva:a.jpg] ar\n  atstarpēm.\n⸻\nSuomenkielinen osa.";
+        self::assertSame('Latviešu teksts ar atstarpēm.', zina_ote($t, 'lv'));
+        self::assertSame('Suomenkielinen osa.', zina_ote($t, 'fi'));
+        self::assertSame('Latviešu teksts ar atstarpēm.', zina_ote($t, 'en'), 'englanniksi latvialainen osa');
+        self::assertSame('Vain yksi osa', zina_ote('Vain yksi osa', 'fi'));
+    }
+
+    public function testOteLyhennetaanSananRajalta(): void
+    {
+        $ote = zina_ote(str_repeat('vārds ', 60), 'lv', 40);
+        self::assertStringEndsWith('…', $ote);
+        self::assertLessThanOrEqual(41, mb_strlen($ote));
+        self::assertStringEndsWith('vārds…', $ote);
+    }
+
+    public function testKuukaudet(): void
+    {
+        self::assertSame('Novembris', zina_kuukausi(11, 'lv'));
+        self::assertSame('Jūlijs', zina_kuukausi(7, 'lv'));
+        self::assertSame('Joulukuu', zina_kuukausi(12, 'fi'));
+        self::assertSame('January', zina_kuukausi(1, 'en'));
+        self::assertSame('13', zina_kuukausi(13, 'lv'));
+    }
+}

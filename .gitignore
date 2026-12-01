@@ -32,6 +32,9 @@ error_log
 tests/node_modules/
 tests/output/
 tests/baseline/
+tests/php/vendor/
+tests/php/composer.lock
+tests/php/.phpunit.cache/
 
 # --- Vanhat, käytöstä poistuneet tiedostot (säilytetään vain omalla koneella) ---
 _arkisto/

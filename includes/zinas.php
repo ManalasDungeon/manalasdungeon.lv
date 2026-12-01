@@ -26,7 +26,10 @@ function zina_slug(string $otsikko): string
     return $s;
 }
 
-/** Päivityksen siisti osoite: zina_url(['id'=>12,'virsraksts'=>'…'], 'fi') */
+/**
+ * Päivityksen siisti osoite: zina_url(['id'=>12,'virsraksts'=>'…'], 'fi')
+ * @param array{id: int|string, virsraksts: string} $r
+ */
 function zina_url(array $r, string $lang = SITE_DEFAULT_LANG): string
 {
     $slug = zina_slug((string)$r['virsraksts']);

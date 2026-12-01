@@ -12,6 +12,7 @@ header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 
+/** @param array<string, mixed> $d */
 function pk_out(array $d, int $code = 200): never
 {
     http_response_code($code);

@@ -5,6 +5,7 @@
  * Google yhdistää sivuston, GitHubin ja LinkedInin samaksi henkilöksi (sameAs).
  * Ei puhelinnumeroa, sähköpostia eikä henkilökoodia.
  */
+/** @return array<string, mixed> */
 function henkilo_ld(string $lang): array
 {
     $T = [
