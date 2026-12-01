@@ -20,11 +20,12 @@ $TT = [
   'lv' => [
     'loc' => 'lv_LV',
     'title' => 'Marko Nakari — saites',
-    'desc'  => 'Visas Marko Nakari saites vienuviet: portfolio, LinkedIn, GitHub un manalasdungeon.lv lapas.',
+    'desc'  => 'Visas Marko Nakari saites vienuviet: portfolio, CV, LinkedIn, GitHub un manalasdungeon.lv lapas.',
     'role'  => 'Programmatūras izstrādātājs · PHP / MySQL',
     'tagline' => 'Somija ↔ Vidzeme. Tīmekļa vietnes, drošība un ceļojumi.',
     'g_work' => 'Darbs', 'g_site' => 'Vietnē', 'g_contact' => 'Kontakti',
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Projekts, tehnoloģijas un drošība',
+    'cv' => 'CV', 'cv_sub' => 'Pieredze, prasmes un izglītība · PDF',
     'linkedin_sub' => 'Profesionālais profils', 'github_sub' => 'Kods un projekti',
     'home' => 'Sākums', 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'Ziņas', 'blog_sub' => 'Jaunumi un pieraksti',
@@ -40,11 +41,12 @@ $TT = [
   'en' => [
     'loc' => 'en_US',
     'title' => 'Marko Nakari — links',
-    'desc'  => 'All of Marko Nakari’s links in one place: portfolio, LinkedIn, GitHub and the pages of manalasdungeon.lv.',
+    'desc'  => 'All of Marko Nakari’s links in one place: portfolio, CV, LinkedIn, GitHub and the pages of manalasdungeon.lv.',
     'role'  => 'Software developer · PHP / MySQL',
     'tagline' => 'Finland ↔ Vidzeme. Websites, security and travel.',
     'g_work' => 'Work', 'g_site' => 'On the site', 'g_contact' => 'Contact',
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Project, tech stack and security',
+    'cv' => 'CV', 'cv_sub' => 'Experience, skills and education · PDF',
     'linkedin_sub' => 'Professional profile', 'github_sub' => 'Code and projects',
     'home' => 'Home', 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'News', 'blog_sub' => 'Updates and travel notes',
@@ -60,11 +62,12 @@ $TT = [
   'fi' => [
     'loc' => 'fi_FI',
     'title' => 'Marko Nakari – linkit',
-    'desc'  => 'Kaikki Marko Nakarin linkit yhdessä paikassa: portfolio, LinkedIn, GitHub ja manalasdungeon.lv-sivuston sivut.',
+    'desc'  => 'Kaikki Marko Nakarin linkit yhdessä paikassa: portfolio, CV, LinkedIn, GitHub ja manalasdungeon.lv-sivuston sivut.',
     'role'  => 'Ohjelmistokehittäjä · PHP / MySQL',
     'tagline' => 'Suomi ↔ Vidzeme. Verkkosivustot, tietoturva ja matkat.',
     'g_work' => 'Työ', 'g_site' => 'Sivustolla', 'g_contact' => 'Yhteystiedot',
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Projekti, tekniikat ja tietoturva',
+    'cv' => 'CV', 'cv_sub' => 'Kokemus, osaaminen ja koulutus · PDF',
     'linkedin_sub' => 'Ammatillinen profiili', 'github_sub' => 'Koodi ja projektit',
     'home' => 'Etusivu', 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'Uutiset', 'blog_sub' => 'Päivitykset ja matkamerkinnät',
@@ -88,6 +91,7 @@ $icons = [
   'news' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6z"/></svg>',
   'pen'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   'map'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
+  'cv'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="12" r="2"/><path d="M7 17c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2"/><path d="M15 12h2M15 15h2"/></svg>',
   'case' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/></svg>',
   'in'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-4 0v7h-4v-7a6 6 0 0 1 6-6z"/><rect x="2" y="9" width="4" height="12"/><circle cx="4" cy="4" r="2"/></svg>',
   'git'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>',
@@ -98,10 +102,11 @@ $icons = [
 
 $vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 
-/* [id GA4:lle, otsikko, alarivi, osoite, ikoni, ulkoinen?] */
+/* [id tilastoon (link_click), otsikko, alarivi, osoite, ikoni, ulkoinen?] */
 $GROUPS = [
   $T['g_work'] => [
     ['portfolio', $T['portfolio'], $T['portfolio_sub'], $base . 'portfolio' . $q, 'case', false],
+    ['cv',        $T['cv'],        $T['cv_sub'],        $base . 'cv' . $q,        'cv',   false],
     ['linkedin',  'LinkedIn',      $T['linkedin_sub'],  'https://www.linkedin.com/in/manalainen', 'in', true],
     ['github',    'GitHub',        $T['github_sub'],    'https://github.com/ManalasDungeon', 'git', true],
   ],
