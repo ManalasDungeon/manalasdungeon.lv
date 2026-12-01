@@ -203,7 +203,8 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('palaute.css')) ?>">
 </head>
-<body style="--hero-bg:url(<?= h(asset('images/info_bg.webp')) ?>); --hero-bg-m:url(<?= h(asset('images/info_bg_m.webp')) ?>)">
+<?php $bg = hero_bg(); ?>
+<body style="--hero-bg:url(<?= h(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= h(asset($bg['m'])) ?>)">
     <main class="wrap">
         <section class="card fb-page">
             <?php if ($sent): ?>

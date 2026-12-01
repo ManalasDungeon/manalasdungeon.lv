@@ -61,6 +61,21 @@ final class SivustoTest extends TestCase
         self::assertSame(16, strlen(base64_decode($n, true) ?: ''));
     }
 
+    public function testTalvinenTaustaJouluHelmikuussa(): void
+    {
+        foreach ([12, 1, 2] as $kk) {
+            self::assertStringContainsString('_talvi', hero_bg($kk)['iso'], "kuukausi $kk");
+            self::assertStringContainsString('_talvi_m', hero_bg($kk)['m']);
+        }
+        foreach ([3, 6, 11] as $kk) {
+            self::assertSame('images/info_bg.webp', hero_bg($kk)['iso'], "kuukausi $kk");
+        }
+        foreach ([hero_bg(1), hero_bg(6)] as $bg) {
+            self::assertFileExists(dirname(__DIR__, 3) . '/' . $bg['iso']);
+            self::assertFileExists(dirname(__DIR__, 3) . '/' . $bg['m']);
+        }
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {

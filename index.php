@@ -198,8 +198,9 @@ $linkGroups = [
     <meta name="twitter:description" content="<?= e($L['desc']) ?>">
     <meta name="twitter:image" content="<?= e($base) ?>images/info_bg.jpg">
 
-    <link rel="preload" as="image" href="<?= e(asset('images/info_bg.webp')) ?>" media="(min-aspect-ratio: 3/4)">
-    <link rel="preload" as="image" href="<?= e(asset('images/info_bg_m.webp')) ?>" media="(max-aspect-ratio: 3/4)">
+    <?php $bg = hero_bg(); /* joulu–helmikuussa talvinen versio */ ?>
+    <link rel="preload" as="image" href="<?= e(asset($bg['iso'])) ?>" media="(min-aspect-ratio: 3/4)">
+    <link rel="preload" as="image" href="<?= e(asset($bg['m'])) ?>" media="(max-aspect-ratio: 3/4)">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= e(asset('manala.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
     <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
@@ -229,7 +230,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </style>
 <?php endif; ?>
 </head>
-<body style="--hero-bg:url(<?= asset('images/info_bg.webp') ?>); --hero-bg-m:url(<?= asset('images/info_bg_m.webp') ?>)">
+<body style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->

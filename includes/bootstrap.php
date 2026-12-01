@@ -102,6 +102,21 @@ function admin_mail(): string
     return $to;
 }
 
+/**
+ * Etusivun taustakuva vuodenajan mukaan: joulu-helmikuussa talvinen versio (lunta, jäätä, huurretta).
+ * Palauttaa ['iso' => tietokoneen kuva, 'm' => puhelimen pystykuva].
+ *
+ * @return array{iso: string, m: string}
+ */
+function hero_bg(?int $kk = null): array
+{
+    $kk ??= (int) (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('n');
+    $talvi = in_array($kk, [12, 1, 2], true);
+    return $talvi
+        ? ['iso' => 'images/info_bg_talvi.webp', 'm' => 'images/info_bg_talvi_m.webp']
+        : ['iso' => 'images/info_bg.webp',       'm' => 'images/info_bg_m.webp'];
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {
