@@ -18,7 +18,7 @@ $TT = [
     'desc'    => 'Kādus datus vietne manalasdungeon.lv apstrādā un kāpēc. Vietne neizmanto izsekošanas sīkdatnes.',
     'eyebrow' => 'manalasdungeon.lv',
     'h1'      => 'Privātuma politika',
-    'lead'    => 'Šī ir personīga vietne. Es apkopoju pēc iespējas mazāk datu un nekad tos nepārdodu. Vietne neizmanto izsekošanas sīkdatnes un ārējus analītikas pakalpojumus.',
+    'lead'    => 'Šī ir personīga vietne. Es vācu pēc iespējas mazāk datu un nekad tos nepārdodu. Vietne neizmanto izsekošanas sīkdatnes un ārējus analītikas pakalpojumus.',
     'updated' => 'Atjaunināts',
     'back'    => '← Uz sākumlapu',
     'sections' => [
@@ -35,7 +35,7 @@ $TT = [
         'Lai aizsargātu veidlapu no surogātpasta, uz 24 stundām tiek saglabāts jūsu IP adreses jaucējkods (hash), no kura IP adresi nevar atjaunot.',
       ]],
       ['Viesu grāmata', [
-        'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un (ja to norādāt) saite. Ieraksts tiek publicēts tikai pēc manas apstiprināšanas. Surogātpasta aizsardzībai kopā ar ierakstu tiek saglabāts IP adreses jaucējkods.',
+        'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un (ja to norādāt) saite. Ieraksts tiek publicēts tikai pēc tam, kad esmu to apstiprinājis. Surogātpasta aizsardzībai kopā ar ierakstu tiek saglabāts IP adreses jaucējkods.',
         'Ja vēlaties, lai jūsu ieraksts tiktu labots vai dzēsts, rakstiet man.',
       ]],
       ['Servera žurnāli un drošība', [

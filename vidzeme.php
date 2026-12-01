@@ -81,8 +81,8 @@ $HISTORY = [
     'eyebrow' => 'Vēsture un simboli',
     'h2'      => 'Viena no trim zvaigznēm',
     'p1'      => 'Trīs zvaigznes simbolizē Latvijas trīs vēsturiskos novadus — Kurzemi, Vidzemi un Latgali. Zemgale atsevišķi netiek izcelta, jo tolaik to uzskatīja par Kurzemes daļu (Kurzeme-Zemgale), tāpat kā Latvijas valsts ģerbonī.',
-    'p2'      => 'Brīvības piemineklī Rīgā „Milda“ tur virs galvas trīs zeltītas zvaigznes — viena no tām ir Vidzeme.',
-    'stars'   => [['Kurzeme', 'ar Zemgali'], ['Vidzeme', '„vidus zeme“'], ['Latgale', 'Latgola']],
+    'p2'      => 'Brīvības piemineklī Rīgā „Milda” tur virs galvas trīs zeltītas zvaigznes — viena no tām ir Vidzeme.',
+    'stars'   => [['Kurzeme', 'ar Zemgali'], ['Vidzeme', '„vidus zeme”'], ['Latgale', 'Latgola']],
     'stars_aria' => 'Trīs zvaigznes: Kurzeme, Vidzeme un Latgale',
     'insc_label' => 'Brīvības pieminekļa uzraksts',
     'insc_tr'    => '',
@@ -90,8 +90,8 @@ $HISTORY = [
       ['t' => 'Brīvības piemineklis', 'f' => [
         'Atklāts 1935. gada 18. novembrī — Latvijas valsts proklamēšanas gadadienā.',
         'Tēlnieks Kārlis Zāle, arhitekts Ernests Štālbergs; augstums 42 m.',
-        'Uzraksta „Tēvzemei un Brīvībai“ autors ir rakstnieks Kārlis Skalbe.',
-        'Celts par tautas ziedojumiem; Zāles konkursa mets saucās „Mirdzi kā zvaigzne!“.',
+        'Uzraksta „Tēvzemei un Brīvībai” autors ir rakstnieks Kārlis Skalbe.',
+        'Celts par tautas ziedojumiem; Zāles konkursa mets saucās „Mirdzi kā zvaigzne!”.',
       ]],
       ['t' => 'Valsts ģerbonis', 'f' => [
         'Apstiprināts 1921. gada 15. jūnijā Satversmes sapulcē.',
@@ -101,7 +101,7 @@ $HISTORY = [
       ]],
     ],
     'tl_title' => 'Vidzeme laika gaitā',
-    'tl_intro' => 'Vārds „Vidzeme“ nozīmē „vidus zeme“.',
+    'tl_intro' => 'Vārds „Vidzeme” nozīmē „vidus zeme”.',
     'tl' => [
       ['līdz 13. gs.', 'Piekrastē un Gaujas lejtecē dzīvo lībieši, Tālavā — latgaļi.'],
       ['13. gs.',      'Cēsu pils kļūst par Livonijas ordeņa mestru rezidenci — vienu no stiprākajiem cietokšņiem Baltijā.'],
@@ -207,7 +207,7 @@ $AREAS = [
         'hub'  => 'https://www.visitlimbazi.lv/lv/salacgriva',
         'cats' => [
           'eat' => [
-            ['t' => 'Restorāns «Pļavas»',   'u' => 'https://www.celotajs.lv/e/restoransplavas'],
+            ['t' => 'Restorāns „Pļavas”',   'u' => 'https://www.celotajs.lv/e/restoransplavas'],
             ['t' => 'Pasēdnīca',            'u' => 'https://visitlimbazi.lv/en/catering?1307700454'],
             ['t' => 'Pie Lasa kundzes',     'u' => 'https://www.celotajs.lv/en/e/pie_lasa_kundzes'],
             ['t' => 'Fon Meks',             'u' => 'https://www.celotajs.lv/en/e/fon_meks'],

@@ -26,7 +26,7 @@ return [
     'quote_cite'=>'Minun tarinani',
     'gp_kicker'=>'Galleria','gp_title'=>'Aamut meren äärellä','gp_btn'=>'Katso kaikki kuvat',
     'cul_kicker'=>'Latvialainen sydän','cul_title'=>'Rannikko, jolla on sielu','cul_body'=>'Tämä on Latvia — karmiininpunaisen ja valkoisen, meripihkan ja tammen maa. Ranta, joka kantaa kansansa tarinaa.',
-    'map_kicker'=>'Kartta','map_title'=>'Miten tänne','map_body'=>'Vitrupe sijaitsee Vidzemen rannikolla, Salacgrīvan kunnassa. Rannan lähellä on ilmainen pysäköinti — sieltä on vain muutama askel merelle.','map_link'=>'Avaa Google Mapsissa',
+    'map_kicker'=>'Kartta','map_title'=>'Miten tänne','map_body'=>'Vitrupe sijaitsee Vidzemen rannikolla, Limbažin kunnassa. Rannan lähellä on ilmainen pysäköinti — sieltä on vain muutama askel merelle.','map_link'=>'Avaa Google Mapsissa',
     'rec_kicker'=>'Suositus ja vieraskirja','rec_title'=>'Ennen matkaan lähtöä',
   ],
   'gallery' => [

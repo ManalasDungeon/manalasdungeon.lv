@@ -18,7 +18,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Three languages on every page** — Latvian (default), English and Finnish, with `hreflang`, canonical URLs, Open Graph and a multilingual sitemap built from the database.
 - **Security by design** — follows the OWASP Top 10: prepared statements, output escaping, CSRF tokens, an enforced Content-Security-Policy with nonces, HTTPS with HSTS, safe uploads.
 - **Privacy by default** — no tracking and no cookie banner: a home-made counter replaces Google Analytics and stores only the page, day and language (no cookies, IP addresses or identifiers). Fonts are self-hosted, so visitor IPs don’t reach Google either.
-- **Tested on every push** — 146 automated tests (Playwright) run in GitHub Actions: 21 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 38 unit tests for the passkey cryptography and browser tests with a virtual FIDO2 authenticator.
+- **Tested on every push** — 146 automated tests (Playwright) run in GitHub Actions: 21 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 94 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, news URLs), PHPStan at level 6, and browser tests with a virtual FIDO2 authenticator.
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -54,7 +54,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Authentication | WebAuthn / FIDO2 passkeys, PHP sessions, OpenSSL |
 | Images | Python + Pillow (resizing, WebP, duotone tints, line art → transparent PNG, Open Graph images) |
 | Fonts | Self-hosted variable WOFF2 (Fontsource, OFL), latin + latin-ext subsets via `unicode-range` |
-| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHP unit tests; Chromium’s virtual WebAuthn authenticator |
+| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 12 and PHPStan 2 in `tests/php/`; Chromium’s virtual WebAuthn authenticator |
 | Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php` |
 
 ## Security
@@ -179,6 +179,15 @@ npm run test:quick  # without screenshot comparison (as in GitHub Actions)
 ```
 
 The tests copy the site to a temporary folder and use their own MariaDB/MySQL test database (`manalas_test`) and test configs from `tests/fixtures/` — they never touch the real site, database or secrets. See [`tests/README.md`](tests/README.md).
+
+PHP unit tests and static analysis need no database or browser:
+
+```bash
+cd tests/php
+composer install
+vendor/bin/phpunit             # 94 tests
+vendor/bin/phpstan analyse     # level 6
+```
 
 ## Deployment
 

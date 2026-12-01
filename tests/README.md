@@ -90,3 +90,26 @@ kuva). `fixtures/overlay/` sisältää niille pienet korvikkeet, ja `TEST_OVERLA
 
 Jokainen sivu tarkistetaan axe-corella (WCAG 2.1 A ja AA) oletuskielellä tietokoneen kokoisena. Vakavat ja
 kriittiset löydökset kaatavat testin. Ohitus tarvittaessa: `node run.js --no-a11y`.
+
+## PHP-yksikkötestit ja staattinen analyysi (`php/`)
+
+Sivuston omat PHP-funktiot testataan ilman tietokantaa ja selainta (PHPUnit 12), ja koodi tarkistetaan
+PHPStanilla (taso 6). GitHub Actions ajaa molemmat omana `php`-työnään.
+
+```bash
+cd tests/php
+composer install
+vendor/bin/phpunit             # 94 testiä
+vendor/bin/phpstan analyse     # taso 6
+```
+
+| Tiedosto | Mitä testataan |
+|---|---|
+| `PasskeyTest.php` | Passkey-kirjautuminen: testi luo oikean P-256-avainparin ja toimii kuin selain ja turva-avain. Rekisteröinti ja kirjautuminen onnistuvat, ja jokainen hylkäysperuste tarkistetaan (väärä sivusto, vanha haaste, toisen avaimen allekirjoitus, muokattu vastaus, kopioitu avain eli laskuri ei kasva, UV/UP puuttuu, cross-origin, väärä käyttäjä). Lisäksi CBOR, COSE → PEM (ES256, RS256), base64url ja avoimen ohjauksen esto. |
+| `TilastoTest.php` | Kävijälaskurin hyväksymät osoitteet ja hylätyt (tuntemattomat sivut, julkaisemattomat uutiset, hakemistonousu), robottitunnistus, tapahtumat ja se, ettei taulussa ole kävijäkohtaisia sarakkeita. |
+| `ZinasTest.php` | Uutisten osoitteet (latvian ja suomen erikoismerkit), tekstin HTML-suojaus, kuvaoikopolut ja niiden turvallisuus, otteet ja kuukausien nimet. |
+| `SivustoTest.php` | `page_url`, kielen valinta vain sallituista, HTML-suojaus, CSP-nonce ja Person-JSON-LD ilman yhteystietoja. |
+
+`tests/Cbor.php` on pieni CBOR-kooderi, jolla testit rakentavat saman datan kuin selain lähettää.
+Passkey-kirjasto lukee testeissä asetukset mallitiedostosta (`PK_CONFIG_FILE`), koska oikea `passkey/config.php`
+ei ole versionhallinnassa.

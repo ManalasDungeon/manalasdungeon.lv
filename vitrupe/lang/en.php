@@ -26,7 +26,7 @@ return [
     'quote_cite'=>'My story',
     'gp_kicker'=>'Gallery','gp_title'=>'Mornings by the sea','gp_btn'=>'View all photos',
     'cul_kicker'=>'Latvian heart','cul_title'=>'A coast with a soul','cul_body'=>'This is Latvia — a land of carmine and white, of amber and oak. A beach that carries the story of its people.',
-    'map_kicker'=>'Map','map_title'=>'How to get there','map_body'=>'Vitrupe lies on the Vidzeme coast, in Salacgrīva municipality. There is free parking by the beach — just a few steps from the sea.','map_link'=>'Open in Google Maps',
+    'map_kicker'=>'Map','map_title'=>'How to get there','map_body'=>'Vitrupe lies on the Vidzeme coast, in Limbaži municipality. There is free parking by the beach — just a few steps from the sea.','map_link'=>'Open in Google Maps',
     'rec_kicker'=>'Recommendation & guestbook','rec_title'=>'Before you set off',
   ],
   'gallery' => [

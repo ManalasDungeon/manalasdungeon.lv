@@ -54,9 +54,11 @@ $T = [
     'loc'   => 'Heinola, Somija',
     'jobtitle' => 'Mediju instruktors',
     'org' => 'Heinolas bibliotēka',
-    'bio'   => 'Man ir {ika} gadi, <strong>programmatūras izstrādātājs</strong> un mediju instruktors no Heinolas. Veidoju mājaslapas un lietotnes, un sirds mani atkal un atkal velk uz Latvijas Vidzemes krastu.',
+    'bio'   => 'Esmu {ika} {gadus} vecs <strong>programmatūras izstrādātājs</strong> un mediju instruktors no Heinolas. Veidoju mājaslapas un lietotnes, un sirds mani atkal un atkal velk uz Latvijas Vidzemes piekrasti.',
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projekti un to tehniskais apraksts',
     'l_cv' => 'CV',                           'l_cv_sub' => 'Pieredze, prasmes un izglītība',
+    'l_arch' => 'Vietnes arhitektūra',        'l_arch_sub' => 'Kā šī vietne ir veidota',
+    'g_work' => 'Darbs',                      'g_personal' => 'Personīgi',
     'l_vitrupe' => 'Vitrupes Pludmale',        'l_vitrupe_sub' => 'Vidzemes krasta fotogalerija',
     'l_blog' => 'Ziņas',                        'l_blog_sub' => 'Jaunumi un pieraksti',
     'l_priv' => 'Privātums', 'l_guest' => 'Viesu grāmata',               'l_guest_sub' => 'Atstāj savu ierakstu',
@@ -74,6 +76,8 @@ $T = [
     'bio'   => "I'm {ika}, a <strong>software developer</strong> and media instructor from Heinola. I make websites and apps, and my heart keeps pulling me back to the Vidzeme coast of Latvia.",
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projects and how they are built',
     'l_cv' => 'CV',                           'l_cv_sub' => 'Experience, skills and education',
+    'l_arch' => 'Site architecture',          'l_arch_sub' => 'How this site is built',
+    'g_work' => 'Work',                       'g_personal' => 'Personal',
     'l_vitrupe' => 'Vitrupes Pludmale',         'l_vitrupe_sub' => 'Photo gallery of the Vidzeme coast',
     'l_blog' => 'News',                          'l_blog_sub' => 'Updates and travel notes',
     'l_priv' => 'Privacy', 'l_guest' => 'Guestbook',                    'l_guest_sub' => 'Leave a message',
@@ -86,11 +90,13 @@ $T = [
     'title' => 'Mana — Heinola, Suomi',
     'desc'  => 'Mana Heinolasta — ohjelmistokehittäjä ja mediaohjaaja. Projektit, portfolio ja Vitrupen ranta.',
     'loc'   => 'Heinola, Suomi',
-    'jobtitle' => 'Medianeuvoja',
+    'jobtitle' => 'Mediaohjaaja',
     'org' => 'Heinolan kirjasto',
     'bio'   => 'Olen {ika}-vuotias <strong>ohjelmistokehittäjä</strong> ja mediaohjaaja Heinolasta. Teen verkkosivuja ja sovelluksia, ja sydämeni vetää yhä uudelleen Latvian Vidzemen rannikolle.',
     'l_pf' => 'Portfolio',                    'l_pf_sub' => 'Projektit ja niiden toteutus',
     'l_cv' => 'CV',                           'l_cv_sub' => 'Kokemus, osaaminen ja koulutus',
+    'l_arch' => 'Sivuston arkkitehtuuri',     'l_arch_sub' => 'Miten tämä sivusto on rakennettu',
+    'g_work' => 'Työ',                        'g_personal' => 'Henkilökohtaista',
     'l_vitrupe' => 'Vitrupes Pludmale',        'l_vitrupe_sub' => 'Vidzemen rannikon kuvagalleria',
     'l_blog' => 'Uutiset',                      'l_blog_sub' => 'Päivitykset ja matkamerkinnät',
     'l_priv' => 'Tietosuoja', 'l_guest' => 'Vieraskirja',                 'l_guest_sub' => 'Jätä terveiset',
@@ -101,11 +107,13 @@ $T = [
   ],
 ];
 $L = $T[$lang];
-$L['bio'] = str_replace('{ika}', (string)$age, $L['bio']); // ikä esittelytekstiin
+// ikä esittelytekstiin; latviassa 1:een päättyvä luku (ei 11) → 'gadu', muuten 'gadus' (54 gadus, 61 gadu)
+$L['bio'] = str_replace(['{ika}', '{gadus}'], [(string)$age, ($age % 10 === 1 && $age % 100 !== 11) ? 'gadu' : 'gadus'], $L['bio']);
 
 function purl(string $lg): string { return page_url('', $lg); }
 $portfolioUrl = $base . 'portfolio' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $cvUrl        = $base . 'cv' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+$archUrl      = $base . 'arhitektura' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $vitrupeUrl = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
 $blogUrl    = $base . 'blogi' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $vidzemeUrl = $base . 'vidzeme' . ($lang === 'lv' ? '' : '?lang=' . $lang);
@@ -136,19 +144,26 @@ if ($latestTs > 0) {
 /* Linkit ikoneineen (pienet inline-SVG:t) */
 $icons = [
   'cv'   => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><circle cx="10" cy="12" r="2"/><path d="M7 17c.6-1.5 1.7-2.2 3-2.2s2.4.7 3 2.2"/><path d="M15 12h2M15 15h2"/></svg>',
+  'layers' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2 2 7l10 5 10-5-10-5z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>',
   'case' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/><path d="M2 13h20"/><path d="M12 12v2"/></svg>',
   'wave' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>',
   'news' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6z"/></svg>',
   'pen'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
   'map'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
 ];
-$links = [
+/* Linkit kahdessa ryhmässä: ammatillinen osio ensin (rekrytoijat), henkilökohtainen sen alla. */
+$linkGroups = [
+ 'work' => [
   ['url' => $portfolioUrl,                                    'label' => $L['l_pf'],      'sub' => $L['l_pf_sub'],      'icon' => $icons['case']],
   ['url' => $cvUrl,                                           'label' => $L['l_cv'],      'sub' => $L['l_cv_sub'],      'icon' => $icons['cv']],
+  ['url' => $archUrl,                                         'label' => $L['l_arch'],    'sub' => $L['l_arch_sub'],    'icon' => $icons['layers']],
+ ],
+ 'personal' => [
   ['url' => $vitrupeUrl,                                      'label' => $L['l_vitrupe'], 'sub' => $L['l_vitrupe_sub'], 'icon' => $icons['wave']],
   ['url' => $blogUrl,                                         'label' => $L['l_blog'],    'sub' => $L['l_blog_sub'],    'icon' => $icons['news'], 'ts' => $latestTs, 'date' => $latestDate],
   ['url' => $vidzemeUrl,                                      'label' => $L['l_vidzeme'], 'sub' => $L['l_vidzeme_sub'], 'icon' => $icons['map']],
-  ['url' => 'viesu_gramata',                              'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen']],
+  ['url' => $guestUrl,                                        'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen']],
+ ],
 ];
 ?>
 <!DOCTYPE html>
@@ -242,7 +257,9 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 
             <div class="divider"></div>
 
-            <nav class="links">
+            <nav class="links" aria-label="<?= e($L['g_work']) ?> / <?= e($L['g_personal']) ?>">
+                <?php foreach ($linkGroups as $grp => $links): ?>
+                <h2 class="links__group" id="ryhma-<?= $grp ?>"><?= e($L['g_' . $grp]) ?></h2>
                 <?php foreach ($links as $lnk): $isNews = !empty($lnk['ts']); ?>
                 <a class="link<?= $isNews ? ' link--news' : '' ?>" href="<?= e($lnk['url']) ?>"<?= $isNews ? ' data-zina-ts="' . (int)$lnk['ts'] . '"' : '' ?><?php if (!empty($lnk['detail'])): ?> data-detail="1" data-detail-text="<?= e($lnk['detail']) ?>"<?php endif; ?>>
                     <span class="link__icon" aria-hidden="true"><?= $lnk['icon'] ?></span>
@@ -253,7 +270,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
                     <?php if ($isNews): ?><span class="link__badge" hidden><?= e($lnk['date']) ?></span><?php endif; ?>
                     <span class="link__arrow" aria-hidden="true">&rarr;</span>
                 </a>
-                <?php endforeach; ?>
+                <?php endforeach; endforeach; ?>
             </nav>
 
             <!-- Palaute: yksityinen kommentti sähköpostiin (vaihtoehto vieraskirjalle) -->

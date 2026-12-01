@@ -17,7 +17,7 @@ $DATES  = '17.–24.10.2026';
 $REGION = 'Limbažu novads · Cēsu novads';
 
 $TT = [
-  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un bildes','back'=>'Sākums','guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
+  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un fotoattēli','back'=>'Sākums','guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
   'en' => ['title'=>'A journey through Latvia','lead'=>'Travel notes and photos','back'=>'Home','guest'=>'Leave your comment here','empty'=>'The trip is still ahead — first entries coming soon.','loc'=>'en_US','fmt'=>'M j, Y'],
   'fi' => ['title'=>'Matka halki Latvian','lead'=>'Matkamerkinnät ja kuvat','back'=>'Etusivu','guest'=>'Jätä tänne kommenttisi','empty'=>'Matka on vielä edessä — ensimmäiset merkinnät pian.','loc'=>'fi_FI','fmt'=>'d.m.Y'],
 ];

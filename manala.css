@@ -132,6 +132,14 @@ body::after{
 
 /* ---- Linkkilista ---- */
 .links{display:flex; flex-direction:column; gap:4px}
+/* Ryhmäotsikot: Darbs (portfolio, CV, arkkitehtuuri) ja Personīgi */
+.links__group{
+  display:flex; align-items:center; gap:10px;
+  margin:14px 12px 4px; font-family:inherit; font-size:.7rem; font-weight:700;
+  text-transform:uppercase; letter-spacing:.22em; color:var(--gold-bright);
+}
+.links__group:first-child{margin-top:2px}
+.links__group::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(228,197,106,.35), rgba(228,197,106,0))}
 .link{
   display:flex; align-items:center; gap:14px;
   padding:11px 12px; border-radius:12px;
