@@ -1,0 +1,68 @@
+/* =====================================================================
+   Etusivun kausikortti (kartīte): leijuu linkkikortin oikealla puolella
+   vapaan tilan keskellä. Puhelimella pienempänä oikeassa alakulmassa.
+   Sijainti ja koko lasketaan kartite.js:ssä; tässä ulkoasu ja animaatiot.
+   ===================================================================== */
+.kartite{
+  position:fixed; z-index:20;
+  width:300px; padding:0; margin:0; border:0; background:none;
+  cursor:pointer; color:inherit; font:inherit;
+  opacity:0; transform:translateY(22px) scale(.95);
+  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+}
+.kartite.on{opacity:1; transform:none}
+.kartite.pois{opacity:0; transform:translateY(14px) scale(.88); transition-duration:.45s}
+.kartite:focus-visible{outline:none}
+.kartite:focus-visible .kartite__kehys{box-shadow:0 0 0 3px #E4C56A, 0 24px 60px rgba(0,0,0,.55)}
+
+.kartite__kehys{
+  display:block; position:relative; container-type:inline-size;
+  border-radius:16px; overflow:hidden;
+  box-shadow:0 26px 70px rgba(0,0,0,.6), 0 0 0 1px rgba(228,197,106,.45);
+  animation:kartite-leiju 7s ease-in-out infinite;
+}
+.kartite__kehys img{display:block; width:100%; height:auto}
+@keyframes kartite-leiju{
+  0%,100%{transform:translateY(0) rotate(-.5deg)}
+  50%    {transform:translateY(-12px) rotate(.5deg)}
+}
+
+/* Animoitu tervehdys kuvan taivaalle, otsikon alle vasemmalle */
+.kartite__teksti{
+  position:absolute; left:3%; top:27%; width:49%; padding:1.5% 0 2.5%;
+  background:radial-gradient(closest-side, rgba(40,18,48,.42), rgba(40,18,48,0));   /* hillitty tumma pohja luettavuudelle */
+  display:flex; flex-direction:column; align-items:center;
+  font-family:'Great Vibes', cursive; font-weight:400;
+  font-size:8.6cqw; line-height:1.02; color:#F7DFA0;
+  pointer-events:none;
+}
+.kartite__rivi{display:block; white-space:nowrap}
+.kartite__rivi:nth-child(2){font-size:1.08em}
+.kartite__k{
+  display:inline-block; opacity:0;
+  transform:translateY(.45em) scale(.7) rotate(-6deg);
+  text-shadow:0 2px 5px rgba(25,8,25,.9), 0 0 16px rgba(255,205,130,.45);
+  animation:
+    kartite-kirjain .8s cubic-bezier(.2,.7,.2,1) forwards,
+    kartite-kimallus 3.4s ease-in-out infinite;
+  animation-delay:calc(var(--i) * 75ms + .7s), calc(var(--i) * 110ms + 3s);
+}
+@keyframes kartite-kirjain{to{opacity:1; transform:none}}
+@keyframes kartite-kimallus{
+  0%,100%{color:#F7DFA0}
+  50%    {color:#FFFBEA; text-shadow:0 2px 5px rgba(25,8,25,.9), 0 0 10px #fff3cf, 0 0 26px rgba(255,214,140,.95)}
+}
+
+.kartite__x{
+  position:absolute; top:8px; right:8px;
+  width:32px; height:32px; border-radius:50%;
+  display:grid; place-items:center;
+  background:rgba(20,10,10,.55); color:#fff; font-size:22px; line-height:1;
+  border:1px solid rgba(255,255,255,.35);
+  transition:background .2s;
+}
+.kartite:hover .kartite__x{background:rgba(158,27,50,.9)}
+
+/* Kapea näyttö: pienempi kortti oikeaan alakulmaan, ei linkkien päälle keskelle */
+.kartite.kartite--m{right:12px; bottom:58px; width:min(46vw, 230px)}
+.kartite--m .kartite__x{width:26px; height:26px; font-size:18px; top:6px; right:6px}

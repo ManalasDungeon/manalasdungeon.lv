@@ -9,7 +9,7 @@ $lang = site_lang();
 $flag = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
-const PR_UPDATED = '2026-11-28';
+const PR_UPDATED = '2026-12-02';
 $CONTACT = 'marko.nakari(at)inbox.lv';
 
 $TT = [
@@ -48,6 +48,7 @@ $TT = [
       ['PHPSESSID', 'Veidlapu aizsardzība (atsauksme, viesu grāmata), nepieciešama', 'līdz pārlūka aizvēršanai'],
       ['lv18_seen, samhain_seen', 'Svētku apsveikums sākumlapā parādīts tikai vienreiz', '1 diena'],
       ['zina_seen_ts', 'Jaunāko ziņu atzīme sākumlapā pazūd, kad tās ir izlasītas (pārlūka krātuvē, nevis sīkdatne)', 'līdz izdzēšanai'],
+      ['kartite_…', 'Aizvērta svētku kartīte sākumlapā vairs netiek rādīta (pārlūka krātuvē, nevis sīkdatne)', 'līdz izdzēšanai'],
     ],
     'rights_h' => 'Jūsu tiesības',
     'rights'   => 'Jums ir tiesības piekļūt saviem datiem, tos labot vai dzēst, ierobežot to apstrādi un iebilst pret to. Rakstiet man uz ' . $CONTACT . '. Jums ir arī tiesības iesniegt sūdzību uzraudzības iestādei: Somijā Tietosuojavaltuutetun toimisto (tietosuoja.fi), Latvijā Datu valsts inspekcija (dvi.gov.lv).',
@@ -87,6 +88,7 @@ $TT = [
       ['PHPSESSID', 'Form protection (feedback, guestbook), necessary', 'until the browser closes'],
       ['lv18_seen, samhain_seen', 'A holiday greeting on the home page is shown only once', '1 day'],
       ['zina_seen_ts', 'The new-post badge on the home page disappears once you have read the news (browser storage, not a cookie)', 'until deleted'],
+      ['kartite_…', 'A holiday card on the home page stays closed once you close it (browser storage, not a cookie)', 'until deleted'],
     ],
     'rights_h' => 'Your rights',
     'rights'   => 'You have the right to access, correct or delete your data, and to restrict or object to its processing. Write to me at ' . $CONTACT . '. You may also lodge a complaint with a supervisory authority: in Finland the Data Protection Ombudsman (tietosuoja.fi), in Latvia the Data State Inspectorate (dvi.gov.lv).',
@@ -126,6 +128,7 @@ $TT = [
       ['PHPSESSID', 'Lomakkeiden suojaus (palaute, vieraskirja), välttämätön', 'kunnes selain suljetaan'],
       ['lv18_seen, samhain_seen', 'Etusivun juhlapäivätervehdys näytetään vain kerran', '1 päivä'],
       ['zina_seen_ts', 'Etusivun uutismerkki katoaa, kun olet lukenut uutiset (selaimen tallennustila, ei eväste)', 'kunnes poistetaan'],
+      ['kartite_…', 'Suljettu juhlakortti ei enää näy etusivulla (selaimen tallennustila, ei eväste)', 'kunnes poistetaan'],
     ],
     'rights_h' => 'Oikeutesi',
     'rights'   => 'Sinulla on oikeus saada pääsy tietoihisi, korjata tai poistaa ne, rajoittaa niiden käsittelyä ja vastustaa sitä. Kirjoita osoitteeseen ' . $CONTACT . '. Voit myös tehdä valituksen valvontaviranomaiselle: Suomessa tietosuojavaltuutetun toimisto (tietosuoja.fi), Latviassa Datu valsts inspekcija (dvi.gov.lv).',

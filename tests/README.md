@@ -99,7 +99,7 @@ PHPStanilla (taso 6). GitHub Actions ajaa molemmat omana `php`-työnään.
 ```bash
 cd tests/php
 composer install
-vendor/bin/phpunit             # 95 testiä
+vendor/bin/phpunit             # 96 testiä
 vendor/bin/phpstan analyse     # taso 6
 ```
 

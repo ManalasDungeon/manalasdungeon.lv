@@ -117,6 +117,42 @@ function hero_bg(?int $kk = null): array
         : ['iso' => 'images/info_bg.webp',       'm' => 'images/info_bg_m.webp'];
 }
 
+/**
+ * Etusivun kausikortti (leijuva tervehdyskortti), joka näytetään vain sen ajanjaksolla.
+ * Kävijä sulkee kortin klikkaamalla; valinta tallentuu selaimen tallennustilaan
+ * (localStorage: 'kartite_' . id), joten kortti ei palaa ennen kuin tallennustila tyhjennetään.
+ * Uuden kortin saa lisäämällä rivin listaan; id:n on oltava uusi, jotta kortti näkyy myös
+ * aiemman kortin sulkeneille.
+ *
+ * @return array{id: string, kuva: string, kuva_pieni: string, teksti: list<string>, alt: array<string, string>}|null
+ */
+function kausikortti(?string $paiva = null): ?array
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    $kortit = [
+        [
+            'id'         => 'ziema26',
+            'alku'       => '2026-12-01',
+            'loppu'      => '2026-12-26',
+            'kuva'       => 'images/ziemassvetki26_720.webp',
+            'kuva_pieni' => 'images/ziemassvetki26_480.webp',
+            'teksti'     => ['Priecīgu', 'Ziemassvētku', 'gaidīšanu!'],   // animoitu tervehdys kuvan päällä
+            'alt'        => [
+                'lv' => 'Ziemassvētku kartīte: Marko sēž uz sniegota koka Vitrupes pludmalē. Priecīgus Ziemassvētkus!',
+                'en' => 'Christmas card: Marko sitting on a snowy log on Vitrupe beach. Merry Christmas!',
+                'fi' => 'Joulukortti: Marko istuu lumisella puunrungolla Vitrupen rannalla. Hyvää joulua!',
+            ],
+        ],
+    ];
+    foreach ($kortit as $k) {
+        if ($paiva >= $k['alku'] && $paiva <= $k['loppu']) {
+            unset($k['alku'], $k['loppu']);
+            return $k;
+        }
+    }
+    return null;
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {

@@ -66,6 +66,7 @@ $T = [
     'detail_btn'    => 'Atvērt lapu',
     'l_yoga'  => 'Joga',  'l_yoga_title' => 'Joga — vēsture, filozofija, Core joga un vinyasa',
     'l_yoga_sub' => 'Vēsture, filozofija un Core joga',
+    'kartite_close' => 'noklikšķini, lai aizvērtu',
     'l_trip' => 'Ceļojums pa Latviju',          'l_trip_sub' => 'Ceļojuma pieraksti un fotoattēli',
     'contact' => 'Kontaktinformācija',
   ],
@@ -87,6 +88,7 @@ $T = [
     'detail_btn'    => 'Open the page',
     'l_yoga'  => 'Yoga',  'l_yoga_title' => 'Yoga — history, philosophy, Core yoga and Vinyasa',
     'l_yoga_sub' => 'History, philosophy and Core yoga',
+    'kartite_close' => 'click to close',
     'l_trip' => 'A journey through Latvia',     'l_trip_sub' => 'Travel notes and photos',
     'contact' => 'Contact',
   ],
@@ -108,6 +110,7 @@ $T = [
     'detail_btn'    => 'Siirry sivulle',
     'l_yoga'  => 'Jooga', 'l_yoga_title' => 'Jooga — historia, filosofia, Core-jooga ja vinyasa',
     'l_yoga_sub' => 'Historia, filosofia ja Core-jooga',
+    'kartite_close' => 'sulje klikkaamalla',
     'l_trip' => 'Matka halki Latvian',          'l_trip_sub' => 'Matkamerkinnät ja kuvat',
     'contact' => 'Yhteystiedot',
   ],
@@ -213,6 +216,9 @@ $linkGroups = [
     <link rel="preload" as="image" href="<?= e(asset($bg['iso'])) ?>" media="(min-aspect-ratio: 3/4)">
     <link rel="preload" as="image" href="<?= e(asset($bg['m'])) ?>" media="(max-aspect-ratio: 3/4)">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= e(asset('manala.css')) ?>">
+    <?php $kartite = kausikortti(); if ($kartite): ?>
+    <link rel="stylesheet" href="<?= e(asset('kartite.css')) ?>">
+    <?php endif; ?>
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
     <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
 <?php
@@ -361,6 +367,19 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </span>
     </div>
 
+    <?php if ($kartite): /* leijuva kausikortti; piilossa kunnes JS tarkistaa, onko kävijä jo sulkenut sen */ ?>
+    <button type="button" class="kartite" id="kartite" data-id="<?= e($kartite['id']) ?>" hidden
+            aria-label="<?= e($kartite['alt'][$lang] . ' — ' . $L['kartite_close']) ?>">
+        <span class="kartite__kehys">
+            <img src="<?= e(asset($kartite['kuva'])) ?>"
+                 srcset="<?= e(asset($kartite['kuva_pieni'])) ?> 480w, <?= e(asset($kartite['kuva'])) ?> 720w"
+                 sizes="(max-width: 760px) 60vw, 440px" width="720" height="1080" alt="" decoding="async">
+            <span class="kartite__teksti" lang="lv" aria-hidden="true"><?php foreach ($kartite['teksti'] as $rivi): ?><span class="kartite__rivi"><?= e($rivi) ?></span><?php endforeach; ?></span>
+            <span class="kartite__x" aria-hidden="true">×</span>
+        </span>
+    </button>
+    <script src="<?= e(asset('kartite.js')) ?>" defer></script>
+    <?php endif; ?>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
     <script type="text/javascript" src="<?= e(asset('main.js')) ?>"></script>

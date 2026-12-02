@@ -76,6 +76,21 @@ final class SivustoTest extends TestCase
         }
     }
 
+    public function testKausikorttiVainAjanjaksolla(): void
+    {
+        self::assertNull(kausikortti('2026-11-30'));
+        self::assertSame('ziema26', kausikortti('2026-12-01')['id'] ?? null);
+        self::assertSame('ziema26', kausikortti('2026-12-26')['id'] ?? null);
+        self::assertNull(kausikortti('2026-12-27'));
+        $k = kausikortti('2026-12-10');
+        self::assertNotNull($k);
+        self::assertFileExists(dirname(__DIR__, 3) . '/' . $k['kuva']);
+        self::assertFileExists(dirname(__DIR__, 3) . '/' . $k['kuva_pieni']);
+        foreach (SITE_LANGS as $kieli) {
+            self::assertNotSame('', $k['alt'][$kieli] ?? '', "alt-teksti: $kieli");
+        }
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {
