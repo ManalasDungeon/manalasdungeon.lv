@@ -27,7 +27,7 @@ $STUDIO = [
 $TT = [
   'lv' => [
     'loc'     => 'lv_LV',
-    'title'   => 'Joga — vēsture, filozofija, Core joga un vinyasa | Manalas Dungeon',
+    'title'   => 'Joga: vēsture, filozofija, Core joga un vinyasa — Manalas Dungeon',
     'desc'    => 'Jogas vēsture un filozofija — un galvenokārt Core joga, mana pašreizējā mīļākā, kā arī dinamiskā vinyasa, ko praktizēju Heinolas jogas studijā Asana-asema.',
     'back'    => 'Sākums',
     'eyebrow' => 'Elpa · kustība · klātbūtne',
@@ -146,7 +146,7 @@ $TT = [
 
   'en' => [
     'loc'     => 'en_US',
-    'title'   => 'Yoga — history, philosophy, Core yoga and Vinyasa | Manalas Dungeon',
+    'title'   => 'Yoga: history, philosophy, Core yoga and Vinyasa — Manalas Dungeon',
     'desc'    => 'The history and philosophy of yoga — and above all Core yoga, my current favourite, along with dynamic Vinyasa, both of which I practice at the Asana-asema studio in Heinola.',
     'back'    => 'Home',
     'eyebrow' => 'Breath · movement · presence',
@@ -265,7 +265,7 @@ $TT = [
 
   'fi' => [
     'loc'     => 'fi_FI',
-    'title'   => 'Jooga – historia, filosofia, Core-jooga ja vinyasa | Manalas Dungeon',
+    'title'   => 'Jooga: historia, filosofia, Core-jooga ja vinyasa — Manalas Dungeon',
     'desc'    => 'Joogan historia ja filosofia – ja ennen kaikkea Core-jooga, tämänhetkinen suosikkini, sekä dynaaminen vinyasa, joita harrastan heinolalaisella Asana-asemalla.',
     'back'    => 'Etusivu',
     'eyebrow' => 'Hengitys · liike · läsnäolo',

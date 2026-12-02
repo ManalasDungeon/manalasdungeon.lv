@@ -68,9 +68,9 @@ $og_image   = $BASE . 'images/ranta1.jpg';
             <div class="lv-feature__img" style="background-image:url('images/t/ranta7.webp')"></div>
             <div class="lv-feature__body"><h3><?= t('index.hi2_title') ?></h3><p><?= t('index.hi2_body') ?></p><span class="lv-feature__more">Latvia.travel &rarr;</span></div>
           </a>
-          <a class="lv-feature reveal" href="https://www.salacgriva.lv/lat/salacgrivas_novads/">
+          <a class="lv-feature reveal" href="https://www.visitlimbazi.lv/lv/salacgriva">
             <div class="lv-feature__img" style="background-image:url('images/rantaback.webp')"></div>
-            <div class="lv-feature__body"><h3><?= t('index.hi3_title') ?></h3><p><?= t('index.hi3_body') ?></p><span class="lv-feature__more">Salacgriva.lv &rarr;</span></div>
+            <div class="lv-feature__body"><h3><?= t('index.hi3_title') ?></h3><p><?= t('index.hi3_body') ?></p><span class="lv-feature__more">Visitlimbazi.lv &rarr;</span></div>
           </a>
         </div>
       </div>
@@ -134,7 +134,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
         </div>
         <div class="lv-links reveal">
           <a class="lv-gb-image lv-gb-image--contain" href="https://tedijs.lv/" aria-label="Tedijs"><img src="images/tedijs.webp" alt="Tedijs" loading="lazy" width="344" height="188"></a>
-          <a class="lv-gb-image" href="https://manalasdungeon.lv/viesu_gramata" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/viesu_gramata.webp" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
+          <a class="lv-gb-image" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/viesu_gramata.webp" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
         </div>
       </div>
     </section>

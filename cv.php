@@ -13,7 +13,7 @@ $EMAIL = 'marko.nakari@inbox.lv';
 
 $C = [
   'lv' => [
-    'title'   => 'Marko Nakari — CV',
+    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: programmatūras izstrādātājs (PHP / Kotlin / C#). Pieredze, projekti, prasmes un izglītība.',
     'role'    => 'Programmatūras izstrādātājs · PHP / Kotlin / C#',
     'back'    => 'Sākums',
@@ -78,7 +78,7 @@ $C = [
   ],
 
   'en' => [
-    'title'   => 'Marko Nakari — CV',
+    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: software developer (PHP / Kotlin / C#). Experience, projects, skills and education.',
     'role'    => 'Software developer · PHP / Kotlin / C#',
     'back'    => 'Home',
@@ -143,7 +143,7 @@ $C = [
   ],
 
   'fi' => [
-    'title'   => 'Marko Nakari — CV',
+    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: ohjelmistokehittäjä (PHP / Kotlin / C#). Kokemus, projektit, osaaminen ja koulutus.',
     'role'    => 'Ohjelmistokehittäjä · PHP / Kotlin / C#',
     'back'    => 'Etusivu',

@@ -19,7 +19,7 @@ $homeUrl = $base . ($lang === $default ? '' : '?lang=' . $lang);   // paluu etus
 /* ---- Käännökset (vain UI; kohteiden ja novadsien nimet pysyvät latviaksi) ---- */
 $TT = [
   'lv' => [
-    'title'   => 'Vidzemes apkārtne — Manalasdungeon.lv',
+    'title'   => 'Piedzīvo Vidzemi — Manalas Dungeon',
     'eyebrow' => 'Vidzemes piekraste · Cēsu puse',
     'h1'      => 'Piedzīvo Vidzemi',
     'lead'    => 'Ieteikumi apkārtnei — kur paēst, ko apskatīt, kur pastaigāt un palikt pa nakti Vidzemes piekrastē un Cēsu pusē. Saites ved uz oficiālajām tūrisma lapām un uzņēmumiem.',
@@ -36,7 +36,7 @@ $TT = [
     'loc'     => 'lv_LV',
   ],
   'en' => [
-    'title'   => 'Around Vidzeme — Manalasdungeon.lv',
+    'title'   => 'Experience Vidzeme — Manalas Dungeon',
     'eyebrow' => 'Vidzeme coast · Cēsis area',
     'h1'      => 'Experience Vidzeme',
     'lead'    => 'Tips for the area — where to eat, what to see, where to walk and stay overnight on the Vidzeme coast and around Cēsis. Links lead to official tourism pages and businesses.',
@@ -53,9 +53,9 @@ $TT = [
     'loc'     => 'en_US',
   ],
   'fi' => [
-    'title'   => 'Vidzemen ympäristö — Manalasdungeon.lv',
+    'title'   => 'Koe Vidzeme — Manalas Dungeon',
     'eyebrow' => 'Vidzemen rannikko · Cēsisin seutu',
-    'h1'      => 'Koe elämyksiä',
+    'h1'      => 'Koe Vidzeme',
     'lead'    => 'Vinkkejä lähialueelle — missä syödä, mitä nähdä, missä kävellä ja yöpyä Vidzemen rannikolla ja Cēsisin seudulla. Linkit vievät virallisille matkailusivuille ja yrityksiin.',
     'guides'  => 'Viralliset matkailuoppaat',
     'cat_eat'    => 'Missä syödä',

@@ -21,7 +21,7 @@ $STACK = ['PHP 8.4', 'MySQL / MariaDB', 'PDO', 'JavaScript', 'HTML5', 'CSS3', 'B
 
 $C = [
   'lv' => [
-    'title'    => 'Manalas Dungeon — projekta apraksts',
+    'title'    => 'Portfolio: projekta apraksts — Manalas Dungeon',
     'desc'     => 'Trīsvalodu tīmekļa vietne ar administrēšanu bez parolēm (WebAuthn / FIDO2), izstrādāta ar PHP un MySQL bez satura pārvaldības sistēmas.',
     'eyebrow'  => 'Projekta apraksts',
     'sub'      => 'Trīsvalodu tīmekļa vietne ar administrēšanu bez parolēm',
@@ -99,7 +99,7 @@ $C = [
   ],
 
   'en' => [
-    'title'    => 'Manalas Dungeon — case study',
+    'title'    => 'Portfolio: case study — Manalas Dungeon',
     'desc'     => 'A trilingual website with passwordless administration (WebAuthn / FIDO2), built with PHP and MySQL without a CMS.',
     'eyebrow'  => 'Case study',
     'sub'      => 'A trilingual website with passwordless administration',
@@ -177,7 +177,7 @@ $C = [
   ],
 
   'fi' => [
-    'title'    => 'Manalas Dungeon — projektiesittely',
+    'title'    => 'Portfolio: projektiesittely — Manalas Dungeon',
     'desc'     => 'Kolmikielinen verkkosivusto ja salasanaton ylläpito (WebAuthn / FIDO2), toteutettu PHP:llä ja MySQL:llä ilman julkaisujärjestelmää.',
     'eyebrow'  => 'Projektiesittely',
     'sub'      => 'Kolmikielinen verkkosivusto ja salasanaton ylläpito',

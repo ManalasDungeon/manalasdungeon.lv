@@ -29,7 +29,7 @@ $ogImage      = $base . 'images/portfolio_linkedin.jpg';
    =================================================================== */
 $TT = [
 'lv' => [
-  'title'   => 'Arhitektūra — manalasdungeon.lv',
+  'title'   => 'Vietnes arhitektūra — Manalas Dungeon',
   'desc'    => 'Kā uzbūvēta trīsvalodu vietne ar administrēšanu bez parolēm: serveris, pieprasījumi, dati, passkey pieteikšanās un drošība.',
   'eyebrow' => 'Arhitektūras dokumentācija',
   'h1'      => 'Arhitektūra',
@@ -160,7 +160,7 @@ $TT = [
   'scroll'    => 'ritiniet sāniski',
 ],
 'en' => [
-  'title'   => 'Architecture — manalasdungeon.lv',
+  'title'   => 'Site architecture — Manalas Dungeon',
   'desc'    => 'How a trilingual website with passwordless admin is built: hosting, request flow, data, passkey sign-in and security.',
   'eyebrow' => 'Architecture documentation',
   'h1'      => 'Architecture',
@@ -291,7 +291,7 @@ $TT = [
   'scroll'    => 'scroll sideways',
 ],
 'fi' => [
-  'title'   => 'Arkkitehtuuri — manalasdungeon.lv',
+  'title'   => 'Sivuston arkkitehtuuri — Manalas Dungeon',
   'desc'    => 'Miten kolmikielinen, salasanattomasti ylläpidetty sivusto on rakennettu: palvelin, pyynnöt, data, passkey-kirjautuminen ja tietoturva.',
   'eyebrow' => 'Arkkitehtuuridokumentaatio',
   'h1'      => 'Arkkitehtuuri',

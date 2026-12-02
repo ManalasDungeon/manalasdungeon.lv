@@ -49,7 +49,7 @@ $flag    = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 
 $T = [
   'lv' => [
-    'title' => 'Mana — Heinola, Somija',
+    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
     'desc'  => 'Mana no Heinolas — programmatūras izstrādātājs un mediju instruktors. Projekti, portfolio un Vitrupes pludmale.',
     'loc'   => 'Heinola, Somija',
     'jobtitle' => 'Mediju instruktors',
@@ -65,10 +65,12 @@ $T = [
     'l_vidzeme' => 'Piedzīvo Vidzemi',          'l_vidzeme_sub' => 'Cēsis, Salacgrīva un apkārtne',
     'detail_btn'    => 'Atvērt lapu',
     'l_yoga'  => 'Joga',  'l_yoga_title' => 'Joga — vēsture, filozofija, Core joga un vinyasa',
+    'l_yoga_sub' => 'Vēsture, filozofija un Core joga',
+    'l_trip' => 'Ceļojums pa Latviju',          'l_trip_sub' => 'Ceļojuma pieraksti un fotoattēli',
     'contact' => 'Kontaktinformācija',
   ],
   'en' => [
-    'title' => 'Mana — Heinola, Finland',
+    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
     'desc'  => 'Mana from Heinola — software developer and media instructor. Projects, portfolio and Vitrupe beach.',
     'loc'   => 'Heinola, Finland',
     'jobtitle' => 'Media instructor',
@@ -84,10 +86,12 @@ $T = [
     'l_vidzeme' => 'Experience Vidzeme',         'l_vidzeme_sub' => 'Cēsis, Salacgrīva & the coast',
     'detail_btn'    => 'Open the page',
     'l_yoga'  => 'Yoga',  'l_yoga_title' => 'Yoga — history, philosophy, Core yoga and Vinyasa',
+    'l_yoga_sub' => 'History, philosophy and Core yoga',
+    'l_trip' => 'A journey through Latvia',     'l_trip_sub' => 'Travel notes and photos',
     'contact' => 'Contact',
   ],
   'fi' => [
-    'title' => 'Mana — Heinola, Suomi',
+    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
     'desc'  => 'Mana Heinolasta — ohjelmistokehittäjä ja mediaohjaaja. Projektit, portfolio ja Vitrupen ranta.',
     'loc'   => 'Heinola, Suomi',
     'jobtitle' => 'Mediaohjaaja',
@@ -100,9 +104,11 @@ $T = [
     'l_vitrupe' => 'Vitrupes Pludmale',        'l_vitrupe_sub' => 'Vidzemen rannikon kuvagalleria',
     'l_blog' => 'Uutiset',                      'l_blog_sub' => 'Päivitykset ja matkamerkinnät',
     'l_priv' => 'Tietosuoja', 'l_guest' => 'Vieraskirja',                 'l_guest_sub' => 'Jätä terveiset',
-    'l_vidzeme' => 'Koe elämyksiä',             'l_vidzeme_sub' => 'Cēsis, Salacgrīva ja muu Vidzeme',
+    'l_vidzeme' => 'Koe Vidzeme',               'l_vidzeme_sub' => 'Cēsis, Salacgrīva ja muu Vidzeme',
     'detail_btn'    => 'Siirry sivulle',
     'l_yoga'  => 'Jooga', 'l_yoga_title' => 'Jooga — historia, filosofia, Core-jooga ja vinyasa',
+    'l_yoga_sub' => 'Historia, filosofia ja Core-jooga',
+    'l_trip' => 'Matka halki Latvian',          'l_trip_sub' => 'Matkamerkinnät ja kuvat',
     'contact' => 'Yhteystiedot',
   ],
 ];
@@ -118,6 +124,7 @@ $vitrupeUrl = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
 $blogUrl    = $base . 'blogi' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $vidzemeUrl = $base . 'vidzeme' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $jogaUrl    = $base . 'joga' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+$tripUrl    = $base . 'celojums' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $guestUrl   = 'viesu_gramata' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $fbUrl      = 'palaute' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 /* Palautelomakkeen tekstit (sama tiedosto kuin palaute.php:ssä) */
@@ -149,6 +156,8 @@ $icons = [
   'wave' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"/></svg>',
   'news' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h16a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8V6z"/></svg>',
   'pen'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>',
+  'lotus' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c-4.5 0-8-2.2-9-5.5 2.6-.4 5.6.4 7.4 2.4"/><path d="M12 20c4.5 0 8-2.2 9-5.5-2.6-.4-5.6.4-7.4 2.4"/><path d="M12 20c-2.2-2-3.2-4.6-3.2-7.4S10 7 12 4c2 3 3.2 5.8 3.2 8.6S14.2 18 12 20z"/></svg>',
+  'route' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/></svg>',
   'map'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
 ];
 /* Linkit kahdessa ryhmässä: ammatillinen osio ensin (rekrytoijat), henkilökohtainen sen alla. */
@@ -161,7 +170,9 @@ $linkGroups = [
  'personal' => [
   ['url' => $vitrupeUrl,                                      'label' => $L['l_vitrupe'], 'sub' => $L['l_vitrupe_sub'], 'icon' => $icons['wave']],
   ['url' => $blogUrl,                                         'label' => $L['l_blog'],    'sub' => $L['l_blog_sub'],    'icon' => $icons['news'], 'ts' => $latestTs, 'date' => $latestDate],
+  ['url' => $tripUrl,                                         'label' => $L['l_trip'],    'sub' => $L['l_trip_sub'],    'icon' => $icons['route']],
   ['url' => $vidzemeUrl,                                      'label' => $L['l_vidzeme'], 'sub' => $L['l_vidzeme_sub'], 'icon' => $icons['map']],
+  ['url' => $jogaUrl,                                         'label' => $L['l_yoga'],    'sub' => $L['l_yoga_sub'],    'icon' => $icons['lotus']],
   ['url' => $guestUrl,                                        'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen']],
  ],
 ];
@@ -353,7 +364,6 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
     <script type="text/javascript" src="<?= e(asset('main.js')) ?>"></script>
-    <script type="text/javascript" src="<?= e(asset('app.js')) ?>"></script>
 
     <!-- © 2026 by marko.nakari(at)inbox.lv -->
 </body>

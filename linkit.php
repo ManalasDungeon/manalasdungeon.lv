@@ -19,7 +19,7 @@ function lk_url(string $lg): string { return page_url('linkit', $lg); }
 $TT = [
   'lv' => [
     'loc' => 'lv_LV',
-    'title' => 'Marko Nakari — saites',
+    'title' => 'Marko Nakari · saites — Manalas Dungeon',
     'desc'  => 'Visas Marko Nakari saites vienuviet: portfolio, CV, LinkedIn, GitHub un manalasdungeon.lv lapas.',
     'role'  => 'Programmatūras izstrādātājs · PHP / MySQL',
     'tagline' => 'Somija ↔ Vidzeme. Tīmekļa vietnes, drošība un ceļojumi.',
@@ -40,7 +40,7 @@ $TT = [
   ],
   'en' => [
     'loc' => 'en_US',
-    'title' => 'Marko Nakari — links',
+    'title' => 'Marko Nakari · links — Manalas Dungeon',
     'desc'  => 'All of Marko Nakari’s links in one place: portfolio, CV, LinkedIn, GitHub and the pages of manalasdungeon.lv.',
     'role'  => 'Software developer · PHP / MySQL',
     'tagline' => 'Finland ↔ Vidzeme. Websites, security and travel.',
@@ -61,7 +61,7 @@ $TT = [
   ],
   'fi' => [
     'loc' => 'fi_FI',
-    'title' => 'Marko Nakari – linkit',
+    'title' => 'Marko Nakari · linkit — Manalas Dungeon',
     'desc'  => 'Kaikki Marko Nakarin linkit yhdessä paikassa: portfolio, CV, LinkedIn, GitHub ja manalasdungeon.lv-sivuston sivut.',
     'role'  => 'Ohjelmistokehittäjä · PHP / MySQL',
     'tagline' => 'Suomi ↔ Vidzeme. Verkkosivustot, tietoturva ja matkat.',
@@ -71,7 +71,7 @@ $TT = [
     'linkedin_sub' => 'Ammatillinen profiili', 'github_sub' => 'Koodi ja projektit',
     'home' => 'Etusivu', 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'Uutiset', 'blog_sub' => 'Päivitykset ja matkamerkinnät',
-    'vidzeme' => 'Koe elämyksiä', 'vidzeme_sub' => 'Cēsis, Salacgrīva ja muu Vidzeme',
+    'vidzeme' => 'Koe Vidzeme', 'vidzeme_sub' => 'Cēsis, Salacgrīva ja muu Vidzeme',
     'yoga' => 'Jooga', 'yoga_sub' => 'Historia, filosofia, Core-jooga ja vinyasa',
     'vitrupe' => 'Vitrupes Pludmale', 'vitrupe_sub' => 'Vidzemen rannikon kuvagalleria',
     'bird' => 'Lintujen tunnistuspeli', 'bird_sub' => 'Opettele tunnistamaan lintulajit',

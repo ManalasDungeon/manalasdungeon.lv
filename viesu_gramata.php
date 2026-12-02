@@ -23,10 +23,19 @@ $lang = $_GET['lang'] ?? $default;
 if (!in_array($lang, $supported, true)) { $lang = $default; }
 $base = 'https://manalasdungeon.lv/';
 
+/* Mistä tultiin: Vitrupe-sivun linkit lisäävät ?no=vitrupe (säilyy myös lomakkeen lähetyksessä).
+ * Silloin alanappi vie takaisin Vitrupeen, muuten etusivulle. */
+$fromVitrupe = ($_GET['no'] ?? '') === 'vitrupe';
+$langQ       = $lang === $default ? '' : 'lang=' . $lang;
+$homeUrl     = $base . ($langQ !== '' ? '?' . $langQ : '');
+$vitrupeUrl  = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
+
 /* ---- Käännökset ---- */
 $TT = [
   'lv' => [
-    'title'    => 'Viesu grāmata — Manalasdungeon.lv',
+    'title'    => 'Viesu grāmata — Manalas Dungeon',
+    'home'     => 'Sākums',
+    'back_home' => 'Atpakaļ uz sākumlapu',
     'h_form'   => 'Atstāj ziņu',
     'invite'   => 'Vai vēlies, lai tavs pakalpojums, apskates vieta vai tūrisma objekts būtu redzams šajā vietnē? Atstāj ziņu un pievieno saiti — labprāt to pieminēšu.',
     'l_name'   => 'Vārds',
@@ -51,7 +60,9 @@ $TT = [
     'fmt'      => 'd.m.Y H:i',
   ],
   'en' => [
-    'title'    => 'Guestbook — Manalasdungeon.lv',
+    'title'    => 'Guestbook — Manalas Dungeon',
+    'home'     => 'Home',
+    'back_home' => 'Back to the home page',
     'h_form'   => 'Leave a message',
     'invite'   => 'Would you like your service, sight or tourist attraction to appear on our site? Leave a message and include a link — we’ll gladly mention it.',
     'l_name'   => 'Name',
@@ -76,7 +87,9 @@ $TT = [
     'fmt'      => 'M j, Y H:i',
   ],
   'fi' => [
-    'title'    => 'Vieraskirja — Manalasdungeon.lv',
+    'title'    => 'Vieraskirja — Manalas Dungeon',
+    'home'     => 'Etusivu',
+    'back_home' => 'Takaisin etusivulle',
     'h_form'   => 'Jätä viesti',
     'invite'   => 'Haluaisitko palvelusi, nähtävyytesi tai matkailukohteesi näkyvän sivustollamme? Jätä viesti ja liitä linkki — mainitsemme sen mielellämme.',
     'l_name'   => 'Nimi',
@@ -225,7 +238,8 @@ function linkify(string $text): string {
     return nl2br($safe);
 }
 $csrf = $_SESSION['csrf'];
-$formAction = 'viesu_gramata' . ($lang === $default ? '' : '?lang=' . $lang);
+$formQ      = implode('&', array_filter([$fromVitrupe ? 'no=vitrupe' : '', $langQ]));
+$formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -251,7 +265,7 @@ $formAction = 'viesu_gramata' . ($lang === $default ? '' : '?lang=' . $lang);
     <header class="gb-hero">
         <!-- Otsikko on kuvassa; h1 ruudunlukijoille ja hakukoneille -->
         <h1 class="gb-sr"><?= h(explode(' — ', $T['title'])[0]) ?></h1>
-        <a class="gb-back" href="/">&larr; Manalasdungeon.lv</a>
+        <a class="gb-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['home']) ?></a>
         <!-- Kielivalitsin -->
         <div class="gb-lang">
             <?php foreach ($supported as $lg): ?>
@@ -346,7 +360,11 @@ $formAction = 'viesu_gramata' . ($lang === $default ? '' : '?lang=' . $lang);
     </main>
 
     <footer class="gb-footer">
-        <a class="gb-footer-link" href="vitrupe/"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back']) ?></a>
+        <?php if ($fromVitrupe): ?>
+        <a class="gb-footer-link" href="<?= h($vitrupeUrl) ?>"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back']) ?></a>
+        <?php else: ?>
+        <a class="gb-footer-link" href="<?= h($homeUrl) ?>"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back_home']) ?></a>
+        <?php endif; ?>
         <p class="gb-footer-copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; <?= h($T['role']) ?></p>
     </footer>
 

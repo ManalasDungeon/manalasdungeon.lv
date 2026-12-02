@@ -24,7 +24,7 @@ $langname = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
             </div>
           </li>
           <li class="nav-item"><a class="nav-link" href="https://latvija.lv/ParPortalu/Info_lapa"><?= t('nav.latvia') ?></a></li>
-          <li class="nav-item"><a class="nav-link lv-nav__cta" href="https://manalasdungeon.lv/viesu_gramata"><?= t('nav.guestbook') ?></a></li>
+          <li class="nav-item"><a class="nav-link lv-nav__cta" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>"><?= t('nav.guestbook') ?></a></li>
           <li class="nav-item dropdown lv-lang">
             <a class="nav-link dropdown-toggle lv-lang__toggle" href="#" id="langDrop" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
               <span class="lv-lang__flag"><?= $langflag[$lang] ?></span> <?= strtoupper($lang) ?>
