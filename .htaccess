@@ -80,6 +80,12 @@ Options -Indexes
     Require all denied
 </FilesMatch>
 
+# Virhelokit, pakatut varmuuskopiot, SQL-dumpit ja asetustiedostot eivät näy selaimella,
+# vaikka sellainen jäisi vahingossa julkiseen kansioon (koskee myös alikansioita).
+<FilesMatch "(^error_log$|\.(zip|gz|tgz|tar|7z|rar|sql|log|bak|old|orig|swp|ini)$)">
+    Require all denied
+</FilesMatch>
+
 <IfModule mod_headers.c>
     # HSTS: selain käyttää tätä sivustoa vuoden ajan aina HTTPS:llä (myös ensimmäinen pyyntö).
     # Ei includeSubDomains, jotta mahdolliset alidomainit ilman varmennetta eivät katkea.

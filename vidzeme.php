@@ -257,7 +257,7 @@ $AREAS = [
           'eat' => [
             ['t' => 'H.E. Vanadziņš — Ziemeļu restorāns', 'u' => 'https://www.entergauja.com/en/eat-drink/restaurants/h-e-vanadzins-ziemelu-restorans'],
             ['t' => 'Vecpilsētas restorāns',             'u' => 'https://turisms.cesis.lv/en/where-to-eat/restaurants/vecpilsetas-restorans'],
-            ['t' => 'Bistro «CATA»',                     'u' => 'https://www.bistrocata.com/'],
+            ['t' => 'Bistro „CATA”',                     'u' => 'https://www.bistrocata.com/'],
             ['t' => 'Cafe 2 locals',                     'u' => 'https://www.celotajs.lv/e/cafe_2_locals'],
           ],
           'see' => [

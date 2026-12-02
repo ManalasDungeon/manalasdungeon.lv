@@ -197,6 +197,7 @@
 
 /* ---------- Valinnaiset "mainitse itsesi" -kentät ---------- */
 .gb-optional {
+  display: flex; flex-direction: column;            /* nimiöt kenttien yläpuolelle kuten muissakin kentissä */
   margin-top: .4rem; padding-top: 1.1rem;
   border-top: 1px dashed var(--lv-line);
 }
