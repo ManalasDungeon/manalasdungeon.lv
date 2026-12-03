@@ -368,6 +368,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </div>
 
     <?php if ($kartite): /* leijuva kausikortti; piilossa kunnes JS tarkistaa, onko kävijä jo sulkenut sen */ ?>
+    <div class="nauha" id="nauha" hidden aria-hidden="true" style="--nauha:url(<?= e(asset($kartite['nauha'])) ?>)"></div>
     <button type="button" class="kartite" id="kartite" data-id="<?= e($kartite['id']) ?>" hidden
             aria-label="<?= e($kartite['alt'][$lang] . ' — ' . $L['kartite_close']) ?>">
         <span class="kartite__kehys">

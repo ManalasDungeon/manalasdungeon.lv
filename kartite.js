@@ -6,7 +6,13 @@
   var el = document.getElementById('kartite');
   if (!el || navigator.webdriver) return;
   var key = 'kartite_' + (el.dataset.id || '');
-  try { if (localStorage.getItem(key)) { el.remove(); return; } } catch (e) { /* ei tallennustilaa: näytetään */ }
+  var nauha = document.getElementById('nauha');
+  function naytaNauha(viive) {                 /* havunauha laskeutuu yläreunaan, kun kortti on suljettu */
+    if (!nauha) return;
+    nauha.hidden = false;
+    setTimeout(function () { nauha.classList.add('on'); }, viive);
+  }
+  try { if (localStorage.getItem(key)) { el.remove(); naytaNauha(300); return; } } catch (e) { /* ei tallennustilaa: näytetään */ }
 
   /* Tervehdyksen kirjaimet omiin elementteihin porrastettua animaatiota varten */
   var i = 0;
@@ -44,6 +50,7 @@
     el.classList.remove('on');
     el.classList.add('pois');
     setTimeout(function () { el.remove(); }, 500);
+    naytaNauha(350);
     window.removeEventListener('resize', sijoita);
     document.removeEventListener('keydown', esc);
   }

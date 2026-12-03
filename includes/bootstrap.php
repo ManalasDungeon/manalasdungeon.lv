@@ -124,7 +124,9 @@ function hero_bg(?int $kk = null): array
  * Uuden kortin saa lisäämällä rivin listaan; id:n on oltava uusi, jotta kortti näkyy myös
  * aiemman kortin sulkeneille.
  *
- * @return array{id: string, kuva: string, kuva_pieni: string, teksti: list<string>, alt: array<string, string>}|null
+ * Kun kortti on suljettu, sivun yläreunaan laskeutuu havunauha ('nauha'), joka näkyy saman ajanjakson.
+ *
+ * @return array{id: string, kuva: string, kuva_pieni: string, nauha: string, teksti: list<string>, alt: array<string, string>}|null
  */
 function kausikortti(?string $paiva = null): ?array
 {
@@ -136,6 +138,7 @@ function kausikortti(?string $paiva = null): ?array
             'loppu'      => '2026-12-26',
             'kuva'       => 'images/ziemassvetki26_720.webp',
             'kuva_pieni' => 'images/ziemassvetki26_480.webp',
+            'nauha'      => 'images/havunauha26.webp',             // saumaton, vaakasuunnassa toistuva
             'teksti'     => ['Priecīgu', 'Ziemassvētku', 'gaidīšanu!'],   // animoitu tervehdys kuvan päällä
             'alt'        => [
                 'lv' => 'Ziemassvētku kartīte: Marko sēž uz sniegota koka Vitrupes pludmalē. Priecīgus Ziemassvētkus!',

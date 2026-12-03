@@ -86,6 +86,7 @@ final class SivustoTest extends TestCase
         self::assertNotNull($k);
         self::assertFileExists(dirname(__DIR__, 3) . '/' . $k['kuva']);
         self::assertFileExists(dirname(__DIR__, 3) . '/' . $k['kuva_pieni']);
+        self::assertFileExists(dirname(__DIR__, 3) . '/' . $k['nauha']);
         foreach (SITE_LANGS as $kieli) {
             self::assertNotSame('', $k['alt'][$kieli] ?? '', "alt-teksti: $kieli");
         }
