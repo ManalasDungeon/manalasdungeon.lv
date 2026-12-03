@@ -9,6 +9,7 @@ require_once __DIR__ . '/includes/zinas.php';
  * Vitrupen sivuilla on oma sivukarttansa (/vitrupe/sitemap.xml).
  */
 require __DIR__ . '/db_config.php';
+header('Content-Type: application/xml; charset=UTF-8');
 
 /** Julkiset sivut: osoite (tyhjä = etusivu) ja tiedosto, jonka muokkausaika on lastmod. */
 const SIVUKARTTA = [
