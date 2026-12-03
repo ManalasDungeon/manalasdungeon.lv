@@ -66,3 +66,8 @@
 /* Kapea näyttö: pienempi kortti oikeaan alakulmaan, ei linkkien päälle keskelle */
 .kartite.kartite--m{right:12px; bottom:58px; width:min(46vw, 230px)}
 .kartite--m .kartite__x{width:26px; height:26px; font-size:18px; top:6px; right:6px}
+
+/* Kevyt lumisade (lumisade.js): koko näkymän levyinen kerros taustan päällä,
+   linkkikortin ja juhlakortin alla. Ei vastaanota klikkauksia. */
+.lumisade{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.lumisade ~ .wrap, .lumisade ~ main.wrap{position:relative; z-index:1}

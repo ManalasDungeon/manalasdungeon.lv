@@ -379,6 +379,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </span>
     </button>
     <script src="<?= e(asset('kartite.js')) ?>" defer></script>
+    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
