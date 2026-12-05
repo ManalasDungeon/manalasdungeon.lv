@@ -106,6 +106,28 @@ final class PasskeyTest extends TestCase
         $this->expectExceptionMessageMatches($viesti);
     }
 
+    /* ---------- tapahtumalokin selainkuvaus ---------- */
+
+    /** @return array<string, array{string, string}> */
+    public static function selaimet(): array
+    {
+        return [
+            'Chrome Windows'   => ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36', 'Chrome · Windows'],
+            'Edge Windows'     => ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/140.0 Safari/537.36 Edg/140.0', 'Edge · Windows'],
+            'Safari iPhone'    => ['Mozilla/5.0 (iPhone; CPU iPhone OS 19_0 like Mac OS X) AppleWebKit/605.1.15 Version/19.0 Mobile/15E148 Safari/604.1', 'Safari · iPhone'],
+            'Samsung Android'  => ['Mozilla/5.0 (Linux; Android 15; SM-S921B) AppleWebKit/537.36 SamsungBrowser/28.0 Chrome/130.0 Mobile Safari/537.36', 'Samsung Internet · Android'],
+            'Firefox Linux'    => ['Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0', 'Firefox · Linux'],
+            'tyhjä'            => ['', 'Tuntematon selain'],
+        ];
+    }
+
+    #[DataProvider('selaimet')]
+    public function testSelainkuvaus(string $ua, string $odotettu): void
+    {
+        self::assertSame($odotettu, pk_selain($ua));
+        self::assertLessThanOrEqual(60, mb_strlen(pk_selain($ua)), 'mahtuu lokin sarakkeeseen');
+    }
+
     /* ---------- base64url ja paluuosoite ---------- */
 
     public function testBase64Url(): void

@@ -559,6 +559,13 @@ function pk_touch(int $id, int $count): void
     $s->execute([$count, date('Y-m-d H:i:s'), $id]);
 }
 
+function pk_label(int $id): string
+{
+    $s = pk_db()->prepare('SELECT label FROM ' . pk_table() . ' WHERE id = ?');
+    $s->execute([$id]);
+    return (string)($s->fetchColumn() ?: '');
+}
+
 function pk_delete(int $id): void
 {
     $s = pk_db()->prepare('DELETE FROM ' . pk_table() . ' WHERE id = ?');
@@ -616,6 +623,131 @@ function pk_page_end(): void
 </body>
 </html>
 <?php
+}
+
+/* ===================================================================
+ * Tapahtumaloki ja sähköposti-ilmoitukset
+ *  - Loki: kirjautumiset sekä laitteiden lisäykset ja poistot (aika, laite, IP, selain).
+ *    Näkyy hallintasivulla; yli vuoden vanhat rivit poistuvat itsestään.
+ *  - Ilmoitus ylläpidon sähköpostiin (mail_config.php), kun laite lisätään tai poistetaan:
+ *    jos joku pääsisi ylläpitoon, ensimmäinen yritys olisi lisätä oma laite.
+ *  Loki ja ilmoitus eivät koskaan kaada kirjautumista: virheet menevät vain palvelimen lokiin.
+ * =================================================================== */
+
+const PK_LOKI_TAULU = 'admin_passkey_loki';
+
+function pk_loki_luo(): void
+{
+    pk_db()->exec('CREATE TABLE IF NOT EXISTS ' . PK_LOKI_TAULU . ' (
+        id        INT UNSIGNED NOT NULL AUTO_INCREMENT,
+        aika      DATETIME     NOT NULL,
+        tapahtuma VARCHAR(20)  NOT NULL,
+        laite     VARCHAR(100) NOT NULL DEFAULT \'\',
+        ip        VARCHAR(45)  NOT NULL DEFAULT \'\',
+        selain    VARCHAR(60)  NOT NULL DEFAULT \'\',
+        PRIMARY KEY (id),
+        KEY k_aika (aika)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci');
+}
+
+/** Lyhyt, luettava kuvaus selaimesta ja käyttöjärjestelmästä, esim. "Chrome · Windows". */
+function pk_selain(string $ua): string
+{
+    $selain = match (true) {
+        str_contains($ua, 'Edg/')                                       => 'Edge',
+        str_contains($ua, 'OPR/')                                       => 'Opera',
+        str_contains($ua, 'SamsungBrowser')                             => 'Samsung Internet',
+        str_contains($ua, 'Firefox/') || str_contains($ua, 'FxiOS')     => 'Firefox',
+        str_contains($ua, 'Chrome/') || str_contains($ua, 'CriOS')      => 'Chrome',
+        str_contains($ua, 'Safari/')                                    => 'Safari',
+        default                                                         => 'Tuntematon selain',
+    };
+    $kj = match (true) {
+        str_contains($ua, 'iPhone')                                     => 'iPhone',
+        str_contains($ua, 'iPad')                                       => 'iPad',
+        str_contains($ua, 'Android')                                    => 'Android',
+        str_contains($ua, 'Windows')                                    => 'Windows',
+        str_contains($ua, 'Mac OS X')                                   => 'macOS',
+        str_contains($ua, 'Linux')                                      => 'Linux',
+        default                                                         => '',
+    };
+    return $kj !== '' ? $selain . ' · ' . $kj : $selain;
+}
+
+function pk_loki(string $tapahtuma, string $laite): void
+{
+    $rivi = [
+        date('Y-m-d H:i:s'),
+        $tapahtuma,
+        mb_substr($laite, 0, 100),
+        substr((string)($_SERVER['REMOTE_ADDR'] ?? ''), 0, 45),
+        pk_selain((string)($_SERVER['HTTP_USER_AGENT'] ?? '')),
+    ];
+    $sql = 'INSERT INTO ' . PK_LOKI_TAULU . ' (aika, tapahtuma, laite, ip, selain) VALUES (?, ?, ?, ?, ?)';
+    try {
+        try {
+            pk_db()->prepare($sql)->execute($rivi);
+        } catch (PDOException $e) {
+            if ($e->getCode() !== '42S02') {          // taulua ei vielä ole: luodaan ja yritetään uudelleen
+                throw $e;
+            }
+            pk_loki_luo();
+            pk_db()->prepare($sql)->execute($rivi);
+        }
+        if (random_int(1, 20) === 1) {
+            pk_db()->exec('DELETE FROM ' . PK_LOKI_TAULU . ' WHERE aika < NOW() - INTERVAL 365 DAY');
+        }
+    } catch (Throwable $e) {
+        error_log('passkey loki: ' . $e->getMessage());
+    }
+}
+
+/** @return list<array<string, mixed>> uusimmat ensin */
+function pk_loki_viimeiset(int $maara = 20): array
+{
+    try {
+        $s = pk_db()->prepare('SELECT aika, tapahtuma, laite, ip, selain FROM ' . PK_LOKI_TAULU . ' ORDER BY id DESC LIMIT ?');
+        $s->bindValue(1, max(1, min($maara, 200)), PDO::PARAM_INT);
+        $s->execute();
+        return $s->fetchAll(PDO::FETCH_ASSOC);
+    } catch (Throwable) {
+        return [];                                    // ei vielä yhtään tapahtumaa (taulua ei ole)
+    }
+}
+
+/** Ylläpidon sähköpostiosoite palvelimen mail_config.php:stä (sama kuin palautteilla). */
+function pk_ilmoitusosoite(): string
+{
+    $file = dirname(__DIR__) . '/mail_config.php';
+    $cfg  = is_file($file) ? (require $file) : [];
+    $to   = is_array($cfg) ? (string)($cfg['to'] ?? '') : '';
+    return filter_var($to, FILTER_VALIDATE_EMAIL) ? $to : '';
+}
+
+/** Ilmoitus laitteen lisäyksestä tai poistosta ylläpidon sähköpostiin. */
+function pk_ilmoita(string $tapahtuma, string $laite): void
+{
+    $to = pk_ilmoitusosoite();
+    if ($to === '') {
+        return;
+    }
+    $mita  = $tapahtuma === 'lisätty' ? 'lisättiin uusi passkey-laite' : 'poistettiin passkey-laite';
+    $osoite = rtrim((string)(pk_config()['origins'][0] ?? 'https://manalasdungeon.lv'), '/');
+    $body  = "Manalas Dungeonin ylläpidosta {$mita}.\n\n";
+    $body .= 'Laite:     ' . $laite . "\n";
+    $body .= 'Aika:      ' . date('d.m.Y H:i') . "\n";
+    $body .= 'IP-osoite: ' . (string)($_SERVER['REMOTE_ADDR'] ?? '—') . "\n";
+    $body .= 'Selain:    ' . pk_selain((string)($_SERVER['HTTP_USER_AGENT'] ?? '')) . "\n\n";
+    $body .= "Jos teit tämän itse, viestiin ei tarvitse reagoida.\n";
+    $body .= "Jos et tehnyt, kirjaudu heti omalla laitteellasi ja poista tuntemattomat laitteet:\n";
+    $body .= $osoite . "/passkey/manage.php\n";
+    $from    = 'noreply@manalasdungeon.lv';
+    $headers = "From: Manalas Dungeon <{$from}>\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\n"
+             . "Content-Transfer-Encoding: 8bit\r\nX-Mailer: manalasdungeon.lv\r\n";
+    $aihe = mb_encode_mimeheader('Ylläpito: ' . ($tapahtuma === 'lisätty' ? 'uusi laite lisätty' : 'laite poistettu') . ' — ' . $laite, 'UTF-8', 'B');
+    if (!@mail($to, $aihe, $body, $headers, '-f' . $from)) {
+        error_log('passkey ilmoitus: sähköpostin lähetys epäonnistui');
+    }
 }
 
 /** Uloskirjautumisnappi admin-sivuille: <?= pk_logout_button() ?> */

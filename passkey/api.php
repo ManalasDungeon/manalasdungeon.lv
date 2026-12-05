@@ -73,6 +73,7 @@ try {
             $count = pk_verify_assertion($in, $ch, $stored);
             pk_touch((int)$stored['id'], $count);
             pk_login_session((string)$stored['credential_id']);
+            pk_loki('kirjautuminen', (string)$stored['label']);
             $next = pk_safe_next($in['next'] ?? null);
             pk_out(['ok' => true, 'next' => $next === '/' ? '/passkey/manage.php' : $next]);
         }
@@ -126,7 +127,10 @@ try {
                 throw new PkError('Tämä laite on jo rekisteröity.');
             }
             $label = trim(mb_substr(strip_tags((string)($in['label'] ?? '')), 0, 100));
-            pk_insert($c, $label !== '' ? $label : 'Laite');
+            $label = $label !== '' ? $label : 'Laite';
+            pk_insert($c, $label);
+            pk_loki('lisätty', $label);
+            pk_ilmoita('lisätty', $label);
             if (!$authed) {
                 pk_login_session($c['credential_id']);  // ensimmäinen laite: kirjataan suoraan sisään
             }
@@ -141,7 +145,13 @@ try {
             if (pk_count() <= 1) {
                 throw new PkError('Viimeistä laitetta ei voi poistaa — rekisteröi ensin toinen.');
             }
-            pk_delete((int)($in['id'] ?? 0));
+            $id    = (int)($in['id'] ?? 0);
+            $label = pk_label($id);
+            pk_delete($id);
+            if ($label !== '') {
+                pk_loki('poistettu', $label);
+                pk_ilmoita('poistettu', $label);
+            }
             pk_out(['ok' => true]);
         }
 

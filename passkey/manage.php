@@ -86,6 +86,32 @@ if ($authed): ?>
     <input class="pk-input" id="pkLabel" type="text" maxlength="100" placeholder="esim. Työkone, Puhelin, YubiKey" autocomplete="off">
     <button class="pk-btn" type="button" data-pk-action="register">Rekisteröi laite</button>
   </div>
+
+  <?php $loki = pk_loki_viimeiset(20); ?>
+  <div class="pk-log">
+    <h2 class="pk-sub">Viimeisimmät tapahtumat</h2>
+    <p class="pk-note">Kirjautumiset sekä laitteiden lisäykset ja poistot. Lisäyksistä ja poistoista tulee myös sähköposti-ilmoitus. Tarkista, että tunnistat jokaisen rivin.</p>
+    <?php if (!$loki): ?>
+    <p class="pk-note">Ei vielä tapahtumia.</p>
+    <?php else: ?>
+    <div class="pk-log__wrap">
+      <table class="pk-log__table">
+        <thead><tr><th scope="col">Aika</th><th scope="col">Tapahtuma</th><th scope="col">Laite</th><th scope="col">IP-osoite</th><th scope="col">Selain</th></tr></thead>
+        <tbody>
+        <?php foreach ($loki as $r): ?>
+          <tr class="pk-log--<?= pk_h(strtr((string)$r['tapahtuma'], ['ä' => 'a'])) ?>">
+            <td><?= pk_h(pk_fmt_date((string)$r['aika'])) ?></td>
+            <td><?= pk_h(ucfirst((string)$r['tapahtuma'])) ?></td>
+            <td><?= pk_h((string)$r['laite']) ?></td>
+            <td><?= pk_h((string)$r['ip']) ?></td>
+            <td><?= pk_h((string)$r['selain']) ?></td>
+          </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+    </div>
+    <?php endif; ?>
+  </div>
 </section>
 
 <?php else: /* ensimmäinen laite */ ?>

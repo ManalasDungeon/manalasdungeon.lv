@@ -62,7 +62,11 @@ function makeSiteCopy() {
   });
   if (process.env.TEST_OVERLAY) fs.cpSync(process.env.TEST_OVERLAY, site, { recursive: true, dereference: true });
   // Passkeyn testiasetukset (oikea config.php ei ole versionhallinnassa eikä testikopiossa)
-  fs.copyFileSync(path.join(FIX, 'passkey_config.test.php'), path.join(site, 'passkey', 'config.php'));
+  // WebAuthn vaatii, että sivun osoite vastaa rp_id:tä: testeissä http://localhost:PORT (localhost on selaimelle turvallinen)
+  fs.writeFileSync(path.join(site, 'passkey', 'config.php'),
+    fs.readFileSync(path.join(FIX, 'passkey_config.test.php'), 'utf8')
+      .replace("'rp_id'   => 'manalasdungeon.lv'", "'rp_id'   => 'localhost'")
+      .replace("'origins' => ['https://manalasdungeon.lv']", `'origins' => ['http://localhost:${PORT}']`));
   fs.copyFileSync(path.join(FIX, 'mail_config.test.php'), path.join(site, 'mail_config.php'));
   return { tmp, site };
 }
@@ -348,6 +352,70 @@ async function checkLaskuri(api, haveDb) {
   rec('laskuri', 'taulussa ei ole kävijäkohtaisia sarakkeita (vain päivä, tyyppi, kohde, kieli, määrä)', String(rivi).trim() === '5', `sarakkeita ${rivi}`);
 }
 
+/* ---------- 7d. Passkey-ylläpito oikealla selaimella (virtuaalinen FIDO2-autentikaattori) ---------- */
+async function checkPasskey(mailDir, haveDb) {
+  if (!haveDb) return;
+  const BASE = `http://localhost:${PORT}`;
+  const token = (fs.readFileSync(path.join(FIX, 'passkey_config.test.php'), 'utf8').match(/'setup_token'\s*=>\s*'([^']+)'/) || [])[1];
+  const mails = () => fs.readdirSync(mailDir).filter(f => f.endsWith('.eml'));
+  const ennen = new Set(mails());
+  dbQuery('DELETE FROM admin_passkeys');                     // seed.sql:n paikkalaite pois: aloitetaan tyhjästä
+  const browser = await chromium.launch({ args: ['--host-resolver-rules=MAP localhost 127.0.0.1'] });
+  try {
+    const ctx = await browser.newContext();
+    const page = await ctx.newPage();
+    page.on('dialog', d => d.accept());                       // poiston vahvistus
+    const cdp = await ctx.newCDPSession(page);
+    await cdp.send('WebAuthn.enable');
+    const opts = { protocol: 'ctap2', transport: 'internal', hasResidentKey: true, hasUserVerification: true,
+                   isUserVerified: true, automaticPresenceSimulation: true };
+    const { authenticatorId: a1 } = await cdp.send('WebAuthn.addVirtualAuthenticator', { options: opts });
+    const laitteet = () => page.$$eval('.pk-device__name', els => els.map(e => e.textContent.trim()));
+
+    // 1. Ensimmäinen laite asennusavaimella
+    await page.goto(BASE + '/passkey/manage.php');
+    await page.fill('#pkToken', token);
+    await page.fill('#pkLabel', 'Testikone');
+    await page.click('[data-pk-action="register"]');
+    await page.waitForSelector('.pk-device', { timeout: 10000 }).catch(() => {});
+    rec('passkey', 'ensimmäinen laite rekisteröityy asennusavaimella (virtuaalinen FIDO2)', (await laitteet()).includes('Testikone'));
+
+    // 2. Uloskirjautuminen ja kirjautuminen passkeyllä
+    await page.click('[data-pk-action="logout"]');
+    await page.waitForURL('**/passkey/login.php', { timeout: 10000 }).catch(() => {});
+    await page.click('[data-pk-action="login"]');
+    await page.waitForURL('**/passkey/manage.php', { timeout: 10000 }).catch(() => {});
+    rec('passkey', 'kirjautuminen passkeyllä vie hallintasivulle', page.url().endsWith('/passkey/manage.php'), page.url());
+
+    // 3. Toinen laite kirjautuneena (eri autentikaattori)
+    await cdp.send('WebAuthn.removeVirtualAuthenticator', { authenticatorId: a1 });
+    await cdp.send('WebAuthn.addVirtualAuthenticator', { options: opts });
+    await page.fill('#pkLabel', 'Toinen laite');
+    await page.click('[data-pk-action="register"]');
+    await page.waitForFunction(() => document.querySelectorAll('.pk-device').length === 2, null, { timeout: 10000 }).catch(() => {});
+    rec('passkey', 'kirjautuneena voi lisätä toisen laitteen', (await laitteet()).length === 2);
+
+    // 4. Ensimmäisen laitteen poisto
+    await page.click('[data-pk-action="delete"][data-label="Testikone"]');
+    await page.waitForFunction(() => document.querySelectorAll('.pk-device').length === 1, null, { timeout: 10000 }).catch(() => {});
+    rec('passkey', 'laitteen poisto toimii', JSON.stringify(await laitteet()) === '["Toinen laite"]');
+
+    // 5. Tapahtumaloki ja ilmoitukset
+    await page.reload();
+    const loki = await page.$$eval('.pk-log__table tbody tr', rs => rs.map(r => [...r.cells].slice(1, 3).map(c => c.textContent.trim()).join(':')));
+    rec('passkey', 'tapahtumaloki: lisäys, kirjautuminen, lisäys ja poisto oikeassa järjestyksessä',
+        JSON.stringify(loki) === JSON.stringify(['Poistettu:Testikone', 'Lisätty:Toinen laite', 'Kirjautuminen:Testikone', 'Lisätty:Testikone']),
+        JSON.stringify(loki));
+    const uudet = mails().filter(f => !ennen.has(f)).map(f => fs.readFileSync(path.join(mailDir, f), 'utf8'));
+    const lisays = uudet.filter(m => m.includes('lisättiin uusi passkey-laite')).length;
+    const poisto = uudet.filter(m => m.includes('poistettiin passkey-laite') && m.includes('Testikone')).length;
+    rec('passkey', 'sähköposti-ilmoitus jokaisesta lisäyksestä ja poistosta (ei kirjautumisesta)',
+        lisays === 2 && poisto === 1 && uudet.length === 3, `lisäys ${lisays}, poisto ${poisto}, viestejä ${uudet.length}`);
+  } finally {
+    await browser.close();
+  }
+}
+
 /* ---------- 8. Lomakkeet ---------- */
 async function checkForms(mailDir, haveDb) {
   const mails = () => fs.readdirSync(mailDir).filter(f => f.endsWith('.eml'));
@@ -422,6 +490,7 @@ async function checkForms(mailDir, haveDb) {
     await checkSecurityTxt(api);
     await checkLaskuri(api, haveDb);
     await api.dispose();
+    if (!ONLY.length) await checkPasskey(mailDir, haveDb);
     if (!ONLY.length) await checkForms(mailDir, haveDb);
 
     /* Raportti */
