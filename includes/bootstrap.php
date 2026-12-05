@@ -156,6 +156,23 @@ function kausikortti(?string $paiva = null): ?array
     return null;
 }
 
+/**
+ * Suomen itsenäisyyspäivä (6.12.): etusivu sinivalkoisena ja liehuva lippu.
+ * Toistuu joka vuosi Suomen aikaa; vuodet lasketaan vuodesta 1917.
+ * Kausikortti, havunauha ja värikäs lumisade jäävät päivän ajaksi pois.
+ *
+ * @return array{vuosi: int, vuotta: int}|null
+ */
+function itsenaisyyspaiva(?string $paiva = null): ?array
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    if (!preg_match('/^(\d{4})-12-06$/', $paiva, $m) || (int) $m[1] < 1918) {
+        return null;
+    }
+    $vuosi = (int) $m[1];
+    return ['vuosi' => $vuosi, 'vuotta' => $vuosi - 1917];
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {

@@ -32,6 +32,8 @@
   var VALKOINEN = sprite('255,255,255');
   var KULTA = sprite('247,214,140');
   var PUNAINEN = sprite('200,52,68');             /* Latvian lipun karmiini, hieman kirkastettu hehkua varten */
+  var SININEN = sprite('150,190,245');            /* itsenäisyyspäivä: vaalea Suomen sininen */
+  var SINIVALKOINEN = document.body.classList.contains('fi6');
 
   var W = 0, H = 0, dpr = 1, flakes = [];
 
@@ -47,7 +49,10 @@
       tahti: 0.004 + Math.random() * 0.01,
       alpha: 0.45 + syvyys * 0.55,
       tuike: Math.random() * Math.PI * 2,
-      vari: (function (v) { return v < 0.22 ? PUNAINEN : v < 0.44 ? KULTA : VALKOINEN; })(Math.random())   /* punainen, kulta, valkoinen */
+      vari: (function (v) {
+        if (SINIVALKOINEN) return v < 0.3 ? SININEN : VALKOINEN;           /* 6.12.: sininen ja valkoinen */
+        return v < 0.22 ? PUNAINEN : v < 0.44 ? KULTA : VALKOINEN;        /* punainen, kulta, valkoinen */
+      })(Math.random())
     };
   }
 

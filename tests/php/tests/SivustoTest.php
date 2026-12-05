@@ -92,6 +92,16 @@ final class SivustoTest extends TestCase
         }
     }
 
+    public function testItsenaisyyspaivaVainKuudesJoulukuuta(): void
+    {
+        self::assertNull(itsenaisyyspaiva('2026-12-05'));
+        self::assertNull(itsenaisyyspaiva('2026-12-07'));
+        self::assertNull(itsenaisyyspaiva('2026-06-12'));
+        self::assertSame(['vuosi' => 2026, 'vuotta' => 109], itsenaisyyspaiva('2026-12-06'));
+        self::assertSame(['vuosi' => 2027, 'vuotta' => 110], itsenaisyyspaiva('2027-12-06'));   // toistuu joka vuosi
+        self::assertNull(itsenaisyyspaiva('1917-12-06'));
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {

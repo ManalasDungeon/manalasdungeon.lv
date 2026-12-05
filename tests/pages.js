@@ -32,6 +32,8 @@ module.exports = {
     { name: 'arkkitehtuuri', path: '/arhitektura' },
     { name: 'tietosuoja',  path: '/privatums' },
     { name: 'palaute',     path: '/palaute', noindex: true },
+    { name: 'itsenaisyyspaiva', path: '/?fi6preview', db: true, visual: false,         // 6.12. sinivalkoinen teema ja lippu
+      contains: ['6.12.1917', 'Somijas Neatkarības diena'] },
     { name: 'latvija18',   path: '/?lv18preview=1', noindex: true, langs: false, visual: false },
     { name: 'samhain',     path: '/samhain.php',    noindex: true, langs: false, visual: false, h1: false },
     { name: 'vitrupe',         path: '/vitrupe/',          langPrefix: '/vitrupe/', visual: false },

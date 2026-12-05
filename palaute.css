@@ -7,20 +7,20 @@
 .feedback{
   display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap;
   gap:10px 16px; margin-top:18px; padding:14px 16px;
-  border:1px solid rgba(228,197,106,.28); border-radius:14px;
-  background:linear-gradient(135deg, rgba(141,32,39,.28), rgba(141,32,39,.08));
+  border:1px solid rgba(var(--gold-rgb,228,197,106),.28); border-radius:14px;
+  background:linear-gradient(135deg, rgba(var(--red-rgb,141,32,39),.28), rgba(var(--red-rgb,141,32,39),.08));
 }
 .feedback__text{
-  flex:1 1 200px; font-size:.95rem; line-height:1.45; color:rgba(245,236,224,.86);
+  flex:1 1 200px; font-size:.95rem; line-height:1.45; color:rgba(var(--cream-rgb,245,236,224),.86);
 }
-.feedback__text a{color:var(--gold-bright); text-decoration:none; border-bottom:1px solid rgba(228,197,106,.45)}
+.feedback__text a{color:var(--gold-bright); text-decoration:none; border-bottom:1px solid rgba(var(--gold-rgb,228,197,106),.45)}
 .feedback__text a:hover{color:#fff; border-color:#fff}
 .feedback__btn{
   flex:none; display:inline-flex; align-items:center; gap:8px;
   padding:9px 18px 9px 14px; border-radius:999px; text-decoration:none;
   font-family:inherit; font-size:1rem; font-weight:600; letter-spacing:.01em; color:#fff;
   background:linear-gradient(180deg,var(--red),var(--red-dark));
-  border:1px solid rgba(228,197,106,.55);
+  border:1px solid rgba(var(--gold-rgb,228,197,106),.55);
   transition:transform .18s, box-shadow .2s, border-color .2s;
 }
 .feedback__btn svg{width:19px; height:19px; color:var(--gold-bright)}
@@ -50,7 +50,7 @@
   max-height:calc(100vh - 24px); max-height:calc(100dvh - 24px); overflow-y:auto;
   padding:26px 26px 22px;
   background:rgba(28,14,14,.94);
-  border:1px solid rgba(228,197,106,.4); border-radius:20px;
+  border:1px solid rgba(var(--gold-rgb,228,197,106),.4); border-radius:20px;
   box-shadow:0 30px 70px rgba(0,0,0,.6);
   font-family:"EB Garamond", Georgia, serif;
 }
@@ -67,7 +67,7 @@
   font-family:"Playfair Display", Georgia, serif; font-weight:700;
   font-size:1.55rem; line-height:1.15; margin:0 28px 8px 0; color:#fff;
 }
-.fb-lead{font-size:1.02rem; line-height:1.5; color:rgba(245,236,224,.86); margin:0 0 16px}
+.fb-lead{font-size:1.02rem; line-height:1.5; color:rgba(var(--cream-rgb,245,236,224),.86); margin:0 0 16px}
 .fb-form{display:flex; flex-direction:column; gap:12px}
 .fb-field{display:flex; flex-direction:column; gap:5px}
 .fb-label{
@@ -75,8 +75,8 @@
   font-size:.92rem; font-weight:600; color:var(--gold-bright); letter-spacing:.02em;
 }
 .fb-req{color:#f19a9a}
-.fb-hint{font-weight:400; color:rgba(245,236,224,.55); font-style:italic}
-.fb-count{margin-left:auto; font-weight:400; font-size:.8rem; color:rgba(245,236,224,.5)}
+.fb-hint{font-weight:400; color:rgba(var(--cream-rgb,245,236,224),.55); font-style:italic}
+.fb-count{margin-left:auto; font-weight:400; font-size:.8rem; color:rgba(var(--cream-rgb,245,236,224),.5)}
 .fb-count.is-near{color:var(--gold-bright)}
 .fb-form input[type=text],
 .fb-form input[type=email],
@@ -89,7 +89,7 @@
 .fb-form textarea{resize:vertical; min-height:110px; line-height:1.45}
 .fb-form input:focus,.fb-form textarea:focus{
   outline:none; border-color:var(--gold-bright); background:rgba(255,255,255,.09);
-  box-shadow:0 0 0 3px rgba(228,197,106,.18);
+  box-shadow:0 0 0 3px rgba(var(--gold-rgb,228,197,106),.18);
 }
 .fb-form [aria-invalid=true]{border-color:#e07a7a}
 
@@ -109,13 +109,13 @@
   font:inherit; font-size:1rem; font-weight:600; color:#fff; cursor:pointer; text-decoration:none;
   padding:10px 24px; border-radius:999px;
   background:linear-gradient(180deg,var(--red),var(--red-dark));
-  border:1px solid rgba(228,197,106,.55);
+  border:1px solid rgba(var(--gold-rgb,228,197,106),.55);
   transition:transform .18s, box-shadow .2s, border-color .2s, opacity .2s;
 }
 .fb-send:hover,.fb-send:focus-visible{transform:translateY(-1px); border-color:var(--gold-bright); box-shadow:0 8px 20px rgba(0,0,0,.35); outline:none}
 .fb-send[disabled]{opacity:.65; cursor:wait; transform:none}
 .fb-cancel{
-  font:inherit; font-size:1rem; color:rgba(245,236,224,.75); text-decoration:none; cursor:pointer;
+  font:inherit; font-size:1rem; color:rgba(var(--cream-rgb,245,236,224),.75); text-decoration:none; cursor:pointer;
   background:none; border:1px solid transparent; padding:10px 14px; border-radius:999px;
   transition:color .2s, border-color .2s;
 }
@@ -123,9 +123,9 @@
 
 .fb-pub{
   margin:16px 0 0; padding-top:12px; border-top:1px solid rgba(255,255,255,.1);
-  font-size:.9rem; color:rgba(245,236,224,.62); font-style:italic;
+  font-size:.9rem; color:rgba(var(--cream-rgb,245,236,224),.62); font-style:italic;
 }
-.fb-pub a{color:var(--gold-bright); text-decoration:none; border-bottom:1px solid rgba(228,197,106,.45); font-style:normal}
+.fb-pub a{color:var(--gold-bright); text-decoration:none; border-bottom:1px solid rgba(var(--gold-rgb,228,197,106),.45); font-style:normal}
 .fb-pub a:hover{color:#fff; border-color:#fff}
 
 /* Kiitos-näkymä */
@@ -135,8 +135,8 @@
 .fb-thanks .fb-lead{margin-bottom:20px}
 .fb-thanks__mark{
   width:56px; height:56px; margin:0 auto 14px; border-radius:50%;
-  display:grid; place-items:center; font-size:1.7rem; color:#3a0d10;
-  background:var(--gold-bright); box-shadow:0 0 0 6px rgba(228,197,106,.2);
+  display:grid; place-items:center; font-size:1.7rem; color:var(--badge-ink,#3a0d10);
+  background:var(--gold-bright); box-shadow:0 0 0 6px rgba(var(--gold-rgb,228,197,106),.2);
 }
 .fb-view[hidden]{display:none}
 

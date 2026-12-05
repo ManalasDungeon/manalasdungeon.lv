@@ -216,8 +216,16 @@ $linkGroups = [
     <link rel="preload" as="image" href="<?= e(asset($bg['iso'])) ?>" media="(min-aspect-ratio: 3/4)">
     <link rel="preload" as="image" href="<?= e(asset($bg['m'])) ?>" media="(max-aspect-ratio: 3/4)">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= e(asset('manala.css')) ?>">
-    <?php $kartite = kausikortti(); if ($kartite): ?>
+    <?php
+    /* 6.12. Suomen itsenäisyyspäivä: sinivalkoinen teema ja lippu; joulukortti ja -koristeet tauolla.
+       ?fi6preview näyttää teeman etukäteen. */
+    $fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
+        ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
+    $kartite = $fi6 ? null : kausikortti();
+    if ($kartite): ?>
     <link rel="stylesheet" href="<?= e(asset('kartite.css')) ?>">
+    <?php endif; if ($fi6): ?>
+    <link rel="stylesheet" href="<?= e(asset('itsenaisyys.css')) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
     <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
@@ -247,7 +255,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </style>
 <?php endif; ?>
 </head>
-<body style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
+<body<?= $fi6 ? ' class="fi6"' : '' ?> style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->
@@ -264,6 +272,22 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </a>
 
     <main class="wrap">
+        <?php if ($fi6):
+            $n = $fi6['vuotta'];
+            $fi6txt = [
+                'lv' => ['Somijas Neatkarības diena', $n . ' ' . ($n % 10 === 1 && $n % 100 !== 11 ? 'gads' : 'gadi')],
+                'en' => ['Finland’s Independence Day', $n . ' years'],
+                'fi' => ['Hyvää itsenäisyyspäivää, Suomi', $n . ' vuotta'],
+            ][$lang]; ?>
+        <aside class="fi6-juhla" aria-label="<?= e($fi6txt[0]) ?>">
+            <canvas class="fi6-juhla__lippu" id="fi6-lippu" aria-hidden="true"></canvas>
+            <div class="fi6-juhla__teksti">
+                <p class="fi6-juhla__pvm">6.12.1917&thinsp;–&thinsp;<?= (int) $fi6['vuosi'] ?></p>
+                <p class="fi6-juhla__tervehdys"><?= e($fi6txt[0]) ?></p>
+                <p class="fi6-juhla__vuodet"><span class="fi6-kynttila" aria-hidden="true"></span><?= e($fi6txt[1]) ?><span class="fi6-kynttila" aria-hidden="true"></span></p>
+            </div>
+        </aside>
+        <?php endif; ?>
         <section class="card">
             <?php if ($__lv18): /* juhlamerkki vain 18.11. */
                 $__lv18txt = ['lv' => 'Daudz laimes dzimšanas dienā, Latvija!', 'en' => 'Happy Independence Day, Latvia!', 'fi' => 'Hyvää itsenäisyyspäivää, Latvia!'][$lang]; ?>
@@ -380,6 +404,10 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </span>
     </button>
     <script src="<?= e(asset('kartite.js')) ?>" defer></script>
+    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
+    <?php endif; ?>
+    <?php if ($fi6): ?>
+    <script src="<?= e(asset('itsenaisyys.js')) ?>" defer></script>
     <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
