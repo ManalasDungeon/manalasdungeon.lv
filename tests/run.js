@@ -165,7 +165,9 @@ async function checkPage(browser, page, lang, vpName, vp, linkSet) {
 
   const html = await tab.content();
   const m = html.match(PHP_ERR);
-  if (m) problems.push('PHP-virhe sivulla: ' + html.slice(html.indexOf(m[0]), html.indexOf(m[0]) + 160).replace(/<[^>]+>/g, ''));
+  // Raporttiin pelkkä teksti: tagit pois ja sen jälkeen myös jäljelle jääneet < ja > (CodeQL: incomplete sanitization)
+  if (m) problems.push('PHP-virhe sivulla: ' + html.slice(html.indexOf(m[0]), html.indexOf(m[0]) + 160)
+    .replace(/<[^>]*>/g, '').replace(/[<>]/g, ''));
 
   // Vieritetään loppuun asti, jotta laiskasti latautuvat kuvat ja ilmestymiset laukeavat
   await tab.evaluate(async () => {
