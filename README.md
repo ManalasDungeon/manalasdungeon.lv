@@ -203,4 +203,11 @@ The site runs on shared cPanel hosting (LiteSpeed, PHP 8.4). Files are uploaded 
 
 [LinkedIn](https://www.linkedin.com/in/manalainen) · [GitHub](https://github.com/ManalasDungeon) · marko.nakari(at)inbox.lv
 
-The site’s texts, photos and images are © Marko Nakari unless otherwise noted.
+## License
+
+- **Source code:** [MIT License](LICENSE) — feel free to reuse the passkey implementation, tests and other code.
+- **Content:** the site’s texts, photos and images are © Marko Nakari, all rights reserved, unless otherwise noted.
+  They are not covered by the MIT License.
+- **Fonts** in `fonts/` are under their own licences (SIL Open Font License), see `fonts/licenses/`.
+
+Security issues: see [SECURITY.md](SECURITY.md).
