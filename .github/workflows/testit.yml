@@ -103,3 +103,71 @@ jobs:
       - name: PHPStan
         working-directory: tests/php
         run: vendor/bin/phpstan analyse --no-progress --memory-limit=512M
+
+  # OWASP ZAP -tietoturvaskannaus (baseline). ZAP käy sivuston läpi ja tarkistaa vastaukset:
+  # tietoturvaotsakkeet, evästeet, lomakkeet, virheilmoitukset ja tietovuodot. Kohteena on
+  # testikopio Apachessa (.htaccess käytössä kuten tuotannossa) — oikeaa sivustoa ei skannata.
+  # Säännöt ja hyväksytyt poikkeukset perusteluineen: tests/zap/saannot.tsv.
+  # Raportti tallentuu ajon tuloksiin nimellä zap-raportti.
+  zap:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+
+    services:
+      mariadb:
+        image: mariadb:11.4
+        env:
+          MARIADB_DATABASE: manalas_test
+          MARIADB_USER: manalas_test
+          MARIADB_PASSWORD: manalas_test
+          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+        ports:
+          - 3306:3306
+        options: >-
+          --health-cmd="healthcheck.sh --connect --innodb_initialized"
+          --health-interval=5s --health-timeout=5s --health-retries=20
+
+    steps:
+      - name: Hae koodi
+        uses: actions/checkout@v7
+
+      - name: Node.js 24
+        uses: actions/setup-node@v7
+        with:
+          node-version: '24'
+
+      - name: Asenna testien riippuvuudet
+        working-directory: tests
+        run: npm install --no-audit --no-fund
+
+      - name: Valmistele testikopio ja -tietokanta
+        env:
+          TEST_DB_HOST: 127.0.0.1
+          TEST_OVERLAY: ${{ github.workspace }}/tests/fixtures/overlay
+        run: bash tests/zap/valmistele.sh "$RUNNER_TEMP/sivu"
+
+      - name: Käynnistä Apache
+        run: |
+          docker build -q -t manala-apache tests/zap
+          docker run -d --name sivu --network host -v "$RUNNER_TEMP/sivu:/var/www/html" manala-apache
+          for i in $(seq 1 30); do curl -fsS -o /dev/null http://localhost:8080/robots.txt && break; sleep 1; done
+          curl -sS -o /dev/null -w 'Etusivu: HTTP %{http_code}\n' http://localhost:8080/
+
+      - name: ZAP baseline
+        run: |
+          mkdir -p zap && chmod 777 zap && cp tests/zap/saannot.tsv zap/
+          docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+            zap-baseline.py -t http://localhost:8080/ -c saannot.tsv -m 2 -I \
+            -r zap-raportti.html -J zap-raportti.json -w zap-raportti.md
+
+      - name: Tallenna ZAP-raportti
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: zap-raportti
+          path: zap/zap-raportti.*
+          if-no-files-found: ignore
+
+      - name: Apachen loki virhetilanteessa
+        if: failure()
+        run: docker logs sivu 2>&1 | tail -50

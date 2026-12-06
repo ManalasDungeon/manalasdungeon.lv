@@ -1,0 +1,2 @@
+# OWASP ZAP baseline -säännöt: sääntö-ID <TAB> IGNORE | INFO | WARN | FAIL <TAB> perustelu
+# Ilman riviä sääntö on WARN, joka kaataa testit. IGNORE vain perustellusti (perustelu riville).

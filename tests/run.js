@@ -30,6 +30,8 @@ const VISUAL = !args.includes('--no-visual');
 const A11Y = !args.includes('--no-a11y');
 const AXE_SRC = A11Y ? fs.readFileSync(require.resolve('axe-core/axe.min.js'), 'utf8') : '';
 const ONLY = (args.find(a => a.startsWith('--only=')) || '').slice(7).split(',').filter(Boolean);
+// --valmistele=KANSIO: tekee vain sivuston kopion ja testitietokannan (esim. ZAP-skannausta varten, tests/zap/)
+const PREPARE = (args.find(a => a.startsWith('--valmistele=')) || '').slice(13);
 
 const SRC = fs.realpathSync(path.resolve(__dirname, '..'));
 const FIX = path.join(__dirname, 'fixtures');
@@ -461,6 +463,15 @@ async function checkForms(mailDir, haveDb) {
 }
 
 /* ---------- Pääohjelma ---------- */
+if (PREPARE) {
+  const { tmp, site } = makeSiteCopy();
+  const ok = setupDb(site);
+  fs.cpSync(site, path.resolve(PREPARE), { recursive: true });
+  fs.rmSync(tmp, { recursive: true, force: true });
+  console.log(ok ? `Sivuston kopio ja testitietokanta valmiina: ${path.resolve(PREPARE)}` : 'Testitietokantaa ei saatu käyttöön');
+  process.exit(ok ? 0 : 1);
+}
+
 (async () => {
   const t0 = Date.now();
   console.log('manalasdungeon.lv — testit\n');
