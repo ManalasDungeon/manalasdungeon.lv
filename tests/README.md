@@ -91,9 +91,35 @@ kuva). `fixtures/overlay/` sisältää niille pienet korvikkeet, ja `TEST_OVERLA
 Jokainen sivu tarkistetaan axe-corella (WCAG 2.1 A ja AA) oletuskielellä tietokoneen kokoisena. Vakavat ja
 kriittiset löydökset kaatavat testin. Ohitus tarvittaessa: `node run.js --no-a11y`.
 
+## Tietoturvaskannaus: OWASP ZAP (`zap/`)
+
+GitHub Actionsin `zap`-työ ajaa [OWASP ZAP](https://www.zaproxy.org/) baseline -skannauksen jokaisen
+päivityksen yhteydessä. ZAP käy sivuston läpi (noin 330 osoitetta) ja tarkistaa vastaukset: tietoturvaotsakkeet,
+evästeet, lomakkeet, virheilmoitukset ja tietovuodot. Baseline ei hyökkää, se vain lukee vastauksia.
+
+- **Kohde on testikopio, ei oikea sivusto.** `zap/valmistele.sh` tekee kopion ja testitietokannan
+  (`run.js --valmistele=KANSIO`) ja vaihtaa kopiossa osoitteet `https://manalasdungeon.lv` → `http://localhost:8080`.
+  Skripti keskeyttää, jos oikean sivuston osoite jää kopioon.
+- **Apache, ei `php -S`.** `zap/Dockerfile` ajaa kopion Apachessa, joka lukee `.htaccess`-tiedostot, joten ZAP näkee
+  samat otsakkeet, ohjaukset ja estot kuin tuotannossa. PHP:n asetukset kuten tuotannossa (virheet lokiin).
+- **Säännöt:** `zap/saannot.tsv`. Varoitus (WARN) kaataa ajon. Hyväksytyt poikkeukset on merkitty
+  INFO- tai IGNORE-riveiksi, ja jokaisella on perustelu.
+- **Raportti:** Actions-ajon tuloksissa nimellä `zap-raportti` (HTML, JSON ja Markdown).
+
+Paikallisesti (Docker ja MariaDB):
+
+```bash
+bash tests/zap/valmistele.sh /tmp/zap-sivu
+docker build -t manala-apache tests/zap
+docker run -d --name sivu --network host -v /tmp/zap-sivu:/var/www/html manala-apache
+mkdir -p zap && chmod 777 zap && cp tests/zap/saannot.tsv zap/
+docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
+  zap-baseline.py -t http://localhost:8080/ -c saannot.tsv -r zap-raportti.html
+```
+
 ## PHP-yksikkötestit ja staattinen analyysi (`php/`)
 
-Sivuston omat PHP-funktiot testataan ilman tietokantaa ja selainta (PHPUnit 12), ja koodi tarkistetaan
+Sivuston omat PHP-funktiot testataan ilman tietokantaa ja selainta (PHPUnit 13), ja koodi tarkistetaan
 PHPStanilla (taso 6). GitHub Actions ajaa molemmat omana `php`-työnään.
 
 ```bash

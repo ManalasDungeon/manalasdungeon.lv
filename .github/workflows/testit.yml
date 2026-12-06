@@ -157,7 +157,7 @@ jobs:
         run: |
           mkdir -p zap && chmod 777 zap && cp tests/zap/saannot.tsv zap/
           docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy:stable \
-            zap-baseline.py -t http://localhost:8080/ -c saannot.tsv -m 5 -I \
+            zap-baseline.py -t http://localhost:8080/ -c saannot.tsv -m 5 \
             -r zap-raportti.html -J zap-raportti.json -w zap-raportti.md
 
       - name: Tallenna ZAP-raportti

@@ -46,7 +46,7 @@ $C = [
     'h_projects' => 'Projekti',
     'projects' => [
       ['manalasdungeon.lv — šī vietne', 'PHP 8.4, MySQL, WebAuthn, Playwright, GitHub Actions',
-       'Trīsvalodu vietne bez ietvara: administrēšana bez parolēm ar passkey (WebAuthn / FIDO2), Content-Security-Policy, sava statistika bez sīkdatnēm, 158 pārlūka testi, 103 PHPUnit testi, PHPStan un publicēšana no GitHub.', 'portfolio'],
+       'Trīsvalodu vietne bez ietvara: administrēšana bez parolēm ar passkey (WebAuthn / FIDO2), Content-Security-Policy, sava statistika bez sīkdatnēm, 161 pārlūka testi, 103 PHPUnit testi, PHPStan un publicēšana no GitHub.', 'portfolio'],
       ['Seifs — šifrēta ziņojumapmaiņas lietotne', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal protokols',
        'Android lietotne ar pilnīgu šifrēšanu (E2E), grupu ziņām, FCM paziņojumiem, biometrisko bloķēšanu un trīs valodām; PHP serveris ar Ed25519 parakstītiem pieprasījumiem.', null],
       ['Vitrupes Pludmale — tūrisma vietne', 'PHP, Bootstrap 5, .htaccess',
@@ -111,7 +111,7 @@ $C = [
     'h_projects' => 'Projects',
     'projects' => [
       ['manalasdungeon.lv — this website', 'PHP 8.4, MySQL, WebAuthn, Playwright, GitHub Actions',
-       'A trilingual site without a framework: passwordless admin with passkeys (WebAuthn / FIDO2), Content-Security-Policy, own cookie-free statistics, 158 browser tests, 103 PHPUnit tests, PHPStan and deployment from GitHub.', 'portfolio'],
+       'A trilingual site without a framework: passwordless admin with passkeys (WebAuthn / FIDO2), Content-Security-Policy, own cookie-free statistics, 161 browser tests, 103 PHPUnit tests, PHPStan and deployment from GitHub.', 'portfolio'],
       ['Seifs — encrypted messaging app', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal protocol',
        'An Android app with end-to-end encryption, group messages, FCM notifications, biometric lock and three languages; a PHP server with Ed25519-signed requests.', null],
       ['Vitrupes Pludmale — travel website', 'PHP, Bootstrap 5, .htaccess',
@@ -176,7 +176,7 @@ $C = [
     'h_projects' => 'Projektit',
     'projects' => [
       ['manalasdungeon.lv — tämä sivusto', 'PHP 8.4, MySQL, WebAuthn, Playwright, GitHub Actions',
-       'Kolmikielinen sivusto ilman kehystä: salasanaton ylläpito passkeyllä (WebAuthn / FIDO2), Content-Security-Policy, oma evästeetön kävijätilasto, 158 selaintestiä, 103 PHPUnit-testiä, PHPStan ja julkaisu GitHubista.', 'portfolio'],
+       'Kolmikielinen sivusto ilman kehystä: salasanaton ylläpito passkeyllä (WebAuthn / FIDO2), Content-Security-Policy, oma evästeetön kävijätilasto, 161 selaintestiä, 103 PHPUnit-testiä, PHPStan ja julkaisu GitHubista.', 'portfolio'],
       ['Seifs (Sinetti) — salattu viestisovellus', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal-protokolla',
        'Android-sovellus päästä päähän -salauksella, ryhmäviesteillä, FCM-ilmoituksilla, biometrisellä lukituksella ja kolmella kielellä; PHP-palvelin Ed25519-allekirjoitetuin pyynnöin.', null],
       ['Vitrupes Pludmale — matkailusivusto', 'PHP, Bootstrap 5, .htaccess',
