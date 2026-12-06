@@ -1,2 +1,10 @@
 # OWASP ZAP baseline -säännöt: sääntö-ID <TAB> IGNORE | INFO | WARN | FAIL <TAB> perustelu
-# Ilman riviä sääntö on WARN, joka kaataa testit. IGNORE vain perustellusti (perustelu riville).
+# Sääntö ilman riviä on WARN, ja WARN kaataa ajon. INFO näkyy raportissa kaatamatta ajoa.
+# IGNORE vain, kun havainto ei ole tietoturvaongelma; perustelu aina samalle riville.
+10049	IGNORE	Välimuisti on tarkoituksellinen: CSS, JS ja fontit versioidaan ?v=muokkausaika-parametrilla
+10096	IGNORE	"Aikaleimat" ovat tiedostoversioita (?v=muokkausaika), eivät palvelimen tietoja
+10109	IGNORE	Tiedote: sivulla käytetään JavaScriptiä
+10112	IGNORE	Tiedote: istuntoeväste tunnistettu (lomakkeiden CSRF-suoja)
+10031	INFO	Lomakkeen arvot palautetaan kenttiin h():lla koodattuina (htmlspecialchars, ENT_QUOTES)
+10055	INFO	CSP style-src 'unsafe-inline': tarvitaan style-attribuutteihin (esim. --hero-bg); skriptit sallitaan vain noncella
+90004	INFO	COEP (require-corp) tarvitaan vain SharedArrayBufferiin, jota sivusto ei käytä

@@ -8,7 +8,10 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 
 require __DIR__ . '/db_config.php';
 
-session_start();
+start_session();
+
+/* Lomakkeen kenttä aina merkkijonona: taulukoksi muotoiltu kenttä (nimi[]=…) ei kaada sivua */
+$kentta = static fn(string $k): string => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
 
 /* =====================================================================
  *  Sähköposti-ilmoitus uudesta vieraskirjaviestistä. (Admin-posti latviaksi.)
@@ -135,7 +138,7 @@ $success = false;
 
 // --- Lomakkeen käsittely ---
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!isset($_POST['csrf']) || !hash_equals($_SESSION['csrf'], $_POST['csrf'])) {
+    if (!hash_equals($_SESSION['csrf'], $kentta('csrf'))) {
         $errors[] = $T['e_sess'];
     }
 
@@ -143,8 +146,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!empty($_POST['website'])) {
         $success = true;
     } elseif (!$errors) {
-        $nosaukums = trim($_POST['nosaukums'] ?? '');
-        $zina      = trim($_POST['zina'] ?? '');
+        $nosaukums = trim($kentta('nosaukums'));
+        $zina      = trim($kentta('zina'));
 
         if ($nosaukums === '' || mb_strlen($nosaukums) > 60) {
             $errors[] = $T['e_name'];
@@ -153,8 +156,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $errors[] = $T['e_msg'];
         }
 
-        $saite = trim($_POST['saite'] ?? '');
-        $tips  = trim($_POST['tips'] ?? '');
+        $saite = trim($kentta('saite'));
+        $tips  = trim($kentta('tips'));
         if ($saite !== '') {
             if (mb_strlen($saite) > 255
                 || !preg_match('#^https?://#i', $saite)
@@ -301,11 +304,11 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
                     <label class="gb-label" for="nosaukums"><?= h($T['l_name']) ?></label>
                     <input class="gb-input" type="text" id="nosaukums" name="nosaukums"
                            maxlength="60" required
-                           value="<?= isset($_POST['nosaukums']) && !$success ? h($_POST['nosaukums']) : '' ?>">
+                           value="<?= !$success ? h($kentta('nosaukums')) : '' ?>">
 
                     <label class="gb-label" for="zina"><?= h($T['l_msg']) ?></label>
                     <textarea class="gb-input gb-textarea" id="zina" name="zina"
-                              maxlength="1000" rows="6" required><?= isset($_POST['zina']) && !$success ? h($_POST['zina']) : '' ?></textarea>
+                              maxlength="1000" rows="6" required><?= !$success ? h($kentta('zina')) : '' ?></textarea>
 
                     <div class="gb-optional">
                         <p class="gb-optional-head"><?= h($T['opt_head']) ?></p>
@@ -314,13 +317,13 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
                         <select class="gb-input" id="tips" name="tips">
                             <option value=""><?= h($T['choose']) ?></option>
                             <?php foreach ($TYPES as $k => $lbl): ?>
-                            <option value="<?= h($k) ?>" <?= (($_POST['tips'] ?? '') === $k && !$success) ? 'selected' : '' ?>><?= h($lbl) ?></option>
+                            <option value="<?= h($k) ?>" <?= ($kentta('tips') === $k && !$success) ? 'selected' : '' ?>><?= h($lbl) ?></option>
                             <?php endforeach; ?>
                         </select>
 
                         <label class="gb-label" for="saite"><?= h($T['l_link']) ?></label>
                         <input class="gb-input" type="url" id="saite" name="saite" maxlength="255" placeholder="https://..."
-                               value="<?= isset($_POST['saite']) && !$success ? h($_POST['saite']) : '' ?>">
+                               value="<?= !$success ? h($kentta('saite')) : '' ?>">
                     </div>
 
                     <button class="gb-submit" type="submit"><?= h($T['send']) ?></button>

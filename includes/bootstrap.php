@@ -173,6 +173,21 @@ function itsenaisyyspaiva(?string $paiva = null): ?array
     return ['vuosi' => $vuosi, 'vuotta' => $vuosi - 1917];
 }
 
+/**
+ * Istunto turvallisin evästeasetuksin: HttpOnly (ei JavaScriptille), SameSite=Lax
+ * (ei mukana muiden sivustojen lähettämissä lomakkeissa) ja Secure HTTPS-yhteydellä.
+ */
+function start_session(): void
+{
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        return;
+    }
+    $https = !empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off';
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => $https,
+                               'httponly' => true, 'samesite' => 'Lax']);
+    session_start();
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {

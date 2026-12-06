@@ -326,6 +326,21 @@ async function checkSecurityTxt(api) {
       isNaN(exp) ? 'Expires puuttuu' : new Date(exp).toISOString().slice(0, 10));
 }
 
+/* Lomakkeet kestävät oudon syötteen: taulukoksi muotoiltu kenttä (nimi[]=…) ei saa kaataa sivua (500),
+   ja istuntoeväste on HttpOnly + SameSite (ei JavaScriptille eikä muiden sivustojen lomakkeille). */
+async function checkLomakeSyote(api, haveDb) {
+  if (!haveDb) return;
+  const g = await api.get(ORIGIN + '/viesu_gramata');
+  const cookie = g.headers()['set-cookie'] || '';
+  rec('lomakkeet', 'istuntoeväste HttpOnly ja SameSite=Lax', /HttpOnly/i.test(cookie) && /SameSite=Lax/i.test(cookie), cookie || 'ei evästettä');
+  for (const [sivu, kentat] of [['/viesu_gramata', 'csrf[]=a&nosaukums[]=x&zina[]=y&saite[]=z&tips[]=q'],
+                                ['/palaute', 'csrf[]=a&name[]=x&email[]=y&msg[]=z&lang[]=q']]) {
+    const r = await api.post(ORIGIN + sivu, { data: kentat, headers: { 'Content-Type': 'application/x-www-form-urlencoded' } });
+    const body = await r.text();
+    rec('lomakkeet', `${sivu}: taulukkokenttä ei kaada sivua`, r.status() === 200 && !PHP_ERR.test(body), `HTTP ${r.status()}`);
+  }
+}
+
 async function checkLaskuri(api, haveDb) {
   if (!haveDb) return;
   const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36';
@@ -500,6 +515,9 @@ if (PREPARE) {
     await checkZinas(api, haveDb);
     await checkSecurityTxt(api);
     await checkLaskuri(api, haveDb);
+    const puhdas = await request.newContext();                    // oma konteksti: ei aiempia evästeitä
+    await checkLomakeSyote(puhdas, haveDb);
+    await puhdas.dispose();
     await api.dispose();
     if (!ONLY.length) await checkPasskey(mailDir, haveDb);
     if (!ONLY.length) await checkForms(mailDir, haveDb);
