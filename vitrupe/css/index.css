@@ -302,3 +302,56 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   *, *::before, *::after { transition-duration: .01ms !important; animation-duration: .01ms !important; }
   .reveal { opacity: 1; transform: none; }
 }
+
+/* ---------- Pikalinkit: pyöreä tunnus (Auseklis) ja ikonirivi otsikkokuvan alla ---------- */
+.lv-emblembar {
+  position: relative; background-color: var(--lv-linen);
+  background-image: repeating-linear-gradient(0deg, rgba(120,90,60,.035) 0 1px, transparent 1px 3px),
+                    repeating-linear-gradient(90deg, rgba(120,90,60,.03) 0 1px, transparent 1px 4px);   /* hento pellavapinta */
+  border-top: 3px solid var(--lv-amber); border-bottom: 1px solid var(--lv-line);
+  box-shadow: 0 10px 24px -18px rgba(43,33,28,.5);
+}
+.lv-emblembar__inner { width: min(1160px, 92vw); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr 220px 1fr 1fr; align-items: center; min-height: 150px; }
+.lv-ikoni {
+  display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .6rem; border-radius: 12px;
+  color: var(--lv-red); text-decoration: none; text-align: center; line-height: 1.15;
+  font-family: 'Playfair Display', Georgia, serif; font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase;
+  transition: transform .25s, color .25s;
+}
+.lv-ikoni svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+.lv-ikoni:hover, .lv-ikoni:focus-visible { color: var(--lv-red-dark); transform: translateY(-3px); }
+.lv-ikoni:focus-visible { outline: 2px solid var(--lv-amber); outline-offset: 2px; }
+.lv-zimogs {
+  justify-self: center; width: 210px; height: 210px; margin: -105px 0 -45px; position: relative; z-index: 3;
+  filter: drop-shadow(0 10px 18px rgba(43,33,28,.35)); transition: transform .6s ease;
+}
+.lv-emblembar:hover .lv-zimogs { transform: rotate(-8deg); }
+.lv-zimogs svg { width: 100%; height: 100%; display: block; }
+.z-pohja { fill: var(--lv-cream); }
+.z-reuna { fill: none; stroke: var(--lv-amber); stroke-width: 1.6; stroke-dasharray: 3 4; }
+.z-reuna--sisa { stroke-dasharray: none; stroke-width: 1.2; opacity: .7; }
+.z-teksti { font: 700 12.5px 'Nunito Sans', sans-serif; letter-spacing: .18em; fill: var(--lv-ink); }
+.z-auseklis path { fill: none; stroke: var(--lv-red); stroke-width: 3; stroke-linejoin: round; }
+.z-auseklis .z-ohut { stroke-width: 1.6; opacity: .75; }
+
+/* ---------- Kuvamosaiikki reunasta reunaan ---------- */
+.lv-mosaiikki { display: grid; grid-template-columns: repeat(5, 1fr); margin: 2.2rem 0 2.6rem; }
+.lv-mosaiikki__kuva { position: relative; display: block; aspect-ratio: 1; overflow: hidden; }
+.lv-mosaiikki__kuva img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
+.lv-mosaiikki__kuva span {
+  position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 1.1rem;
+  color: #fff; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; line-height: 1.25;
+  background: linear-gradient(to top, rgba(110,18,35,.85), rgba(110,18,35,0) 60%); opacity: 0; transition: opacity .35s;
+}
+.lv-mosaiikki__kuva:hover img, .lv-mosaiikki__kuva:focus-visible img { transform: scale(1.07); }
+.lv-mosaiikki__kuva:hover span, .lv-mosaiikki__kuva:focus-visible span { opacity: 1; }
+.lv-mosaiikki__kuva:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: -3px; }
+
+@media (max-width: 820px) {
+  .lv-emblembar__inner { grid-template-columns: 1fr 1fr; gap: 1.2rem 0; padding-bottom: 1.4rem; }
+  .lv-zimogs { grid-column: 1 / -1; order: -1; width: 150px; height: 150px; margin: -75px auto 0; }
+  .lv-ikoni { font-size: .9rem; }
+  .lv-ikoni svg { width: 38px; height: 38px; }
+  .lv-mosaiikki { grid-template-columns: repeat(2, 1fr); }
+  .lv-mosaiikki__kuva span { opacity: 1; font-size: .95rem; padding: .7rem; }   /* kosketusnäytöllä ei hoveria */
+}

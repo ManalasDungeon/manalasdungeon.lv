@@ -32,10 +32,40 @@ $og_image   = $BASE . 'images/ranta1.jpg';
           <a href="#karte" class="lv-btn lv-btn--ghost"><?= t('index.cta_map') ?></a>
         </div>
       </div>
-      <a href="#stasts" class="lv-hero-full__scroll" aria-label="scroll"><span></span></a>
     </header>
 
-    <div class="lv-band"></div>
+    <!-- PIKALINKIT: pyöreä tunnus (Auseklis) ja ikonilinkit otsikkokuvan alla -->
+    <nav class="lv-emblembar" aria-label="<?= e(t('index.qk_aria')) ?>">
+      <div class="lv-emblembar__inner">
+        <a class="lv-ikoni" href="<?= e(lurl('kuvat.php')) ?>">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><rect x="7" y="13" width="34" height="25" rx="4"/><path d="M17 13l3-5h8l3 5"/><circle cx="24" cy="25.5" r="7"/></svg>
+          <span><?= t('nav.gallery') ?></span></a>
+        <a class="lv-ikoni" href="https://manalasdungeon.lv/celojums<?= $lang === 'lv' ? '' : '?lang=' . $lang ?>">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6"/><path d="M30 18l-3.5 8.5L18 30l3.5-8.5z"/></svg>
+          <span><?= t('index.qk_trip') ?></span></a>
+
+        <div class="lv-zimogs" aria-hidden="true">
+          <svg viewBox="0 0 200 200">
+            <defs><path id="zimogs-aplis" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
+            <circle cx="100" cy="100" r="94" class="z-pohja"/>
+            <circle cx="100" cy="100" r="86" class="z-reuna"/>
+            <circle cx="100" cy="100" r="56" class="z-reuna z-reuna--sisa"/>
+            <text class="z-teksti"><textPath href="#zimogs-aplis" textLength="449"><?= e(t('index.qk_ring')) ?></textPath></text>
+            <g class="z-auseklis" transform="translate(100 100)">
+              <path d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/>
+              <path class="z-ohut" d="M-11,-11 L11,11 M11,-11 L-11,11 M0,-15 L0,15 M-15,0 L15,0"/>
+            </g>
+          </svg>
+        </div>
+
+        <a class="lv-ikoni" href="#karte">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s13-13.5 13-24a13 13 0 1 0-26 0c0 10.5 13 24 13 24z"/><circle cx="24" cy="19" r="5"/></svg>
+          <span><?= t('index.cta_map') ?></span></a>
+        <a class="lv-ikoni" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>">
+          <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12c-5-4-12-4-17-2v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z"/><path d="M24 12v28"/></svg>
+          <span><?= t('index.qk_guestbook') ?></span></a>
+      </div>
+    </nav>
 
     <!-- INTRO -->
     <section class="lv-section" id="stasts">
@@ -91,12 +121,21 @@ $og_image   = $BASE . 'images/ranta1.jpg';
           <p class="lv-eyebrow"><?= t('index.gp_kicker') ?></p>
           <h2><?= t('index.gp_title') ?></h2>
         </div>
-        <div class="lv-gallery reveal">
-          <a class="lv-gallery__item lv-gallery__item--big" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta2.webp" srcset="images/t/ranta2.webp 800w, images/ranta2.webp 1800w" sizes="(max-width: 700px) 100vw, 66vw" alt="<?= e(t('gallery.cap.ranta2')) ?>" loading="lazy" decoding="async"></a>
-          <a class="lv-gallery__item" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta3.webp" srcset="images/t/ranta3.webp 800w, images/ranta3.webp 1800w" sizes="(max-width: 700px) 100vw, 33vw" alt="<?= e(t('gallery.cap.ranta3')) ?>" loading="lazy" decoding="async"></a>
-          <a class="lv-gallery__item" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta8.webp" srcset="images/t/ranta8.webp 800w, images/ranta8.webp 1800w" sizes="(max-width: 700px) 100vw, 33vw" alt="<?= e(t('gallery.cap.ranta8')) ?>" loading="lazy" decoding="async"></a>
-          <a class="lv-gallery__item lv-gallery__item--wide" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta6.webp" srcset="images/t/ranta6.webp 800w, images/ranta6.webp 1800w" sizes="(max-width: 700px) 100vw, 66vw" alt="<?= e(t('gallery.cap.ranta6')) ?>" loading="lazy" decoding="async"></a>
-        </div>
+      </div>
+      <!-- Kuvamosaiikki reunasta reunaan; kuvateksti näkyy hiiren tai näppäimistön kohdistuksella (puhelimessa aina) -->
+      <div class="lv-mosaiikki reveal">
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta1.webp" alt="<?= e(t('gallery.cap.ranta1')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta1')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta2.webp" alt="<?= e(t('gallery.cap.ranta2')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta2')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta3.webp" alt="<?= e(t('gallery.cap.ranta3')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta3')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta8.webp" alt="<?= e(t('gallery.cap.ranta8')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta8')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta5.webp" alt="<?= e(t('gallery.cap.ranta5')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta5')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta6.webp" alt="<?= e(t('gallery.cap.ranta6')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta6')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta7.webp" alt="<?= e(t('gallery.cap.ranta7')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta7')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/vitrupe01.webp" alt="<?= e(t('gallery.cap.vitrupe01')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.vitrupe01')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta9.webp" alt="<?= e(t('gallery.cap.ranta9')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta9')) ?></span></a>
+        <a class="lv-mosaiikki__kuva" href="<?= e(lurl('kuvat.php')) ?>"><img src="images/t/ranta10.webp" alt="<?= e(t('gallery.cap.ranta10')) ?>" loading="lazy" decoding="async"><span aria-hidden="true"><?= e(t('gallery.cap.ranta10')) ?></span></a>
+      </div>
+      <div class="lv-wrap">
         <div class="lv-center reveal"><a href="<?= e(lurl('kuvat.php')) ?>" class="lv-btn"><?= t('index.gp_btn') ?></a></div>
       </div>
     </section>

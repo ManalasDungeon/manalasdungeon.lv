@@ -11,6 +11,7 @@ return [
     'role' => 'Programmatūras izstrādātājs 2026',
   ],
   'index' => [
+    'qk_aria'=>'Vitrupe — saites','qk_trip'=>'Ceļojums<br>pa Latviju','qk_guestbook'=>'Viesu<br>grāmata','qk_ring'=>'VITRUPES PLUDMALE · VIDZEMES PIEKRASTE · LATVIJA ·',
     'kicker'=>'Vidzemes piekraste · Latvija',
     'lead'=>'Klusa, akmeņaina un neskarta — Vidzemes krasta pērle, kur Baltijas jūra sastopas ar priežu mežu.',
     'cta_gallery'=>'Skatīt galeriju','cta_map'=>'Kā nokļūt',

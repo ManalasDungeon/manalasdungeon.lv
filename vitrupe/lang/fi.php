@@ -11,6 +11,7 @@ return [
     'role' => 'Ohjelmistokehittäjä 2026',
   ],
   'index' => [
+    'qk_aria'=>'Vitrupe — pikalinkit','qk_trip'=>'Matka halki<br>Latvian','qk_guestbook'=>'Vieraskirja','qk_ring'=>'VITRUPEN RANTA · VIDZEMEN RANNIKKO · LATVIA ·',
     'kicker'=>'Vidzemen rannikko · Latvia',
     'lead'=>'Hiljainen, kivinen ja koskematon — Vidzemen rannikon helmi, jossa Itämeri kohtaa mäntymetsän.',
     'cta_gallery'=>'Katso galleria','cta_map'=>'Miten tänne',

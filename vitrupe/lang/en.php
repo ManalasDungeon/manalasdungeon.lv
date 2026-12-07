@@ -11,6 +11,7 @@ return [
     'role' => 'Software developer 2026',
   ],
   'index' => [
+    'qk_aria'=>'Vitrupe — quick links','qk_trip'=>'A journey<br>through Latvia','qk_guestbook'=>'Guestbook','qk_ring'=>'VITRUPE BEACH · VIDZEME COAST · LATVIA · BALTIC SEA ·',
     'kicker'=>'Vidzeme coast · Latvia',
     'lead'=>'Quiet, rocky and untouched — a pearl of the Vidzeme coast, where the Baltic Sea meets the pine forest.',
     'cta_gallery'=>'View gallery','cta_map'=>'How to get there',
