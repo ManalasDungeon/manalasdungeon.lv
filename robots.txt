@@ -3,4 +3,4 @@ Allow: /
 
 Sitemap: https://manalasdungeon.lv/vitrupe/sitemap.xml
 Sitemap: https://manalasdungeon.lv/sitemap.xml
-Sitemap: https://manalasdungeon.lv/digiopastus/sitemap.php
+
