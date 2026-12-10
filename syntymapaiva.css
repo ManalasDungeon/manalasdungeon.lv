@@ -1,0 +1,97 @@
+/* =========================================================
+   12.12. syntymäpäivä — kalenterin numerot rullaavat ikään,
+   huomionauha ympärille ja kyltti "Šodien nestrādā".
+   Ladataan vain päivän ajan (index.php / syntymapaiva()).
+   ========================================================= */
+
+/* Lumisade (lumisade.js) kuten joulukaudella */
+.lumisade{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
+.lumisade ~ main.wrap{position:relative; z-index:1}
+
+.sd55__piilo{position:absolute !important; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}   /* vain ruudunlukijalle */
+.sd55{
+  --k:150px;                                  /* kalenterin leveys */
+  display:flex; align-items:center; justify-content:center; gap:clamp(16px,5vw,28px);
+  width:100%; max-width:600px; margin:0 auto 8px;
+}
+
+/* ---- Pöytäkalenteri ---- */
+.sd55__kalenteri{
+  all:unset; display:block; box-sizing:border-box; cursor:pointer; position:relative; flex:none;
+  width:var(--k); padding:0 0 calc(var(--k) * .07);
+  background:linear-gradient(#fffdf7,#f3ead8); border-radius:14px;
+  box-shadow:0 1px 0 #fff inset, 0 18px 34px -12px rgba(0,0,0,.6), 0 3px 0 #d9ccb2, 0 6px 0 #c9b998;  /* kaksi lehteä alla */
+  transform:rotate(-3deg); text-align:center; color:#2a1d1a;
+}
+.sd55__kalenteri:focus-visible{outline:3px solid var(--gold-bright); outline-offset:6px}
+.sd55__renkaat{position:absolute; top:-9px; left:0; right:0; display:flex; justify-content:space-around; padding:0 22%; z-index:2}
+.sd55__renkaat i{width:9px; height:22px; border-radius:6px; background:linear-gradient(90deg,#6c6c6c,#e8e8e8 45%,#7a7a7a); box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.sd55__kk{
+  display:block; padding:calc(var(--k) * .09) 6px calc(var(--k) * .05); border-radius:14px 14px 0 0;
+  background:linear-gradient(#b52530,#8d1d26); color:#fff;
+  font:700 calc(var(--k) * .085)/1 'Nunito Sans', system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase;
+}
+.sd55__numerot{display:flex; justify-content:center; gap:4px; margin:calc(var(--k) * .07) 0 calc(var(--k) * .03); font:800 calc(var(--k) * .42)/1 'Playfair Display', Georgia, serif; font-variant-numeric:lining-nums tabular-nums}
+.sd55__ikkuna{
+  position:relative; display:block; width:.66em; height:1.04em; overflow:hidden; border-radius:7px;
+  background:linear-gradient(#efe5d1,#fffaf0 30%,#fffaf0 70%,#e6d9bf);
+  box-shadow:inset 0 0 0 1px rgba(60,40,20,.12), inset 0 3px 6px rgba(0,0,0,.08);
+}
+.sd55__ikkuna::after{            /* rummun pyöristys: ylä- ja alareuna tummuvat */
+  content:""; position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(rgba(40,25,10,.28),rgba(40,25,10,0) 26%,rgba(40,25,10,0) 74%,rgba(40,25,10,.28));
+}
+.sd55__ikkuna::before{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(60,40,20,.14); z-index:1}
+.sd55__rulla{display:block; will-change:transform}
+.sd55__rulla b{display:block; height:1.04em; line-height:1.04em; font-weight:800}
+.sd55__ala{display:block; font:700 calc(var(--k) * .065)/1.2 'Nunito Sans', system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a6a4a}
+
+/* Kalenteri "tömähtää", kun viimeinen numero putoaa paikalleen */
+.sd55.valmis .sd55__kalenteri{animation:sd55-tomahdys .55s cubic-bezier(.3,1.6,.5,1)}
+@keyframes sd55-tomahdys{0%{transform:rotate(-3deg) translateY(0)}35%{transform:rotate(-5deg) translateY(6px)}100%{transform:rotate(-3deg) translateY(0)}}
+
+/* ---- Huomionauha (kelta-musta) kalenterin ympärillä ---- */
+.sd55__teippi{
+  position:absolute; left:-24%; width:148%; height:calc(var(--k) * .13); z-index:3;
+  background:repeating-linear-gradient(-45deg,#ffd21f 0 14px,#121212 14px 28px);
+  box-shadow:0 4px 10px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.35), inset 0 -1px 0 rgba(0,0,0,.4);
+  clip-path:inset(0 100% 0 0); transition:clip-path .55s cubic-bezier(.6,0,.3,1);
+}
+.sd55__teippi--1{top:calc(var(--k) * .02); transform:rotate(-13deg)}
+.sd55__teippi--2{bottom:calc(var(--k) * .02); transform:rotate(9deg); clip-path:inset(0 0 0 100%)}
+.sd55.valmis .sd55__teippi--1{clip-path:inset(0); transition-delay:.25s}
+.sd55.valmis .sd55__teippi--2{clip-path:inset(0); transition-delay:.6s}
+
+/* ---- Kyltti "Šodien nestrādā" ---- */
+.sd55__kyltti{
+  position:relative; margin:0; padding:calc(var(--k) * .1) calc(var(--k) * .14);
+  background:#ffd21f; color:#111; border:3px solid #111; border-radius:6px; text-align:center;
+  font:900 calc(var(--k) * .17)/1 'Nunito Sans', system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase;
+  box-shadow:0 14px 26px -10px rgba(0,0,0,.7);
+  opacity:0; transform:scale(2.2) rotate(-14deg);
+}
+.sd55__kyltti span{display:block; font-size:.55em; letter-spacing:.32em; margin-bottom:.25em}
+.sd55__kyltti::before,.sd55__kyltti::after{          /* varoitusraidat ylä- ja alareunassa */
+  content:""; position:absolute; left:0; right:0; height:7px;
+  background:repeating-linear-gradient(-45deg,#111 0 7px,#ffd21f 7px 14px);
+}
+.sd55__kyltti::before{top:3px}
+.sd55__kyltti::after{bottom:3px}
+.sd55.valmis .sd55__kyltti{animation:sd55-leima .5s 1.15s cubic-bezier(.2,1.5,.4,1) forwards, sd55-heilu 4s 1.7s ease-in-out infinite alternate}
+@keyframes sd55-leima{to{opacity:1; transform:scale(1) rotate(-4deg)}}
+@keyframes sd55-heilu{from{opacity:1; transform:rotate(-4deg)}to{opacity:1; transform:rotate(-1.5deg)}}
+
+/* Tietokone: vapaassa tilassa kortin oikealla puolella, kuten joulukortti; ei peitä linkkivalikkoa */
+@media (min-width:1000px){
+  .sd55{
+    --k:clamp(200px, 19vw, 290px);
+    --kortti:calc(clamp(24px,6vw,80px) + 470px);
+    position:fixed; z-index:2; top:47%; left:calc((100vw + var(--kortti)) / 2);
+    flex-direction:column; gap:calc(var(--k) * .26); width:auto; margin:0;
+    transform:translate(-50%,-50%); transition:opacity .35s;
+  }
+  .sd55__kyltti{font-size:calc(var(--k) * .15)}
+  .wrap.detail-visible .sd55{opacity:0; pointer-events:none}
+}
+@media (max-width:999px){ .sd55{margin:30px auto 22px; overflow-x:clip} }   /* nauhojen päät eivät tee vaakavieritystä */
+@media (max-width:420px){ .sd55{--k:128px} }

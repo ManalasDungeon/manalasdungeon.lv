@@ -18,7 +18,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Three languages on every page** — Latvian (default), English and Finnish, with `hreflang`, canonical URLs, Open Graph and a multilingual sitemap built from the database.
 - **Security by design** — follows the OWASP Top 10: prepared statements, output escaping, CSRF tokens, an enforced Content-Security-Policy with nonces, HTTPS with HSTS, safe uploads.
 - **Privacy by default** — no tracking and no cookie banner: a home-made counter replaces Google Analytics and stores only the page, day and language (no cookies, IP addresses or identifiers). Fonts are self-hosted, so visitor IPs don’t reach Google either.
-- **Tested on every push** — 161 automated tests (Playwright) run in GitHub Actions: 22 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 103 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, news URLs), PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
+- **Tested on every push** — 167 automated tests (Playwright) run in GitHub Actions: 23 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 104 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, news URLs), PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -185,7 +185,7 @@ PHP unit tests and static analysis need no database or browser:
 ```bash
 cd tests/php
 composer install
-vendor/bin/phpunit             # 103 tests
+vendor/bin/phpunit             # 104 tests
 vendor/bin/phpstan analyse     # level 6
 ```
 

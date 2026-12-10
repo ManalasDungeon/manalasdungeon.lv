@@ -221,11 +221,17 @@ $linkGroups = [
        ?fi6preview näyttää teeman etukäteen. */
     $fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
         ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
-    $kartite = $fi6 ? null : kausikortti();
+    /* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
+       ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade jatkuu. */
+    $sd = syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
+        ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
+    $kartite = ($fi6 || $sd) ? null : kausikortti();
     if ($kartite): ?>
     <link rel="stylesheet" href="<?= e(asset('kartite.css')) ?>">
     <?php endif; if ($fi6): ?>
     <link rel="stylesheet" href="<?= e(asset('itsenaisyys.css')) ?>">
+    <?php endif; if ($sd): ?>
+    <link rel="stylesheet" href="<?= e(asset('syntymapaiva.css')) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
     <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
@@ -286,6 +292,34 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
                 <p class="fi6-juhla__tervehdys"><?= e($fi6txt[0]) ?></p>
                 <p class="fi6-juhla__vuodet"><span class="fi6-kynttila" aria-hidden="true"></span><?= e($fi6txt[1]) ?><span class="fi6-kynttila" aria-hidden="true"></span></p>
             </div>
+        </aside>
+        <?php endif; ?>
+        <?php if ($sd):
+            $vp = (int) (new DateTime($sd['vuosi'] . '-12-12'))->format('w');   // 0 = sunnuntai
+            $sdtxt = [
+                'lv' => ['12. decembris', ['svētdiena','pirmdiena','otrdiena','trešdiena','ceturtdiena','piektdiena','sestdiena'][$vp],
+                         ($sd['ika'] % 10 === 1 && $sd['ika'] % 100 !== 11) ? 'gads' : 'gadi', 'Atkārtot animāciju', 'Šodien nestrādā'],
+                'en' => ['12 December', ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'][$vp],
+                         'years', 'Replay the animation', 'Out of order for the day'],
+                'fi' => ['12. joulukuuta', ['sunnuntai','maanantai','tiistai','keskiviikko','torstai','perjantai','lauantai'][$vp],
+                         'vuotta', 'Toista animaatio', 'Tänään epäkunnossa'],
+            ][$lang];
+            $ika = sprintf('%02d', $sd['ika'] % 100); ?>
+        <aside class="sd55" id="sd55" data-ika="<?= e($ika) ?>">
+            <button type="button" class="sd55__kalenteri">
+                <span class="sd55__renkaat" aria-hidden="true"><i></i><i></i></span>
+                <span class="sd55__kk"><?= e($sdtxt[0]) ?></span>
+                <span class="sd55__piilo"><?= (int) $sd['ika'] ?></span>
+                <span class="sd55__numerot" aria-hidden="true">
+                    <?php for ($r = 0; $r < 2; $r++): ?><span class="sd55__ikkuna"><span class="sd55__rulla"><?php
+                        for ($i = 0; $i < 70; $i++) { echo '<b>' . ($i % 10) . '</b>'; } ?></span></span><?php endfor; ?>
+                </span>
+                <span class="sd55__ala"><?= e($sdtxt[2]) ?> · <?= e($sdtxt[1]) ?></span>
+                <span class="sd55__piilo"> — <?= e($sdtxt[3]) ?></span>
+                <span class="sd55__teippi sd55__teippi--1" aria-hidden="true"></span>
+                <span class="sd55__teippi sd55__teippi--2" aria-hidden="true"></span>
+            </button>
+            <p class="sd55__kyltti" lang="lv"><span>Šodien</span> nestrādā<?php if ($lang !== 'lv'): ?><span class="sd55__piilo" lang="<?= e($lang) ?>"> (<?= e($sdtxt[4]) ?>)</span><?php endif; ?></p>
         </aside>
         <?php endif; ?>
         <section class="card">
@@ -404,6 +438,10 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </span>
     </button>
     <script src="<?= e(asset('kartite.js')) ?>" defer></script>
+    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
+    <?php endif; ?>
+    <?php if ($sd): ?>
+    <script src="<?= e(asset('syntymapaiva.js')) ?>" defer></script>
     <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <?php if ($fi6): ?>

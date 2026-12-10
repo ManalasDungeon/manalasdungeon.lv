@@ -34,6 +34,8 @@ module.exports = {
     { name: 'palaute',     path: '/palaute', noindex: true },
     { name: 'itsenaisyyspaiva', path: '/?fi6preview', db: true, visual: false,         // 6.12. sinivalkoinen teema ja lippu
       contains: ['6.12.1917', 'Somijas Neatkarības diena'] },
+    { name: 'syntymapaiva', path: '/?sd12preview', db: true, visual: false,            // 12.12. kalenterianimaatio
+      contains: ['DECEMBRIS', 'NESTRĀDĀ'] },
     { name: 'latvija18',   path: '/?lv18preview=1', noindex: true, langs: false, visual: false },
     { name: 'samhain',     path: '/samhain.php',    noindex: true, langs: false, visual: false, h1: false },
     { name: 'vitrupe',         path: '/vitrupe/',          langPrefix: '/vitrupe/', visual: false },

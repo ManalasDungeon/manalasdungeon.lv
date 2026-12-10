@@ -188,6 +188,23 @@ function start_session(): void
     session_start();
 }
 
+/**
+ * Syntymäpäivä (etusivun 12.12.-animaatio): kalenterin numerorullat pysähtyvät ikään,
+ * huomionauha ja kyltti "Šodien nestrādā". Toistuu joka vuosi Suomen aikaa.
+ *
+ * @return array{vuosi: int, ika: int}|null
+ */
+function syntymapaiva(string $syntymaaika, ?string $paiva = null): ?array
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    if (!preg_match('/^(\d{4})-(\d{2}-\d{2})$/', $syntymaaika, $s)
+        || !preg_match('/^(\d{4})-(\d{2}-\d{2})$/', $paiva, $p)
+        || $s[2] !== $p[2] || (int) $p[1] <= (int) $s[1]) {
+        return null;
+    }
+    return ['vuosi' => (int) $p[1], 'ika' => (int) $p[1] - (int) $s[1]];
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {

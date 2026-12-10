@@ -102,6 +102,16 @@ final class SivustoTest extends TestCase
         self::assertNull(itsenaisyyspaiva('1917-12-06'));
     }
 
+    public function testSyntymapaivaVainOikeanaPaivana(): void
+    {
+        self::assertNull(syntymapaiva('1971-12-12', '2026-12-11'));
+        self::assertNull(syntymapaiva('1971-12-12', '2026-12-13'));
+        self::assertSame(['vuosi' => 2026, 'ika' => 55], syntymapaiva('1971-12-12', '2026-12-12'));
+        self::assertSame(['vuosi' => 2027, 'ika' => 56], syntymapaiva('1971-12-12', '2027-12-12'));
+        self::assertNull(syntymapaiva('1971-12-12', '1971-12-12'));
+        self::assertNull(syntymapaiva('ei-paiva', '2026-12-12'));
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {
