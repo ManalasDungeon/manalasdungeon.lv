@@ -19,6 +19,29 @@
       }, { threshold: 0.12 })
     : null;
 
+  // 3) Pitkät tekstit lyhennetään; painike avaa ja sulkee (ilman JS:ää koko teksti näkyy)
+  var wrap = document.querySelector('.zinas-wrap');
+  var lisaa = wrap && wrap.getAttribute('data-lisaa'), vahemman = wrap && wrap.getAttribute('data-vahemman');
+  if (lisaa) {
+    document.querySelectorAll('.zina-text').forEach(function (t, n) {
+      t.classList.add('lyhennetty');
+      if (t.scrollHeight <= t.clientHeight + 40) { t.classList.remove('lyhennetty'); return; }
+      t.id = t.id || 'zina-teksti-' + n;
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'zina-lisaa';
+      b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', t.id);
+      b.innerHTML = '<span></span> <i aria-hidden="true">&#8595;</i>';
+      b.firstChild.textContent = lisaa;
+      b.addEventListener('click', function () {
+        var auki = t.classList.toggle('lyhennetty') === false;
+        b.setAttribute('aria-expanded', auki ? 'true' : 'false');
+        b.firstChild.textContent = auki ? vahemman : lisaa;
+        if (!auki) t.closest('.zina').scrollIntoView({ block: 'nearest' });
+      });
+      t.parentNode.insertBefore(b, t.nextSibling);
+    });
+  }
+
   document.querySelectorAll('.reveal').forEach(function (el, i) {
     el.style.transitionDelay = Math.min(i * 0.07, 0.4) + 's';
     if (io) { io.observe(el); } else { el.classList.add('vis'); }

@@ -13,11 +13,11 @@ $base = 'https://manalasdungeon.lv/';
 
 $TT = [
   'lv' => ['title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>'Sākums','empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
-           'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.'],
+           'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.','more'=>'Lasīt tālāk','less'=>'Sakļaut'],
   'en' => ['title'=>'My news','lead'=>'Updates and notes','back'=>'Home','empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
-           'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.'],
+           'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.','more'=>'Read more','less'=>'Show less'],
   'fi' => ['title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>'Etusivu','empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
-           'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.'],
+           'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.','more'=>'Lue lisää','less'=>'Näytä vähemmän'],
 ];
 $T = $TT[$lang];
 
@@ -59,6 +59,10 @@ $kuukaudet = db()->query(
 )->fetchAll();
 $kkNimi = static fn(string $k): string => zina_kuukausi((int)substr($k, 5, 2), $lang) . ' ' . substr($k, 0, 4);
 
+/* Aikajanaa varten päivitykset kuukausittain (järjestys säilyy: uusin ensin) */
+$ryhmat = [];
+foreach ($rows as $r) { $ryhmat[substr((string)$r['izveidots'], 0, 7)][] = $r; }
+
 /* Uusimman ziņan aikaleima — tallennetaan selaimeen, jotta etusivun
    "uusi"-merkki katoaa, kun kävijä on nähnyt uutiset. */
 $latestTs = (int) db()->query(
@@ -98,13 +102,8 @@ $latestTs = (int) db()->query(
     <?php endforeach; ?>
   </div>
 
-  <header class="zinas-hero">
-    <h1><?= e($T['title']) ?></h1>
-    <p class="zinas-lead"><?= e($kk === null ? $T['lead'] : $kkNimi($kk)) ?></p>
-  </header>
-
   <?php if (count($kuukaudet) > 1 || $kk !== null): ?>
-  <nav class="zinas-arch" aria-label="<?= e($T['arch']) ?>">
+  <nav class="zinas-arch" id="zinas-arch" aria-label="<?= e($T['arch']) ?>">
     <span class="zinas-arch__label"><?= e($T['arch']) ?></span>
     <a href="<?= e(blog_kk_url($lang, null)) ?>"<?= $kk === null ? ' aria-current="page"' : '' ?>><?= e($T['all']) ?></a>
     <?php foreach ($kuukaudet as $m): ?>
@@ -113,15 +112,61 @@ $latestTs = (int) db()->query(
   </nav>
   <?php endif; ?>
 
-  <main class="zinas-wrap">
+  <header class="zinas-hero">
+    <h1><?= e($T['title']) ?></h1>
+    <p class="zinas-lead"><?= e($kk === null ? $T['lead'] : $kkNimi($kk)) ?></p>
+  </header>
+
+
+  <main class="zinas-wrap" data-lisaa="<?= e($T['more']) ?>" data-vahemman="<?= e($T['less']) ?>">
     <?php if (!$rows): ?>
       <p class="zinas-empty"><?= e($kk === null ? $T['empty'] : $T['month_empty']) ?></p>
-    <?php else: foreach ($rows as $r): ?>
-      <article class="zina reveal" id="zina-<?= (int)$r['id'] ?>">
-        <time class="zina-date"><?= e(date($T['fmt'], strtotime($r['izveidots']))) ?></time>
-        <h2 class="zina-title"><a href="<?= e(zina_url($r, $lang)) ?>"><?= e($r['virsraksts']) ?></a></h2>
-        <div class="zina-text"><?= zina_html($r['teksts']) ?></div>
-      </article>
+    <?php else: ?>
+    <!-- Latvialaiset ornamentit aikajanan tyhjälle puolelle (kiemurat + vuodenajan merkki) -->
+    <svg class="zinas-svgdefs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
+<symbol id="orn-kiemurat" viewBox="-100 -150 200 300">
+  <g class="o-viiva">
+    <path d="M0,-62 C 14,-80 52,-84 60,-108 C 66,-126 50,-140 38,-130 C 28,-122 36,-110 46,-114 M10,-74 C 30,-70 48,-60 62,-66 C 74,-71 74,-86 63,-87 C 55,-88 54,-79 60,-78"/><path d="M0,-62 C 14,-80 52,-84 60,-108 C 66,-126 50,-140 38,-130 C 28,-122 36,-110 46,-114 M10,-74 C 30,-70 48,-60 62,-66 C 74,-71 74,-86 63,-87 C 55,-88 54,-79 60,-78" transform="scale(-1,1)"/>
+    <path d="M0,-62 C 14,-80 52,-84 60,-108 C 66,-126 50,-140 38,-130 C 28,-122 36,-110 46,-114 M10,-74 C 30,-70 48,-60 62,-66 C 74,-71 74,-86 63,-87 C 55,-88 54,-79 60,-78" transform="scale(1,-1)"/><path d="M0,-62 C 14,-80 52,-84 60,-108 C 66,-126 50,-140 38,-130 C 28,-122 36,-110 46,-114 M10,-74 C 30,-70 48,-60 62,-66 C 74,-71 74,-86 63,-87 C 55,-88 54,-79 60,-78" transform="scale(-1,-1)"/>
+    <path class="o-lehti" d="M34,-92 C 40,-100 50,-100 52,-94 C 46,-90 40,-90 34,-92 Z M20,-120 C 22,-129 30,-133 34,-128 C 30,-123 25,-121 20,-120 Z"/><path class="o-lehti" d="M34,-92 C 40,-100 50,-100 52,-94 C 46,-90 40,-90 34,-92 Z M20,-120 C 22,-129 30,-133 34,-128 C 30,-123 25,-121 20,-120 Z" transform="scale(-1,1)"/>
+    <path class="o-lehti" d="M34,-92 C 40,-100 50,-100 52,-94 C 46,-90 40,-90 34,-92 Z M20,-120 C 22,-129 30,-133 34,-128 C 30,-123 25,-121 20,-120 Z" transform="scale(1,-1)"/><path class="o-lehti" d="M34,-92 C 40,-100 50,-100 52,-94 C 46,-90 40,-90 34,-92 Z M20,-120 C 22,-129 30,-133 34,-128 C 30,-123 25,-121 20,-120 Z" transform="scale(-1,-1)"/>
+    <path d="M0,-62 L44,0 L0,62 L-44,0 Z" class="o-kehys"/>
+    <path d="M0,-52 L36,0 L0,52 L-36,0 Z" class="o-ohut"/>
+    <path d="M0,-150 L0,-140 M0,140 L0,150 M-6,-146 L6,-146 M-6,146 L6,146" class="o-ohut"/>
+  </g>
+  <g class="o-pisteet"><circle cx="0" cy="-74" r="3"/><circle cx="0" cy="74" r="3"/><circle cx="-56" cy="0" r="2.5"/><circle cx="56" cy="0" r="2.5"/></g>
+</symbol>
+<symbol id="zime-auseklis" viewBox="-30 -30 60 60"><g class="o-zime">
+  <path d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/>
+  <path class="o-ohut" d="M-11,-11 L11,11 M11,-11 L-11,11 M0,-15 L0,15 M-15,0 L15,0"/></g></symbol>
+<symbol id="zime-jumis" viewBox="-30 -30 60 60"><g class="o-zime">
+  <path d="M0,26 L0,-4 M0,-4 L-16,-16 L-16,-27 M0,-4 L16,-16 L16,-27"/>
+  <path d="M0,8 L-16,-4 L-16,-15 M0,8 L16,-4 L16,-15"/></g></symbol>
+<symbol id="zime-saule" viewBox="-30 -30 60 60"><g class="o-zime">
+  <circle cx="0" cy="0" r="11"/><circle class="o-ohut" cx="0" cy="0" r="4"/>
+  <path d="M0,-16 L0,-27 M0,16 L0,27 M-16,0 L-27,0 M16,0 L27,0 M11,-11 L19,-19 M-11,-11 L-19,-19 M11,11 L19,19 M-11,11 L-19,19"/></g></symbol>
+    </defs></svg>
+    <?php foreach ($ryhmat as $kkAvain => $ryhma):
+      $n = count($ryhma); $kkNro = (int) substr($kkAvain, 5, 2);
+      $zime = in_array($kkNro, [12, 1, 2], true) ? 'Auseklis' : (in_array($kkNro, [8, 9, 10, 11], true) ? 'Jumis' : 'Saule'); ?>
+      <!-- Kuukausi aikajanalla: kortit vuorotellen viivan vasemmalla ja oikealla puolella, porrastettuina -->
+      <section class="zinas-kk" aria-labelledby="kk-<?= e($kkAvain) ?>">
+        <h2 class="zinas-kk__merkki" id="kk-<?= e($kkAvain) ?>"><span><?= e($kkNimi($kkAvain)) ?></span></h2>
+        <div class="zinas-aikajana">
+        <?php foreach ($ryhma as $i => $r): ?>
+          <article class="zina reveal <?= $i % 2 ? 'zina--oikea' : 'zina--vasen' ?>" id="zina-<?= (int)$r['id'] ?>" style="--rivi:<?= $i + 1 ?>">
+            <time class="zina-date" datetime="<?= e(date('Y-m-d', strtotime($r['izveidots']))) ?>"><?= e(date($T['fmt'], strtotime($r['izveidots']))) ?></time>
+            <h3 class="zina-title"><a href="<?= e(zina_url($r, $lang)) ?>"><?= e($r['virsraksts']) ?></a></h3>
+            <div class="zina-text"><?= zina_html($r['teksts']) ?></div>
+          </article>
+        <?php endforeach; if ($n % 2 === 1): /* pariton määrä: vapaalle puolelle ornamentti */ ?>
+          <div class="zinas-ornamentti reveal<?= $n > 1 ? ' zinas-ornamentti--loppu' : '' ?>" style="--rivi:<?= $n === 1 ? 1 : $n + 1 ?>" aria-hidden="true">
+            <svg viewBox="-100 -150 200 300"><use href="#orn-kiemurat" x="-100" y="-150" width="200" height="300"/><g class="o-hehku"><use href="#zime-<?= strtolower($zime) ?>" x="-30" y="-30" width="60" height="60"/></g></svg>
+            <span><?= $zime ?></span>
+          </div>
+        <?php endif; ?>
+        </div>
+      </section>
     <?php endforeach; endif; ?>
   </main>
 

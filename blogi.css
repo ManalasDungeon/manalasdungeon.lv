@@ -192,3 +192,91 @@ html { background-color: #1a0d0d; }   /* vain html: body:n tausta peittäisi ::b
   .zinas-footer{ margin-top: 6.5rem; }
   body{ padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ============================================================
+   Aikajana (2026-12): arkisto ylhäällä, kuukaudet keskiviivalla,
+   kortit vuorotellen vasemmalla ja oikealla porrastettuina.
+   ============================================================ */
+/* Arkisto ylös: tietokoneella kiinteä lasipalkki paluulinkin ja kielivalitsimen välissä */
+.zinas-arch{ position:fixed; top:16px; left:50%; transform:translateX(-50%) translateZ(0); z-index:19;
+  max-width:calc(100vw - 340px); margin:0; flex-wrap:nowrap; overflow-x:auto; scrollbar-width:none;
+  padding:.3rem .4rem; border-radius:30px; background:rgba(20,10,10,.55);
+  border:1px solid rgba(255,255,255,.22); backdrop-filter:blur(6px); }
+.zinas-arch::-webkit-scrollbar{ display:none; }
+.zinas-arch a{ white-space:nowrap; flex:none; background:transparent; border-color:transparent; }
+.zinas-arch a:hover{ border-color:rgba(228,197,106,.5); }
+.zinas-arch__label{ padding-left:.5rem; flex:none; }
+.zinas-hero{ padding:clamp(5rem,10vw,6.5rem) 0 .5rem; }
+.zinas-hero h1{ font-size:clamp(2.4rem,6vw,3.8rem); }
+
+.zinas-wrap{ max-width:1180px; margin:2rem auto 0; }
+.zinas-kk{ position:relative; padding:0 0 2.5rem; }
+.zinas-kk::before{                       /* keskiviiva */
+  content:""; position:absolute; left:50%; top:0; bottom:0; width:2px; margin-left:-1px;
+  background:linear-gradient(rgba(228,197,106,0), var(--gold) 6%, var(--gold) 94%, rgba(228,197,106,0)); opacity:.75; }
+.zinas-kk__merkki{ position:sticky; top:74px; z-index:5; display:flex; justify-content:center; margin:0 0 1.6rem; }
+.zinas-kk__merkki span{ font-family:'Playfair Display',serif; font-size:.95rem; letter-spacing:.2em; text-transform:uppercase;
+  color:#fff; padding:.45rem 1.3rem; border-radius:30px; background:linear-gradient(135deg,var(--red),var(--red-dark));
+  border:2px solid var(--gold); box-shadow:0 8px 22px rgba(0,0,0,.45); }
+
+.zinas-aikajana{ display:grid; grid-template-columns:1fr 1fr; column-gap:84px; row-gap:0; align-items:start; }
+.zina{ position:relative; margin-bottom:1.6rem; grid-row:var(--rivi) / span 2; }
+.zina--vasen{ grid-column:1; border-left:1px solid rgba(255,255,255,.1); border-right:4px solid var(--gold); }
+.zina--oikea{ grid-column:2; }
+.zina::before{                           /* piste keskiviivalla */
+  content:""; position:absolute; top:2.1rem; width:16px; height:16px; border-radius:50%;
+  background:var(--gold); border:3px solid #2a1512; box-shadow:0 0 0 3px rgba(228,197,106,.35), 0 0 14px rgba(255,216,122,.6); }
+.zina::after{                            /* yhdysviiva pisteestä korttiin */
+  content:""; position:absolute; top:calc(2.1rem + 7px); height:2px; width:34px; background:var(--gold); opacity:.7; }
+.zina--vasen::before{ right:-52px; }  .zina--vasen::after{ right:-38px; }
+.zina--oikea::before{ left:-52px; }   .zina--oikea::after{ left:-38px; }
+.zina--vasen.reveal{ transform:translateX(-55px); }
+.zina--oikea.reveal{ transform:translateX(55px); }
+.zina.reveal.vis{ transform:none; }
+
+/* Pitkä teksti lyhennetään; "Lasīt tālāk" avaa koko tekstin (blogi.js) */
+.zina-text.lyhennetty{ max-height:14.5em; overflow:hidden;
+  -webkit-mask-image:linear-gradient(#000 62%, transparent); mask-image:linear-gradient(#000 62%, transparent); }
+.zina-lisaa{ margin-top:.7rem; display:inline-flex; align-items:center; gap:.45rem; cursor:pointer;
+  font:600 .95rem 'EB Garamond',Georgia,serif; color:var(--gold-soft); background:rgba(20,10,10,.45);
+  border:1px solid rgba(228,197,106,.5); border-radius:20px; padding:.25rem .95rem; transition:background .2s; }
+.zina-lisaa:hover{ background:var(--red); color:#fff; }
+.zina-lisaa:focus-visible{ outline:2px solid var(--gold); outline-offset:2px; }
+.zina-lisaa i{ font-style:normal; transition:transform .3s; }
+.zina-lisaa[aria-expanded="true"] i{ transform:rotate(180deg); }
+
+/* Puhelin ja kapea tabletti: yksi sarake, viiva vasemmalla */
+@media (max-width:820px){
+  .zinas-arch{ position:static; transform:none; max-width:none; margin:64px -18px 0; border-radius:0;
+    border-left:0; border-right:0; justify-content:flex-start; }
+  .zinas-hero{ padding-top:1.6rem; }
+  .zinas-kk::before{ left:9px; }
+  .zinas-kk__merkki{ justify-content:flex-start; top:62px; }
+  .zinas-kk__merkki span{ font-size:.82rem; padding:.35rem 1rem; }
+  .zinas-aikajana{ display:block; padding-left:34px; }
+  .zina--vasen, .zina--oikea{ margin-top:0; border-left:4px solid var(--gold); border-right:1px solid rgba(255,255,255,.1); }
+  .zina--vasen::before, .zina--oikea::before{ left:-33px; right:auto; }
+  .zina--vasen::after, .zina--oikea::after{ left:-20px; right:auto; width:18px; }
+  .zina--vasen.reveal{ transform:translateX(55px); }
+}
+
+/* Latvialainen ornamentti aikajanan tyhjällä puolella: kiemurat ja vuodenajan merkki
+   (Auseklis talvella, Jumis syksyllä, Saule keväällä ja kesällä) */
+.zinas-svgdefs{ position:absolute; width:0; height:0; overflow:hidden; }
+.zinas-ornamentti{ grid-column:2; grid-row:var(--rivi) / span 2; justify-self:center; align-self:start;
+  width:min(220px, 70%); text-align:center; margin:.4rem 0 1.6rem; filter:drop-shadow(0 2px 6px rgba(0,0,0,.55)); }
+.zinas-ornamentti svg{ display:block; width:100%; height:auto; overflow:visible; }
+.zinas-ornamentti span{ display:block; margin-top:.3rem; font-family:'Playfair Display',serif; font-size:.78rem;
+  letter-spacing:.32em; text-transform:uppercase; color:var(--gold-soft); text-shadow:0 1px 4px rgba(0,0,0,.7); }
+.zinas-ornamentti.reveal{ transform:scale(.92); }
+.zinas-ornamentti.reveal.vis{ transform:none; }
+.o-viiva path{ fill:none; stroke:var(--gold); stroke-width:2.2; stroke-linecap:round; stroke-linejoin:round; }
+.o-viiva path.o-lehti{ fill:rgba(228,197,106,.45); stroke-width:1.3; }
+.o-kehys{ stroke-dasharray:4 5; }
+.o-ohut{ stroke-width:1.2 !important; opacity:.7; }
+.o-pisteet circle{ fill:var(--gold-soft); }
+.o-zime path, .o-zime circle{ fill:none; stroke:var(--gold-soft); stroke-width:2.6; stroke-linejoin:round; stroke-linecap:round; }
+.o-hehku{ animation:o-hehku 4.5s ease-in-out infinite alternate; }
+@keyframes o-hehku{ from{ filter:drop-shadow(0 0 0 rgba(255,216,122,0)); } to{ filter:drop-shadow(0 0 6px rgba(255,216,122,.9)); } }
+.zinas-ornamentti--loppu{ margin-top:-5.5rem; }    /* viimeisen kortin viereen edellisen oikean kortin alle */
+@media (max-width:820px){ .zinas-ornamentti{ display:none; } }
