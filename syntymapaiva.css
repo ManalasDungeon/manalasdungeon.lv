@@ -70,16 +70,46 @@
   box-shadow:0 14px 26px -10px rgba(0,0,0,.7);
   opacity:0; transform:scale(2.2) rotate(-14deg);
 }
-.sd55__kyltti span{display:block; font-size:.55em; letter-spacing:.32em; margin-bottom:.25em}
+.sd55__kyltti > span:first-child{display:block; font-size:.55em; letter-spacing:.32em; margin-bottom:.25em}
 .sd55__kyltti::before,.sd55__kyltti::after{          /* varoitusraidat ylä- ja alareunassa */
   content:""; position:absolute; left:0; right:0; height:7px;
   background:repeating-linear-gradient(-45deg,#111 0 7px,#ffd21f 7px 14px);
 }
 .sd55__kyltti::before{top:3px}
 .sd55__kyltti::after{bottom:3px}
-.sd55.valmis .sd55__kyltti{animation:sd55-leima .5s 1.15s cubic-bezier(.2,1.5,.4,1) forwards, sd55-heilu 4s 1.7s ease-in-out infinite alternate}
+.sd55.valmis .sd55__kyltti{animation:sd55-leima .5s 1.15s cubic-bezier(.2,1.5,.4,1) forwards}
 @keyframes sd55-leima{to{opacity:1; transform:scale(1) rotate(-4deg)}}
-@keyframes sd55-heilu{from{opacity:1; transform:rotate(-4deg)}to{opacity:1; transform:rotate(-1.5deg)}}
+
+/* Kyltti ripustettu ruuvilla oikeasta yläkulmasta: leiman jälkeen vasen ruuvi pettää,
+   kyltti kellahtaa enemmän vinoon ja jää keinumaan; sitten pintaan piirtyy naarmuja. */
+.sd55__ripustin{position:relative; flex:none; transform-origin:86% 16%}
+.sd55.valmis .sd55__ripustin{animation:sd55-kellahdus 1.1s 2.3s cubic-bezier(.34,1.56,.5,1) forwards, sd55-keinu 3.2s 3.4s ease-in-out infinite alternate}
+@keyframes sd55-kellahdus{0%{transform:rotate(0)}12%{transform:rotate(1.5deg)}100%{transform:rotate(-10deg)}}
+@keyframes sd55-keinu{from{transform:rotate(-10deg)}to{transform:rotate(-8deg)}}
+.sd55__ruuvi{                                  /* ruuvi, jonka varaan kyltti jää */
+  position:absolute; right:12%; top:13%; width:9px; height:9px; margin:-4.5px -4.5px 0 0; border-radius:50%; z-index:2;
+  background:radial-gradient(circle at 35% 35%,#f4f4f4,#8a8a8a 60%,#4a4a4a); box-shadow:0 1px 2px rgba(0,0,0,.6);
+  opacity:0;
+}
+.sd55__ruuvi::after{content:""; position:absolute; left:2px; right:2px; top:4px; height:1px; background:#3a3a3a; transform:rotate(-30deg)}
+.sd55.valmis .sd55__ruuvi{animation:sd55-esiin .01s 1.65s forwards}
+@keyframes sd55-esiin{to{opacity:1}}
+.sd55__naarmut{position:absolute; inset:0; width:100%; height:100%; pointer-events:none; overflow:visible;
+  transform:rotate(-4deg); opacity:0}             /* sama asento kuin leimautunut kyltti */
+.sd55__naarmut path{fill:none; stroke:rgba(255,255,255,.9); stroke-width:2.2; stroke-linecap:round;
+  vector-effect:non-scaling-stroke; stroke-dasharray:1; stroke-dashoffset:1}
+.sd55__naarmut path.tumma{stroke:rgba(20,20,20,.6); stroke-width:1.5}
+.sd55.valmis .sd55__naarmut{opacity:1; transition:opacity 0s 3.3s}
+.sd55.valmis .sd55__naarmut path{animation:sd55-naarmu .28s ease-in forwards}
+.sd55.valmis .sd55__naarmut path:nth-child(1){animation-delay:3.35s}
+.sd55.valmis .sd55__naarmut path:nth-child(2){animation-delay:3.6s}
+.sd55.valmis .sd55__naarmut path:nth-child(3){animation-delay:3.8s}
+.sd55.valmis .sd55__naarmut path:nth-child(4){animation-delay:4.05s}
+.sd55.valmis .sd55__naarmut path:nth-child(5){animation-delay:4.3s}
+.sd55.valmis .sd55__naarmut path:nth-child(6){animation-delay:4.5s}
+.sd55.valmis .sd55__naarmut path:nth-child(7){animation-delay:4.7s}
+.sd55.valmis .sd55__naarmut path:nth-child(8){animation-delay:4.9s}
+@keyframes sd55-naarmu{to{stroke-dashoffset:0}}
 
 /* Tietokone: vapaassa tilassa kortin oikealla puolella, kuten joulukortti; ei peitä linkkivalikkoa */
 @media (min-width:1000px){
@@ -93,5 +123,5 @@
   .sd55__kyltti{font-size:calc(var(--k) * .15)}
   .wrap.detail-visible .sd55{opacity:0; pointer-events:none}
 }
-@media (max-width:999px){ .sd55{margin:30px auto 22px; overflow-x:clip} }   /* nauhojen päät eivät tee vaakavieritystä */
+@media (max-width:999px){ .sd55{margin:30px auto 40px; overflow-x:clip} }   /* nauhojen päät eivät tee vaakavieritystä */
 @media (max-width:420px){ .sd55{--k:128px} }

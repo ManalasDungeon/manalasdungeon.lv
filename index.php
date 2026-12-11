@@ -319,7 +319,20 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
                 <span class="sd55__teippi sd55__teippi--1" aria-hidden="true"></span>
                 <span class="sd55__teippi sd55__teippi--2" aria-hidden="true"></span>
             </button>
-            <p class="sd55__kyltti" lang="lv"><span>Šodien</span> nestrādā<?php if ($lang !== 'lv'): ?><span class="sd55__piilo" lang="<?= e($lang) ?>"> (<?= e($sdtxt[4]) ?>)</span><?php endif; ?></p>
+            <div class="sd55__ripustin">
+                <p class="sd55__kyltti" lang="lv"><span>Šodien</span> nestrādā<?php if ($lang !== 'lv'): ?><span class="sd55__piilo" lang="<?= e($lang) ?>"> (<?= e($sdtxt[4]) ?>)</span><?php endif; ?></p>
+                <svg class="sd55__naarmut" viewBox="0 0 100 50" preserveAspectRatio="none" aria-hidden="true">
+                    <path pathLength="1" d="M8 14 L31 9"/>
+                    <path pathLength="1" class="tumma" d="M18 41 L46 33 L52 34"/>
+                    <path pathLength="1" d="M58 7 L74 19"/>
+                    <path pathLength="1" d="M63 44 L95 30"/>
+                    <path pathLength="1" class="tumma" d="M40 22 L57 15"/>
+                    <path pathLength="1" d="M79 9 L92 6"/>
+                    <path pathLength="1" d="M5 33 L14 29"/>
+                    <path pathLength="1" class="tumma" d="M70 38 L84 41"/>
+                </svg>
+                <i class="sd55__ruuvi" aria-hidden="true"></i>
+            </div>
         </aside>
         <?php endif; ?>
         <section class="card">
