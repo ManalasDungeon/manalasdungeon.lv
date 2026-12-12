@@ -165,9 +165,16 @@ async function checkPage(browser, page, lang, vpName, vp, linkSet) {
 
   const html = await tab.content();
   const m = html.match(PHP_ERR);
-  // Raporttiin pelkkä teksti: tagit pois ja sen jälkeen myös jäljelle jääneet < ja > (CodeQL: incomplete sanitization)
-  if (m) problems.push('PHP-virhe sivulla: ' + html.slice(html.indexOf(m[0]), html.indexOf(m[0]) + 160)
-    .replace(/<[^>]*>/g, '').replace(/[<>]/g, ''));
+  // Raporttiin virheilmoitus selaimen näkyvästä tekstistä (innerText): selain poistaa tagit itse,
+  // joten HTML:ää ei tarvitse puhdistaa säännöllisillä lausekkeilla. Jos virhe ei näy tekstinä,
+  // otetaan pätkä HTML:stä ja korvataan kulmasulkeet välilyönneillä.
+  if (m) {
+    const teksti = await tab.evaluate(() => document.body ? document.body.innerText : '');
+    const t = teksti.search(/(Warning|Notice|Deprecated|Fatal error|Parse error|Uncaught):\s/);
+    const patka = t >= 0 ? teksti.slice(t, t + 160)
+                         : html.slice(html.indexOf(m[0]), html.indexOf(m[0]) + 160).replace(/[<>]/g, ' ');
+    problems.push('PHP-virhe sivulla: ' + patka);
+  }
 
   // Vieritetään loppuun asti, jotta laiskasti latautuvat kuvat ja ilmestymiset laukeavat
   await tab.evaluate(async () => {
