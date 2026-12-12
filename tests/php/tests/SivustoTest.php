@@ -112,6 +112,13 @@ final class SivustoTest extends TestCase
         self::assertNull(syntymapaiva('ei-paiva', '2026-12-12'));
     }
 
+    public function testFlowTeemaJoulukaudenJalkeen(): void
+    {
+        self::assertFalse(flow_teema('2026-12-26'));
+        self::assertTrue(flow_teema('2026-12-27'));
+        self::assertTrue(flow_teema('2027-03-01'));
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {

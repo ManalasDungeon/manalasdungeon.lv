@@ -36,6 +36,8 @@ module.exports = {
       contains: ['6.12.1917', 'Somijas Neatkarības diena'] },
     { name: 'syntymapaiva', path: '/?sd12preview', db: true, visual: false,            // 12.12. kalenterianimaatio
       contains: ['DECEMBRIS', 'NESTRĀDĀ'] },
+    { name: 'flow', path: '/?flowpreview', db: true, visual: false,                  // etusivun flow-ulkoasu (27.12. →)
+      contains: ['Marko Nakari', 'Portfolio'] },
     { name: 'latvija18',   path: '/?lv18preview=1', noindex: true, langs: false, visual: false },
     { name: 'samhain',     path: '/samhain.php',    noindex: true, langs: false, visual: false, h1: false },
     { name: 'vitrupe',         path: '/vitrupe/',          langPrefix: '/vitrupe/', visual: false },

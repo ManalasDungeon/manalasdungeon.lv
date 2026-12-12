@@ -223,13 +223,17 @@ $linkGroups = [
         ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
     /* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
        ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade jatkuu. */
-    $sd = syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
+    $sd = isset($_GET['flowpreview']) ? null : syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
         ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
-    $kartite = ($fi6 || $sd) ? null : kausikortti();
+    /* Flow-ulkoasu joulukauden jälkeen (?flowpreview esikatseluun) */
+    $flow = flow_teema() || isset($_GET['flowpreview']);
+    $kartite = ($fi6 || $sd || isset($_GET['flowpreview'])) ? null : kausikortti();
     if ($kartite): ?>
     <link rel="stylesheet" href="<?= e(asset('kartite.css')) ?>">
     <?php endif; if ($fi6): ?>
     <link rel="stylesheet" href="<?= e(asset('itsenaisyys.css')) ?>">
+    <?php endif; if ($flow): ?>
+    <link rel="stylesheet" href="<?= e(asset('flow.css')) ?>">
     <?php endif; if ($sd): ?>
     <link rel="stylesheet" href="<?= e(asset('syntymapaiva.css')) ?>">
     <?php endif; ?>
@@ -261,7 +265,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </style>
 <?php endif; ?>
 </head>
-<body<?= $fi6 ? ' class="fi6"' : '' ?> style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
+<body<?php $bodyLuokat = trim(($fi6 ? 'fi6 ' : '') . ($flow ? 'flow' : '')); echo $bodyLuokat !== '' ? ' class="' . $bodyLuokat . '"' : ''; ?> style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->
@@ -342,6 +346,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
             <?php endif; ?>
             <p class="eyebrow"><span class="dot"></span><?= e($L['loc']) ?></p>
             <h1 class="name">Marko Nakari <span class="alias">(Mana)</span></h1>
+            <?php if ($flow): ?><span class="flow-viiva" aria-hidden="true"></span><?php endif; ?>
             <p class="bio"><?= $L['bio'] ?></p>
 
             <div class="divider"></div>
@@ -386,6 +391,17 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </main>
 
     <!-- Palaute-ponnahdusikkuna (avautuu Kommentoi-napista; ilman JS:ää nappi vie palaute.php-sivulle) -->
+    <?php if ($flow && !$sd && !$fi6):
+        $elpa = ['lv' => ['ieelpa', 'izelpa'], 'en' => ['inhale', 'exhale'], 'fi' => ['sisään', 'ulos']][$lang]; ?>
+    <!-- Flow: hengitysohjain vapaassa tilassa (koriste, sama rytmi kuin koko sivulla) -->
+    <div class="flow-elpa" aria-hidden="true">
+        <span class="flow-elpa__rengas"></span><span class="flow-elpa__rengas"></span><span class="flow-elpa__rengas"></span>
+        <span class="flow-elpa__ydin"></span>
+        <span class="flow-elpa__sana flow-elpa__sana--sisaan"><?= e($elpa[0]) ?></span>
+        <span class="flow-elpa__sana flow-elpa__sana--ulos"><?= e($elpa[1]) ?></span>
+    </div>
+    <?php endif; ?>
+
     <dialog class="fb-dialog" id="palaute" aria-labelledby="fb-title" data-token-url="palaute?token=1"
             data-e-name="<?= e($P['e_name']) ?>" data-e-email="<?= e($P['e_email']) ?>" data-e-msg="<?= e($P['e_msg']) ?>" data-e-net="<?= e($P['e_send']) ?>">
         <div class="fb-box">

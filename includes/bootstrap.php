@@ -205,6 +205,16 @@ function syntymapaiva(string $syntymaaika, ?string $paiva = null): ?array
     return ['vuosi' => (int) $p[1], 'ika' => (int) $p[1] - (int) $s[1]];
 }
 
+/**
+ * Etusivun flow-ulkoasu (karmiininpunainen ja valkoinen, hengityksen rytmissä) joulukauden jälkeen.
+ * Päällä 27.12.2026 alkaen; joulukausi (kausikortti) päättyy 26.12.
+ */
+function flow_teema(?string $paiva = null): bool
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    return $paiva >= '2026-12-27';
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {
