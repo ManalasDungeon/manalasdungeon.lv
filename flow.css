@@ -2,7 +2,7 @@
    Flow — etusivu joulukauden jälkeen (27.12.2026 →)
    Latvian värit: karmiininpunainen #9E3039 ja valkoinen.
    Koko sivu liikkuu yhdessä hengityksen rytmissä:
-   --elpa = yksi sisään- tai uloshengitys (koko kierros 2 × --elpa).
+   --elpa = yksi hengityskierros: sisään 5 s, pieni pidätys 1 s, tasainen uloshengitys 5 s (ujjayi).
    Liikkeen käyrä --virta: pehmeä alku, voimakas keskiosa, rauhallinen loppu.
    ========================================================= */
 
@@ -12,16 +12,16 @@ body.flow{
   --shade-rgb:46,7,14; --glass-rgb:46,7,14; --pill-rgb:46,7,14;
   --cream-rgb:255,255,255; --bg:#2a0a10; --badge-ink:#6e1f27;
   --muste:#2e1216;                 /* tekstin tumma sävy valkoisella */
-  --elpa:4.6s;
+  --elpa:11s;                      /* ujjayi-kierros: sisään 5 s, pidätys 1 s, ulos 5 s (prosentit keyframeissa 0 / 45.45 / 54.55 / 100) */
   --virta:cubic-bezier(.7,0,.2,1);
 }
 
 /* ---- Tausta hengittää: lähenee sisäänhengityksellä, loitontuu uloshengityksellä ---- */
 body.flow::before{
   transform-origin:62% 50%;
-  animation:flow-tausta calc(var(--elpa) * 2) ease-in-out infinite;
+  animation:flow-tausta var(--elpa) linear infinite;
 }
-@keyframes flow-tausta{0%,100%{transform:scale(1)}50%{transform:scale(1.06)}}
+@keyframes flow-tausta{0%{transform:scale(1); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1.06); animation-timing-function:linear}54.55%{transform:scale(1.06); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(1)}}
 body.flow::after{
   background:
     linear-gradient(90deg, rgba(118,22,34,.9) 0%, rgba(118,22,34,.62) 30%, rgba(70,10,20,.2) 60%, rgba(70,10,20,0) 84%),
@@ -34,7 +34,7 @@ body.flow .card{
   background:rgba(255,255,255,.95); border:0; border-radius:6px 26px 26px 6px;
   backdrop-filter:none; -webkit-backdrop-filter:none;
   box-shadow:0 30px 70px rgba(46,7,14,.55);
-  animation:flow-kortti 1.3s var(--virta) backwards, flow-hehku calc(var(--elpa) * 2) ease-in-out 1.3s infinite;
+  animation:flow-kortti 1.3s var(--virta) backwards, flow-hehku var(--elpa) linear infinite;
 }
 body.flow .card::before{                        /* Latvian lippu pystyraitana kortin vieressä */
   content:""; position:absolute; top:0; bottom:0; left:-18px; width:12px; border-radius:3px;
@@ -44,33 +44,7 @@ body.flow .card::before{                        /* Latvian lippu pystyraitana ko
 }
 @keyframes flow-kortti{from{opacity:0; transform:translateX(-46px)}to{opacity:1; transform:none}}
 @keyframes flow-raita{from{transform:scaleY(0)}to{transform:scaleY(1)}}
-@keyframes flow-hehku{
-  0%,100%{box-shadow:0 30px 70px rgba(46,7,14,.55), 0 0 0 0 rgba(255,255,255,0)}
-  50%{box-shadow:0 34px 80px rgba(46,7,14,.6), 0 0 70px 8px rgba(255,255,255,.22)}
-}
-
-/* Kortin sisältö virtaa esiin järjestyksessä kuin liikesarja */
-body.flow .card > *{animation:flow-nousu 1.1s var(--virta) backwards}
-body.flow .card > :nth-child(1){animation-delay:.35s}
-body.flow .card > :nth-child(2){animation-delay:.45s}
-body.flow .card > :nth-child(3){animation-delay:.55s}
-body.flow .card > :nth-child(4){animation-delay:.65s}
-body.flow .card > :nth-child(5){animation-delay:.75s}
-body.flow .card > :nth-child(6){animation:none}            /* linkit: omat viiveet alla */
-body.flow .card > :nth-child(n+7){animation-delay:1.6s}
-body.flow .links > *{animation:flow-nousu 1s var(--virta) backwards}
-body.flow .links > :nth-child(1){animation-delay:.85s}
-body.flow .links > :nth-child(2){animation-delay:.93s}
-body.flow .links > :nth-child(3){animation-delay:1.01s}
-body.flow .links > :nth-child(4){animation-delay:1.09s}
-body.flow .links > :nth-child(5){animation-delay:1.17s}
-body.flow .links > :nth-child(6){animation-delay:1.25s}
-body.flow .links > :nth-child(7){animation-delay:1.33s}
-body.flow .links > :nth-child(8){animation-delay:1.41s}
-body.flow .links > :nth-child(9){animation-delay:1.49s}
-body.flow .links > :nth-child(10){animation-delay:1.57s}
-body.flow .links > :nth-child(n+11){animation-delay:1.65s}
-@keyframes flow-nousu{from{opacity:0; transform:translateY(22px); filter:blur(6px)}to{opacity:1; transform:none; filter:none}}
+@keyframes flow-hehku{0%{box-shadow:0 30px 70px rgba(46,7,14,.55), 0 0 0 0 rgba(255,255,255,0); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{box-shadow:0 34px 80px rgba(46,7,14,.6), 0 0 70px 8px rgba(255,255,255,.22); animation-timing-function:linear}54.55%{box-shadow:0 34px 80px rgba(46,7,14,.6), 0 0 70px 8px rgba(255,255,255,.22); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{box-shadow:0 30px 70px rgba(46,7,14,.55), 0 0 0 0 rgba(255,255,255,0)}}
 
 /* ---- Typografia valkoisella ---- */
 body.flow .eyebrow{color:var(--red)}
@@ -85,9 +59,9 @@ body.flow .divider{background:linear-gradient(90deg, rgba(158,48,57,.55), rgba(1
 .flow-viiva{
   display:block; height:3px; width:100%; margin:14px 0 2px; border-radius:2px;
   background:linear-gradient(90deg, #9e3039, #c4505a 60%, rgba(158,48,57,0));
-  transform-origin:0 50%; animation:flow-viiva calc(var(--elpa) * 2) ease-in-out infinite;
+  transform-origin:0 50%; animation:flow-viiva var(--elpa) linear infinite;
 }
-@keyframes flow-viiva{0%,100%{transform:scaleX(.28)}50%{transform:scaleX(1)}}
+@keyframes flow-viiva{0%{transform:scaleX(.28); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scaleX(1); animation-timing-function:linear}54.55%{transform:scaleX(1); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scaleX(.28)}}
 
 /* ---- Linkit: karmiininpunainen virtaa läpi kuin uloshengitys ---- */
 body.flow .links__group{color:var(--red)}
@@ -152,25 +126,46 @@ body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border
 }
 .flow-elpa > *{grid-area:1 / 1; border-radius:50%}
 .flow-elpa__rengas{width:100%; height:100%; border:3px solid rgba(255,255,255,.9);
-  animation:flow-rengas calc(var(--elpa) * 2) ease-in-out infinite}
+  animation:flow-rengas var(--elpa) linear infinite}
 .flow-elpa__rengas:nth-child(2){border-color:#9e3039; border-width:5px; animation-delay:-.25s}
 .flow-elpa__rengas:nth-child(3){border-color:rgba(255,255,255,.55); animation-delay:-.5s}
-@keyframes flow-rengas{0%,100%{transform:scale(.62); opacity:.55}50%{transform:scale(1); opacity:1}}
+@keyframes flow-rengas{0%{transform:scale(.62); opacity:.55; animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1); opacity:1; animation-timing-function:linear}54.55%{transform:scale(1); opacity:1; animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.62); opacity:.55}}
 .flow-elpa__rengas:nth-child(2){animation-name:flow-rengas2}
 .flow-elpa__rengas:nth-child(3){animation-name:flow-rengas3}
-@keyframes flow-rengas2{0%,100%{transform:scale(.52)}50%{transform:scale(.86)}}
-@keyframes flow-rengas3{0%,100%{transform:scale(.72); opacity:.2}50%{transform:scale(1.16); opacity:.7}}
-.flow-elpa__ydin{width:46%; height:46%;
+@keyframes flow-rengas2{0%{transform:scale(.52); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(.86); animation-timing-function:linear}54.55%{transform:scale(.86); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.52)}}
+@keyframes flow-rengas3{0%{transform:scale(.72); opacity:.2; animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1.16); opacity:.7; animation-timing-function:linear}54.55%{transform:scale(1.16); opacity:.7; animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.72); opacity:.2}}
+.flow-elpa__ydin{width:58%; height:58%;
   background:radial-gradient(circle, rgba(255,255,255,.95) 0 22%, rgba(196,80,90,.85) 52%, rgba(158,48,57,0) 72%);
-  animation:flow-ydin calc(var(--elpa) * 2) ease-in-out infinite}
-@keyframes flow-ydin{0%,100%{transform:scale(.7); filter:blur(1px)}50%{transform:scale(1.25); filter:blur(0)}}
+  animation:flow-ydin var(--elpa) linear infinite}
+@keyframes flow-ydin{0%{transform:scale(.7); filter:blur(1px); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1.25); filter:blur(0); animation-timing-function:linear}54.55%{transform:scale(1.25); filter:blur(0); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.7); filter:blur(1px)}}
 .flow-elpa__sana{border-radius:0; transform:translateY(calc(var(--koko) * .62));
   font:600 .86rem/1 "EB Garamond", Georgia, serif; letter-spacing:.42em; text-transform:uppercase; color:#fff;
   padding:.45em .5em .45em .92em; border-radius:20px; background:rgba(110,20,32,.72); opacity:0;
-  animation:flow-sana-sisaan calc(var(--elpa) * 2) linear infinite}
+  animation:flow-sana-sisaan var(--elpa) linear infinite}
 .flow-elpa__sana--ulos{animation-name:flow-sana-ulos}
-@keyframes flow-sana-sisaan{0%{opacity:0}8%,40%{opacity:1}50%,100%{opacity:0}}
-@keyframes flow-sana-ulos{0%,50%{opacity:0}58%,90%{opacity:1}100%{opacity:0}}
+@keyframes flow-sana-sisaan{0%{opacity:0}6%,49%{opacity:1}55%,100%{opacity:0}}
+@keyframes flow-sana-ulos{0%,54.55%{opacity:0}60%,94%{opacity:1}100%{opacity:0}}
+
+/* Lootus hengitysohjaimen keskellä: terälehdet aukeavat sisäänhengityksellä, pysyvät auki pidätyksen ajan
+   ja sulkeutuvat tasaisesti uloshengityksellä (samat vaiheet kuin muilla) */
+.flow-elpa__lootus{width:46%; height:46%; border-radius:0; overflow:visible; z-index:1;
+  filter:drop-shadow(0 2px 6px rgba(46,7,14,.45))}
+.flow-elpa__lootus path{fill:rgba(255,255,255,.96); stroke:#9e3039; stroke-width:1.8; stroke-linejoin:round}
+.flow-elpa__lootus .l-sisa path{fill:#fdeef0}
+.flow-elpa__lootus .l-keski path:first-child{fill:#fff}
+.flow-elpa__lootus .l-suoni{fill:none; stroke-width:1.1; opacity:.55}
+.flow-elpa__lootus .l-vesi{fill:none; stroke:#fff; stroke-width:2; stroke-linecap:round; opacity:.85}
+.flow-elpa__lootus g{transform-box:view-box; transform-origin:0px 18px; animation:var(--elpa) linear infinite}
+.flow-elpa__lootus .l-ulko.l-v{animation-name:flow-lootus-ulko-v}
+.flow-elpa__lootus .l-ulko.l-o{animation-name:flow-lootus-ulko-o}
+.flow-elpa__lootus .l-sisa.l-v{animation-name:flow-lootus-sisa-v}
+.flow-elpa__lootus .l-sisa.l-o{animation-name:flow-lootus-sisa-o}
+.flow-elpa__lootus .l-keski{animation-name:flow-lootus-keski}
+@keyframes flow-lootus-ulko-v{0%{transform:rotate(14deg); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:rotate(-6deg); animation-timing-function:linear}54.55%{transform:rotate(-6deg); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:rotate(14deg)}}
+@keyframes flow-lootus-ulko-o{0%{transform:rotate(-14deg); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:rotate(6deg); animation-timing-function:linear}54.55%{transform:rotate(6deg); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:rotate(-14deg)}}
+@keyframes flow-lootus-sisa-v{0%{transform:rotate(9deg); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:rotate(-4deg); animation-timing-function:linear}54.55%{transform:rotate(-4deg); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:rotate(9deg)}}
+@keyframes flow-lootus-sisa-o{0%{transform:rotate(-9deg); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:rotate(4deg); animation-timing-function:linear}54.55%{transform:rotate(4deg); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:rotate(-9deg)}}
+@keyframes flow-lootus-keski{0%{transform:scale(.94); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1.06); animation-timing-function:linear}54.55%{transform:scale(1.06); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.94)}}
 
 /* Puhelin: lippuraita kortin yläreunaan vaakasuuntaan */
 @media (max-width:560px){
@@ -180,4 +175,4 @@ body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border
   @keyframes flow-raita-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 /* Hengitysviiva: esiintulo ja sen jälkeen jatkuva hengitys (ohittaa yleisen esiintulosäännön) */
-body.flow .card > .flow-viiva{animation:flow-nousu 1.1s var(--virta) .55s backwards, flow-viiva calc(var(--elpa) * 2) ease-in-out 1.65s infinite}
+body.flow .card > .flow-viiva{animation:flow-nousu 1.1s var(--virta) .55s backwards, flow-viiva var(--elpa) linear infinite}

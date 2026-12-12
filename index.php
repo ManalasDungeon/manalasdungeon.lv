@@ -397,6 +397,14 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     <div class="flow-elpa" aria-hidden="true">
         <span class="flow-elpa__rengas"></span><span class="flow-elpa__rengas"></span><span class="flow-elpa__rengas"></span>
         <span class="flow-elpa__ydin"></span>
+        <svg class="flow-elpa__lootus" viewBox="-50 -50 100 100">
+            <path class="l-vesi" d="M-34,25 Q-17,21 0,25 T34,25"/>
+            <g class="l-ulko l-v"><path d="M0,18 C-22,19 -39,8 -43,-7 C-27,-9 -10,1 0,18 Z"/></g>
+            <g class="l-ulko l-o"><path d="M0,18 C22,19 39,8 43,-7 C27,-9 10,1 0,18 Z"/></g>
+            <g class="l-sisa l-v"><path d="M0,18 C-16,10 -26,-7 -24,-23 C-12,-15 -3,-2 0,18 Z"/></g>
+            <g class="l-sisa l-o"><path d="M0,18 C16,10 26,-7 24,-23 C12,-15 3,-2 0,18 Z"/></g>
+            <g class="l-keski"><path d="M0,18 C-11,5 -11,-14 0,-31 C11,-14 11,5 0,18 Z"/><path class="l-suoni" d="M0,14 L0,-22"/></g>
+        </svg>
         <span class="flow-elpa__sana flow-elpa__sana--sisaan"><?= e($elpa[0]) ?></span>
         <span class="flow-elpa__sana flow-elpa__sana--ulos"><?= e($elpa[1]) ?></span>
     </div>
