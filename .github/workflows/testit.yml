@@ -88,7 +88,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: '8.4'
-          extensions: mbstring, openssl
+          extensions: mbstring, openssl, gd, exif
           coverage: none
           tools: composer:v2
 
@@ -107,6 +107,10 @@ jobs:
       # Vitrupen säädatan hakija (scripts/laika_dati.py): vakiokirjasto, ei riippuvuuksia
       - name: Python-yksikkötestit
         run: python3 -m unittest discover -s tests/python -v
+
+      # Valokuvagalleria: sijainti ja kamera EXIFistä ja Takeoutista, GPS pois julkisista kuvista, passkey-ylläpito
+      - name: Gallerian testit
+        run: php tests/galleria/galleria_testit.php
 
   # OWASP ZAP -tietoturvaskannaus (baseline). ZAP käy sivuston läpi ja tarkistaa vastaukset:
   # tietoturvaotsakkeet, evästeet, lomakkeet, virheilmoitukset ja tietovuodot. Kohteena on

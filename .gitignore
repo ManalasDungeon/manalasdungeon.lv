@@ -61,3 +61,10 @@ _arkisto/
 # --- Python ---
 __pycache__/
 *.pyc
+
+# --- Valokuvagalleria: kuvat ja tiedot ovat vain palvelimella (data/*.json sisältää myös salasanatiivisteet) ---
+/galleria/data/*.json
+/galleria/data/import.lock
+/galleria/media/
+/galleria/import/*
+!/galleria/import/.htaccess
