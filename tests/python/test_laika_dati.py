@@ -34,7 +34,7 @@ class HavaintoTest(unittest.TestCase):
     def test_tuoreimmat_arvot_ainazista(self):
         obs = ld.parse_observation(CSV)
         self.assertEqual(obs["station"], "Ainaži")
-        self.assertEqual(obs["time"], "2026-12-11 20:00")      # tuoreimman lämpötilan aika
+        self.assertEqual(obs["time"], "2026-12-11 22:00")      # tuoreimman lämpötilan aika, UTC -> Riika (talvi +2)
         self.assertEqual(obs["temp"], -1.1)                     # ei vanhempaa 19:00-arvoa
         self.assertEqual(obs["wind"], 3.1)
         self.assertEqual(obs["gust"], 5.0)
@@ -50,6 +50,13 @@ class HavaintoTest(unittest.TestCase):
     def test_asema_puuttuu(self):
         with self.assertRaises(RuntimeError):
             ld.parse_observation('STATION_ID,ABBREVIATION,DATETIME,VALUE\n"RIGU99MS","HTDRY","2026.12.11 20:00:00","1"')
+
+
+class AikaTest(unittest.TestCase):
+    def test_utc_latvian_aikaan(self):
+        self.assertEqual(ld.lv_time("2026.12.14 17:00:00"), "2026-12-14 19:00")   # talviaika +2
+        self.assertEqual(ld.lv_time("2026.07.01 12:00:00"), "2026-07-01 15:00")   # kesäaika +3
+        self.assertEqual(ld.lv_time("2026.12.31 23:00:00"), "2027-01-01 01:00")   # vuodenvaihde
 
 
 class PaaohjelmaTest(unittest.TestCase):

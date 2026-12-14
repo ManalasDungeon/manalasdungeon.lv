@@ -23,6 +23,7 @@ import tempfile
 import urllib.parse
 import urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 
 # --- Asetukset -------------------------------------------------------------
 # Testeissä ja käsiajossa kohteen voi vaihtaa ympäristömuuttujalla LAIKS_OUT
@@ -85,9 +86,15 @@ def fetch_json(url):
     return json.loads(fetch(url).decode("utf-8"))
 
 
+RIGA = ZoneInfo("Europe/Riga")
+
+
 def lv_time(s):
-    """'2026.12.11 20:00:00' -> '2026-12-11 20:00'"""
-    return s[:16].replace(".", "-")
+    """LVĢMC:n aika on UTC:tä (tarkistettu 12/2026: havainto näkyi aina ~2 h ajoaikaa
+    jäljessä talviaikana). Muunnetaan Latvian aikaan:
+    '2026.12.11 20:00:00' (UTC) -> '2026-12-11 22:00'."""
+    utc = datetime.strptime(s, "%Y.%m.%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    return utc.astimezone(RIGA).strftime("%Y-%m-%d %H:%M")
 
 
 # --- Lähteet ---------------------------------------------------------------
