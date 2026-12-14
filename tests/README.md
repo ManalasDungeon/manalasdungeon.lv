@@ -117,6 +117,19 @@ docker run --rm --network host -v "$PWD/zap:/zap/wrk:rw" ghcr.io/zaproxy/zaproxy
   zap-baseline.py -t http://localhost:8080/ -c saannot.tsv -r zap-raportti.html
 ```
 
+## Python-yksikkötestit (`python/`)
+
+`scripts/laika_dati.py` hakee Vitrupen säädatan kerran tunnissa (LVĢMC:n havainnot Ainažista ja
+Open-Meteon ennuste ja meridata) tiedostoon `vitrupe/data/laiks.json`. Testit tarkistavat CSV:n
+jäsennyksen (BOM, eri tunneilta tulevat suureet, vanhentuneet arvot, vaihteleva tuulen suunta) ja sen,
+että kaatunut lähde ei hävitä edellisiä tietoja. Vain vakiokirjasto, ei verkkoyhteyttä:
+
+```bash
+python3 -m unittest discover -s tests/python -v
+```
+
+Selaintesteissä sääosio näkyy esimerkkidatalla `fixtures/overlay/vitrupe/data/laiks.json`.
+
 ## PHP-yksikkötestit ja staattinen analyysi (`php/`)
 
 Sivuston omat PHP-funktiot testataan ilman tietokantaa ja selainta (PHPUnit 13), ja koodi tarkistetaan

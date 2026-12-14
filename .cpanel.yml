@@ -7,10 +7,13 @@
 #    main.js, app.js, date_time.js, kuvat, blogi_kuvat/) jäävät koskematta.
 #  - Testit, GitHub-asetukset, SQL-skriptit ja ohjeet eivät mene verkkojuureen.
 #  - kirjasto/ jätetään pois: palvelimen versio on ajantasaisempi kuin repon kopio.
-#  - Varmuuskopioskripti menee kotikansioon verkkojuuren ulkopuolelle.
+#  - Varmuuskopioskripti ja Vitrupen säädatan hakija (scripts/) menevät kotikansioon
+#    verkkojuuren ulkopuolelle.
+#  - Kotikansio on palvelinsiirron jälkeen (12/2026) /home3/manalasd.
 deployment:
   tasks:
-    - export DEPLOYPATH=/home/manalasd/public_html/
-    - /usr/bin/rsync -rlt --exclude='.git' --exclude='.github' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='tests/' --exclude='varmuuskopio/' --exclude='kirjasto/' --exclude='*.sql' --exclude='*.md' --exclude='*.example.php' ./ $DEPLOYPATH
-    - /bin/mkdir -p /home/manalasd/varmuuskopio
-    - /bin/cp varmuuskopio/varmuuskopio.php /home/manalasd/varmuuskopio/varmuuskopio.php
+    - export DEPLOYPATH=/home3/manalasd/public_html/
+    - /usr/bin/rsync -rlt --exclude='.git' --exclude='.github' --exclude='.cpanel.yml' --exclude='.gitignore' --exclude='tests/' --exclude='varmuuskopio/' --exclude='scripts/' --exclude='vitrupe/data/' --exclude='kirjasto/' --exclude='*.sql' --exclude='*.md' --exclude='*.example.php' ./ $DEPLOYPATH
+    - /bin/mkdir -p /home3/manalasd/varmuuskopio /home3/manalasd/scripts /home3/manalasd/public_html/vitrupe/data
+    - /bin/cp varmuuskopio/varmuuskopio.php /home3/manalasd/varmuuskopio/varmuuskopio.php
+    - /bin/cp scripts/laika_dati.py /home3/manalasd/scripts/laika_dati.py

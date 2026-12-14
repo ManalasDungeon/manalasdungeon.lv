@@ -1,0 +1,12 @@
+{
+ "observation": {"station": "Ainaži", "time": "2026-12-14 16:00", "temp": -1.1, "wind": 3.1, "gust": 5.0,
+                 "wind_dir": 34.0, "humidity": 91.0, "pressure": 995.0, "visibility": 10685.0},
+ "current": {"time": "2026-12-14 17:00", "temp": -0.8, "humidity": 89, "code": 71, "wind": 3.6, "wind_dir": 40, "gust": 7.9},
+ "forecast": [
+  {"date": "2026-12-14", "code": 71, "tmax": 0.4, "tmin": -2.3, "precip": 1.2, "wind": 5.1},
+  {"date": "2026-12-15", "code": 3, "tmax": 1.1, "tmin": -1.6, "precip": 0.0, "wind": 4.3},
+  {"date": "2026-12-16", "code": 61, "tmax": 2.8, "tmin": 0.2, "precip": 3.4, "wind": 7.0}
+ ],
+ "sea": {"time": "2026-12-14 17:00", "wave_height": 0.4, "wave_dir": 250, "wave_period": 3.1, "water_temp": 2.9},
+ "updated": "2026-12-14T15:20:00+00:00"
+}

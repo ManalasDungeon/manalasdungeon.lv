@@ -355,3 +355,79 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   .lv-mosaiikki { grid-template-columns: repeat(2, 1fr); }
   .lv-mosaiikki__kuva span { opacity: 1; font-size: .95rem; padding: .7rem; }   /* kosketusnäytöllä ei hoveria */
 }
+
+/* ---------- Laikapstākļi (partials/laiks.php, data: scripts/laika_dati.py) ---------- */
+.lv-weather {
+  max-width: 1100px;
+  margin: 4rem auto;
+  padding: 0 1rem;
+  text-align: center;
+}
+.lv-weather__title {
+  font-family: 'Playfair Display', serif;
+  color: var(--lv-red);
+  margin-bottom: 1.5rem;
+}
+.lv-weather__sub {
+  font-family: 'Playfair Display', serif;
+  color: var(--lv-red);
+  font-size: 1.3rem;
+  margin: 2rem 0 1rem;
+}
+.lv-weather__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 1.25rem;
+}
+.lv-weather__card,
+.lv-weather__day {
+  background: var(--lv-cream);               /* linen */
+  border: 1px solid rgba(158,27,50,.15);
+  border-top: 4px solid var(--lv-amber);     /* dzintars */
+  border-radius: 14px;
+  padding: 1.25rem 1rem;
+  box-shadow: 0 6px 18px rgba(60, 20, 20, .08);
+  font-family: 'Nunito Sans', sans-serif;
+}
+.lv-weather__now { border-top-color: var(--lv-red); }
+.lv-weather__label {
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  font-size: .8rem;
+  color: #6e4f30;
+}
+.lv-weather__icon { font-size: 2.2rem; line-height: 1.2; margin: .3rem 0; }
+.lv-weather__temp {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.6rem;
+  color: var(--lv-red);
+  line-height: 1;
+  font-variant-numeric: lining-nums;   /* Playfairin vanhanaikaiset numerot: 1 näyttäisi I-kirjaimelta */
+}
+.lv-weather__desc { font-weight: 600; margin: .3rem 0; }
+.lv-weather__row {
+  display: flex;
+  justify-content: space-between;
+  gap: .5rem;
+  padding: .3rem .25rem;
+  border-bottom: 1px dashed rgba(158,27,50,.15);
+}
+.lv-weather__row:last-of-type { border-bottom: 0; }
+.lv-weather__small { font-size: .85rem; color: #6b5b4b; margin-top: .4rem; }
+.lv-weather__days {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+.lv-weather__dayname { font-weight: 700; color: var(--lv-red); }
+.lv-weather__src { font-size: .8rem; color: #6b5b4b; margin-top: 1.5rem; }
+.lv-weather__src a { color: var(--lv-red); }
+
+@media (max-width: 576px) {
+  .lv-weather { margin: 3rem auto; }
+  .lv-weather__days { gap: .5rem; }      /* kolme päivää vierekkäin, tiiviimmin */
+  .lv-weather__day { padding: .8rem .35rem; border-radius: 10px; font-size: .9rem; }
+  .lv-weather__day .lv-weather__icon { font-size: 1.7rem; }
+  .lv-weather__day .lv-weather__desc { font-size: .8rem; font-weight: 600; }
+  .lv-weather__day .lv-weather__small { font-size: .72rem; }
+}

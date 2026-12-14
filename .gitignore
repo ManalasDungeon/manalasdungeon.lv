@@ -54,3 +54,10 @@ _arkisto/
 /dokumentaatio.html
 /dokumentaatio.css
 /DOKUMENTAATIO_*.md
+
+# --- Vitrupen säädata (scripts/laika_dati.py kirjoittaa palvelimella) ---
+/vitrupe/data/
+
+# --- Python ---
+__pycache__/
+*.pyc

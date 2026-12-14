@@ -107,6 +107,9 @@ $og_image   = $BASE . 'images/ranta1.jpg';
     </section>
 
     <!-- QUOTE -->
+    <!-- LAIKAPSTĀKĻI: Open-Meteo + LVĢMC (data/laiks.json, päivittyy kerran tunnissa) -->
+    <?php include __DIR__ . '/partials/laiks.php'; ?>
+
     <section class="lv-quote" style="background-image:url('images/ranta4.webp')">
       <blockquote class="lv-quote__inner reveal">
         <p>&bdquo;<?= t('index.quote') ?>&rdquo;</p>
