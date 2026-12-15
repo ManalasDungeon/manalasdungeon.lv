@@ -7,6 +7,11 @@ Hakee kerran tunnissa:
   * Open-Meteo Marine: aallot ja meriveden lämpö
 ja kirjoittaa ne tiedostoon laiks.json, jonka PHP-sivu lukee.
 
+Samalla ajolla Vidzeme-sivun kaupungit (Salacgrīva, Limbaži, Cēsis, Valmiera):
+  * Open-Meteo: nykyinen sää + 3 päivän ennuste jokaiselle (yksi pyyntö)
+  * LVĢMC-havainto, jos asema on alle ~15 km päässä (Ainaži, Priekuļi)
+-> vidzeme.json (vidzeme.php lukee).
+
 Vain Pythonin vakiokirjasto – pip-asennuksia ei tarvita.
 Cron (kerran tunnissa, esim. 20 min yli):
   20 * * * * /home3/manalasd/virtualenv/pytest/3.13/bin/python /home3/manalasd/scripts/laika_dati.py
@@ -28,6 +33,17 @@ from zoneinfo import ZoneInfo
 # --- Asetukset -------------------------------------------------------------
 # Testeissä ja käsiajossa kohteen voi vaihtaa ympäristömuuttujalla LAIKS_OUT
 OUT = os.environ.get("LAIKS_OUT", "/home3/manalasd/public_html/vitrupe/data/laiks.json")
+VIDZEME_OUT = os.environ.get("VIDZEME_OUT", "/home3/manalasd/public_html/vitrupe/data/vidzeme.json")
+
+# Vidzeme-sivun kaupungit: (id, nimi, lat, lon, lähin LVĢMC-asema tai None).
+# Asema vain, jos se on lähellä: Ainaži–Salacgrīva ~13 km, Priekuļi–Cēsis ~5 km.
+# Limbažin ja Valmieran lähimmät asemat ovat 25–30 km päässä -> pelkkä ennustemallin arvo.
+TOWNS = [
+    ("salacgriva", "Salacgrīva", 57.753, 24.359, ("RIAI99PA", "Ainaži")),
+    ("limbazi",    "Limbaži",    57.513, 24.713, None),
+    ("cesis",      "Cēsis",      57.312, 25.274, ("RIPR99PA", "Priekuļi")),
+    ("valmiera",   "Valmiera",   57.538, 25.426, None),
+]
 
 # Vitrupe (rannikko) ja piste hieman merelle päin aaltodataa varten
 LAT, LON = 57.62, 24.38
@@ -58,6 +74,18 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencod
     "longitude": LON,
     "current": "temperature_2m,relative_humidity_2m,weather_code,"
                "wind_speed_10m,wind_direction_10m,wind_gusts_10m",
+    "daily": "weather_code,temperature_2m_max,temperature_2m_min,"
+             "precipitation_sum,wind_speed_10m_max",
+    "wind_speed_unit": "ms",
+    "timezone": "Europe/Riga",
+    "forecast_days": 3,
+})
+
+# Open-Meteo hyväksyy useita pisteitä pilkuilla erotettuina ja palauttaa listan samassa järjestyksessä
+TOWNS_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+    "latitude": ",".join(str(t[2]) for t in TOWNS),
+    "longitude": ",".join(str(t[3]) for t in TOWNS),
+    "current": "temperature_2m,weather_code,wind_speed_10m,wind_direction_10m,wind_gusts_10m",
     "daily": "weather_code,temperature_2m_max,temperature_2m_min,"
              "precipitation_sum,wind_speed_10m_max",
     "wind_speed_unit": "ms",
@@ -98,8 +126,8 @@ def lv_time(s):
 
 
 # --- Lähteet ---------------------------------------------------------------
-def parse_observation(text):
-    """Ainažin aseman tuoreimmat arvot LVĢMC:n CSV-tekstistä (viimeiset 48 h).
+def parse_observation(text, station_id=STATION_ID, station_name=STATION_NAME):
+    """Aseman (oletus Ainaži) tuoreimmat arvot LVĢMC:n CSV-tekstistä (viimeiset 48 h).
 
     Suureet päivittyvät eri tahtiin (esim. kosteus voi olla tunnin edellä muita),
     joten jokaisesta otetaan oma tuorein arvonsa. Mukaan otetaan vain arvot, jotka
@@ -109,7 +137,7 @@ def parse_observation(text):
     latest = {}  # avain -> (aika, arvo)
     text = text.lstrip("\ufeff")  # BOM pois, muuten 1. sarakkeen nimi on "\ufeffSTATION_ID"
     for row in csv.DictReader(io.StringIO(text)):
-        if row.get("STATION_ID") != STATION_ID:
+        if row.get("STATION_ID") != station_id:
             continue
         key = LVGMC_PARAMS.get(row.get("ABBREVIATION"))
         if not key:
@@ -124,11 +152,11 @@ def parse_observation(text):
             latest[key] = (t, value)
 
     if not latest:
-        raise RuntimeError(f"Asemaa {STATION_ID} ei löytynyt LVĢMC-datasta")
+        raise RuntimeError(f"Asemaa {station_id} ei löytynyt LVĢMC-datasta")
 
     ref = latest["temp"][0] if "temp" in latest else max(t for t, _ in latest.values())
     ref_dt = datetime.strptime(ref, "%Y.%m.%d %H:%M:%S")
-    obs = {"station": STATION_NAME, "time": lv_time(ref)}
+    obs = {"station": station_name, "time": lv_time(ref)}
     for key, (t, value) in latest.items():
         age_h = (ref_dt - datetime.strptime(t, "%Y.%m.%d %H:%M:%S")).total_seconds() / 3600
         if age_h <= 3:
@@ -138,12 +166,26 @@ def parse_observation(text):
     return obs
 
 
+_lvgmc_cache = {}
+
+
+def lvgmc_text():
+    """LVĢMC:n CSV (48 h kaikilta asemilta) haetaan vain kerran ajoa kohden."""
+    if "text" not in _lvgmc_cache:
+        _lvgmc_cache["text"] = fetch(LVGMC_URL, timeout=90).decode("utf-8-sig")
+    return _lvgmc_cache["text"]
+
+
 def get_observation():
-    return parse_observation(fetch(LVGMC_URL, timeout=90).decode("utf-8-sig"))
+    return parse_observation(lvgmc_text())
 
 
 def get_forecast():
-    data = fetch_json(FORECAST_URL)
+    return parse_forecast(fetch_json(FORECAST_URL))
+
+
+def parse_forecast(data):
+    """Open-Meteon vastaus -> (nykyhetki, päivät)."""
     cur = data.get("current", {})
     current = {
         "time": cur.get("time", "").replace("T", " "),
@@ -180,10 +222,73 @@ def get_sea():
     }
 
 
-# --- Pääohjelma ------------------------------------------------------------
-def load_previous():
+def get_towns():
+    """Kaupunkien ennusteet yhdellä pyynnöllä -> {id: {name, current, forecast}}."""
+    data = fetch_json(TOWNS_URL)
+    if isinstance(data, dict):          # yksi piste palauttaa olion, useampi listan
+        data = [data]
+    if len(data) != len(TOWNS):
+        raise RuntimeError(f"Open-Meteo palautti {len(data)} pistettä, odotettiin {len(TOWNS)}")
+    towns = {}
+    for (tid, name, _lat, _lon, _st), d in zip(TOWNS, data):
+        current, days = parse_forecast(d)
+        towns[tid] = {"name": name, "current": current, "forecast": days}
+    return towns
+
+
+def get_town_observations():
+    """Lähimpien asemien havainnot -> {id: havainto}. Puuttuva asema ei kaada muita."""
+    text = lvgmc_text()
+    out = {}
+    for tid, _name, _lat, _lon, station in TOWNS:
+        if station:
+            try:
+                out[tid] = parse_observation(text, station[0], station[1])
+            except RuntimeError:
+                pass
+    return out
+
+
+def update_vidzeme():
+    """vidzeme.json: kaupungit samassa järjestyksessä kuin sivulla. Vanhat arvot säilyvät virheessä."""
+    prev = {t.get("id"): t for t in load_previous(VIDZEME_OUT).get("towns", []) if isinstance(t, dict)}
+    errors = []
     try:
-        with open(OUT, encoding="utf-8") as f:
+        towns = get_towns()
+    except Exception as e:
+        towns = {}
+        errors.append(f"Open-Meteo (Vidzeme): {e}")
+    try:
+        obs = get_town_observations()
+    except Exception as e:
+        obs = {}
+        errors.append(f"LVĢMC (Vidzeme): {e}")
+
+    result = []
+    for tid, name, _lat, _lon, station in TOWNS:
+        row = dict(prev.get(tid, {}))
+        row.update({"id": tid, "name": name})
+        if tid in towns:
+            row.update(towns[tid])
+        if tid in obs:
+            row["observation"] = obs[tid]
+        elif not station:
+            row.pop("observation", None)
+        if row.get("current"):
+            result.append(row)
+
+    if towns:                            # ilman tuoretta ennustetta päivitysaikaa ei siirretä
+        write_atomic(VIDZEME_OUT, {
+            "towns": result,
+            "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        })
+    return errors
+
+
+# --- Pääohjelma ------------------------------------------------------------
+def load_previous(path=None):
+    try:
+        with open(path or OUT, encoding="utf-8") as f:
             return json.load(f)
     except (OSError, ValueError):
         return {}
@@ -222,7 +327,9 @@ def main():
         result["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
         write_atomic(OUT, result)
 
-    for err in errors:
+    vidzeme_errors = update_vidzeme()
+
+    for err in errors + vidzeme_errors:
         print(err, file=sys.stderr)
     return 1 if len(errors) == 3 else 0
 

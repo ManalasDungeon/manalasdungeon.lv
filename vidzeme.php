@@ -402,6 +402,8 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
 
     <!-- Kohteet novadseittain -->
     <main class="vz-main">
+        <?php include __DIR__ . '/includes/vidzeme_laiks.php'; ?>
+
         <?php foreach ($AREAS as $area): ?>
         <section class="vz-novads">
             <h2 class="vz-novads__title"><?= h($area['novads']) ?></h2>

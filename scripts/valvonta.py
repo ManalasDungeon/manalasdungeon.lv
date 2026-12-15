@@ -7,7 +7,7 @@ epäonnistuneesta ajosta. Salasanoja tai sähköpostiasetuksia ei tarvita.
 
 Tarkistukset:
   - sivut vastaavat (200), oikea kieli, sivu on kokonainen eikä siinä ole PHP-virhettä
-  - Vitrupen säädata on tuore (palvelimen sääcron toimii)
+  - Vitrupen ja Vidzemen säädata on tuore (palvelimen sääcron toimii)
   - HTTPS-varmenteen voimassaoloa on jäljellä riittävästi
   - security.txt:n Expires-päivä ei ole lähellä
 
@@ -33,6 +33,8 @@ AIKARAJA = 20                 # s / pyyntö
 YRITYKSET = 3                 # hetkellinen katkos ei vielä hälytä
 YRITYSVALI = float(os.environ.get("VALVONTA_YRITYSVALI", "20"))
 
+# Sivut, joiden sääosion päivitysaika tarkistetaan (sama Python-cron kirjoittaa molemmat)
+SAA_SIVUT = {"/vitrupe/": "Vitrupen säädata", "/vidzeme": "Vidzemen säädata"}
 SAA_MAX_IKA = timedelta(hours=3)        # sääcron ajaa kerran tunnissa: yksi väliin jäänyt ajo ei hälytä
 VARMENNE_MIN_PAIVAA = 14                # AutoSSL uusii yleensä ~30 pv ennen; alle 14 pv = uusinta ei toimi
 SECURITY_TXT_MIN_PAIVAA = 30            # Expires uusitaan käsin kerran vuodessa
@@ -44,6 +46,7 @@ SIVUT = [
     ("/?lang=fi", "fi", "</html>"),
     ("/blogi", "lv", "</html>"),            # käyttää tietokantaa: kaatuu, jos tietokanta ei vastaa
     ("/vitrupe/", "lv", "</html>"),
+    ("/vidzeme", "lv", "</html>"),
     ("/galleria/", None, "</html>"),
     ("/rss", None, "<rss"),
     ("/sitemap.xml", None, "<urlset"),
@@ -150,7 +153,7 @@ def varmenteen_loppu(host: str, portti: int = 443) -> datetime:
 def aja() -> list[tuple[str, bool, str]]:
     tulokset: list[tuple[str, bool, str]] = []
     nyt = datetime.now(timezone.utc)
-    vitrupe_html = None
+    saa_html: dict[str, str] = {}
 
     for polku, kieli, pakollinen in SIVUT:
         status, runko = hae(polku)
@@ -159,15 +162,16 @@ def aja() -> list[tuple[str, bool, str]]:
             continue
         ongelmat = sivun_ongelmat(status, runko, kieli, pakollinen)
         tulokset.append((polku, not ongelmat, "; ".join(ongelmat) or "OK"))
-        if polku == "/vitrupe/" and status == 200:
-            vitrupe_html = runko
+        if polku in SAA_SIVUT and status == 200:
+            saa_html[polku] = runko
 
-    if vitrupe_html is not None:
-        o = saan_ongelma(vitrupe_html, nyt)
-        t = saan_paivitysaika(vitrupe_html)
-        tulokset.append(("Vitrupen säädata", o is None, o or f"päivitetty {t:%d.%m.%Y %H:%M}"))
-    else:
-        tulokset.append(("Vitrupen säädata", False, "Vitrupen sivu ei vastannut"))
+    for polku, nimi in SAA_SIVUT.items():
+        if polku not in saa_html:
+            tulokset.append((nimi, False, f"sivu {polku} ei vastannut"))
+            continue
+        o = saan_ongelma(saa_html[polku], nyt)
+        t = saan_paivitysaika(saa_html[polku])
+        tulokset.append((nimi, o is None, o or f"päivitetty {t:%d.%m.%Y %H:%M}"))
 
     status, teksti = hae("/.well-known/security.txt")
     exp = security_txt_expires(teksti) if status == 200 else None

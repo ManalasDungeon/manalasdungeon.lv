@@ -389,3 +389,45 @@ html { scroll-behavior: smooth; }
   .vz-footer__copy{ margin-top: 5.5rem; }
   .vz-footer{ padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* ---------- Sää: Salacgrīva, Limbaži, Cēsis, Valmiera (includes/vidzeme_laiks.php) ---------- */
+.vz-weather { margin-bottom: clamp(2.6rem, 5vw, 4rem); }
+.vz-wx-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; }
+.vz-wx {
+  background: #fff; border: 1px solid var(--lv-line); border-top: 4px solid var(--lv-red);
+  border-radius: 18px; padding: 1.1rem 1.15rem 1.2rem;
+  box-shadow: 0 10px 26px rgba(43, 33, 28, .07);
+  display: flex; flex-direction: column;
+}
+.vz-wx__town {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-size: 1.2rem; color: var(--lv-ink); margin: 0 0 .35rem;
+}
+.vz-wx__now { display: flex; align-items: center; gap: .5rem; line-height: 1.1; }
+.vz-wx__icon { font-size: 2rem; }
+.vz-wx__temp {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 2.1rem;
+  color: var(--lv-red); font-variant-numeric: lining-nums;
+}
+.vz-wx__desc { margin: .3rem 0 0; font-weight: 700; font-size: .95rem; }
+.vz-wx__wind, .vz-wx__obs { margin: .1rem 0 0; font-size: .85rem; color: #5a4a40; font-variant-numeric: lining-nums; }
+.vz-wx__obs strong { color: var(--lv-ink); white-space: nowrap; }
+.vz-wx__days {
+  list-style: none; margin: .9rem 0 0; padding: .7rem 0 0; border-top: 2px solid var(--lv-linen);
+  display: grid; gap: .3rem;
+}
+.vz-wx .vz-wx__days { margin-top: auto; }
+.vz-wx > p:last-of-type { margin-bottom: .9rem; }   /* väli ennusteeseen, joka painuu kortin alareunaan */
+.vz-wx__days li { display: grid; grid-template-columns: 5.4em 1.7em 1fr; align-items: center; font-size: .88rem; }
+.vz-wx__day { font-weight: 800; color: #85570F;   /* tumma meripihka: kontrasti valkoisella ≥ 4.5:1 */ text-transform: uppercase; font-size: .72rem; letter-spacing: .04em; }
+.vz-wx__range { text-align: right; font-variant-numeric: lining-nums tabular-nums; }
+.vz-wx__foot { margin: .9rem 0 0; font-size: .78rem; color: #6b5a4e; }
+.vz-wx__foot a { color: var(--lv-red); }
+@media (max-width: 980px) { .vz-wx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 420px) {
+  .vz-wx { padding: .9rem .85rem 1rem; }
+  .vz-wx__temp { font-size: 1.75rem; }
+  .vz-wx__icon { font-size: 1.6rem; }
+  .vz-wx__days li { grid-template-columns: 5.2em 1.5em 1fr; font-size: .78rem; }
+  .vz-wx__day { font-size: .66rem; letter-spacing: .02em; }
+}

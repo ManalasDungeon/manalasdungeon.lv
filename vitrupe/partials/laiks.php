@@ -21,67 +21,24 @@ $WT = [
         'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'waves' => 'Viļņi',
         'obs' => 'Novērojums', 'forecast' => 'Prognoze', 'today' => 'Šodien', 'tomorrow' => 'Rīt',
         'updated' => 'Atjaunināts', 'sources' => 'Dati',
-        'days' => ['Sv', 'Pr', 'Ot', 'Tr', 'Ce', 'Pk', 'Se'],
-        'dirs' => ['Z', 'ZA', 'A', 'DA', 'D', 'DR', 'R', 'ZR'],
-        'codes' => ['clear' => 'Skaidrs', 'partly' => 'Daļēji mākoņains', 'overcast' => 'Apmācies',
-            'fog' => 'Migla', 'drizzle' => 'Smidzina', 'rain' => 'Lietus', 'snow' => 'Sniegs',
-            'thunder' => 'Pērkona negaiss'],
     ],
     'en' => [
         'title' => 'Weather at Vitrupe', 'now' => 'Now', 'wind' => 'Wind', 'gust' => 'gusts',
         'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'waves' => 'Waves',
         'obs' => 'Observation', 'forecast' => 'Forecast', 'today' => 'Today', 'tomorrow' => 'Tomorrow',
         'updated' => 'Updated', 'sources' => 'Data',
-        'days' => ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-        'dirs' => ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'],
-        'codes' => ['clear' => 'Clear', 'partly' => 'Partly cloudy', 'overcast' => 'Overcast',
-            'fog' => 'Fog', 'drizzle' => 'Drizzle', 'rain' => 'Rain', 'snow' => 'Snow',
-            'thunder' => 'Thunderstorm'],
     ],
     'fi' => [
         'title' => 'Sää Vitrupessa', 'now' => 'Nyt', 'wind' => 'Tuuli', 'gust' => 'puuskissa',
         'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'waves' => 'Aallot',
         'obs' => 'Havainto', 'forecast' => 'Ennuste', 'today' => 'Tänään', 'tomorrow' => 'Huomenna',
         'updated' => 'Päivitetty', 'sources' => 'Lähteet',
-        'days' => ['Su', 'Ma', 'Ti', 'Ke', 'To', 'Pe', 'La'],
-        'dirs' => ['P', 'KO', 'I', 'KA', 'E', 'LO', 'L', 'LU'],
-        'codes' => ['clear' => 'Selkeää', 'partly' => 'Puolipilvistä', 'overcast' => 'Pilvistä',
-            'fog' => 'Sumua', 'drizzle' => 'Tihkusadetta', 'rain' => 'Sadetta', 'snow' => 'Lunta',
-            'thunder' => 'Ukkosta'],
     ],
 ];
 $t = $WT[$wl];
 
-if (!function_exists('wx_h')) {
-    function wx_h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
-
-    /** Numero kielen desimaalierottimella, null -> — */
-    function wx_num($v, $dec, $lang) {
-        if ($v === null || $v === '') { return '—'; }
-        $s = number_format((float) $v, $dec, '.', '');
-        if ($s === '-0' || $s === '-0.0') { $s = ltrim($s, '-'); }
-        return $lang === 'en' ? $s : str_replace('.', ',', $s);
-    }
-
-    /** WMO-säätila -> [ryhmä, emoji] */
-    function wx_code($c) {
-        $c = (int) $c;
-        if ($c === 0) return ['clear', '☀️'];
-        if ($c <= 2) return ['partly', '⛅'];
-        if ($c === 3) return ['overcast', '☁️'];
-        if ($c <= 48) return ['fog', '🌫️'];
-        if ($c <= 57) return ['drizzle', '🌦️'];
-        if ($c <= 67 || ($c >= 80 && $c <= 82)) return ['rain', '🌧️'];
-        if ($c <= 77 || $c === 85 || $c === 86) return ['snow', '🌨️'];
-        return ['thunder', '⛈️'];
-    }
-
-    /** Asteet -> ilmansuunta (8 suuntaa) */
-    function wx_dir($deg, $dirs) {
-        if ($deg === null) { return ''; }
-        return $dirs[(int) round(fmod((float) $deg, 360) / 45) % 8];
-    }
-}
+require_once __DIR__ . '/../../includes/laiks_apu.php';
+$t = array_merge(wx_common_texts($wl), $t);
 
 $cur = $wx['current'];
 [$cur_group, $cur_icon] = wx_code($cur['code'] ?? 0);

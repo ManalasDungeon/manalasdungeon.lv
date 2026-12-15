@@ -27,6 +27,8 @@ CSV = "﻿STATION_ID,ABBREVIATION,DATETIME,VALUE\n" + "\n".join([
     '"RIAI99PA","LITOT","2026.12.11 20:00:00","0"',
     '"RIGU99MS","HTDRY","2026.12.11 22:00:00","4.0"',
     '"RIAI99PA","HPRAB","2026.12.11 20:00:00","ei"',
+    '"RIPR99PA","HTDRY","2026.12.11 20:00:00","-3.4"',
+    '"RIPR99PA","HWNDS","2026.12.11 20:00:00","1.2"',
 ])
 
 
@@ -73,7 +75,8 @@ class PaaohjelmaTest(unittest.TestCase):
     def aja(self, havainto, ennuste, meri):
         with mock.patch.object(ld, "get_observation", havainto), \
              mock.patch.object(ld, "get_forecast", ennuste), \
-             mock.patch.object(ld, "get_sea", meri):
+             mock.patch.object(ld, "get_sea", meri), \
+             mock.patch.object(ld, "update_vidzeme", lambda: []):     # Vidzeme testataan erikseen
             return ld.main()
 
     def test_kirjoittaa_jsonin(self):
@@ -105,6 +108,76 @@ class PaaohjelmaTest(unittest.TestCase):
         rc = self.aja(kaatuu, kaatuu, kaatuu)
         self.assertEqual(rc, 1)
         self.assertFalse(os.path.exists(self.out))
+
+
+
+def open_meteo(temp):
+    """Yhden pisteen Open-Meteo-vastaus (sama muoto kuin listan alkiot usean pisteen haussa)."""
+    return {"current": {"time": "2026-12-15T10:00", "temperature_2m": temp, "weather_code": 3,
+                        "wind_speed_10m": 3.0, "wind_direction_10m": 200, "wind_gusts_10m": 6.0},
+            "daily": {"time": ["2026-12-15", "2026-12-16", "2026-12-17"], "weather_code": [3, 61, 71],
+                      "temperature_2m_max": [1.0, 2.0, 0.5], "temperature_2m_min": [-2.0, -1.0, -4.0],
+                      "precipitation_sum": [0.0, 2.1, 1.0], "wind_speed_10m_max": [4.0, 6.0, 5.0]}}
+
+
+class VidzemeTest(unittest.TestCase):
+    def setUp(self):
+        self.kansio = tempfile.TemporaryDirectory()
+        self.out = os.path.join(self.kansio.name, "data", "vidzeme.json")
+        self.patch = mock.patch.object(ld, "VIDZEME_OUT", self.out)
+        self.patch.start()
+        ld._lvgmc_cache.clear()
+
+    def tearDown(self):
+        self.patch.stop()
+        self.kansio.cleanup()
+        ld._lvgmc_cache.clear()
+
+    def lue(self):
+        return json.loads(Path(self.out).read_text(encoding="utf-8"))
+
+    def test_toinen_asema(self):
+        obs = ld.parse_observation(CSV, "RIPR99PA", "Priekuļi")
+        self.assertEqual(obs["station"], "Priekuļi")
+        self.assertEqual(obs["temp"], -3.4)
+
+    def test_yksi_pyynto_kaikille_kaupungeille(self):
+        self.assertIn("latitude=57.753%2C57.513%2C57.312%2C57.538", ld.TOWNS_URL)
+        with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(t) for t in (1.0, 2.0, 3.0, 4.0)]):
+            towns = ld.get_towns()
+        self.assertEqual(list(towns), ["salacgriva", "limbazi", "cesis", "valmiera"])
+        self.assertEqual(towns["cesis"]["current"]["temp"], 3.0)
+        self.assertEqual(len(towns["valmiera"]["forecast"]), 3)
+
+    def test_vaara_maara_pisteita(self):
+        with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(1.0)]):
+            with self.assertRaises(RuntimeError):
+                ld.get_towns()
+
+    def test_kirjoittaa_kaupungit_ja_havainnot(self):
+        with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(t) for t in (1.0, 2.0, 3.0, 4.0)]), \
+             mock.patch.object(ld, "fetch", lambda url, timeout=60: CSV.encode("utf-8")):
+            self.assertEqual(ld.update_vidzeme(), [])
+        data = self.lue()
+        self.assertEqual([t["id"] for t in data["towns"]], ["salacgriva", "limbazi", "cesis", "valmiera"])
+        self.assertEqual(data["towns"][0]["observation"]["station"], "Ainaži")
+        self.assertEqual(data["towns"][2]["observation"]["temp"], -3.4)
+        self.assertNotIn("observation", data["towns"][1])            # Limbaži: ei lähellä asemaa
+        self.assertIn("updated", data)
+
+    def test_ennusteen_kaatuessa_vanhat_tiedot_jaavat(self):
+        with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(t) for t in (1.0, 2.0, 3.0, 4.0)]), \
+             mock.patch.object(ld, "fetch", lambda url, timeout=60: CSV.encode("utf-8")):
+            ld.update_vidzeme()
+        ennen = self.lue()
+        ld._lvgmc_cache.clear()
+
+        def kaatuu(*a, **k):
+            raise OSError("ei yhteyttä")
+        with mock.patch.object(ld, "fetch_json", kaatuu), mock.patch.object(ld, "fetch", kaatuu):
+            virheet = ld.update_vidzeme()
+        self.assertEqual(len(virheet), 2)
+        self.assertEqual(self.lue(), ennen)                            # tiedostoa ei kosketa
 
 
 if __name__ == "__main__":

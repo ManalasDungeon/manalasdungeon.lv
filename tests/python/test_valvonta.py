@@ -81,6 +81,7 @@ class Kokonaisajo(unittest.TestCase):
             "/": SIVU, "/?lang=en": SIVU.replace('"lv"', '"en"'), "/?lang=fi": SIVU.replace('"lv"', '"fi"'),
             "/blogi": SIVU, "/galleria/": SIVU, "/rss": "<rss></rss>", "/sitemap.xml": "<urlset></urlset>",
             "/vitrupe/": SIVU.replace("Sveiki", f'<time class="laiks__atjaunots" datetime="{aika}">x</time>'),
+            "/vidzeme": SIVU.replace("Sveiki", f'<time class="laiks__atjaunots" datetime="{aika}">x</time>'),
             "/.well-known/security.txt": f"Expires: {(datetime.now(timezone.utc) + timedelta(days=200)):%Y-%m-%dT%H:%M:%SZ}\n",
         }
         sivut = self.sivut
@@ -113,7 +114,7 @@ class Kokonaisajo(unittest.TestCase):
     def test_kaikki_kunnossa(self):
         tulokset, koodi = self.aja()
         self.assertEqual(koodi, 0, [t for t in tulokset if not t[1]])
-        self.assertEqual(len(tulokset), len(va.SIVUT) + 2)      # http: ei varmennetarkistusta
+        self.assertEqual(len(tulokset), len(va.SIVUT) + len(va.SAA_SIVUT) + 1)   # http: ei varmennetarkistusta
 
     def test_kaatunut_sivu_halyttaa(self):
         del self.sivut["/blogi"]
