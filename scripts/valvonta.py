@@ -138,6 +138,7 @@ def hae(polku: str) -> tuple[int, str]:
 
 def varmenteen_loppu(host: str, portti: int = 443) -> datetime:
     ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2      # TLS 1.0 ja 1.1 eivät kelpaa (CodeQL py/insecure-protocol)
     with socket.create_connection((host, portti), timeout=AIKARAJA) as s:
         with ctx.wrap_socket(s, server_hostname=host) as t:
             cert = t.getpeercert()
