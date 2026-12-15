@@ -1,0 +1,29 @@
+# Sivuston valvonta palvelimen ulkopuolelta: sivut, tietokanta, Vitrupen säädata,
+# HTTPS-varmenne ja security.txt. Epäonnistunut ajo = GitHub lähettää sähköpostin.
+# Skripti: scripts/valvonta.py. Käsin: Actions → Valvonta → Run workflow.
+name: Valvonta
+
+on:
+  schedule:
+    - cron: '7,37 * * * *'      # puolen tunnin välein (ei tasatunnein, jolloin GitHubin ajastus ruuhkautuu)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: valvonta
+  cancel-in-progress: false
+
+jobs:
+  valvonta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: scripts
+          persist-credentials: false
+
+      - name: Tarkista sivusto
+        run: python3 scripts/valvonta.py

@@ -168,7 +168,8 @@ $tomorrow = (new DateTime('tomorrow', $wx_tz))->format('Y-m-d');
     <a href="https://data.gov.lv/dati/lv/dataset/hidrometeorologiskie-noverojumi" rel="noopener" target="_blank">LVĢMC</a> (CC0),
     <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (CC BY 4.0)
     <?php if (!empty($wx['updated'])): ?>
-      · <?= wx_h($t['updated']) ?> <?= wx_h((new DateTime($wx['updated']))->setTimezone($wx_tz)->format('d.m.Y H:i')) ?>
+      <?php $wx_upd = (new DateTime($wx['updated']))->setTimezone($wx_tz); /* datetime: valvonta tarkistaa datan iän */ ?>
+      · <?= wx_h($t['updated']) ?> <time class="laiks__atjaunots" datetime="<?= wx_h($wx_upd->format(DATE_ATOM)) ?>"><?= wx_h($wx_upd->format('d.m.Y H:i')) ?></time>
     <?php endif; ?>
   </p>
 </section>

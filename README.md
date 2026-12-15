@@ -55,7 +55,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Authentication | WebAuthn / FIDO2 passkeys, PHP sessions, OpenSSL |
 | Images | Python + Pillow (resizing, WebP, duotone tints, line art → transparent PNG, Open Graph images) |
 | Fonts | Self-hosted variable WOFF2 (Fontsource, OFL), latin + latin-ext subsets via `unicode-range` |
-| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 13 and PHPStan 2 in `tests/php/`; Python `unittest` for the Vitrupe weather fetcher in `tests/python/`; OWASP ZAP in Docker (`tests/zap/`); Chromium’s virtual WebAuthn authenticator |
+| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 13 and PHPStan 2 in `tests/php/`; Python `unittest` for the Vitrupe weather fetcher and the site monitor in `tests/python/`; OWASP ZAP in Docker (`tests/zap/`); Chromium’s virtual WebAuthn authenticator |
 | Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php` |
 
 ## Security
@@ -97,6 +97,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Shared bootstrap:** every page first loads `includes/bootstrap.php` — language selection, `h()`, `asset()`, `page_url()`, the `<head>` helpers (hreflang, fonts, analytics) and the security headers live in one place.
 - **Statistics without cookies:** `analytics.js` sends only the page path and language with `navigator.sendBeacon` to `laskuri.php`, which accepts same-origin requests only, ignores bots, maps paths to known pages (`/blogi/12-title` → `/blogi/12`) and increments a daily counter. Named events (`window.laskuri('link_click', 'github')`) work the same way. The table is created automatically, rows older than two years are pruned, and `tilastot.php` (behind the passkey) shows daily views, top pages, languages and events. On the first visit it also removes the old Google Analytics cookies and consent choice.
 - **Backups:** a CLI-only script in the home folder (outside the web root) dumps the database every week via cron and keeps the latest eight gzipped copies.
+- **Monitoring from outside the server:** a scheduled GitHub Actions job (`scripts/valvonta.py`, standard library only) checks every 30 minutes that the pages answer in the right language without PHP errors, the database-backed pages work, the Vitrupe weather data is fresh, the HTTPS certificate is not about to expire and `security.txt` is still valid. A failed run sends an email, so a crashed server cannot silence its own alarm.
 
 ## Project structure
 
