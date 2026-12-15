@@ -17,20 +17,36 @@ $vl = (isset($lang) && in_array($lang, ['lv', 'en', 'fi'], true)) ? $lang : 'lv'
 $VT = [
     'lv' => ['title' => 'Laikapstākļi Vidzemē', 'wind' => 'Vējš', 'obs' => 'Novērojums', 'today' => 'Šodien',
              'updated' => 'Atjaunināts', 'sources' => 'Dati', 'model' => 'prognozes modelis',
-             'forecast' => '3 dienu prognoze'],
+             'forecast' => '3 dienu prognoze', 'sun_in' => 'Cēsīs',
+             'rivers' => 'Upju ūdens līmenis', 'level' => 'Līmenis', 'water' => 'Ūdens',
+             'trend' => ['up' => 'ceļas', 'down' => 'krītas', 'steady' => 'stabils'], 'per_day' => 'diennaktī',
+             'rivers_note' => 'Līmenis pret posteņa nulles atzīmi. Pirms laivu brauciena pārbaudiet aktuālo informāciju laivu nomās.'],
     'en' => ['title' => 'Weather in Vidzeme', 'wind' => 'Wind', 'obs' => 'Observed', 'today' => 'Today',
              'updated' => 'Updated', 'sources' => 'Data', 'model' => 'forecast model',
-             'forecast' => '3-day forecast'],
+             'forecast' => '3-day forecast', 'sun_in' => 'In Cēsis',
+             'rivers' => 'River levels', 'level' => 'Level', 'water' => 'Water',
+             'trend' => ['up' => 'rising', 'down' => 'falling', 'steady' => 'steady'], 'per_day' => 'in 24 h',
+             'rivers_note' => 'Level relative to the gauge zero. Before a canoe trip, check current conditions with the boat rental.'],
     'fi' => ['title' => 'Sää Vidzemessä', 'wind' => 'Tuuli', 'obs' => 'Havainto', 'today' => 'Tänään',
              'updated' => 'Päivitetty', 'sources' => 'Lähteet', 'model' => 'ennustemalli',
-             'forecast' => '3 päivän ennuste'],
+             'forecast' => '3 päivän ennuste', 'sun_in' => 'Cēsisissä',
+             'rivers' => 'Jokien vedenkorkeus', 'level' => 'Korkeus', 'water' => 'Vesi',
+             'trend' => ['up' => 'nousee', 'down' => 'laskee', 'steady' => 'vakaa'], 'per_day' => 'vuorokaudessa',
+             'rivers_note' => 'Korkeus mitta-aseman nollatasoon nähden. Tarkista ennen melontaa ajantasainen tilanne veneiden vuokraamosta.'],
 ];
 $vt = array_merge(wx_common_texts($vl), $VT[$vl]);
 $vw_tz = new DateTimeZone('Europe/Riga');
 $vw_today = (new DateTime('now', $vw_tz))->format('Y-m-d');
+$vw_sun = wx_sun(57.312, 25.274, $vw_tz);       // Cēsis
+$vw_rivers = array_values(array_filter(is_array($vw['rivers'] ?? null) ? $vw['rivers'] : [],
+    fn($r) => is_array($r) && isset($r['level'], $r['river'], $r['station'])));
+$vw_arrows = ['up' => '↑', 'down' => '↓', 'steady' => '→'];
 ?>
 <section class="vz-weather" aria-labelledby="vz-weather-title">
     <h2 class="vz-novads__title" id="vz-weather-title"><?= wx_h($vt['title']) ?></h2>
+    <?php if ($vw_sun): ?>
+    <p class="vz-sun"><span class="vz-sun__icon" aria-hidden="true">☀</span> <?= wx_h($vt['sun_in']) ?>: <?= wx_h(wx_sun_text($vw_sun, $vl)) ?></p>
+    <?php endif; ?>
     <div class="vz-wx-grid">
         <?php foreach ($vw['towns'] as $town):
             if (empty($town['current']) || !is_array($town['current'])) { continue; }
@@ -74,6 +90,32 @@ $vw_today = (new DateTime('now', $vw_tz))->format('Y-m-d');
         </article>
         <?php endforeach; ?>
     </div>
+
+    <?php if ($vw_rivers): ?>
+    <h3 class="vz-rivers__title"><?= wx_h($vt['rivers']) ?></h3>
+    <div class="vz-rivers">
+        <?php foreach ($vw_rivers as $r):
+            $tr = (string) ($r['trend'] ?? '');
+            $ch = $r['change'] ?? null;
+        ?>
+        <article class="vz-river<?= $tr !== '' ? ' vz-river--' . wx_h($tr) : '' ?>">
+            <h4 class="vz-river__name"><?= wx_h($r['river']) ?> <span>· <?= wx_h($r['station']) ?></span></h4>
+            <p class="vz-river__level"><?= wx_num($r['level'], 0, $vl) ?> <small>cm</small>
+                <?php if ($tr !== '' && isset($vw_arrows[$tr])): ?><span class="vz-river__arrow" aria-hidden="true"><?= $vw_arrows[$tr] ?></span><?php endif; ?>
+            </p>
+            <?php if ($tr !== '' && $ch !== null): ?>
+            <p class="vz-river__trend"><?= wx_h($vt['trend'][$tr] ?? '') ?>:
+                <?= ($ch > 0 ? '+' : ($ch < 0 ? '−' : '±')) . wx_num(abs((float) $ch), 0, $vl) ?> cm <?= wx_h($vt['per_day']) ?></p>
+            <?php endif; ?>
+            <?php if (isset($r['water_temp'])): ?>
+            <p class="vz-river__temp"><?= wx_h($vt['water']) ?> <?= wx_num($r['water_temp'], 1, $vl) ?> °C</p>
+            <?php endif; ?>
+        </article>
+        <?php endforeach; ?>
+    </div>
+    <p class="vz-rivers__note"><?= wx_h($vt['rivers_note']) ?></p>
+    <?php endif; ?>
+
     <?php if (!empty($vw['updated'])): $vw_upd = (new DateTime((string) $vw['updated']))->setTimezone($vw_tz); ?>
     <p class="vz-wx__foot">
         <?= wx_h($vt['sources']) ?>: <a href="https://www.meteo.lv/" target="_blank" rel="noopener">LVĢMC</a> (data.gov.lv, CC0),

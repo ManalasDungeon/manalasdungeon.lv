@@ -21,18 +21,36 @@ $WT = [
         'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'waves' => 'Viļņi',
         'obs' => 'Novērojums', 'forecast' => 'Prognoze', 'today' => 'Šodien', 'tomorrow' => 'Rīt',
         'updated' => 'Atjaunināts', 'sources' => 'Dati',
+        'beach' => 'Šodien pludmalei',
+        'bands' => [9 => 'Ideāla pludmales diena', 7 => 'Laba pludmales diena', 4 => 'Pludmalei der, peldei — kā kuram',
+                    1 => 'Labāk pastaiga gar jūru', 0 => 'Šodien jūra pieder vējam'],
+        'winter' => 'Jūra %s °C — tikai roņiem un ziemas peldētājiem.', 'walk' => 'Bet pastaigai gar krastu — tieši laiks.',
+        'reasons' => ['air_cold' => 'vēss gaiss', 'water_cold' => 'auksts ūdens', 'windy' => 'vējains', 'waves' => 'viļņi',
+                      'precip' => 'nokrišņi', 'thunder' => 'pērkona negaiss', 'cloudy' => 'mākoņains'],
     ],
     'en' => [
         'title' => 'Weather at Vitrupe', 'now' => 'Now', 'wind' => 'Wind', 'gust' => 'gusts',
         'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'waves' => 'Waves',
         'obs' => 'Observation', 'forecast' => 'Forecast', 'today' => 'Today', 'tomorrow' => 'Tomorrow',
         'updated' => 'Updated', 'sources' => 'Data',
+        'beach' => 'Beach day today',
+        'bands' => [9 => 'A perfect beach day', 7 => 'A good beach day', 4 => 'Fine for the beach, swimming is up to you',
+                    1 => 'Better for a walk by the sea', 0 => 'Today the sea belongs to the wind'],
+        'winter' => 'The sea is %s °C — for seals and winter swimmers only.', 'walk' => 'But just right for a walk along the shore.',
+        'reasons' => ['air_cold' => 'cool air', 'water_cold' => 'cold water', 'windy' => 'windy', 'waves' => 'waves',
+                      'precip' => 'precipitation', 'thunder' => 'thunderstorm', 'cloudy' => 'cloudy'],
     ],
     'fi' => [
         'title' => 'Sää Vitrupessa', 'now' => 'Nyt', 'wind' => 'Tuuli', 'gust' => 'puuskissa',
         'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'waves' => 'Aallot',
         'obs' => 'Havainto', 'forecast' => 'Ennuste', 'today' => 'Tänään', 'tomorrow' => 'Huomenna',
         'updated' => 'Päivitetty', 'sources' => 'Lähteet',
+        'beach' => 'Rantapäivä tänään',
+        'bands' => [9 => 'Täydellinen rantapäivä', 7 => 'Hyvä rantapäivä', 4 => 'Rannalle kelpaa, uimaan oman harkinnan mukaan',
+                    1 => 'Parempi kävelylle meren rannalla', 0 => 'Tänään meri kuuluu tuulelle'],
+        'winter' => 'Meri on %s °C — vain hylkeille ja avantouimareille.', 'walk' => 'Mutta rantakävelylle juuri oikea aika.',
+        'reasons' => ['air_cold' => 'viileä ilma', 'water_cold' => 'kylmä vesi', 'windy' => 'tuulista', 'waves' => 'aallokkoa',
+                      'precip' => 'sadetta', 'thunder' => 'ukkosta', 'cloudy' => 'pilvistä'],
     ],
 ];
 $t = $WT[$wl];
@@ -49,9 +67,46 @@ $days = $wx['forecast'] ?? [];
 $wx_tz = new DateTimeZone('Europe/Riga');
 $today = (new DateTime('now', $wx_tz))->format('Y-m-d');
 $tomorrow = (new DateTime('tomorrow', $wx_tz))->format('Y-m-d');
+
+// Rantapäivän indeksi (laika_dati.py) ja aurinko (lasketaan tässä, ei riipu cronista)
+$beach = (isset($wx['beach']) && is_array($wx['beach']) && isset($wx['beach']['score'])) ? $wx['beach'] : null;
+$sun = wx_sun(57.62, 24.38, $wx_tz);
+if ($beach) {
+    $b_score = max(0, min(10, (int) $beach['score']));
+    $b_label = '';
+    foreach ($t['bands'] as $min => $txt) { if ($b_score >= $min) { $b_label = $txt; break; } }
+    // talvella hauska meriteksti, rantakävely jos ei myrskyä
+    $b_winter = ($beach['mode'] ?? '') === 'winter' && isset($beach['water_temp']);
+    $b_walk = $b_winter && (float) ($cur['wind'] ?? 0) <= 10 && !in_array('thunder', (array) ($beach['reasons'] ?? []), true);
+    $b_reasons = array_values(array_filter(array_map(fn($r) => $t['reasons'][$r] ?? null, (array) ($beach['reasons'] ?? []))));
+}
 ?>
 <section class="lv-weather reveal" aria-labelledby="lv-weather-title">
   <h2 id="lv-weather-title" class="lv-weather__title"><?= wx_h($t['title']) ?></h2>
+
+  <?php if ($beach): ?>
+  <div class="lv-beach<?= $b_winter ? ' lv-beach--winter' : '' ?>">
+    <div class="lv-beach__score">
+      <span class="lv-beach__label"><?= wx_h($t['beach']) ?></span>
+      <span class="lv-beach__num"><?= $b_score ?><small>/10</small></span>
+      <span class="lv-beach__meter" role="img" aria-label="<?= $b_score ?>/10"><?php
+        for ($i = 1; $i <= 10; $i++) { echo '<i' . ($i <= $b_score ? ' class="on"' : '') . '></i>'; } ?></span>
+    </div>
+    <div class="lv-beach__text">
+      <?php if ($b_winter): ?>
+      <p class="lv-beach__headline"><?= wx_h(sprintf($t['winter'], wx_num($beach['water_temp'], 0, $wl))) ?></p>
+      <?php if ($b_walk): ?><p class="lv-beach__sub"><?= wx_h($t['walk']) ?></p><?php endif; ?>
+      <?php else: ?>
+      <p class="lv-beach__headline"><?= wx_h($b_label) ?></p>
+      <?php endif; ?>
+      <?php if ($b_reasons): ?><p class="lv-beach__why"><?= wx_h(implode(' · ', $b_reasons)) ?></p><?php endif; ?>
+    </div>
+  </div>
+  <?php endif; ?>
+
+  <?php if ($sun): ?>
+  <p class="lv-sun"><span class="lv-sun__icon" aria-hidden="true">☀</span> <?= wx_h(wx_sun_text($sun, $wl)) ?></p>
+  <?php endif; ?>
 
   <div class="lv-weather__grid">
     <!-- Nyt -->

@@ -61,19 +61,19 @@
 }
 .vz-back {
   left: 16px; display: inline-flex; align-items: center; gap: .4rem;
-  background: rgba(20, 10, 10, .55); color: var(--lv-cream); text-decoration: none;
+  background: rgba(20, 10, 10, .8); color: var(--lv-cream); text-decoration: none;   /* tumma: kontrasti riittää myös vaalean sisällön päällä */
   font-weight: 600; font-size: .92rem; padding: .45rem 1.05rem; border-radius: 30px;
   border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(4px);
   transition: background .2s;
 }
 .vz-back:hover { background: var(--lv-red); }
 .vz-lang {
-  right: 16px; display: flex; gap: .15rem; background: rgba(20, 10, 10, .55);
+  right: 16px; display: flex; gap: .15rem; background: rgba(20, 10, 10, .8);
   border: 1px solid rgba(255, 255, 255, .25); border-radius: 30px; padding: .2rem; backdrop-filter: blur(4px);
 }
 .vz-lang a {
   color: var(--lv-cream); text-decoration: none; font-weight: 700; font-size: .78rem;
-  letter-spacing: .04em; padding: .3rem .6rem; border-radius: 20px; opacity: .72; transition: .2s;
+  letter-spacing: .04em; padding: .3rem .6rem; border-radius: 20px; opacity: .88; transition: .2s;
 }
 .vz-lang a:hover { opacity: 1; }
 .vz-lang a.active { background: var(--lv-red); opacity: 1; color: #fff; }
@@ -430,4 +430,40 @@ html { scroll-behavior: smooth; }
   .vz-wx__icon { font-size: 1.6rem; }
   .vz-wx__days li { grid-template-columns: 5.2em 1.5em 1fr; font-size: .78rem; }
   .vz-wx__day { font-size: .66rem; letter-spacing: .02em; }
+}
+
+/* Aurinko ja jokien vedenkorkeus */
+.vz-sun { margin: -.6rem 0 1.1rem; font-size: .92rem; color: #5a4a40; font-variant-numeric: lining-nums; }
+.vz-sun__icon { color: var(--lv-amber); }
+.vz-rivers__title {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.25rem;
+  color: var(--lv-ink); margin: 1.6rem 0 .8rem;
+}
+.vz-rivers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+.vz-river {
+  background: #fff; border: 1px solid var(--lv-line); border-left: 5px solid #5B7FA3;
+  border-radius: 14px; padding: .9rem 1.1rem 1rem;
+  box-shadow: 0 8px 20px rgba(43, 33, 28, .05);
+}
+.vz-river__name { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; color: var(--lv-ink); }
+.vz-river__name span { font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: .85rem; color: #5a4a40; }
+.vz-river__level {
+  margin: .25rem 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-size: 1.9rem; line-height: 1.1; color: #2F4E6E; font-variant-numeric: lining-nums;
+}
+.vz-river__level small { font-size: .5em; color: #5a4a40; }
+.vz-river__arrow { font-family: 'Nunito Sans', sans-serif; font-size: .8em; margin-left: .2em; }
+.vz-river--up .vz-river__arrow { color: var(--lv-red); }
+.vz-river--down .vz-river__arrow { color: #2F4E6E; }
+.vz-river--steady .vz-river__arrow { color: #85570F; }
+.vz-river__trend, .vz-river__temp { margin: .15rem 0 0; font-size: .85rem; color: #5a4a40; font-variant-numeric: lining-nums; }
+.vz-rivers__note { margin: .7rem 0 0; font-size: .78rem; color: #6b5a4e; }
+@media (max-width: 760px) {
+  .vz-rivers { grid-template-columns: 1fr; gap: .6rem; }
+  .vz-sun { margin-top: -.3rem; }
+  /* puhelimessa kortti yhdeksi riviksi: nimi ja tiedot vasemmalla, lukema oikealla */
+  .vz-river { display: grid; grid-template-columns: 1fr auto; column-gap: .8rem; align-items: center; padding: .7rem .9rem; }
+  .vz-river__name { grid-column: 1; }
+  .vz-river__level { grid-column: 2; grid-row: 1 / span 3; font-size: 1.6rem; margin: 0; }
+  .vz-river__trend, .vz-river__temp { grid-column: 1; font-size: .8rem; }
 }

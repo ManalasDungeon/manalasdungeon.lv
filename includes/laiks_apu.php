@@ -41,6 +41,50 @@ if (!function_exists('wx_h')) {
     }
 
     /**
+     * Auringonnousu ja -lasku, päivän pituus ja sen muutos eiliseen (PHP:n date_sun_info).
+     * @return array{rise: string, set: string, len: int, delta: int}|null
+     */
+    function wx_sun(float $lat, float $lon, DateTimeZone $tz, ?DateTimeImmutable $day = null): ?array {
+        $day = ($day ?? new DateTimeImmutable('now', $tz))->setTimezone($tz)->setTime(12, 0);
+        $len = static function (DateTimeImmutable $d) use ($lat, $lon): ?array {
+            $i = date_sun_info($d->getTimestamp(), $lat, $lon);
+            if (!is_int($i['sunrise']) || !is_int($i['sunset'])) { return null; }   // napapäivä/-yö
+            return [$i['sunrise'], $i['sunset']];
+        };
+        $today = $len($day);
+        $yday = $len($day->modify('-1 day'));
+        if ($today === null) { return null; }
+        $fmt = static fn(int $ts): string => (new DateTimeImmutable('@' . $ts))->setTimezone($tz)->format('H:i');
+        $l = $today[1] - $today[0];
+        return ['rise' => $fmt($today[0]), 'set' => $fmt($today[1]), 'len' => $l,
+                'delta' => $yday === null ? 0 : $l - ($yday[1] - $yday[0])];
+    }
+
+    /**
+     * Auringon rivi kielen mukaan, esim. "Aurinko nousee 08:56, laskee 15:38 · päivä 6 h 42 min, pitenee 1 min 3 s"
+     * @param array{rise: string, set: string, len: int, delta: int} $sun
+     */
+    function wx_sun_text(array $sun, string $lang): string {
+        $T = [
+            'lv' => ['rise' => 'Saullēkts', 'set' => 'saulriets', 'day' => 'diena', 'h' => 'h', 'min' => 'min', 's' => 's',
+                     'longer' => 'pagarinās par', 'shorter' => 'saīsinās par', 'same' => 'gandrīz nemainās (saulgrieži)'],
+            'en' => ['rise' => 'Sunrise', 'set' => 'sunset', 'day' => 'day', 'h' => 'h', 'min' => 'min', 's' => 's',
+                     'longer' => 'getting longer by', 'shorter' => 'getting shorter by', 'same' => 'barely changing (solstice)'],
+            'fi' => ['rise' => 'Aurinko nousee', 'set' => 'laskee', 'day' => 'päivä', 'h' => 'h', 'min' => 'min', 's' => 's',
+                     'longer' => 'pitenee', 'shorter' => 'lyhenee', 'same' => 'tuskin muuttuu (päivänseisaus)'],
+        ][$lang] ?? null;
+        if ($T === null) { return ''; }
+        $h = intdiv($sun['len'], 3600);
+        $m = intdiv($sun['len'] % 3600, 60);
+        $d = abs($sun['delta']);
+        $delta = $d < 20 ? $T['same']
+            : (($sun['delta'] > 0 ? $T['longer'] : $T['shorter']) . ' '
+               . ($d >= 60 ? intdiv($d, 60) . ' ' . $T['min'] . ' ' : '') . ($d % 60) . ' ' . $T['s']);
+        return $T['rise'] . ' ' . $sun['rise'] . ', ' . $T['set'] . ' ' . $sun['set']
+            . ' · ' . $T['day'] . ' ' . $h . ' ' . $T['h'] . ' ' . $m . ' ' . $T['min'] . ', ' . $delta;
+    }
+
+    /**
      * Viikonpäivät, ilmansuunnat ja säätilat kielittäin
      * @return array{days: list<string>, dirs: list<string>, codes: array<string, string>}
      */

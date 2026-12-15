@@ -88,6 +88,7 @@ class PaaohjelmaTest(unittest.TestCase):
         self.assertEqual(data["current"]["temp"], 2.0)
         self.assertEqual(data["sea"]["water_temp"], 3.5)
         self.assertIn("updated", data)
+        self.assertEqual(data["beach"]["mode"], "winter")                # rantaindeksi mukana
         self.assertEqual(oct(os.stat(self.out).st_mode & 0o777), "0o644")   # PHP saa lukea
 
     def test_kaatunut_lahde_sailyttaa_edelliset_tiedot(self):
@@ -109,6 +110,22 @@ class PaaohjelmaTest(unittest.TestCase):
         self.assertEqual(rc, 1)
         self.assertFalse(os.path.exists(self.out))
 
+
+
+HYDRO = "\ufeffSTATION_ID,ABBREVIATION,DATETIME,VALUE\n" + "\n".join([
+    '"HD073052","LIMEN","2026.12.14 08:00:00","88"',
+    '"HD073052","LIMEN","2026.12.14 20:00:00","90"',
+    '"HD073052","LIMEN","2026.12.15 08:00:00","95"',
+    '"HD073052","WTEMD","2026.12.15 08:00:00","0.4"',
+    '"HD073062","LIMEN","2026.12.14 09:00:00","120"',
+    '"HD073062","LIMEN","2026.12.15 08:00:00","118"',
+    '"HD073003","LIMEN","2026.12.15 08:00:00","93"',
+    '"SALACGRI","SEHL","2026.12.15 08:00:00","512"',
+])
+
+
+def fake_fetch(url, timeout=60):
+    return (HYDRO if "hidro" in url else CSV).encode("utf-8")
 
 
 def open_meteo(temp):
@@ -156,18 +173,19 @@ class VidzemeTest(unittest.TestCase):
 
     def test_kirjoittaa_kaupungit_ja_havainnot(self):
         with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(t) for t in (1.0, 2.0, 3.0, 4.0)]), \
-             mock.patch.object(ld, "fetch", lambda url, timeout=60: CSV.encode("utf-8")):
+             mock.patch.object(ld, "fetch", fake_fetch):
             self.assertEqual(ld.update_vidzeme(), [])
         data = self.lue()
         self.assertEqual([t["id"] for t in data["towns"]], ["salacgriva", "limbazi", "cesis", "valmiera"])
         self.assertEqual(data["towns"][0]["observation"]["station"], "Ainaži")
         self.assertEqual(data["towns"][2]["observation"]["temp"], -3.4)
         self.assertNotIn("observation", data["towns"][1])            # Limbaži: ei lähellä asemaa
+        self.assertEqual([r["id"] for r in data["rivers"]], ["gauja_valmiera", "gauja_sigulda", "salaca"])
         self.assertIn("updated", data)
 
     def test_ennusteen_kaatuessa_vanhat_tiedot_jaavat(self):
         with mock.patch.object(ld, "fetch_json", lambda url: [open_meteo(t) for t in (1.0, 2.0, 3.0, 4.0)]), \
-             mock.patch.object(ld, "fetch", lambda url, timeout=60: CSV.encode("utf-8")):
+             mock.patch.object(ld, "fetch", fake_fetch):
             ld.update_vidzeme()
         ennen = self.lue()
         ld._lvgmc_cache.clear()
@@ -176,8 +194,48 @@ class VidzemeTest(unittest.TestCase):
             raise OSError("ei yhteyttä")
         with mock.patch.object(ld, "fetch_json", kaatuu), mock.patch.object(ld, "fetch", kaatuu):
             virheet = ld.update_vidzeme()
-        self.assertEqual(len(virheet), 2)
+        self.assertEqual(len(virheet), 3)
         self.assertEqual(self.lue(), ennen)                            # tiedostoa ei kosketa
+
+
+
+class JoetTest(unittest.TestCase):
+    def test_vedenkorkeus_muutos_ja_suunta(self):
+        r = {x["id"]: x for x in ld.parse_rivers(HYDRO)}
+        v = r["gauja_valmiera"]
+        self.assertEqual((v["river"], v["station"], v["level"]), ("Gauja", "Valmiera", 95.0))
+        self.assertEqual((v["change"], v["trend"]), (7, "up"))         # 24 h sitten 88 cm
+        self.assertEqual(v["water_temp"], 0.4)
+        self.assertEqual(v["time"], "2026-12-15 10:00")                # UTC -> Riika
+        s = r["gauja_sigulda"]
+        self.assertEqual((s["change"], s["trend"]), (-2, "steady"))     # 23 h: alle 3 cm
+        self.assertIsNone(r["salaca"]["change"])                       # ei vuorokauden takaista arvoa
+        self.assertNotIn("water_temp", r["salaca"])
+
+    def test_ei_asemia(self):
+        with self.assertRaises(RuntimeError):
+            ld.parse_rivers(CSV)
+
+
+class RantaindeksiTest(unittest.TestCase):
+    def test_ihanteellinen_kesapaiva(self):
+        b = ld.beach_index({"wind": 3, "code": 0}, {"tmax": 26, "code": 0}, {"water_temp": 21, "wave_height": 0.3})
+        self.assertEqual((b["score"], b["mode"], b["reasons"]), (10, "summer", []))
+
+    def test_tavallinen_latvian_kesa(self):
+        b = ld.beach_index({"wind": 5}, {"tmax": 22, "code": 2}, {"water_temp": 18.5, "wave_height": 0.6})
+        self.assertEqual(b["score"], 6)
+        self.assertEqual(len(b["reasons"]), 2)
+
+    def test_talvi(self):
+        b = ld.beach_index({"wind": 4, "code": 3}, {"tmax": 1, "code": 3}, {"water_temp": 3.0, "wave_height": 0.4})
+        self.assertEqual((b["score"], b["mode"]), (0, "winter"))
+        self.assertEqual(b["reasons"], ["air_cold", "water_cold"])
+        self.assertEqual(b["water_temp"], 3.0)
+
+    def test_ukkonen_ja_puuttuvat_arvot(self):
+        b = ld.beach_index({"wind": None}, {"tmax": 25, "code": 95}, None)
+        self.assertEqual((b["score"], b["reasons"]), (5, ["thunder"]))
 
 
 if __name__ == "__main__":

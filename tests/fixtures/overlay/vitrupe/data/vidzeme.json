@@ -1,31 +1,200 @@
 {
  "towns": [
-  {"id": "salacgriva", "name": "Salacgrīva",
-   "current": {"time": "2026-12-14 17:00", "temp": -0.9, "code": 71, "wind": 4.1, "wind_dir": 35, "gust": 8.2},
+  {
+   "id": "salacgriva",
+   "name": "Salacgrīva",
+   "current": {
+    "time": "2026-12-14 17:00",
+    "temp": -0.9,
+    "code": 71,
+    "wind": 4.1,
+    "wind_dir": 35,
+    "gust": 8.2
+   },
    "forecast": [
-    {"date": "2026-12-14", "code": 71, "tmax": 0.3, "tmin": -2.1, "precip": 1.4, "wind": 5.6},
-    {"date": "2026-12-15", "code": 3, "tmax": 1.0, "tmin": -1.8, "precip": 0.0, "wind": 4.4},
-    {"date": "2026-12-16", "code": 61, "tmax": 2.6, "tmin": 0.1, "precip": 3.1, "wind": 7.2}],
-   "observation": {"station": "Ainaži", "time": "2026-12-14 16:00", "temp": -1.1, "wind": 3.1}},
-  {"id": "limbazi", "name": "Limbaži",
-   "current": {"time": "2026-12-14 17:00", "temp": -2.2, "code": 3, "wind": 2.6, "wind_dir": 50, "gust": 5.9},
+    {
+     "date": "2026-12-14",
+     "code": 71,
+     "tmax": 0.3,
+     "tmin": -2.1,
+     "precip": 1.4,
+     "wind": 5.6
+    },
+    {
+     "date": "2026-12-15",
+     "code": 3,
+     "tmax": 1.0,
+     "tmin": -1.8,
+     "precip": 0.0,
+     "wind": 4.4
+    },
+    {
+     "date": "2026-12-16",
+     "code": 61,
+     "tmax": 2.6,
+     "tmin": 0.1,
+     "precip": 3.1,
+     "wind": 7.2
+    }
+   ],
+   "observation": {
+    "station": "Ainaži",
+    "time": "2026-12-14 16:00",
+    "temp": -1.1,
+    "wind": 3.1
+   }
+  },
+  {
+   "id": "limbazi",
+   "name": "Limbaži",
+   "current": {
+    "time": "2026-12-14 17:00",
+    "temp": -2.2,
+    "code": 3,
+    "wind": 2.6,
+    "wind_dir": 50,
+    "gust": 5.9
+   },
    "forecast": [
-    {"date": "2026-12-14", "code": 73, "tmax": -0.4, "tmin": -3.5, "precip": 1.1, "wind": 3.9},
-    {"date": "2026-12-15", "code": 3, "tmax": 0.2, "tmin": -3.0, "precip": 0.0, "wind": 3.2},
-    {"date": "2026-12-16", "code": 61, "tmax": 1.9, "tmin": -0.6, "precip": 2.8, "wind": 5.4}]},
-  {"id": "cesis", "name": "Cēsis",
-   "current": {"time": "2026-12-14 17:00", "temp": -3.1, "code": 2, "wind": 2.1, "wind_dir": 70, "gust": 4.8},
+    {
+     "date": "2026-12-14",
+     "code": 73,
+     "tmax": -0.4,
+     "tmin": -3.5,
+     "precip": 1.1,
+     "wind": 3.9
+    },
+    {
+     "date": "2026-12-15",
+     "code": 3,
+     "tmax": 0.2,
+     "tmin": -3.0,
+     "precip": 0.0,
+     "wind": 3.2
+    },
+    {
+     "date": "2026-12-16",
+     "code": 61,
+     "tmax": 1.9,
+     "tmin": -0.6,
+     "precip": 2.8,
+     "wind": 5.4
+    }
+   ]
+  },
+  {
+   "id": "cesis",
+   "name": "Cēsis",
+   "current": {
+    "time": "2026-12-14 17:00",
+    "temp": -3.1,
+    "code": 2,
+    "wind": 2.1,
+    "wind_dir": 70,
+    "gust": 4.8
+   },
    "forecast": [
-    {"date": "2026-12-14", "code": 71, "tmax": -1.2, "tmin": -4.6, "precip": 0.8, "wind": 3.4},
-    {"date": "2026-12-15", "code": 2, "tmax": -0.3, "tmin": -4.1, "precip": 0.0, "wind": 2.9},
-    {"date": "2026-12-16", "code": 68, "tmax": 1.2, "tmin": -1.5, "precip": 2.2, "wind": 4.8}],
-   "observation": {"station": "Priekuļi", "time": "2026-12-14 16:00", "temp": -3.4, "wind": 1.2}},
-  {"id": "valmiera", "name": "Valmiera",
-   "current": {"time": "2026-12-14 17:00", "temp": -2.8, "code": 3, "wind": 2.4, "wind_dir": 60, "gust": 5.1},
+    {
+     "date": "2026-12-14",
+     "code": 71,
+     "tmax": -1.2,
+     "tmin": -4.6,
+     "precip": 0.8,
+     "wind": 3.4
+    },
+    {
+     "date": "2026-12-15",
+     "code": 2,
+     "tmax": -0.3,
+     "tmin": -4.1,
+     "precip": 0.0,
+     "wind": 2.9
+    },
+    {
+     "date": "2026-12-16",
+     "code": 68,
+     "tmax": 1.2,
+     "tmin": -1.5,
+     "precip": 2.2,
+     "wind": 4.8
+    }
+   ],
+   "observation": {
+    "station": "Priekuļi",
+    "time": "2026-12-14 16:00",
+    "temp": -3.4,
+    "wind": 1.2
+   }
+  },
+  {
+   "id": "valmiera",
+   "name": "Valmiera",
+   "current": {
+    "time": "2026-12-14 17:00",
+    "temp": -2.8,
+    "code": 3,
+    "wind": 2.4,
+    "wind_dir": 60,
+    "gust": 5.1
+   },
    "forecast": [
-    {"date": "2026-12-14", "code": 71, "tmax": -0.9, "tmin": -4.2, "precip": 0.9, "wind": 3.6},
-    {"date": "2026-12-15", "code": 3, "tmax": -0.1, "tmin": -3.8, "precip": 0.0, "wind": 3.0},
-    {"date": "2026-12-16", "code": 61, "tmax": 1.5, "tmin": -1.1, "precip": 2.5, "wind": 5.0}]}
+    {
+     "date": "2026-12-14",
+     "code": 71,
+     "tmax": -0.9,
+     "tmin": -4.2,
+     "precip": 0.9,
+     "wind": 3.6
+    },
+    {
+     "date": "2026-12-15",
+     "code": 3,
+     "tmax": -0.1,
+     "tmin": -3.8,
+     "precip": 0.0,
+     "wind": 3.0
+    },
+    {
+     "date": "2026-12-16",
+     "code": 61,
+     "tmax": 1.5,
+     "tmin": -1.1,
+     "precip": 2.5,
+     "wind": 5.0
+    }
+   ]
+  }
+ ],
+ "rivers": [
+  {
+   "id": "gauja_valmiera",
+   "river": "Gauja",
+   "station": "Valmiera",
+   "time": "2026-12-14 16:00",
+   "level": 95.0,
+   "change": 7,
+   "trend": "up",
+   "water_temp": 0.4
+  },
+  {
+   "id": "gauja_sigulda",
+   "river": "Gauja",
+   "station": "Sigulda",
+   "time": "2026-12-14 16:00",
+   "level": 118.0,
+   "change": -2,
+   "trend": "steady",
+   "water_temp": 0.6
+  },
+  {
+   "id": "salaca",
+   "river": "Salaca",
+   "station": "Mazsalaca",
+   "time": "2026-12-14 16:00",
+   "level": 93.0,
+   "change": -5,
+   "trend": "down"
+  }
  ],
  "updated": "2026-12-14T15:20:00+00:00"
 }

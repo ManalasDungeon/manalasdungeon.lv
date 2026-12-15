@@ -431,3 +431,45 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   .lv-weather__day .lv-weather__desc { font-size: .8rem; font-weight: 600; }
   .lv-weather__day .lv-weather__small { font-size: .72rem; }
 }
+
+/* ---------- Rantapäivän indeksi ja aurinko (partials/laiks.php) ---------- */
+.lv-beach {
+  display: grid; grid-template-columns: auto 1fr; gap: 1.1rem 1.6rem; align-items: center;
+  background: linear-gradient(135deg, #fff 0%, #fff 55%, rgba(228, 199, 122, .28) 100%);
+  border: 1px solid var(--lv-line); border-left: 6px solid var(--lv-amber);
+  border-radius: 16px; padding: 1.1rem 1.4rem; margin: 0 0 1rem;
+  box-shadow: 0 8px 22px rgba(43, 33, 28, .06);
+}
+.lv-beach--winter {
+  border-left-color: #5B7FA3;
+  background: linear-gradient(135deg, #fff 0%, #fff 55%, rgba(91, 127, 163, .16) 100%);
+}
+.lv-beach__score { display: grid; justify-items: start; gap: .2rem; }
+.lv-beach__label {
+  font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #85570F;
+}
+.lv-beach__num {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 2.8rem; line-height: 1;
+  color: var(--lv-red); font-variant-numeric: lining-nums;
+}
+.lv-beach__num small { font-size: .45em; color: #6b5b4b; margin-left: .1em; }
+.lv-beach__meter { display: flex; gap: 3px; }
+.lv-beach__meter i { width: 12px; height: 7px; border-radius: 2px; background: var(--lv-line); }
+.lv-beach__meter i.on { background: var(--lv-amber); }
+.lv-beach--winter .lv-beach__meter i.on { background: #5B7FA3; }
+.lv-beach__headline {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.3rem;
+  color: var(--lv-ink); margin: 0; line-height: 1.3; font-variant-numeric: lining-nums;
+}
+.lv-beach__sub { margin: .25rem 0 0; font-weight: 600; color: #3d5876; }
+.lv-beach__why { margin: .35rem 0 0; font-size: .85rem; color: #6b5b4b; }
+.lv-sun {
+  margin: 0 0 1.2rem; font-size: .9rem; color: #5a4a3c; font-variant-numeric: lining-nums;
+}
+.lv-sun__icon { color: var(--lv-amber); font-size: 1.05rem; }
+@media (max-width: 600px) {
+  .lv-beach { grid-template-columns: 1fr; padding: 1rem 1.1rem; gap: .7rem; text-align: center; }
+  .lv-beach__score { justify-items: center; }
+  .lv-beach__num { font-size: 2.3rem; }
+  .lv-beach__headline { font-size: 1.12rem; }
+}

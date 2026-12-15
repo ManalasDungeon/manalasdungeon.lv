@@ -10,7 +10,11 @@ ja kirjoittaa ne tiedostoon laiks.json, jonka PHP-sivu lukee.
 Samalla ajolla Vidzeme-sivun kaupungit (Salacgrīva, Limbaži, Cēsis, Valmiera):
   * Open-Meteo: nykyinen sää + 3 päivän ennuste jokaiselle (yksi pyyntö)
   * LVĢMC-havainto, jos asema on alle ~15 km päässä (Ainaži, Priekuļi)
+  * LVĢMC-jokiasemat: Gaujan ja Salacan vedenkorkeus, 24 h muutos ja veden lämpö
 -> vidzeme.json (vidzeme.php lukee).
+
+Vitrupelle lasketaan lisäksi rantapäivän indeksi 0–10 (beach_index).
+Auringonnousu ja -lasku lasketaan PHP:ssä (date_sun_info), eivät tarvitse cronia.
 
 Vain Pythonin vakiokirjasto – pip-asennuksia ei tarvita.
 Cron (kerran tunnissa, esim. 20 min yli):
@@ -80,6 +84,19 @@ FORECAST_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencod
     "timezone": "Europe/Riga",
     "forecast_days": 3,
 })
+
+# LVĢMC:n jokiasemat (hidro_operativie_dati.csv, sama muoto kuin meteodata, ~48 h)
+HYDRO_URL = (
+    "https://data.gov.lv/dati/dataset/40d80be5-0c09-47c4-80f3-fad4bec19f33/"
+    "resource/de5f06e9-6f44-497d-8ec2-72a2483608e8/download/hidro_operativie_dati.csv"
+)
+# (id, joki, asema, STATION_ID) – Gauja kulkee Valmieran ja Siguldan kautta, Salaca Mazsalacan
+RIVERS = [
+    ("gauja_valmiera", "Gauja", "Valmiera", "HD073052"),
+    ("gauja_sigulda",  "Gauja", "Sigulda",  "HD073062"),
+    ("salaca",         "Salaca", "Mazsalaca", "HD073003"),
+]
+RIVER_TREND_CM = 3          # yli ±3 cm vuorokaudessa = nousee / laskee
 
 # Open-Meteo hyväksyy useita pisteitä pilkuilla erotettuina ja palauttaa listan samassa järjestyksessä
 TOWNS_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
@@ -222,6 +239,103 @@ def get_sea():
     }
 
 
+def parse_rivers(text):
+    """Jokiasemien vedenkorkeus (LIMEN, cm), muutos ~24 h ja veden lämpö (WTEMD) -> lista.
+
+    Muutos lasketaan arvoon, joka on lähimpänä 24 h ennen tuoreinta (20–28 h väliltä);
+    jos sellaista ei ole, muutosta ja suuntaa ei näytetä.
+    """
+    wanted = {r[3] for r in RIVERS}
+    series = {}  # (asema, suure) -> {aika: arvo}
+    text = text.lstrip("\ufeff")
+    for row in csv.DictReader(io.StringIO(text)):
+        st, ab = row.get("STATION_ID"), row.get("ABBREVIATION")
+        if st not in wanted or ab not in ("LIMEN", "WTEMD"):
+            continue
+        try:
+            series.setdefault((st, ab), {})[row.get("DATETIME", "")] = float(row.get("VALUE", ""))
+        except ValueError:
+            continue
+
+    fmt = "%Y.%m.%d %H:%M:%S"
+    out = []
+    for rid, river, place, st in RIVERS:
+        levels = series.get((st, "LIMEN"))
+        if not levels:
+            continue
+        t_last = max(levels)
+        dt_last = datetime.strptime(t_last, fmt)
+        item = {"id": rid, "river": river, "station": place, "time": lv_time(t_last),
+                "level": levels[t_last], "change": None, "trend": None}
+        best = None
+        for t, v in levels.items():
+            age = (dt_last - datetime.strptime(t, fmt)).total_seconds() / 3600
+            if 20 <= age <= 28 and (best is None or abs(age - 24) < best[0]):
+                best = (abs(age - 24), v)
+        if best is not None:
+            change = round(levels[t_last] - best[1])
+            item["change"] = change
+            item["trend"] = "up" if change > RIVER_TREND_CM else "down" if change < -RIVER_TREND_CM else "steady"
+        temps = series.get((st, "WTEMD"))
+        if temps:
+            t_temp = max(temps)
+            age = (dt_last - datetime.strptime(t_temp, fmt)).total_seconds() / 3600
+            if abs(age) <= 3:
+                item["water_temp"] = temps[t_temp]
+        out.append(item)
+    if not out:
+        raise RuntimeError("Jokiasemia ei löytynyt LVĢMC:n hydrodatasta")
+    return out
+
+
+def get_rivers():
+    return parse_rivers(fetch(HYDRO_URL, timeout=90).decode("utf-8-sig"))
+
+
+def beach_index(current, today, sea):
+    """Rantapäivän indeksi 0–10 Vitrupelle (uiminen ja rannalla oleskelu).
+
+    Lähtee kymmenestä ja vähentää: ilma (päivän ylin), vesi, tuuli (nyt), aallot ja
+    sää (päivän säätila). Palauttaa pisteet, tilan (summer/winter) ja enintään
+    kaksi suurinta syytä, jotka sivu kääntää teksteiksi.
+    """
+    def band(v, steps):
+        # steps: [(raja, miinus), ...] nousevassa järjestyksessä; v alle rajan -> miinus
+        if v is None:
+            return 0
+        for limit, minus in steps:
+            if v < limit:
+                return minus
+        return 0
+
+    air = (today or {}).get("tmax", (current or {}).get("temp"))
+    water = (sea or {}).get("water_temp")
+    wind = (current or {}).get("wind")
+    waves = (sea or {}).get("wave_height")
+    code = int((today or {}).get("code", (current or {}).get("code", 0)) or 0)
+
+    minus = {
+        "air_cold":   band(air, [(12, 7), (16, 5), (20, 3), (24, 1)]),
+        "water_cold": band(water, [(13, 4), (16, 3), (18, 2), (20, 1)]),
+        "windy":      0 if wind is None else (5 if wind > 10 else 3 if wind > 7 else 1 if wind > 4 else 0),
+        "waves":      0 if waves is None else (2 if waves > 1.0 else 1 if waves > 0.5 else 0),
+        "weather":    5 if code >= 95 else 3 if (61 <= code <= 67 or 80 <= code <= 86 or 71 <= code <= 77)
+                      else 2 if 51 <= code <= 57 else 1 if code in (3, 45, 48) else 0,
+    }
+    if minus["weather"] >= 5:
+        reason_weather = "thunder"
+    elif minus["weather"] >= 2:
+        reason_weather = "precip"
+    else:
+        reason_weather = "cloudy"
+    score = max(0, min(10, 10 - sum(minus.values())))
+    reasons = [k if k != "weather" else reason_weather
+               for k, v in sorted(minus.items(), key=lambda kv: -kv[1]) if v > 0][:2]
+    winter = (water is not None and water < 10) or (air is not None and air < 8)
+    return {"score": score, "mode": "winter" if winter else "summer", "reasons": reasons,
+            "water_temp": water, "air": air}
+
+
 def get_towns():
     """Kaupunkien ennusteet yhdellä pyynnöllä -> {id: {name, current, forecast}}."""
     data = fetch_json(TOWNS_URL)
@@ -251,7 +365,9 @@ def get_town_observations():
 
 def update_vidzeme():
     """vidzeme.json: kaupungit samassa järjestyksessä kuin sivulla. Vanhat arvot säilyvät virheessä."""
-    prev = {t.get("id"): t for t in load_previous(VIDZEME_OUT).get("towns", []) if isinstance(t, dict)}
+    previous = load_previous(VIDZEME_OUT)
+    prev = {t.get("id"): t for t in previous.get("towns", []) if isinstance(t, dict)}
+    prev_rivers = previous.get("rivers", [])
     errors = []
     try:
         towns = get_towns()
@@ -263,6 +379,12 @@ def update_vidzeme():
     except Exception as e:
         obs = {}
         errors.append(f"LVĢMC (Vidzeme): {e}")
+
+    try:
+        rivers = get_rivers()
+    except Exception as e:
+        rivers = None
+        errors.append(f"LVĢMC hydro: {e}")
 
     result = []
     for tid, name, _lat, _lon, station in TOWNS:
@@ -280,6 +402,7 @@ def update_vidzeme():
     if towns:                            # ilman tuoretta ennustetta päivitysaikaa ei siirretä
         write_atomic(VIDZEME_OUT, {
             "towns": result,
+            "rivers": rivers if rivers is not None else prev_rivers,
             "updated": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         })
     return errors
@@ -322,6 +445,10 @@ def main():
         result["sea"] = get_sea()
     except Exception as e:
         errors.append(f"Open-Meteo marine: {e}")
+
+    if result.get("current"):
+        today = (result.get("forecast") or [None])[0]
+        result["beach"] = beach_index(result.get("current"), today, result.get("sea"))
 
     if len(errors) < 3:
         result["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
