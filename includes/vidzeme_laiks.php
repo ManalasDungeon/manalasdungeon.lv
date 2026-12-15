@@ -13,7 +13,7 @@ if (!is_array($vw) || empty($vw['towns']) || !is_array($vw['towns'])) { return; 
 
 require_once __DIR__ . '/laiks_apu.php';
 
-$vl = in_array($lang ?? 'lv', ['lv', 'en', 'fi'], true) ? $lang : 'lv';
+$vl = (isset($lang) && in_array($lang, ['lv', 'en', 'fi'], true)) ? $lang : 'lv';
 $VT = [
     'lv' => ['title' => 'Laikapstākļi Vidzemē', 'wind' => 'Vējš', 'obs' => 'Novērojums', 'today' => 'Šodien',
              'updated' => 'Atjaunināts', 'sources' => 'Dati', 'model' => 'prognozes modelis',

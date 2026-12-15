@@ -5,18 +5,21 @@
  */
 
 if (!function_exists('wx_h')) {
-    function wx_h($s) { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
+    function wx_h(mixed $s): string { return htmlspecialchars((string) $s, ENT_QUOTES, 'UTF-8'); }
 
     /** Numero kielen desimaalierottimella, null -> — */
-    function wx_num($v, $dec, $lang) {
+    function wx_num(mixed $v, int $dec, string $lang): string {
         if ($v === null || $v === '') { return '—'; }
         $s = number_format((float) $v, $dec, '.', '');
         if ($s === '-0' || $s === '-0.0') { $s = ltrim($s, '-'); }
         return $lang === 'en' ? $s : str_replace('.', ',', $s);
     }
 
-    /** WMO-säätila -> [ryhmä, emoji] */
-    function wx_code($c) {
+    /**
+     * WMO-säätila -> [ryhmä, emoji]
+     * @return array{0: string, 1: string}
+     */
+    function wx_code(mixed $c): array {
         $c = (int) $c;
         if ($c === 0) return ['clear', '☀️'];
         if ($c <= 2) return ['partly', '⛅'];
@@ -28,13 +31,19 @@ if (!function_exists('wx_h')) {
         return ['thunder', '⛈️'];
     }
 
-    /** Asteet -> ilmansuunta (8 suuntaa) */
-    function wx_dir($deg, $dirs) {
+    /**
+     * Asteet -> ilmansuunta (8 suuntaa)
+     * @param list<string> $dirs
+     */
+    function wx_dir(mixed $deg, array $dirs): string {
         if ($deg === null) { return ''; }
         return $dirs[(int) round(fmod((float) $deg, 360) / 45) % 8];
     }
 
-    /** Viikonpäivät, ilmansuunnat ja säätilat kielittäin */
+    /**
+     * Viikonpäivät, ilmansuunnat ja säätilat kielittäin
+     * @return array{days: list<string>, dirs: list<string>, codes: array<string, string>}
+     */
     function wx_common_texts(string $lang): array {
         $all = [
             'lv' => [
