@@ -28,15 +28,18 @@
     wrap.firstElementChild.style.width = (total ? Math.round((done / total) * 100) : 0) + '%';
   }
 
-  // vahvistukset
-  // Kirjaudu ulos: passkey-istunto päättyy koko sivustolta
+  // Kirjaudu ulos: passkey-istunto päättyy koko sivustolta, ja kirjautumissivulle mennään joka tapauksessa
   document.addEventListener('click', (e) => {
-    if (!e.target.closest('[data-logout]')) return;
+    const b = e.target.closest('[data-logout]');
+    if (!b) return;
+    b.disabled = true;
     fetch('/passkey/api.php?action=logout', {
       method: 'POST', credentials: 'same-origin',
       headers: { 'X-Passkey': '1', 'Content-Type': 'application/json' }, body: '{}'
-    }).then(() => { location.href = '/passkey/login.php'; });
+    }).catch(() => {}).finally(() => { location.href = '/passkey/login.php'; });
   });
+
+  // vahvistukset
 
   document.addEventListener('click', (e) => {
     const b = e.target.closest('[data-confirm]');

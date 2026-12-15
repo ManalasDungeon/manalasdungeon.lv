@@ -437,6 +437,17 @@ async function checkPasskey(mailDir, haveDb) {
     const poisto = uudet.filter(m => m.includes('poistettiin passkey-laite') && m.includes('Testikone')).length;
     rec('passkey', 'sähköposti-ilmoitus jokaisesta lisäyksestä ja poistosta (ei kirjautumisesta)',
         lisays === 2 && poisto === 1 && uudet.length === 3, `lisäys ${lisays}, poisto ${poisto}, viestejä ${uudet.length}`);
+
+    // 6. Galleria: linkki hallintasivulta, ylläpito aukeaa passkeyllä ja uloskirjautuminen toimii
+    await page.goto(BASE + '/passkey/manage.php');
+    const gLinkki = await page.$('.pk-links a[href="/galleria/admin/"]');
+    rec('passkey', 'hallintasivulla linkki gallerian ylläpitoon', !!gLinkki);
+    if (gLinkki) await Promise.all([page.waitForURL('**/galleria/admin/', { timeout: 10000 }).catch(() => {}), gLinkki.click()]);
+    rec('passkey', 'gallerian ylläpito aukeaa passkey-kirjautuneena', page.url().endsWith('/galleria/admin/') && !!(await page.$('[data-logout]')), page.url());
+    await page.click('[data-logout]').catch(() => {});
+    await page.waitForURL('**/passkey/login.php', { timeout: 10000 }).catch(() => {});
+    await page.goto(BASE + '/galleria/admin/');
+    rec('passkey', 'gallerian ylläpidosta uloskirjautuminen päättää istunnon', page.url().includes('/passkey/login.php'), page.url());
   } finally {
     await browser.close();
   }

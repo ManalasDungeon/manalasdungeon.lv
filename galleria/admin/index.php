@@ -198,7 +198,7 @@ function admin_head(string $title): void
 <meta name="robots" content="noindex, nofollow">
 <title><?= h($title) ?> · Galleria-ylläpito</title>
 <link rel="stylesheet" href="../assets/fonts.css?v=1">
-<link rel="stylesheet" href="admin.css?v=4">
+<link rel="stylesheet" href="admin.css?v=<?= (int) @filemtime(__DIR__ . '/admin.css') ?>">
 </head>
 <body data-csrf="<?= h($csrf) ?>">
 <?php
@@ -451,6 +451,6 @@ if (in_array($tab, ['lataa', 'tuo', 'asetukset'], true)): ?>
   </section>
 <?php endif; ?>
 </main>
-<script src="admin.js?v=1"></script>
+<script src="admin.js?v=<?= (int) @filemtime(__DIR__ . '/admin.js') ?>"></script>
 </body>
 </html>

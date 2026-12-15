@@ -54,9 +54,16 @@ if ($authed): ?>
     <button class="pk-btn pk-btn--ghost" type="button" data-pk-action="logout">Kirjaudu ulos</button>
   </div>
 
-  <?php if (!empty($cfg['admin_pages'])): ?>
+  <?php
+  // Ylläpitosivut asetuksista; galleria lisätään automaattisesti, jos se on asennettu
+  $sivut = is_array($cfg['admin_pages'] ?? null) ? $cfg['admin_pages'] : [];
+  if (is_dir(dirname(__DIR__) . '/galleria/admin') && !in_array('/galleria/admin/', $sivut, true)) {
+      $sivut['Gallerian ylläpito'] = '/galleria/admin/';
+  }
+  ?>
+  <?php if ($sivut): ?>
   <nav class="pk-links" aria-label="Ylläpitosivut">
-    <?php foreach ($cfg['admin_pages'] as $lbl => $url): ?>
+    <?php foreach ($sivut as $lbl => $url): ?>
       <a class="pk-chip" href="<?= pk_h((string)$url) ?>"><?= pk_h((string)$lbl) ?> &rarr;</a>
     <?php endforeach; ?>
   </nav>
