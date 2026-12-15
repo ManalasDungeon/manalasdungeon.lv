@@ -219,3 +219,70 @@
   .pf-btn { padding: .7rem 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+
+/* ---------- GitHub-aktiivisuus (includes/github_osio.php) ---------- */
+.pf-gh__stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin-bottom: 1.4rem; }
+.pf-gh__stat {
+  background: #fff; border: 1px solid var(--lv-line); border-radius: 14px; padding: .9rem 1.1rem;
+  display: flex; flex-direction: column;
+}
+.pf-gh__num {
+  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: clamp(1.6rem, 3vw, 2.1rem);
+  color: var(--lv-red); line-height: 1.1; font-variant-numeric: lining-nums;
+}
+.pf-gh__label { font-size: .86rem; color: #5b4c41; font-weight: 600; }
+.pf-gh__note { font-size: .78rem; color: #6b5b4b; margin-top: .15rem; }
+
+.pf-gh__calwrap {
+  background: #fff; border: 1px solid var(--lv-line); border-radius: 16px;
+  padding: 1rem 1.2rem .8rem; box-shadow: 0 8px 22px rgba(43, 33, 28, .05);
+}
+.pf-gh__months, .pf-gh__cal { display: grid; grid-template-columns: repeat(var(--weeks), minmax(0, 1fr)); gap: 3px; }
+.pf-gh__months { font-size: .68rem; color: #6b5b4b; margin-bottom: 4px; white-space: nowrap; }
+.pf-gh__months span { overflow: visible; }
+.pf-gh__cal { grid-template-rows: repeat(7, auto); grid-auto-flow: column; }
+.pf-gh__cal i, .pf-gh__legend i { display: block; aspect-ratio: 1; border-radius: 2px; }
+.pf-gh__cal .l0, .pf-gh__legend .l0 { background: #EFE7DA; }
+.pf-gh__cal .l1, .pf-gh__legend .l1 { background: #E9B9C1; }
+.pf-gh__cal .l2, .pf-gh__legend .l2 { background: #D4778A; }
+.pf-gh__cal .l3, .pf-gh__legend .l3 { background: #B23A52; }
+.pf-gh__cal .l4, .pf-gh__legend .l4 { background: #7E1528; }
+.pf-gh__legend {
+  display: flex; align-items: center; justify-content: flex-end; gap: 3px;
+  margin: .6rem 0 0; font-size: .72rem; color: #6b5b4b;
+}
+.pf-gh__legend i { width: 11px; }
+
+.pf-gh__cols { display: grid; grid-template-columns: 1fr 1.3fr; gap: 1.4rem; margin-top: 1.4rem; }
+.pf-gh__h3 {
+  font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; margin: 0 0 .7rem; color: var(--lv-ink);
+}
+.pf-gh__bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; gap: 2px; background: var(--lv-line); }
+.pf-gh__bar span { width: var(--w); background: var(--c); }
+.pf-gh__legendlist { list-style: none; margin: .8rem 0 0; padding: 0; display: grid; grid-template-columns: 1fr 1fr; gap: .3rem 1rem; font-size: .88rem; }
+.pf-gh__legendlist li { display: flex; align-items: center; gap: .45rem; }
+.pf-gh__legendlist li span { margin-left: auto; color: #6b5b4b; font-variant-numeric: lining-nums tabular-nums; }
+.pf-gh__legendlist i, .pf-gh__repo-meta i { width: 10px; height: 10px; border-radius: 50%; background: var(--c); flex-shrink: 0; display: inline-block; }
+
+.pf-gh__repos { display: grid; gap: .6rem; align-content: start; }
+.pf-gh__repos .pf-gh__h3 { margin-bottom: .1rem; }
+.pf-gh__repo {
+  display: grid; gap: .15rem; text-decoration: none; color: inherit;
+  background: #fff; border: 1px solid var(--lv-line); border-left: 4px solid var(--lv-amber);
+  border-radius: 12px; padding: .7rem 1rem; transition: border-color .2s, transform .2s;
+}
+.pf-gh__repo:hover { border-left-color: var(--lv-red); transform: translateX(3px); }
+.pf-gh__repo-name { font-weight: 800; color: var(--lv-red); }
+.pf-gh__repo-desc { font-size: .88rem; color: #4a3d34; }
+.pf-gh__repo-meta { font-size: .8rem; color: #6b5b4b; display: flex; align-items: center; gap: .35rem; }
+.pf-gh__foot { margin: 1rem 0 0; font-size: .8rem; color: #6b5b4b; }
+.pf-gh__foot a { color: var(--lv-red); }
+
+@media (max-width: 760px) {
+  .pf-gh__stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pf-gh__cols { grid-template-columns: 1fr; }
+  /* puhelimessa viimeiset 26 viikkoa, jotta ruudut pysyvät erottuvina */
+  .pf-gh__months, .pf-gh__cal { grid-template-columns: repeat(26, minmax(0, 1fr)); }
+  .pf-gh__months .o, .pf-gh__cal .o { display: none; }
+  .pf-gh__calwrap { padding: .8rem .8rem .6rem; }
+}

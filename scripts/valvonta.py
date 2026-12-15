@@ -48,6 +48,7 @@ SIVUT = [
     ("/vitrupe/", "lv", "</html>"),
     ("/vidzeme", "lv", "</html>"),
     ("/galleria/", None, "</html>"),
+    ("/portfolio", "lv", "</html>"),        # työnhaun kannalta tärkein sivu
     ("/rss", None, "<rss"),
     ("/sitemap.xml", None, "<urlset"),
 ]

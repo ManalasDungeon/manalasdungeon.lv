@@ -57,6 +57,10 @@ _arkisto/
 
 # --- Vitrupen säädata (scripts/laika_dati.py kirjoittaa palvelimella) ---
 /vitrupe/data/
+# --- Portfolion GitHub-aktiivisuus (scripts/github_aktiivisuus.py kirjoittaa palvelimella) ---
+/data/
+# GitHub-avain ei koskaan repoon
+github_token
 
 # --- Python ---
 __pycache__/

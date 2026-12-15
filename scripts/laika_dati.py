@@ -13,7 +13,8 @@ Samalla ajolla Vidzeme-sivun kaupungit (Salacgrīva, Limbaži, Cēsis, Valmiera)
   * LVĢMC-jokiasemat: Gaujan ja Salacan vedenkorkeus, 24 h muutos ja veden lämpö
 -> vidzeme.json (vidzeme.php lukee).
 
-Vitrupelle lasketaan lisäksi rantapäivän indeksi 0–10 (beach_index).
+Vitrupelle lasketaan lisäksi rantapäivän indeksi 0–10 (beach_index) ja
+revontulivahti (aurora): NOAA SWPC:n Kp-ennuste + Open-Meteon pilvisyys tulevalle yölle.
 Auringonnousu ja -lasku lasketaan PHP:ssä (date_sun_info), eivät tarvitse cronia.
 
 Vain Pythonin vakiokirjasto – pip-asennuksia ei tarvita.
@@ -31,7 +32,7 @@ import sys
 import tempfile
 import urllib.parse
 import urllib.request
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 
 # --- Asetukset -------------------------------------------------------------
@@ -48,6 +49,12 @@ TOWNS = [
     ("cesis",      "Cēsis",      57.312, 25.274, ("RIPR99PA", "Priekuļi")),
     ("valmiera",   "Valmiera",   57.538, 25.426, None),
 ]
+
+# Revontulet: NOAA SWPC:n planetaarinen Kp (havaittu + 3 vrk ennuste, 3 h jaksot, UTC; julkista dataa)
+KP_URL = "https://services.swpc.noaa.gov/products/noaa-planetary-k-index-forecast.json"
+# Vitrupen leveyspiirillä (57,6° N) revontulet näkyvät pohjoistaivaalla yleensä Kp 5:stä alkaen
+AURORA_LEVELS = [(6, "good"), (5, "possible"), (4, "camera")]     # muuten "unlikely"
+AURORA_CLOUDED = 85          # yön keskipilvisyys %, jonka yli taivas on käytännössä peitossa
 
 # Vitrupe (rannikko) ja piste hieman merelle päin aaltodataa varten
 LAT, LON = 57.62, 24.38
@@ -108,6 +115,15 @@ TOWNS_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
     "wind_speed_unit": "ms",
     "timezone": "Europe/Riga",
     "forecast_days": 3,
+})
+
+# Revontulivahdille tuntipilvisyys ja päivä/yö (UTC, jotta täsmää NOAA:n aikoihin)
+NIGHT_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+    "latitude": LAT,
+    "longitude": LON,
+    "hourly": "cloud_cover,is_day",
+    "timezone": "UTC",
+    "forecast_days": 2,
 })
 
 MARINE_URL = "https://marine-api.open-meteo.com/v1/marine?" + urllib.parse.urlencode({
@@ -336,6 +352,83 @@ def beach_index(current, today, sea):
             "water_temp": water, "air": air}
 
 
+def _utc(s):
+    """'2026-12-15T21:00' tai '2026-12-15T21:00:00' (UTC) -> aware datetime"""
+    return datetime.fromisoformat(s[:16]).replace(tzinfo=timezone.utc)
+
+
+def _riga(dt):
+    return dt.astimezone(ZoneInfo("Europe/Riga"))
+
+
+def aurora_watch(kp_rows, hourly, now):
+    """Revontulivahti tulevalle yölle Vitrupessa.
+
+    kp_rows: NOAA:n lista {"time_tag", "kp", "observed"} (3 h jaksot, UTC)
+    hourly:  Open-Meteon {"time": [...], "cloud_cover": [...], "is_day": [...]} (UTC)
+    now:     aware datetime
+
+    Yö = yhtenäinen jakso tunteja, joilla is_day = 0, alkaen nyt tai seuraavasta pimeästä
+    tunnista (alku enintään 18 h päästä, loppu aamulla). Valoisina öinä (n. 10.5.–5.8.) taivas ei pimene
+    tarpeeksi, joten silloin palautetaan bright = True.
+    """
+    times = [_utc(t) for t in hourly.get("time", [])]
+    clouds = hourly.get("cloud_cover", [])
+    is_day = hourly.get("is_day", [])
+    hour_now = now.replace(minute=0, second=0, microsecond=0)
+
+    window = []
+    for i, t in enumerate(times):
+        if t < hour_now or (not window and t > now + timedelta(hours=18)):
+            continue                                # yön pitää alkaa 18 h sisällä, jatkua saa aamuun
+        if i < len(is_day) and is_day[i] == 0:
+            window.append(i)
+        elif window:
+            break                                   # yö päättyi
+    if not window:
+        raise RuntimeError("Tulevaa yötä ei löytynyt tuntidatasta")
+
+    start = times[window[0]]
+    end = times[window[-1]] + timedelta(hours=1)
+    cc = [clouds[i] for i in window if i < len(clouds) and clouds[i] is not None]
+    cloud_avg = round(sum(cc) / len(cc)) if cc else None
+
+    best = None
+    for row in kp_rows:
+        try:
+            t = _utc(str(row["time_tag"]))
+            kp = float(row["kp"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        if t < end and t + timedelta(hours=3) > start and (best is None or kp > best[0]):
+            best = (kp, t, row.get("observed"))
+    if best is None:
+        raise RuntimeError("Kp-arvoa ei löytynyt tulevalle yölle")
+
+    kp = round(best[0], 1)
+    level = next((name for limit, name in AURORA_LEVELS if kp >= limit), "unlikely")
+    local = _riga(start)
+    bright = (local.month, local.day) >= (5, 10) and (local.month, local.day) <= (8, 5)
+    return {
+        "kp": kp,
+        "kp_time": _riga(best[1]).strftime("%Y-%m-%d %H:%M"),
+        "kp_type": best[2],
+        "level": level,
+        "clouds": cloud_avg,
+        "clouded": cloud_avg is not None and cloud_avg >= AURORA_CLOUDED,
+        "start": local.strftime("%Y-%m-%d %H:%M"),
+        "end": _riga(end).strftime("%Y-%m-%d %H:%M"),
+        "bright": bright,
+    }
+
+
+def get_aurora():
+    kp_rows = fetch_json(KP_URL)
+    if not isinstance(kp_rows, list):
+        raise RuntimeError("NOAA:n Kp-data ei ole lista")
+    return aurora_watch(kp_rows, fetch_json(NIGHT_URL).get("hourly", {}), datetime.now(timezone.utc))
+
+
 def get_towns():
     """Kaupunkien ennusteet yhdellä pyynnöllä -> {id: {name, current, forecast}}."""
     data = fetch_json(TOWNS_URL)
@@ -445,6 +538,12 @@ def main():
         result["sea"] = get_sea()
     except Exception as e:
         errors.append(f"Open-Meteo marine: {e}")
+
+    try:
+        result["aurora"] = get_aurora()
+    except Exception as e:
+        result.pop("aurora", None)          # vanhaa yötä ei näytetä uutena
+        print(f"Revontulivahti: {e}", file=sys.stderr)
 
     if result.get("current"):
         today = (result.get("forecast") or [None])[0]

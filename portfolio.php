@@ -391,6 +391,8 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     </ul>
   </section>
 
+  <?php include __DIR__ . '/includes/github_osio.php'; ?>
+
   <section class="pf-section">
     <h2 class="pf-h2"><?= h($T['s_quality']) ?></h2>
     <div class="pf-quality">

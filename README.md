@@ -55,7 +55,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Authentication | WebAuthn / FIDO2 passkeys, PHP sessions, OpenSSL |
 | Images | Python + Pillow (resizing, WebP, duotone tints, line art → transparent PNG, Open Graph images) |
 | Fonts | Self-hosted variable WOFF2 (Fontsource, OFL), latin + latin-ext subsets via `unicode-range` |
-| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 13 and PHPStan 2 in `tests/php/`; Python `unittest` for the weather fetcher (Vitrupe, four Vidzeme towns, river levels, beach-day index) and the site monitor in `tests/python/`; OWASP ZAP in Docker (`tests/zap/`); Chromium’s virtual WebAuthn authenticator |
+| Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 13 and PHPStan 2 in `tests/php/`; Python `unittest` for the weather fetcher (Vitrupe, four Vidzeme towns, river levels, beach-day index, northern-lights watch), the GitHub activity fetcher and the site monitor in `tests/python/`; OWASP ZAP in Docker (`tests/zap/`); Chromium’s virtual WebAuthn authenticator |
 | Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php` |
 
 ## Security

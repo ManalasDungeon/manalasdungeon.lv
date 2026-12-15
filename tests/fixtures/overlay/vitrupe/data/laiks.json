@@ -8,6 +8,7 @@
   {"date": "2026-12-16", "code": 61, "tmax": 2.8, "tmin": 0.2, "precip": 3.4, "wind": 7.0}
  ],
  "sea": {"time": "2026-12-14 17:00", "wave_height": 0.4, "wave_dir": 250, "wave_period": 3.1, "water_temp": 2.9},
+ "aurora": {"kp": 5.3, "kp_time": "2099-12-14 23:00", "kp_type": "predicted", "level": "possible", "clouds": 35, "clouded": false, "start": "2099-12-14 17:00", "end": "2099-12-15 09:00", "bright": false},
  "beach": {"score": 0, "mode": "winter", "reasons": ["air_cold", "water_cold"], "water_temp": 2.9, "air": 0.4},
  "updated": "2026-12-14T15:20:00+00:00"
 }

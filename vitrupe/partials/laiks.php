@@ -21,6 +21,12 @@ $WT = [
         'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'waves' => 'Viļņi',
         'obs' => 'Novērojums', 'forecast' => 'Prognoze', 'today' => 'Šodien', 'tomorrow' => 'Rīt',
         'updated' => 'Atjaunināts', 'sources' => 'Dati',
+        'aurora' => ['title' => 'Ziemeļblāzma šonakt',
+            'levels' => ['good' => 'Lielas izredzes! Skaties uz ziemeļiem.', 'possible' => 'Iespējama zemu ziemeļu debesīs.',
+                         'camera' => 'Vāja — varbūt redzama tikai kamerā.', 'unlikely' => 'Šonakt maz ticama.'],
+            'clouded' => 'Bet mākoņi aizsedz debesis (%d %%).', 'clouds' => 'Mākoņainība %d %%',
+            'bright' => 'Gaišās vasaras naktis — ziemeļblāzma nav redzama līdz augustam.',
+            'dark' => 'Tumsa', 'kp' => 'Kp līdz'],
         'beach' => 'Šodien pludmalei',
         'bands' => [9 => 'Ideāla pludmales diena', 7 => 'Laba pludmales diena', 4 => 'Pludmalei der, peldei — kā kuram',
                     1 => 'Labāk pastaiga gar jūru', 0 => 'Šodien jūra pieder vējam'],
@@ -33,6 +39,12 @@ $WT = [
         'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'waves' => 'Waves',
         'obs' => 'Observation', 'forecast' => 'Forecast', 'today' => 'Today', 'tomorrow' => 'Tomorrow',
         'updated' => 'Updated', 'sources' => 'Data',
+        'aurora' => ['title' => 'Northern lights tonight',
+            'levels' => ['good' => 'Good chances! Look north.', 'possible' => 'Possible low on the northern horizon.',
+                         'camera' => 'Faint — perhaps only on camera.', 'unlikely' => 'Unlikely tonight.'],
+            'clouded' => 'But clouds cover the sky (%d %%).', 'clouds' => 'Cloud cover %d %%',
+            'bright' => 'Bright summer nights — no aurora until August.',
+            'dark' => 'Dark', 'kp' => 'Kp up to'],
         'beach' => 'Beach day today',
         'bands' => [9 => 'A perfect beach day', 7 => 'A good beach day', 4 => 'Fine for the beach, swimming is up to you',
                     1 => 'Better for a walk by the sea', 0 => 'Today the sea belongs to the wind'],
@@ -45,6 +57,12 @@ $WT = [
         'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'waves' => 'Aallot',
         'obs' => 'Havainto', 'forecast' => 'Ennuste', 'today' => 'Tänään', 'tomorrow' => 'Huomenna',
         'updated' => 'Päivitetty', 'sources' => 'Lähteet',
+        'aurora' => ['title' => 'Revontulet tänä yönä',
+            'levels' => ['good' => 'Hyvät mahdollisuudet! Katso pohjoiseen.', 'possible' => 'Mahdollisia matalalla pohjoistaivaalla.',
+                         'camera' => 'Heikkoja — ehkä näkyvät vain kameralla.', 'unlikely' => 'Epätodennäköisiä tänä yönä.'],
+            'clouded' => 'Mutta pilvet peittävät taivaan (%d %%).', 'clouds' => 'Pilvisyys %d %%',
+            'bright' => 'Valoisat kesäyöt — revontulia ei näy ennen elokuuta.',
+            'dark' => 'Pimeää', 'kp' => 'Kp enintään'],
         'beach' => 'Rantapäivä tänään',
         'bands' => [9 => 'Täydellinen rantapäivä', 7 => 'Hyvä rantapäivä', 4 => 'Rannalle kelpaa, uimaan oman harkinnan mukaan',
                     1 => 'Parempi kävelylle meren rannalla', 0 => 'Tänään meri kuuluu tuulelle'],
@@ -71,6 +89,21 @@ $tomorrow = (new DateTime('tomorrow', $wx_tz))->format('Y-m-d');
 // Rantapäivän indeksi (laika_dati.py) ja aurinko (lasketaan tässä, ei riipu cronista)
 $beach = (isset($wx['beach']) && is_array($wx['beach']) && isset($wx['beach']['score'])) ? $wx['beach'] : null;
 $sun = wx_sun(57.62, 24.38, $wx_tz);
+
+// Revontulivahti: näytetään vain, jos yö ei ole jo ohi (data voi olla vanhaa)
+$aur = (isset($wx['aurora']) && is_array($wx['aurora']) && isset($wx['aurora']['kp'], $wx['aurora']['end'])) ? $wx['aurora'] : null;
+if ($aur) {
+    $aur_end = DateTime::createFromFormat('Y-m-d H:i', (string) $aur['end'], $wx_tz);
+    if (!$aur_end || $aur_end < new DateTime('now', $wx_tz)) { $aur = null; }
+}
+if ($aur) {
+    $A = $t['aurora'];
+    $a_level = in_array($aur['level'] ?? '', ['good', 'possible', 'camera', 'unlikely'], true) ? $aur['level'] : 'unlikely';
+    $a_bright = !empty($aur['bright']);
+    $a_clouded = !empty($aur['clouded']) && $a_level !== 'unlikely';
+    $a_glow = !$a_bright && !$a_clouded && $a_level !== 'unlikely';
+    $a_hm = fn($v) => substr((string) $v, 11, 5);
+}
 if ($beach) {
     $b_score = max(0, min(10, (int) $beach['score']));
     $b_label = '';
@@ -101,6 +134,28 @@ if ($beach) {
       <?php endif; ?>
       <?php if ($b_reasons): ?><p class="lv-beach__why"><?= wx_h(implode(' · ', $b_reasons)) ?></p><?php endif; ?>
     </div>
+  </div>
+  <?php endif; ?>
+
+  <?php if ($aur): ?>
+  <div class="lv-aurora lv-aurora--<?= wx_h($a_level) ?><?= $a_glow ? ' lv-aurora--glow' : '' ?>">
+    <span class="lv-aurora__sky" aria-hidden="true"></span>
+    <div class="lv-aurora__body">
+      <p class="lv-aurora__title"><?= wx_h($A['title']) ?></p>
+      <?php if ($a_bright): ?>
+      <p class="lv-aurora__headline"><?= wx_h($A['bright']) ?></p>
+      <?php else: ?>
+      <p class="lv-aurora__headline"><?= wx_h($A['levels'][$a_level]) ?></p>
+      <?php if ($a_clouded): ?><p class="lv-aurora__sub"><?= wx_h(sprintf($A['clouded'], (int) $aur['clouds'])) ?></p><?php endif; ?>
+      <p class="lv-aurora__meta">
+        <span><?= wx_h($A['kp']) ?> <strong><?= wx_num($aur['kp'], 1, $wl) ?></strong></span>
+        <span><?= wx_h($A['dark']) ?> <?= wx_h($a_hm($aur['start'] ?? '')) ?>–<?= wx_h($a_hm($aur['end'])) ?></span>
+        <?php if (isset($aur['clouds']) && !$a_clouded): ?><span><?= wx_h(sprintf($A['clouds'], (int) $aur['clouds'])) ?></span><?php endif; ?>
+      </p>
+      <?php endif; ?>
+    </div>
+    <span class="lv-aurora__kp" role="img" aria-label="Kp <?= wx_h(wx_num($aur['kp'], 1, $wl)) ?> / 9"><?php
+      for ($i = 1; $i <= 9; $i++) { echo '<i class="' . ($i <= round((float) $aur['kp']) ? 'on' : '') . ($i >= 5 ? ' hi' : '') . '"></i>'; } ?></span>
   </div>
   <?php endif; ?>
 
@@ -178,7 +233,8 @@ if ($beach) {
   <p class="lv-weather__src">
     <?= wx_h($t['sources']) ?>:
     <a href="https://data.gov.lv/dati/lv/dataset/hidrometeorologiskie-noverojumi" rel="noopener" target="_blank">LVĢMC</a> (CC0),
-    <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (CC BY 4.0)
+    <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo.com</a> (CC BY 4.0),
+    <a href="https://www.swpc.noaa.gov/" rel="noopener" target="_blank">NOAA SWPC</a>
     <?php if (!empty($wx['updated'])): ?>
       <?php $wx_upd = (new DateTime($wx['updated']))->setTimezone($wx_tz); /* datetime: valvonta tarkistaa datan iän */ ?>
       · <?= wx_h($t['updated']) ?> <time class="laiks__atjaunots" datetime="<?= wx_h($wx_upd->format(DATE_ATOM)) ?>"><?= wx_h($wx_upd->format('d.m.Y H:i')) ?></time>

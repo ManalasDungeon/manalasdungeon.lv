@@ -7,6 +7,7 @@ import json
 import os
 import tempfile
 import unittest
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
 
@@ -76,7 +77,8 @@ class PaaohjelmaTest(unittest.TestCase):
         with mock.patch.object(ld, "get_observation", havainto), \
              mock.patch.object(ld, "get_forecast", ennuste), \
              mock.patch.object(ld, "get_sea", meri), \
-             mock.patch.object(ld, "update_vidzeme", lambda: []):     # Vidzeme testataan erikseen
+             mock.patch.object(ld, "update_vidzeme", lambda: []), \
+             mock.patch.object(ld, "get_aurora", lambda: {"kp": 2.0, "level": "unlikely"}):
             return ld.main()
 
     def test_kirjoittaa_jsonin(self):
@@ -236,6 +238,58 @@ class RantaindeksiTest(unittest.TestCase):
     def test_ukkonen_ja_puuttuvat_arvot(self):
         b = ld.beach_index({"wind": None}, {"tmax": 25, "code": 95}, None)
         self.assertEqual((b["score"], b["reasons"]), (5, ["thunder"]))
+
+
+
+def yo_data(alku="2026-12-15T00:00", tunnit=48, pimea=lambda h: h < 7 or h >= 15, pilvet=40):
+    """Open-Meteon tuntidata (UTC): oletuksena pimeää klo 15–07 UTC (talvi)."""
+    t0 = datetime.fromisoformat(alku)
+    times = [(t0 + timedelta(hours=i)).strftime("%Y-%m-%dT%H:%M") for i in range(tunnit)]
+    return {"time": times,
+            "cloud_cover": [pilvet(i) if callable(pilvet) else pilvet for i in range(tunnit)],
+            "is_day": [0 if pimea((t0 + timedelta(hours=i)).hour) else 1 for i in range(tunnit)]}
+
+
+def kp(*arvot, alku="2026-12-15T00:00"):
+    t0 = datetime.fromisoformat(alku)
+    return [{"time_tag": (t0 + timedelta(hours=3 * i)).strftime("%Y-%m-%dT%H:%M:%S"), "kp": v,
+             "observed": "predicted"} for i, v in enumerate(arvot)]
+
+
+class RevontuletTest(unittest.TestCase):
+    NYT = datetime(2026, 12, 15, 10, 0, tzinfo=timezone.utc)     # päivä: yö alkaa 15 UTC (17 Riika)
+
+    def test_tuleva_yo_ja_kp(self):
+        # Kp: 00,03,...,21 UTC ja seuraava päivä; yön (15–07 UTC) suurin 5.33 klo 21 UTC
+        rivit = kp(2, 2, 3, 3, 4, 3.67, 3, 5.33, 4, 2.67, 2, 2, 6.67)
+        a = ld.aurora_watch(rivit, yo_data(), self.NYT)
+        self.assertEqual((a["start"], a["end"]), ("2026-12-15 17:00", "2026-12-16 09:00"))
+        self.assertEqual((a["kp"], a["level"], a["kp_time"]), (5.3, "possible", "2026-12-15 23:00"))
+        self.assertEqual((a["clouds"], a["clouded"], a["bright"]), (40, False, False))
+
+    def test_tasot(self):
+        for arvo, taso in ((6.0, "good"), (5.0, "possible"), (4.33, "camera"), (3.67, "unlikely")):
+            a = ld.aurora_watch(kp(*([arvo] * 16)), yo_data(), self.NYT)
+            self.assertEqual(a["level"], taso, arvo)
+
+    def test_yolla_alkaa_nyt_ja_pilvet(self):
+        nyt = datetime(2026, 12, 15, 22, 30, tzinfo=timezone.utc)
+        a = ld.aurora_watch(kp(*([3] * 16)), yo_data(pilvet=95), nyt)
+        self.assertEqual(a["start"], "2026-12-16 00:00")             # 22 UTC = 00 Riika
+        self.assertTrue(a["clouded"])
+
+    def test_valoisat_yot(self):
+        a = ld.aurora_watch(kp(*([7] * 16), alku="2026-06-20T00:00"),
+                            yo_data("2026-06-20T00:00", pimea=lambda h: 20 <= h or h < 1),
+                            datetime(2026, 6, 20, 12, tzinfo=timezone.utc))
+        self.assertTrue(a["bright"])
+        self.assertEqual(a["level"], "good")
+
+    def test_ei_yota_tai_kp(self):
+        with self.assertRaises(RuntimeError):
+            ld.aurora_watch(kp(5), yo_data(pimea=lambda h: False), self.NYT)
+        with self.assertRaises(RuntimeError):
+            ld.aurora_watch([{"time_tag": "rikki"}], yo_data(), self.NYT)
 
 
 if __name__ == "__main__":

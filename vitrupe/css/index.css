@@ -473,3 +473,69 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   .lv-beach__num { font-size: 2.3rem; }
   .lv-beach__headline { font-size: 1.12rem; }
 }
+
+/* ---------- Revontulivahti (partials/laiks.php) ---------- */
+.lv-aurora {
+  position: relative; overflow: hidden; isolation: isolate;
+  display: grid; grid-template-columns: 1fr auto; gap: 1rem; align-items: center;
+  border-radius: 16px; padding: 1.1rem 1.4rem; margin: 0 0 1rem; text-align: left;
+  color: #E8EEF6;
+  background: linear-gradient(180deg, #0B1626 0%, #13263D 70%, #1B3350 100%);
+  box-shadow: 0 10px 26px rgba(11, 22, 38, .25);
+}
+/* tähdet: kiinteä kuvio, ei kuvia */
+.lv-aurora::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; opacity: .75;
+  background-image:
+    radial-gradient(1px 1px at 8% 22%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 19% 68%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 31% 35%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 46% 14%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 58% 78%, #fff 50%, transparent 51%),
+    radial-gradient(1.5px 1.5px at 71% 30%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 83% 60%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 93% 18%, #fff 50%, transparent 51%);
+}
+/* revontulihehku: näkyy vain kun mahdollisia eikä pilvistä */
+.lv-aurora__sky {
+  position: absolute; z-index: -1; left: -20%; right: -20%; top: -60%; height: 140%;
+  opacity: 0; pointer-events: none; filter: blur(18px);
+  background:
+    radial-gradient(60% 40% at 30% 60%, rgba(64, 255, 170, .55), transparent 70%),
+    radial-gradient(45% 35% at 65% 55%, rgba(80, 220, 255, .35), transparent 70%),
+    radial-gradient(35% 30% at 85% 50%, rgba(190, 110, 255, .28), transparent 70%);
+}
+.lv-aurora--glow .lv-aurora__sky { opacity: 1; animation: lv-aurora-veil 9s ease-in-out infinite alternate; }
+.lv-aurora--camera.lv-aurora--glow .lv-aurora__sky { opacity: .45; }
+@keyframes lv-aurora-veil {
+  0%   { transform: translateX(-6%) skewX(-8deg) scaleY(1); }
+  50%  { transform: translateX(3%) skewX(6deg) scaleY(1.15); }
+  100% { transform: translateX(7%) skewX(-4deg) scaleY(.95); }
+}
+.lv-aurora__title {
+  margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #9FE3C4;
+}
+.lv-aurora__headline {
+  margin: .25rem 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-size: 1.25rem; line-height: 1.3; color: #fff;
+}
+.lv-aurora__sub { margin: .2rem 0 0; color: #C9D6E6; font-weight: 600; }
+.lv-aurora__meta {
+  margin: .45rem 0 0; display: flex; flex-wrap: wrap; gap: .25rem 1rem;
+  font-size: .85rem; color: #C9D6E6; font-variant-numeric: lining-nums;
+}
+.lv-aurora__meta strong { color: #fff; }
+.lv-aurora__kp { display: flex; align-items: flex-end; gap: 3px; height: 46px; }
+.lv-aurora__kp i { width: 7px; border-radius: 2px; background: rgba(255, 255, 255, .16); }
+.lv-aurora__kp i:nth-child(1) { height: 20%; } .lv-aurora__kp i:nth-child(2) { height: 29%; }
+.lv-aurora__kp i:nth-child(3) { height: 38%; } .lv-aurora__kp i:nth-child(4) { height: 47%; }
+.lv-aurora__kp i:nth-child(5) { height: 56%; } .lv-aurora__kp i:nth-child(6) { height: 65%; }
+.lv-aurora__kp i:nth-child(7) { height: 74%; } .lv-aurora__kp i:nth-child(8) { height: 87%; }
+.lv-aurora__kp i:nth-child(9) { height: 100%; }
+.lv-aurora__kp i.on { background: #7FB4D9; }
+.lv-aurora__kp i.on.hi { background: #4BF0A8; box-shadow: 0 0 8px rgba(75, 240, 168, .7); }
+@media (max-width: 600px) {
+  .lv-aurora { padding: 1rem 1.1rem; }
+  .lv-aurora__headline { font-size: 1.08rem; }
+  .lv-aurora__kp { height: 38px; }
+}

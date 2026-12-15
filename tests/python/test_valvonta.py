@@ -79,7 +79,7 @@ class Kokonaisajo(unittest.TestCase):
         aika = datetime.now(timezone.utc).isoformat()
         self.sivut = {
             "/": SIVU, "/?lang=en": SIVU.replace('"lv"', '"en"'), "/?lang=fi": SIVU.replace('"lv"', '"fi"'),
-            "/blogi": SIVU, "/galleria/": SIVU, "/rss": "<rss></rss>", "/sitemap.xml": "<urlset></urlset>",
+            "/blogi": SIVU, "/galleria/": SIVU, "/portfolio": SIVU, "/rss": "<rss></rss>", "/sitemap.xml": "<urlset></urlset>",
             "/vitrupe/": SIVU.replace("Sveiki", f'<time class="laiks__atjaunots" datetime="{aika}">x</time>'),
             "/vidzeme": SIVU.replace("Sveiki", f'<time class="laiks__atjaunots" datetime="{aika}">x</time>'),
             "/.well-known/security.txt": f"Expires: {(datetime.now(timezone.utc) + timedelta(days=200)):%Y-%m-%dT%H:%M:%SZ}\n",
