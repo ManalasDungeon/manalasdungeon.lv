@@ -99,6 +99,12 @@ class UptimeRobot(unittest.TestCase):
         self.assertEqual([s["state"] for s in u["strip"][-4:]], ["none", "ok", "warn", "fail"])
         self.assertEqual((u["pct"], u["status"], u["interval"]), (99.861, "up", 300))
 
+    def test_osoitteen_muodot(self):
+        for u in ("https://manalasdungeon.lv", "http://www.manalasdungeon.lv/", "manalasdungeon.lv",
+                  "HTTPS://ManalasDungeon.lv:443/portfolio"):
+            self.assertEqual(la._host(u), "manalasdungeon.lv", u)
+        self.assertNotEqual(la._host("https://digiopastus.heinola.fi"), "manalasdungeon.lv")
+
     def test_haku_valitsee_sivuston_valvonnan(self):
         vastaus = {"stat": "ok", "monitors": [
             {"url": "https://digiopastus.heinola.fi", "custom_uptime_ranges": "", "status": 2},

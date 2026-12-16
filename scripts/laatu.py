@@ -181,6 +181,12 @@ def uptimerobot_summary(monitor: dict, ranges: list[tuple[str, int, int]]) -> di
             "status": {2: "up", 8: "down", 9: "down", 0: "paused", 1: "pending"}.get(monitor.get("status"), None)}
 
 
+def _host(url: str) -> str:
+    """'https://www.manalasdungeon.lv/x', 'manalasdungeon.lv' (ping) -> 'manalasdungeon.lv'"""
+    h = re.sub(r"^[a-z]+://", "", url.strip().lower()).split("/")[0].split(":")[0]
+    return h[4:] if h.startswith("www.") else h
+
+
 def fetch_uptimerobot(key: str, today: date) -> dict:
     ranges = day_ranges(today)
     form = {"api_key": key, "format": "json", "custom_uptime_ratios": str(DAYS),
@@ -189,8 +195,8 @@ def fetch_uptimerobot(key: str, today: date) -> dict:
                          headers={"Content-Type": "application/x-www-form-urlencoded"})
     if st != 200 or not data or data.get("stat") != "ok":
         raise RuntimeError(f"UptimeRobot: HTTP {st}")
-    host = urllib.parse.urlsplit(SITE).hostname
-    monitors = [m for m in data.get("monitors", []) if urllib.parse.urlsplit(str(m.get("url", ""))).hostname == host]
+    host = _host(SITE)
+    monitors = [m for m in data.get("monitors", []) if _host(str(m.get("url", ""))) == host]
     if not monitors:
         raise RuntimeError(f"UptimeRobotissa ei valvontaa osoitteelle {host}")
     return uptimerobot_summary(monitors[0], ranges)
