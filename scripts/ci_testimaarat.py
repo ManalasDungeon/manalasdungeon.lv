@@ -11,6 +11,11 @@ Näin sivuston testimääriä ei tarvitse enää päivittää käsin.
 """
 from __future__ import annotations
 
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "actions-push"
+TULOKSET = ["github"]
+
+
 import argparse
 import re
 import sys

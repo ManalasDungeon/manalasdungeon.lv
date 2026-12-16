@@ -15,6 +15,10 @@ Vain Pythonin vakiokirjasto. Jos haku epäonnistuu, edellinen tiedosto jää voi
 """
 from __future__ import annotations
 
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "cron-daily"
+
+
 import json
 import os
 import sys

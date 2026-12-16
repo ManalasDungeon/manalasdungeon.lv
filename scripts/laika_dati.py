@@ -24,6 +24,9 @@ Cron (kerran tunnissa, esim. 20 min yli):
 Repossa: scripts/laika_dati.py. cPanel-deploy (.cpanel.yml) kopioi sen kotikansioon ~/scripts/
 verkkojuuren ulkopuolelle. Testit: tests/python/test_laika_dati.py.
 """
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "cron-hourly"
+
 import csv
 import io
 import json

@@ -13,6 +13,11 @@ Skripti ei koskaan kaada julkaisua: virheessä se tulostaa syyn ja päättyy nol
 """
 from __future__ import annotations
 
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "deploy"
+LAHTEET = ["git"]
+
+
 import argparse
 import json
 import os

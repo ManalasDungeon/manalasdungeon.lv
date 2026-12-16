@@ -40,3 +40,18 @@ function kasvu_data(): ?array
     }
     return $data;
 }
+
+/**
+ * Tietovirtakaavio lähdekoodista (data/tietovirta.json, scripts/tietovirta.py julkaisun yhteydessä).
+ * @return array<string, mixed>|null
+ */
+function tietovirta_data(): ?array
+{
+    static $data = false;
+    if ($data === false) {
+        $f = dirname(__DIR__) . '/data/tietovirta.json';
+        $d = is_readable($f) ? json_decode((string) file_get_contents($f), true) : null;
+        $data = (is_array($d) && !empty($d['jobs']) && is_array($d['edges'] ?? null)) ? $d : null;
+    }
+    return $data;
+}

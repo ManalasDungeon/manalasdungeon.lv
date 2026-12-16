@@ -453,3 +453,29 @@ html { scroll-behavior: smooth; }
   .ar-gstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ar-stones li { grid-template-columns: 1.7rem 5.6rem 1fr; font-size: .9rem; }
 }
+
+/* ---------- Tietovirrat (includes/tietovirta_osio.php) ---------- */
+.ar-flow__svg { width: 100%; min-width: 680px; display: block; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-flow__head { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; fill: #85570F; text-anchor: middle; }
+.ar-flow__node rect { fill: #fff; stroke: var(--lv-line); stroke-width: 1.2; }
+.ar-flow__node text { font-size: 11.5px; font-weight: 700; fill: var(--lv-ink); text-anchor: middle; }
+.ar-flow__node .ar-flow__sub { font-size: 9.5px; font-weight: 600; fill: #6b5b4b; }
+.ar-flow__node--src rect { fill: var(--lv-linen); }
+.ar-flow__node--job rect { fill: var(--lv-red); stroke: var(--lv-red); }
+.ar-flow__node--job text { fill: #fff; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; }
+.ar-flow__node--job .ar-flow__sub { fill: #F3D9A4; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-flow__node--dat text { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; }
+.ar-flow__node--alert rect { fill: #FBE7EA; stroke: var(--lv-red); stroke-dasharray: 3 2; }
+.ar-flow__node--alert text { font-family: 'Nunito Sans', system-ui, sans-serif; color: var(--lv-red); fill: var(--lv-red); }
+.ar-flow__node--page rect { fill: #E7F4EC; stroke: #2E9E5B; }
+.ar-flow__node--page text { fill: #1C6B3A; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; }
+/* Reunat: data "virtaa" katkoviivana lähteestä sivulle */
+.ar-flow__edge { fill: none; stroke: #b9ad9c; stroke-width: 1.4; stroke-dasharray: 5 6; opacity: 0; }
+.ar-flow.is-in .ar-flow__edge { animation: ar-flow-in .6s ease-out calc(.3s + var(--d)) forwards, ar-flow-run 1.4s linear infinite; }
+.ar-flow__edge--back { stroke: #C9973A; stroke-width: 1.6; }
+.ar-flow__tip { fill: #b9ad9c; } .ar-flow__tip--back { fill: #C9973A; }
+.ar-flow__node { opacity: 0; transform: translateY(6px); transition: opacity .5s ease, transform .5s ease; }
+.ar-flow.is-in .ar-flow__node { opacity: 1; transform: none; }
+.ar-flow__svg:hover .ar-flow__edge { stroke: #a8998a; }
+@keyframes ar-flow-in { to { opacity: 1; } }
+@keyframes ar-flow-run { to { stroke-dashoffset: -22; } }

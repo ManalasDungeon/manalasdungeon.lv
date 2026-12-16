@@ -13,6 +13,10 @@ Epäonnistunut osa jättää edellisen tiedon voimaan.
 """
 from __future__ import annotations
 
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "cron-hourly"
+
+
 import json
 import os
 import re

@@ -16,6 +16,11 @@ Toiseen osoitteeseen (esim. testikopio):       VALVONTA_URL=http://127.0.0.1:809
 """
 from __future__ import annotations
 
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "actions-schedule"
+TULOKSET = ["email"]
+
+
 import os
 import re
 import socket
