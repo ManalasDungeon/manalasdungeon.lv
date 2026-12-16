@@ -36,6 +36,18 @@ class Jasennys(unittest.TestCase):
         self.assertEqual((fatal["file"], fatal["line"]), ("/home3/manalasd/public_html/blogi.php", "88"))
         self.assertTrue(fatal["msg"].startswith("Uncaught Error: Call to undefined function foo()"))
 
+    def test_sivuston_oma_kirjaus(self):
+        loki = ("[05-Nov-2026 16:26:40 Europe/Riga] passkey manage: SQLSTATE[42S02]: Base table or view not found: "
+                "1146 Table 'x.admin_passkeys' doesn't exist\n"
+                "[05-Nov-2026 16:30:11 Europe/Riga] passkey manage: SQLSTATE[42S02]: Base table or view not found: "
+                "1146 Table 'x.admin_passkeys' doesn't exist\n"
+                "#0 /home3/x/passkey/manage.php(17): PDO->query()\n")
+        e = list(vv.parse(loki).values())
+        self.assertEqual(len(e), 1)
+        self.assertEqual((e[0]["level"], e[0]["count"], e[0]["file"]), ("Sovellusvirhe", 2, None))
+        _, teksti = vv.format_report(vv.to_report(vv.parse(loki), {}, datetime.now(timezone.utc)), "x")
+        self.assertIn("• Sovellusvirhe ×2\n  passkey manage: SQLSTATE", teksti)
+
     def test_sama_virhe_eri_arvoilla_yksi_allekirjoitus(self):
         a = vv.signature("Warning", "Undefined array key 'abc' (id 15)", "/x.php", "3")
         b = vv.signature("Warning", "Undefined array key 'xyz' (id 99)", "/x.php", "3")

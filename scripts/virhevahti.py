@@ -41,8 +41,11 @@ MAX_READ = 2_000_000                    # tavua per loki per ajo: valtava loki e
 # [16-Dec-2026 14:03:11 Europe/Riga] PHP Warning:  Undefined variable $x in /home3/.../index.php on line 12
 LINE = re.compile(r"^\[(?P<time>[^\]]+)\]\s+PHP (?P<level>Fatal error|Parse error|Warning|Notice|Deprecated|"
                   r"Recoverable fatal error|Catchable fatal error):\s+(?P<msg>.*?)(?: in (?P<file>/\S+?)(?: on line |:)(?P<line>\d+))?\s*$")
+# Sivuston oma error_log()-kirjaus: "[aika] passkey api: SQLSTATE[...]" (koodi kirjaa lokiin vain virheitä)
+APP_LINE = re.compile(r"^\[(?P<time>[^\]]+)\]\s+(?P<msg>(?!PHP )\S.*)$")
+APP_LEVEL = "Sovellusvirhe"
 SEVERITY = {"Fatal error": 3, "Parse error": 3, "Recoverable fatal error": 3, "Catchable fatal error": 3,
-            "Warning": 2, "Notice": 1, "Deprecated": 1}
+            "Warning": 2, APP_LEVEL: 2, "Notice": 1, "Deprecated": 1}
 
 
 # ---------- lokien luku ----------
@@ -83,9 +86,13 @@ def parse(text: str) -> dict[str, dict]:
     out: dict[str, dict] = {}
     for raw in text.splitlines():
         m = LINE.match(raw.strip())
-        if not m:
-            continue
-        g = m.groupdict()
+        if m:
+            g = m.groupdict()
+        else:
+            a = APP_LINE.match(raw.strip())
+            if not a:
+                continue                                    # pinojäljet ym. jatkorivit
+            g = {"time": a["time"], "level": APP_LEVEL, "msg": a["msg"], "file": None, "line": None}
         sig = signature(g["level"], g["msg"], g["file"], g["line"])
         e = out.setdefault(sig, {"level": g["level"], "msg": g["msg"][:500], "file": g["file"], "line": g["line"],
                                  "count": 0, "first": g["time"]})
@@ -114,7 +121,8 @@ def format_report(items: list[dict], host: str) -> tuple[str, str]:
     subject = f"[{host}] PHP-virheitä: {len(items)} uutta" + (f", joista {fatal} vakavaa" if fatal else "")
     lines = [f"Virhelokivahti löysi {len(items)} uutta PHP-virhettä sivustolta {host}.", ""]
     for e in items[:30]:
-        lines.append(f"• {e['level']} ×{e['count']}  {short_path(e['file'])}:{e['line'] or '?'}")
+        where = f"  {short_path(e['file'])}:{e['line'] or '?'}" if e["file"] else ""
+        lines.append(f"• {e['level']} ×{e['count']}{where}")
         lines.append(f"  {e['msg']}")
         lines.append(f"  ensimmäinen {e['first']}, viimeisin {e['last']}")
         lines.append("")
