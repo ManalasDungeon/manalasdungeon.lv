@@ -59,8 +59,10 @@ _arkisto/
 /vitrupe/data/
 # --- Portfolion GitHub-aktiivisuus (scripts/github_aktiivisuus.py kirjoittaa palvelimella) ---
 /data/
-# GitHub-avain ei koskaan repoon
+# Avaimet eivät koskaan repoon (GitHub, UptimeRobot, PageSpeed)
 github_token
+uptimerobot_key
+pagespeed_key
 
 # --- Python ---
 __pycache__/

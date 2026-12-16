@@ -1,11 +1,15 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/laatu.php';        // testimäärät viimeisimmästä testiajosta
 require_once __DIR__ . '/includes/henkilo.php';      // Person-rakenne hakukoneille
 /**
  * Julkinen projektiesittely (portfolio) — jaettavaksi esim. LinkedInissä.
  * Kolmikielinen: ?lang=en / ?lang=fi, oletus lv.
  * Ei admin-polkuja eikä sisäisiä yksityiskohtia (ne ovat dokumentaatio.html:ssä).
  */
+
+/* Testimäärät viimeisimmästä testiajosta (data/laatu.json); oletus, jos dataa ei ole */
+$TM = ['selain' => testimaara('selain', 177), 'phpunit' => testimaara('phpunit', 105)];
 
 $supported = ['lv', 'en', 'fi'];
 $default   = 'lv';
@@ -82,7 +86,7 @@ $C = [
     's_stack'   => 'Tehnoloģijas',
     's_quality' => 'Kvalitāte un testēšana',
     'quality'   => [
-      ['Automātiski testi', '105 PHPUnit vienībtesti (passkey kriptogrāfija, reģistrācija un pieteikšanās ar īstu atslēgu pāri, skaitītājs, ziņu adreses), PHPStan 6. līmenis, pārlūka testi ar virtuālu FIDO2 autentifikatoru un 177 lapu testi (Playwright): trīs valodas, dators un tālrunis, pikseļu salīdzināšana un pieejamība (axe, WCAG 2.1 AA), kā arī OWASP ZAP drošības skenēšana.'],
+      ['Automātiski testi', $TM['phpunit'] . ' PHPUnit vienībtesti (passkey kriptogrāfija, reģistrācija un pieteikšanās ar īstu atslēgu pāri, skaitītājs, ziņu adreses), PHPStan 6. līmenis, pārlūka testi ar virtuālu FIDO2 autentifikatoru un 177 lapu testi (Playwright): trīs valodas, dators un tālrunis, pikseļu salīdzināšana un pieejamība (axe, WCAG 2.1 AA), kā arī OWASP ZAP drošības skenēšana.'],
       ['Responsīvs dizains', 'Pielāgojas tālruņiem, planšetēm un datoriem, ieskaitot iPad fona attēla tālummaiņas kļūdas labojumu.'],
       ['Ātrdarbība', 'Kešatmiņas atjaunināšana pēc faila laika zīmoga, gzip saspiešana un WebP attēli.'],
       ['Rezerves kopijas', 'Datubāze tiek automātiski saglabāta katru nedēļu; glabājas pēdējās astoņas kopijas.'],
@@ -160,7 +164,7 @@ $C = [
     's_stack'   => 'Tech stack',
     's_quality' => 'Quality & testing',
     'quality'   => [
-      ['Automated tests', '105 PHPUnit unit tests (passkey cryptography, registration and sign-in with a real key pair, the visitor counter, news URLs), PHPStan level 6, browser tests with a virtual FIDO2 authenticator and 177 page tests (Playwright): three languages, desktop and phone, pixel comparison and accessibility (axe, WCAG 2.1 AA), plus an OWASP ZAP security scan.'],
+      ['Automated tests', $TM['phpunit'] . ' PHPUnit unit tests (passkey cryptography, registration and sign-in with a real key pair, the visitor counter, news URLs), PHPStan level 6, browser tests with a virtual FIDO2 authenticator and 177 page tests (Playwright): three languages, desktop and phone, pixel comparison and accessibility (axe, WCAG 2.1 AA), plus an OWASP ZAP security scan.'],
       ['Responsive design', 'Works on phones, tablets and desktops, including a fix for the iPad background-zoom bug.'],
       ['Performance', 'Cache busting by file timestamp, gzip compression and WebP images.'],
       ['Backups', 'The database is backed up automatically every week; the latest eight copies are kept.'],
@@ -238,7 +242,7 @@ $C = [
     's_stack'   => 'Tekniikat',
     's_quality' => 'Laatu ja testaus',
     'quality'   => [
-      ['Automaattiset testit', '105 PHPUnit-yksikkötestiä (passkey-kryptografia, rekisteröinti ja kirjautuminen oikealla avainparilla, kävijälaskuri, uutisten osoitteet), PHPStan taso 6, selaintestit virtuaalisella FIDO2-autentikaattorilla ja 177 sivutestiä (Playwright): kolme kieltä, tietokone ja puhelin, pikselivertailu ja saavutettavuus (axe, WCAG 2.1 AA) sekä OWASP ZAP -tietoturvaskannaus.'],
+      ['Automaattiset testit', $TM['phpunit'] . ' PHPUnit-yksikkötestiä (passkey-kryptografia, rekisteröinti ja kirjautuminen oikealla avainparilla, kävijälaskuri, uutisten osoitteet), PHPStan taso 6, selaintestit virtuaalisella FIDO2-autentikaattorilla ja 177 sivutestiä (Playwright): kolme kieltä, tietokone ja puhelin, pikselivertailu ja saavutettavuus (axe, WCAG 2.1 AA) sekä OWASP ZAP -tietoturvaskannaus.'],
       ['Responsiivinen ulkoasu', 'Toimii puhelimilla, tableteilla ja tietokoneilla, mukana korjaus iPadin taustakuvan zoomausbugiin.'],
       ['Suorituskyky', 'Välimuistin ohitus tiedoston aikaleimalla, gzip-pakkaus ja WebP-kuvat.'],
       ['Varmuuskopiot', 'Tietokanta varmuuskopioidaan automaattisesti viikoittain; kahdeksan uusinta kopiota säilytetään.'],
@@ -392,6 +396,8 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   </section>
 
   <?php include __DIR__ . '/includes/github_osio.php'; ?>
+
+  <?php include __DIR__ . '/includes/laatu_osio.php'; ?>
 
   <section class="pf-section">
     <h2 class="pf-h2"><?= h($T['s_quality']) ?></h2>

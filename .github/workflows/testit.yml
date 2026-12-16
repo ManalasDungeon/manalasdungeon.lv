@@ -64,7 +64,13 @@ jobs:
         env:
           TEST_DB_HOST: 127.0.0.1
           TEST_OVERLAY: ${{ github.workspace }}/tests/fixtures/overlay
-        run: node run.js --no-visual
+        shell: bash          # pipefail: tee ei peitä testien tulosta
+        run: node run.js --no-visual 2>&1 | tee /tmp/selain.txt
+
+      # Testimäärä ajon merkinnäksi -> portfolio näyttää aina ajantasaiset luvut (scripts/laatu.py)
+      - name: Kirjaa testimäärä
+        if: always()
+        run: python3 scripts/ci_testimaarat.py --selain /tmp/selain.txt
 
       - name: Tallenna testien tulosteet virhetilanteessa
         if: failure()
@@ -98,7 +104,7 @@ jobs:
 
       - name: PHPUnit
         working-directory: tests/php
-        run: vendor/bin/phpunit
+        run: vendor/bin/phpunit --log-junit /tmp/phpunit.xml
 
       - name: PHPStan
         working-directory: tests/php
@@ -106,11 +112,17 @@ jobs:
 
       # Vitrupen säädatan hakija (scripts/laika_dati.py): vakiokirjasto, ei riippuvuuksia
       - name: Python-yksikkötestit
-        run: python3 -m unittest discover -s tests/python -v
+        shell: bash
+        run: python3 -m unittest discover -s tests/python -v 2>&1 | tee /tmp/python.txt
 
       # Valokuvagalleria: sijainti ja kamera EXIFistä ja Takeoutista, GPS pois julkisista kuvista, passkey-ylläpito
       - name: Gallerian testit
-        run: php tests/galleria/galleria_testit.php
+        shell: bash
+        run: php tests/galleria/galleria_testit.php 2>&1 | tee /tmp/galleria.txt
+
+      - name: Kirjaa testimäärät
+        if: always()
+        run: python3 scripts/ci_testimaarat.py --phpunit /tmp/phpunit.xml --python /tmp/python.txt --galleria /tmp/galleria.txt
 
   # OWASP ZAP -tietoturvaskannaus (baseline). ZAP käy sivuston läpi ja tarkistaa vastaukset:
   # tietoturvaotsakkeet, evästeet, lomakkeet, virheilmoitukset ja tietovuodot. Kohteena on
