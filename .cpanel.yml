@@ -19,6 +19,7 @@ deployment:
     - /bin/cp scripts/laika_dati.py /home3/manalasd/scripts/laika_dati.py
     - /bin/cp scripts/github_aktiivisuus.py /home3/manalasd/scripts/github_aktiivisuus.py
     - /bin/cp scripts/laatu.py /home3/manalasd/scripts/laatu.py
+    - /bin/cp scripts/virhevahti.py /home3/manalasd/scripts/virhevahti.py
     # Arkkitehtuurisivun kasvukaavio repokopion git-historiasta (ei koskaan kaada julkaisua)
     - /home3/manalasd/virtualenv/pytest/3.13/bin/python scripts/kasvu.py --repo . --out /home3/manalasd/public_html/data/kasvu.json
     # Tietovirtakaavio lähdekoodista (ei koskaan kaada julkaisua)

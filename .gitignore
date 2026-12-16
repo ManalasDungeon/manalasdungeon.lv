@@ -63,6 +63,9 @@ _arkisto/
 github_token
 uptimerobot_key
 pagespeed_key
+# Virhelokivahdin vastaanottaja ja tila (palvelimella ~/scripts)
+virhevahti_osoite
+.virhevahti_tila.json
 
 # --- Python ---
 __pycache__/

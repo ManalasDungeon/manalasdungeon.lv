@@ -74,7 +74,8 @@ class OikeaKoodi(unittest.TestCase):
         for e in (["lvgmc", "laika_dati"], ["laika_dati", "vidzeme.json"], ["vidzeme.json", "/vidzeme"],
                   ["github", "github_aktiivisuus"], ["github.json", "/portfolio"], ["laatu.json", "/portfolio"],
                   ["laatu.json", "/arhitektura"], ["kasvu.json", "/arhitektura"], ["git", "kasvu"],
-                  ["ci_testimaarat", "github"], ["tietovirta.json", "/arhitektura"]):
+                  ["ci_testimaarat", "github"], ["tietovirta.json", "/arhitektura"],
+                  ["errorlog", "virhevahti"], ["virhevahti", "email"]):
             self.assertIn(e, d["edges"], e)
         self.assertNotIn(["kasvu.json", "/portfolio"], d["edges"])
 
