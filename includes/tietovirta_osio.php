@@ -22,7 +22,7 @@ $VT = [
              'cols' => ['Sources', 'Background jobs (Python)', 'Data (JSON)', 'Pages'],
              'run' => ['cron-hourly' => 'cron · hourly', 'cron-daily' => 'cron · daily', 'deploy' => 'on deploy',
                        'actions-schedule' => 'GitHub Actions · scheduled', 'actions-push' => 'GitHub Actions · every push'],
-             'special' => ['git' => 'Git history', 'code' => 'Source code', 'email' => 'Email alert', 'errorlog' => 'PHP error log'],
+             'special' => ['git' => 'Git history', 'code' => 'Source code', 'email' => 'Email alert', 'errorlog' => 'Server error log'],
              'back' => 'Yellow arrow: every test run stores its test counts on GitHub, where laatu.py reads them.',
              'cap' => 'Python background jobs write JSON files and the PHP pages only read them — a page never waits for an outside service. If a source is down, the previous data stays.',
              'aria' => 'Data flows: %d sources, %d background jobs, %d data files, %d pages'],

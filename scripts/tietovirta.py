@@ -43,7 +43,7 @@ HOSTS = {
     "www.googleapis.com": ("pagespeed", "Google PageSpeed"),
     "observatory-api.mdn.mozilla.net": ("observatory", "MDN Observatory"),
 }
-SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "E-mail", "errorlog": "PHP error_log"}
+SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "E-mail", "errorlog": "error_log"}
 PAGES = {"index.php": "/", "portfolio.php": "/portfolio", "arhitektura.php": "/arhitektura",
          "vidzeme.php": "/vidzeme", "vitrupe/index.php": "/vitrupe/", "blogi.php": "/blogi", "cv.php": "/cv"}
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
