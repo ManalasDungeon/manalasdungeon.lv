@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Projektin kasvu arkkitehtuurisivulle: git-historiasta päiväkohtaiset koodirivit kielittäin,
+testikoodi, commitit ja virstanpylväät -> data/kasvu.json.
+
+Ajetaan julkaisun yhteydessä (.cpanel.yml) palvelimen repokopiossa, joten kaavio päivittyy
+jokaisella julkaisulla ja kuvaa juuri sitä versiota, joka on verkossa. Vain vakiokirjasto + git.
+
+    python3 scripts/kasvu.py --out /home3/manalasd/public_html/data/kasvu.json [--repo .]
+
+Rivit lasketaan git log --numstat -tiedoista (lisätyt − poistetut), joten yksi git-komento riittää.
+Fontit, lisenssit, binäärit ja testien JSON-esimerkkidata jätetään pois.
+Skripti ei koskaan kaada julkaisua: virheessä se tulostaa syyn ja päättyy nollaan.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+from datetime import date, datetime, timedelta, timezone
+
+CATEGORIES = ["PHP", "CSS", "JS", "Python", "tests", "other"]
+EXT = {"php": "PHP", "css": "CSS", "js": "JS", "py": "Python"}
+SKIP = re.compile(r"(^|/)(fonts?|licenses?)/|LICENSE|\.(woff2?|ttf|otf|png|jpe?g|webp|gif|ico|pdf|svg|lock)$"
+                  r"|^tests/fixtures/.*\.json$|(^|/)package-lock\.json$|(^|/)composer\.lock$", re.I)
+
+# Virstanpylväät: ensimmäinen commit, jonka otsikko osuu (avain käännetään sivulla)
+MILESTONES = [
+    ("start", r"lähdekoodi ja automaattiset testit"),
+    ("phpunit", r"PHPUnit"),
+    ("zap", r"OWASP ZAP"),
+    ("python", r"sääosio"),
+    ("gallery", r"^Galleria repoon"),
+    ("monitor", r"^Valvonta: sivuston tarkistus"),
+]
+
+
+def find_git() -> str | None:
+    for g in (shutil.which("git"), "/usr/local/cpanel/3rdparty/bin/git", "/usr/bin/git"):
+        if g and os.path.exists(g):
+            return g
+    return None
+
+
+def category(path: str) -> str | None:
+    if SKIP.search(path):
+        return None
+    if path.startswith(("tests/", ".github/")):
+        return "tests"
+    name = path.rsplit("/", 1)[-1]
+    ext = name.rsplit(".", 1)[-1].lower() if "." in name else ""
+    return EXT.get(ext, "other")
+
+
+def parse_log(text: str) -> tuple[dict[str, dict[str, int]], dict[str, int], list[tuple[str, str]]]:
+    """git log --numstat --format='C %ad %s' --date=short -tuloste -> (rivimuutokset/pv, commitit/pv, [(pvm, otsikko)])."""
+    delta: dict[str, dict[str, int]] = {}
+    commits: dict[str, int] = {}
+    subjects: list[tuple[str, str]] = []
+    day = None
+    for line in text.splitlines():
+        if line.startswith("C "):
+            parts = line[2:].split(" ", 1)
+            day = parts[0]
+            commits[day] = commits.get(day, 0) + 1
+            subjects.append((day, parts[1] if len(parts) > 1 else ""))
+            continue
+        cols = line.split("\t")
+        if day is None or len(cols) != 3 or not cols[0].isdigit() or not cols[1].isdigit():
+            continue                                        # tyhjä rivi tai binääri ("-")
+        cat = category(cols[2])
+        if cat:
+            d = delta.setdefault(day, dict.fromkeys(CATEGORIES, 0))
+            d[cat] += int(cols[0]) - int(cols[1])
+    return delta, commits, subjects
+
+
+def build(delta, commits, subjects, today: date) -> dict:
+    """Päiväsarja ensimmäisestä commitista tähän päivään, kumulatiiviset rivit, aukkopäivät täytettyinä."""
+    if not commits:
+        raise RuntimeError("historiassa ei ole committeja")
+    first = date.fromisoformat(min(commits))
+    last = max(today, date.fromisoformat(max(commits)))
+    cum = dict.fromkeys(CATEGORIES, 0)
+    days = []
+    d = first
+    while d <= last:
+        k = d.isoformat()
+        for c in CATEGORIES:
+            cum[c] += delta.get(k, {}).get(c, 0)
+        days.append({"date": k, "commits": commits.get(k, 0), **{c: max(0, cum[c]) for c in CATEGORIES}})
+        d += timedelta(days=1)
+    order = sorted(subjects)                               # vanhin ensin (sama päivä: aakkos, riittää)
+    stones = []
+    for key, rx in MILESTONES:
+        hit = next((day for day, s in order if re.search(rx, s)), None)
+        if hit:
+            stones.append({"key": key, "date": hit})
+    latest = days[-1]
+    code = sum(latest[c] for c in CATEGORIES if c != "tests")
+    return {"days": days, "milestones": stones, "commits": sum(commits.values()),
+            "active_days": len(commits), "first": first.isoformat(),
+            "totals": {c: latest[c] for c in CATEGORIES}, "code_lines": code, "test_lines": latest["tests"]}
+
+
+def write_atomic(path: str, data: dict) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False)
+    os.chmod(tmp, 0o644)
+    os.replace(tmp, path)
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=os.environ.get("KASVU_OUT", "/home3/manalasd/public_html/data/kasvu.json"))
+    ap.add_argument("--repo", default=".")
+    a = ap.parse_args(argv)
+    git = find_git()
+    if not git:
+        print("kasvu: git-ohjelmaa ei löytynyt, kaaviota ei päivitetty", file=sys.stderr)
+        return 0
+    try:
+        out = subprocess.run([git, "-C", a.repo, "log", "--numstat", "--no-renames", "--format=C %ad %s",
+                              "--date=short", "HEAD"], capture_output=True, text=True, timeout=120, check=True)
+        data = build(*parse_log(out.stdout), datetime.now(timezone.utc).date())
+        data["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
+        write_atomic(a.out, data)
+    except Exception as e:                                 # julkaisu ei kaadu kaavion takia
+        print(f"kasvu: {e}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

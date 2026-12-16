@@ -400,3 +400,56 @@ html { scroll-behavior: smooth; }
 /* Saavutettavuus (WCAG AA 4.5:1): pienet värilliset tekstit vaalealla taustalla tummemmiksi */
 .ar-toc__title, .ar-swatches__title, .ar-dec__n { color: #8A5E14; }
 .ar-threat__k { color: #9A4848; }
+
+/* ---------- Kasvu (includes/kasvu_osio.php) ---------- */
+.ar-gstats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem; margin: 0 0 1.2rem; }
+.ar-gstats div {
+  background: #fff; border: 1px solid var(--lv-line); border-radius: 14px; padding: .85rem 1rem;
+  display: flex; flex-direction: column;
+}
+.ar-gstats b {
+  font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--lv-red);
+  line-height: 1.1; font-variant-numeric: lining-nums;
+}
+.ar-gstats span { font-size: .85rem; color: #5b4c41; font-weight: 600; }
+
+.ar-growth__svg { width: 100%; min-width: 620px; display: block; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-growth__grid { stroke: var(--lv-line); stroke-width: 1; }
+.ar-growth__base { stroke: #b9ad9c; stroke-width: 1; }
+.ar-growth__ylab { font-size: 11px; fill: #6b5b4b; text-anchor: end; font-variant-numeric: lining-nums; }
+.ar-growth__xlab { font-size: 11px; fill: #6b5b4b; text-anchor: middle; font-variant-numeric: lining-nums; }
+.ar-growth__band { font-size: 10px; fill: #6b5b4b; letter-spacing: .06em; text-transform: uppercase; font-weight: 700; }
+.ar-growth__area { stroke: #fff; stroke-width: .6; stroke-linejoin: round; }
+.ar-growth__area--php, .ar-growth__key--php { fill: #8C1D2F; background: #8C1D2F; }
+.ar-growth__area--css, .ar-growth__key--css { fill: #C9973A; background: #C9973A; }
+.ar-growth__area--js, .ar-growth__key--js { fill: #E5CB7A; background: #E5CB7A; }
+.ar-growth__area--python, .ar-growth__key--python { fill: #3E6E9E; background: #3E6E9E; }
+.ar-growth__area--other, .ar-growth__key--other { fill: #C8BDAE; background: #C8BDAE; }
+.ar-growth__area--tests, .ar-growth__key--tests { fill: #2E9E5B; background: #2E9E5B; }
+.ar-growth__bar { fill: var(--lv-red); opacity: .75; }
+.ar-growth__stone line { stroke: var(--lv-ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .45; }
+.ar-growth__stone rect { fill: var(--lv-ink); }
+.ar-growth__stone text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; }
+/* Piirtyy vasemmalta oikealle, kun osio tulee näkyviin (arhitektura.js lisää .is-in) */
+.ar-growth__wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
+.ar-growth.is-in .ar-growth__wipe { animation: ar-growth-wipe 2.2s cubic-bezier(.33, .1, .25, 1) .2s forwards; }
+@keyframes ar-growth-wipe { to { transform: scaleX(1); } }
+.ar-growth__legend {
+  list-style: none; margin: 0 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; gap: .4rem 1.1rem;
+  font-size: .85rem; color: var(--lv-ink);
+}
+.ar-growth__legend li { display: flex; align-items: center; gap: .4rem; }
+.ar-growth__legend b { font-variant-numeric: lining-nums tabular-nums; color: #5b4c41; font-weight: 700; }
+.ar-growth__key { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+
+.ar-stones { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
+.ar-stones li { display: grid; grid-template-columns: 1.7rem 6.2rem 1fr; align-items: center; gap: .5rem; font-size: .95rem; }
+.ar-stones__no {
+  width: 1.5rem; height: 1.5rem; border-radius: 50%; background: var(--lv-ink); color: #fff;
+  display: grid; place-items: center; font-size: .75rem; font-weight: 800;
+}
+.ar-stones time { color: #6b5b4b; font-variant-numeric: lining-nums tabular-nums; font-size: .88rem; }
+@media (max-width: 760px) {
+  .ar-gstats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ar-stones li { grid-template-columns: 1.7rem 5.6rem 1fr; font-size: .9rem; }
+}

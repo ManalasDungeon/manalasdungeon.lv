@@ -25,3 +25,18 @@ function testimaara(string $kind, int $fallback): int
     $c = laatu_data()['tests']['counts'][$kind] ?? null;
     return (is_array($c) && isset($c[1]) && is_numeric($c[1]) && (int) $c[1] > 0) ? (int) $c[1] : $fallback;
 }
+
+/**
+ * Projektin kasvu git-historiasta (data/kasvu.json, scripts/kasvu.py julkaisun yhteydessä).
+ * @return array<string, mixed>|null
+ */
+function kasvu_data(): ?array
+{
+    static $data = false;
+    if ($data === false) {
+        $f = dirname(__DIR__) . '/data/kasvu.json';
+        $d = is_readable($f) ? json_decode((string) file_get_contents($f), true) : null;
+        $data = (is_array($d) && !empty($d['days']) && is_array($d['days'])) ? $d : null;
+    }
+    return $data;
+}
