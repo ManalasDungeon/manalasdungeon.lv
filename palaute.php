@@ -36,7 +36,6 @@ $P   = $ALL[$lang];
 /* ---- Istunto (turvalliset evästeasetukset) ---- */
 start_session();
 
-header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 

@@ -6,7 +6,6 @@ declare(strict_types=1);
  * Loki: yksi JSON-rivi per ilmoitus. Tiedoston koko ja ilmoitusmäärä on rajattu,
  * joten roskapostittaja ei voi täyttää levyä.
  */
-header('X-Content-Type-Options: nosniff');
 header('Cache-Control: no-store');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {

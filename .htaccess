@@ -92,8 +92,8 @@ Options -Indexes
     Header always set Strict-Transport-Security "max-age=31536000"
 
     # Tietoturvaotsakkeet kaikille tiedostoille (myös CSS, JS, kuvat ja alikansiot ilman omaa PHP:tä).
-    # "set" eikä "always set": korvaa PHP-sivujen (includes/bootstrap.php) samat otsakkeet
-    # eikä monista niitä — testattu Apache + PHP. Arvot samat kuin PHP:ssä.
+    # AINOA lähde: PHP ei lähetä näitä, koska LiteSpeed ei korvaa PHP:n otsakkeita vaan lähettää
+    # molemmat ("nosniff, nosniff" -> MDN Observatory hylkää). CSP tulee PHP:stä (sivukohtainen nonce).
     Header set X-Content-Type-Options "nosniff"
     Header set X-Frame-Options "SAMEORIGIN"
     Header set Referrer-Policy "strict-origin-when-cross-origin"

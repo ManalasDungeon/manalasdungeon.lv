@@ -1,6 +1,11 @@
 <?php
 /* PHP:n kehityspalvelimen reititin: jäljittelee .htaccess-sääntöjä, joita php -S ei lue. */
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
+/* .htaccess: tietoturvaotsakkeet kaikille vastauksille (tuotannossa ainoa lähde, PHP ei lähetä niitä) */
+header('X-Content-Type-Options: nosniff');
+header('X-Frame-Options: SAMEORIGIN');
+header('Referrer-Policy: strict-origin-when-cross-origin');
+header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 $root = $_SERVER['DOCUMENT_ROOT'];
 /* Ziņas-päivityksen sivu: /blogi/12-otsikko → zina.php?id=12 */
 if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {

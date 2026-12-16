@@ -22,4 +22,4 @@ if (!pk_is_authenticated()) {
 }
 
 header('Cache-Control: no-store, private');
-header('X-Frame-Options: DENY');
+header("Content-Security-Policy: frame-ancestors 'none'");   // ei X-Frame-Optionsia: .htaccess lähettää sen (ei kahdesti)

@@ -597,13 +597,15 @@ function pk_page_start(string $title): void
 {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
-    header('X-Frame-Options: DENY');
-    header('Referrer-Policy: same-origin');
+    // Upotus kokonaan estetty CSP:llä (ei X-Frame-Options: .htaccess lähettää jo SAMEORIGIN, ja kaksi
+    // ristiriitaista arvoa LiteSpeedillä voisi kumota suojan). Tiukempi referrer meta-tagilla, ei otsakkeella.
+    header("Content-Security-Policy: frame-ancestors 'none'");
     ?>
 <!DOCTYPE html>
 <html lang="fi">
 <head>
 <meta charset="UTF-8">
+<meta name="referrer" content="same-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="robots" content="noindex, nofollow">
 <title><?= pk_h($title) ?> — Manalas Dungeon</title>

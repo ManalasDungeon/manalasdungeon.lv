@@ -19,10 +19,7 @@ require __DIR__ . '/store.php';
 require __DIR__ . '/i18n.php';
 
 if (!headers_sent()) {
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: same-origin');
-    header('X-Frame-Options: SAMEORIGIN');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    // Muut tietoturvaotsakkeet (nosniff, X-Frame-Options, Referrer- ja Permissions-Policy) sivuston .htaccess:stä
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data: blob:; "
         . "script-src 'self' https://cdn.jsdelivr.net; "
         . "style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; "

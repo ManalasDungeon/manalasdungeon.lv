@@ -86,9 +86,6 @@ function vitrupe_security_headers(): void
         'report-uri /csp-raportti.php',
     ];
     header('Content-Security-Policy: ' . implode('; ', $policy));
-    header('X-Frame-Options: SAMEORIGIN');
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    // X-Frame-Options, nosniff, Referrer- ja Permissions-Policy tulevat sivuston .htaccess:stä (ei kahdesti)
 }
 vitrupe_security_headers();

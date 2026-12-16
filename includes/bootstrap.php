@@ -241,9 +241,7 @@ function send_security_headers(): void
     if (CSP_ENFORCE) { $policy[] = "frame-ancestors 'self'"; }   // ei toimi Report-Only-tilassa
     $policy[] = 'report-uri /csp-raportti.php';
     header((CSP_ENFORCE ? 'Content-Security-Policy: ' : 'Content-Security-Policy-Report-Only: ') . implode('; ', $policy));
-    header('X-Frame-Options: SAMEORIGIN');                    // estää sivun upottamisen muille sivustoille
-    header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: strict-origin-when-cross-origin');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
+    // X-Frame-Options, X-Content-Type-Options, Referrer-Policy ja Permissions-Policy tulevat vain
+    // .htaccess:stä: LiteSpeed ei korvaa PHP:n otsakkeita vaan lähettäisi molemmat ("nosniff, nosniff").
 }
 send_security_headers();
