@@ -43,7 +43,7 @@ $fmtUsage = static function (array $u) use ($b): array {
         <span><?= h($uu) ?> / <?= h($mm) ?></span>
       </div>
       <?php endforeach; ?>
-      <?php if (!empty($p['usages_time'])): ?><p class="st-note">Haettu <?= $time($p['usages_time']) ?> (kerran tunnissa)</p><?php endif; ?>
+      <?php if (!empty($p['usages_time'])): ?><p class="st-note">Haettu <?= $time($p['usages_time']) ?> (5 min välein, ennen muita mittauksia)</p><?php endif; ?>
     </section>
     <?php endif; ?>
 
@@ -54,7 +54,7 @@ $fmtUsage = static function (array $u) use ($b): array {
       <div class="st-row st-row--wide"><span><code><?= h((string) $name) ?></code></span><?= st_bar((int) $size / $dt * 100, 'info') ?><span><?= h($b($size)) ?></span></div>
       <?php endforeach; ?>
       <?php if (!empty($p['mem']['total_kb'])): ?>
-      <p class="st-note">Muisti: vapaana <?= h($b((int) $p['mem']['avail_kb'] * 1024)) ?> / <?= h($b((int) $p['mem']['total_kb'] * 1024)) ?></p>
+      <p class="st-note">Palvelimen muisti (jaettu): vapaana <?= h($b((int) $p['mem']['avail_kb'] * 1024)) ?> / <?= h($b((int) $p['mem']['total_kb'] * 1024)) ?></p>
       <?php endif; ?>
     </section>
     <?php endif; ?>

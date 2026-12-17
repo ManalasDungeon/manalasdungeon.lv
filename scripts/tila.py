@@ -429,13 +429,15 @@ def is_due(prev: dict, key: str, now: datetime) -> bool:
 
 def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, uapi_fn=fetch_uapi,
             logs: list[str] | None = None, lines=None) -> tuple[dict, dict]:
+    # cPanelin luvut ensin: muuten tilin CPU-lukemaan tulisi tämän ajon oma kuorma
+    # (vasteajan mittaus käynnistää PHP:n samalla tilillä, kansioiden läpikäynti ja lokit)
+    u = uapi_fn()
     la = read_loadavg()
     mem = read_meminfo()
     cpus = os.cpu_count() or 1
     resp = measure_fn()
 
     priv = {"updated": now.isoformat(timespec="seconds")}
-    u = uapi_fn()
     priv["usages"], priv["usages_time"] = (u, now.isoformat(timespec="seconds")) if u is not None else \
         (prev_priv.get("usages"), prev_priv.get("usages_time"))
     if is_due(prev_priv, "dirs_time", now):
