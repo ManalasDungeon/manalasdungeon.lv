@@ -1,6 +1,6 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
-/* Samhain-aloitussivu — väliaikainen, vain 31.10.
+/* Samhain-aloitussivu — joka vuosi 31.10.
    index.php näyttää tämän ja ohjaa pääsivulle 30 s kuluttua (tai ?enter=1). */
 ?>
 <!DOCTYPE html>

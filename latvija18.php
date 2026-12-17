@@ -1,8 +1,10 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
-/* Latvijan itsenäisyyspäivän avausanimaatio — vain 18.11.2026 (Riian aikaa).
+/* Latvijan itsenäisyyspäivän avausanimaatio — joka vuosi 18.11. (Riian aikaa).
    index.php näyttää tämän kerran ja ohjaa etusivulle 30 s kuluttua (tai ?enter=1).
-   Poistuu käytöstä itsestään 19.11. */
+   Vuosiluku ja gadadiena (2026 = 108.) lasketaan kuluvasta vuodesta. */
+$lvYear = (int) (new DateTime('now', new DateTimeZone('Europe/Riga')))->format('Y');
+$lvAnniv = $lvYear - 1918;                              // proklamēšanas gadadiena: 18.11.1918
 $__lang  = (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fi'], true)) ? $_GET['lang'] : '';
 $enterUrl = '?enter=1' . ($__lang ? '&lang=' . $__lang : '');
 $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivustolle'][$__lang];
@@ -121,8 +123,8 @@ $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivust
       <span style="animation-delay:5.1s">Latvijai!</span>
     </p>
     <div class="rule"></div>
-    <p class="sub">LATVIJAS REPUBLIKAS PROKLAMĒŠANAS 108. GADADIENA</p>
-    <p class="years">1918 – <span id="yr">2026</span></p>
+    <p class="sub">LATVIJAS REPUBLIKAS PROKLAMĒŠANAS <?= $lvAnniv ?>. GADADIENA</p>
+    <p class="years">1918 – <span id="yr"><?= $lvYear ?></span></p>
   </section>
 
   <div class="bar"><span></span></div>
@@ -131,14 +133,14 @@ $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivust
   (function(){
     var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    /* 1918 → 2026 lasketaan vuosiluvut ylös, kun rivi ilmestyy */
+    /* 1918 → kuluva vuosi lasketaan vuosiluvut ylös, kun rivi ilmestyy */
     var yr = document.getElementById('yr');
     if (!reduce) {
       yr.textContent = '1918';
       setTimeout(function(){
         var t0 = null;
         (function step(t){ if(!t0) t0 = t; var k = Math.min(1,(t-t0)/1600), e = 1-Math.pow(1-k,3);
-          yr.textContent = String(Math.round(1918 + 108*e)); if (k < 1) requestAnimationFrame(step); })(performance.now());
+          yr.textContent = String(Math.round(1918 + <?= $lvAnniv ?>*e)); if (k < 1) requestAnimationFrame(step); })(performance.now());
       }, 6700);
     }
 

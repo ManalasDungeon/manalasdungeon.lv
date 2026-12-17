@@ -1,27 +1,19 @@
 <?php
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
 
-/* Samhain-aloitussivu — voimassa vain 31.10.2026 (Suomen aikaa).
-   Näytetään kerran, ellei kävijä ole jo siirtynyt (?enter=1 tai eväste).
-   Ohjaa normaalille etusivulle 30 s kuluttua. Poistuu käytöstä itsestään. */
-try {
-    $__samhain = (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d') === '2027-10-31';
-} catch (Throwable $e) {
-    $__samhain = false;
-}
+/* Samhain-aloitussivu — joka vuosi 31.10. (Suomen aikaa).
+   Näytetään kerran, ellei kävijä ole jo siirtynyt (?enter=1 tai vuorokauden eväste).
+   Ohjaa normaalille etusivulle 30 s kuluttua. */
+$__samhain = (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('m-d') === '10-31';
 if ($__samhain && !isset($_GET['enter']) && empty($_COOKIE['samhain_seen'])) {
     require __DIR__ . '/samhain.php';
     exit;
 }
 
-/* Latvijan itsenäisyyspäivä 18.11.2026 (Riian aikaa): avausanimaatio kerran + juhlakoristeet etusivulle.
-   Poistuu käytöstä itsestään 19.11. Esikatselu minä päivänä tahansa: ?lv18preview=1
+/* Latvijan itsenäisyyspäivä joka vuosi 18.11. (Riian aikaa): avausanimaatio kerran + juhlakoristeet
+   etusivulle (vuosiluku ja gadadiena lasketaan latvija18.php:ssä). Esikatselu: ?lv18preview=1
    Somen esikatselurobotit ja hakukoneet saavat suoraan normaalin etusivun. */
-try {
-    $__lv18 = (new DateTime('now', new DateTimeZone('Europe/Riga')))->format('Y-m-d') === '2026-11-18';
-} catch (Throwable $e) {
-    $__lv18 = false;
-}
+$__lv18 = (new DateTime('now', new DateTimeZone('Europe/Riga')))->format('m-d') === '11-18';
 $__isBot = (bool) preg_match('/bot|crawl|spider|slurp|facebookexternalhit|embedly|preview/i', $_SERVER['HTTP_USER_AGENT'] ?? '');
 if ((($__lv18 && !$__isBot && !isset($_GET['enter']) && empty($_COOKIE['lv18_seen'])) || isset($_GET['lv18preview']))) {
     require __DIR__ . '/latvija18.php';
@@ -35,12 +27,8 @@ if (!in_array($lang, $supported, true)) { $lang = $default; }
 
 /* Ikä lasketaan automaattisesti syntymäajasta — päivittyy itsestään joka vuosi. */
 $SYNTYMAAIKA = '1971-12-12';
-try {
-    $age = (new DateTime($SYNTYMAAIKA, new DateTimeZone('Europe/Helsinki')))
-         ->diff(new DateTime('now', new DateTimeZone('Europe/Helsinki')))->y;
-} catch (Throwable $e) {
-    $age = 54; // varmuusarvo, jos päivä on virheellinen
-}
+$age = (new DateTime($SYNTYMAAIKA, new DateTimeZone('Europe/Helsinki')))
+     ->diff(new DateTime('now', new DateTimeZone('Europe/Helsinki')))->y;
 
 $base    = 'https://manalasdungeon.lv/';
 $locales = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
@@ -69,6 +57,7 @@ $T = [
     'kartite_close' => 'noklikšķini, lai aizvērtu',
     'l_trip' => 'Ceļojums pa Latviju',          'l_trip_sub' => 'Ceļojuma pieraksti un fotoattēli',
     'contact' => 'Kontaktinformācija',
+    'lang_nav' => 'Valoda',
   ],
   'en' => [
     'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
@@ -91,6 +80,7 @@ $T = [
     'kartite_close' => 'click to close',
     'l_trip' => 'A journey through Latvia',     'l_trip_sub' => 'Travel notes and photos',
     'contact' => 'Contact',
+    'lang_nav' => 'Language',
   ],
   'fi' => [
     'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
@@ -113,6 +103,7 @@ $T = [
     'kartite_close' => 'sulje klikkaamalla',
     'l_trip' => 'Matka halki Latvian',          'l_trip_sub' => 'Matkamerkinnät ja kuvat',
     'contact' => 'Yhteystiedot',
+    'lang_nav' => 'Kieli',
   ],
 ];
 $L = $T[$lang];
@@ -120,14 +111,14 @@ $L = $T[$lang];
 $L['bio'] = str_replace(['{ika}', '{gadus}'], [(string)$age, ($age % 10 === 1 && $age % 100 !== 11) ? 'gadu' : 'gadus'], $L['bio']);
 
 function purl(string $lg): string { return page_url('', $lg); }
-$portfolioUrl = $base . 'portfolio' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$cvUrl        = $base . 'cv' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$archUrl      = $base . 'arhitektura' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$vitrupeUrl = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
-$blogUrl    = $base . 'blogi' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$vidzemeUrl = $base . 'vidzeme' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$jogaUrl    = $base . 'joga' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$tripUrl    = $base . 'celojums' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+$portfolioUrl = page_url('portfolio', $lang);
+$cvUrl        = page_url('cv', $lang);
+$archUrl      = page_url('arhitektura', $lang);
+$vitrupeUrl   = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');   // Vitrupella kieli polussa
+$blogUrl      = page_url('blogi', $lang);
+$vidzemeUrl   = page_url('vidzeme', $lang);
+$jogaUrl      = page_url('joga', $lang);
+$tripUrl      = page_url('celojums', $lang);
 $guestUrl   = 'viesu_gramata' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $fbUrl      = 'palaute' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 /* Palautelomakkeen tekstit (sama tiedosto kuin palaute.php:ssä) */
@@ -238,7 +229,7 @@ $linkGroups = [
     <link rel="stylesheet" href="<?= e(asset('syntymapaiva.css')) ?>">
     <?php endif; ?>
     <link rel="stylesheet" href="<?= e(asset('palaute.css')) ?>">
-    <script type="text/javascript" src="<?= e(asset('date_time.js')) ?>"></script>
+    <script src="<?= e(asset('date_time.js')) ?>" defer></script>  <!-- ei estä piirtoa; main.js (defer) kutsuu sitä -->
 <?php
 // Henkilötiedot hakukoneille: yhteinen lähde includes/henkilo.php (sama CV-sivulla ja portfoliossa)
 require_once __DIR__ . '/includes/henkilo.php';
@@ -269,7 +260,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->
-    <nav class="lang" aria-label="Kieli">
+    <nav class="lang" aria-label="<?= e($L['lang_nav']) ?>">
         <?php foreach ($supported as $lg): ?>
         <a href="<?= e(purl($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><span class="lang__flag"><?= $flag[$lg] ?></span> <?= strtoupper($lg) ?></a>
         <?php endforeach; ?>
@@ -475,19 +466,19 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </span>
     </button>
     <script src="<?= e(asset('kartite.js')) ?>" defer></script>
-    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <?php if ($sd): ?>
     <script src="<?= e(asset('syntymapaiva.js')) ?>" defer></script>
-    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <?php if ($fi6): ?>
     <script src="<?= e(asset('itsenaisyys.js')) ?>" defer></script>
+    <?php endif; ?>
+    <?php if ($kartite || $sd || $fi6): /* lumisade kerran, vaikka useampi teema olisi päällä (esikatselu) */ ?>
     <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
     <?php endif; ?>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
-    <script type="text/javascript" src="<?= e(asset('main.js')) ?>"></script>
+    <script src="<?= e(asset('main.js')) ?>" defer></script>        <!-- defer: ajetaan date_time.js:n jälkeen -->
 
     <!-- © 2026 by marko.nakari(at)inbox.lv -->
 </body>
