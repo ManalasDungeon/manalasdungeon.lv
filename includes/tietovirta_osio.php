@@ -14,7 +14,9 @@ $VT = [
              'cols' => ['Avoti', 'Fona darbi (Python)', 'Dati (JSON)', 'Lapas'],
              'run' => ['cron-5min' => 'cron · ik 5 min', 'cron-hourly' => 'cron · ik stundu', 'cron-daily' => 'cron · reizi dienā', 'deploy' => 'publicējot',
                        'actions-schedule' => 'GitHub Actions · grafiks', 'actions-push' => 'GitHub Actions · katrs push'],
-             'special' => ['git' => 'Git vēsture', 'code' => 'Pirmkods', 'email' => 'E-pasta brīdinājums', 'errorlog' => 'PHP kļūdu žurnāls'],
+             'special' => ['git' => 'Git vēsture', 'code' => 'Pirmkods', 'email' => 'E-pasta brīdinājums', 'errorlog' => 'PHP kļūdu žurnāls',
+                           'server' => 'Serveris (cPanel)', 'accesslog' => 'Piekļuves žurnāls'],
+             'live' => 'Skatīt rezultātu tiešraidē: servera statuss',
              'back' => 'Dzeltenā bultiņa: katra testu palaišana saglabā testu skaitu GitHub, no kurienes laatu.py to nolasa.',
              'cap' => 'Python fona darbi raksta JSON failus, PHP lapas tos tikai lasa — lapa nekad negaida ārēju servisu. Ja avots nav pieejams, paliek iepriekšējie dati.',
              'aria' => 'Datu plūsmas: %d avoti, %d fona darbi, %d datu faili, %d lapas'],
@@ -22,7 +24,9 @@ $VT = [
              'cols' => ['Sources', 'Background jobs (Python)', 'Data (JSON)', 'Pages'],
              'run' => ['cron-5min' => 'cron · every 5 min', 'cron-hourly' => 'cron · hourly', 'cron-daily' => 'cron · daily', 'deploy' => 'on deploy',
                        'actions-schedule' => 'GitHub Actions · scheduled', 'actions-push' => 'GitHub Actions · every push'],
-             'special' => ['git' => 'Git history', 'code' => 'Source code', 'email' => 'Email alert', 'errorlog' => 'Server error log'],
+             'special' => ['git' => 'Git history', 'code' => 'Source code', 'email' => 'Email alert', 'errorlog' => 'Server error log',
+                           'server' => 'Server (cPanel)', 'accesslog' => 'Server access log'],
+             'live' => 'See it live: server status',
              'back' => 'Yellow arrow: every test run stores its test counts on GitHub, where laatu.py reads them.',
              'cap' => 'Python background jobs write JSON files and the PHP pages only read them — a page never waits for an outside service. If a source is down, the previous data stays.',
              'aria' => 'Data flows: %d sources, %d background jobs, %d data files, %d pages'],
@@ -30,7 +34,9 @@ $VT = [
              'cols' => ['Lähteet', 'Taustatyöt (Python)', 'Data (JSON)', 'Sivut'],
              'run' => ['cron-5min' => 'cron · 5 min välein', 'cron-hourly' => 'cron · tunneittain', 'cron-daily' => 'cron · päivittäin', 'deploy' => 'julkaisussa',
                        'actions-schedule' => 'GitHub Actions · ajastettu', 'actions-push' => 'GitHub Actions · joka push'],
-             'special' => ['git' => 'Git-historia', 'code' => 'Lähdekoodi', 'email' => 'Sähköpostihälytys', 'errorlog' => 'PHP-virheloki'],
+             'special' => ['git' => 'Git-historia', 'code' => 'Lähdekoodi', 'email' => 'Sähköpostihälytys', 'errorlog' => 'PHP-virheloki',
+                           'server' => 'Palvelin (cPanel)', 'accesslog' => 'Access-loki'],
+             'live' => 'Katso tulos suorana: palvelimen tila',
              'back' => 'Keltainen nuoli: jokainen testiajo tallentaa testimäärät GitHubiin, josta laatu.py lukee ne.',
              'cap' => 'Python-taustatyöt kirjoittavat JSON-tiedostoja ja PHP-sivut vain lukevat niitä — sivu ei koskaan odota ulkoista palvelua. Jos lähde ei vastaa, edellinen data jää voimaan.',
              'aria' => 'Tietovirrat: %d lähdettä, %d taustatyötä, %d datatiedostoa, %d sivua'],
@@ -116,4 +122,5 @@ $tv_label = static function (array $n, string $kind) use ($vt): array {
         </div>
         <figcaption><span><?= h($vt['cap']) ?> <?= h($vt['back']) ?><span class="ar-scrollhint"> · <?= h($T['scroll'] ?? '') ?></span></span></figcaption>
       </figure>
+      <p class="ar-live"><a href="<?= h(page_url('statuss', $vl)) ?>"><span class="ar-live__valo" aria-hidden="true"></span><?= h($vt['live']) ?> &rarr;</a></p>
     </section>

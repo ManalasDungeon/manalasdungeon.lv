@@ -479,3 +479,9 @@ html { scroll-behavior: smooth; }
 .ar-flow__svg:hover .ar-flow__edge { stroke: #a8998a; }
 @keyframes ar-flow-in { to { opacity: 1; } }
 @keyframes ar-flow-run { to { stroke-dashoffset: -22; } }
+/* Linkki tietovirtakaaviosta tilapaneeliin (/statuss) */
+.ar-live { margin: 1rem 0 0; }
+.ar-live a { display: inline-flex; align-items: center; gap: .55rem; font-weight: 700; color: var(--lv-red); }
+.ar-live__valo { width: .55rem; height: .55rem; border-radius: 50%; background: #3fb950; flex: none;
+  animation: ar-live 2.6s ease-out infinite; }
+@keyframes ar-live { 0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, .7); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(63, 185, 80, 0); } }
