@@ -1,0 +1,237 @@
+<?php
+/**
+ * Tilapaneelin päivittyvä osa (statuss.php ja ?osa=1). Odottaa muuttujat $T, $lang ja $admin.
+ * Puuttuva data jättää kyseisen paneelin pois; julkiseen osaan ei tule rajoja, polkuja eikä virheviestejä.
+ *
+ * @var array<string, mixed> $T
+ * @var string $lang
+ * @var bool $admin
+ */
+
+$d  = tila_data();
+$lq = laatu_data();
+$tz = new DateTimeZone('Europe/Riga');
+
+$ago = static function ($iso) use ($T): string {
+    try { $t = new DateTimeImmutable((string) $iso); } catch (Exception $e) { return ''; }
+    $s = time() - $t->getTimestamp();
+    if ($s < 90) { return $T['ago']['now']; }
+    if ($s < 5400) { return sprintf($T['ago']['m'], (int) round($s / 60)); }
+    if ($s < 172800) { return sprintf($T['ago']['h'], intdiv($s, 3600)); }
+    return sprintf($T['ago']['d'], intdiv($s, 86400));
+};
+$time = static fn($iso, string $cls = ''): string => '<time class="' . h($cls) . '" datetime="' . h((string) $iso) . '" data-ago>' . h($ago($iso)) . '</time>';
+$n = static fn($v, int $dec = 0): string => $v === null ? '—' : st_num((float) $v, $dec, $lang);
+
+$host = is_array($d['host'] ?? null) ? $d['host'] : [];
+$resp = is_array($d['response'] ?? null) ? $d['response'] : null;
+$hist = is_array($d['history'] ?? null) ? $d['history'] : [];
+$tr   = is_array($d['traffic'] ?? null) ? $d['traffic'] : null;
+$jobs = is_array($d['jobs'] ?? null) ? $d['jobs'] : [];
+$up   = is_array($lq['uptime'] ?? null) ? $lq['uptime'] : null;
+$siteUp = ($up['status'] ?? null) !== 'down' && (!$resp || (int) ($resp['status'] ?? 0) === 200);
+
+$loadPct = isset($host['load_pct']) && is_numeric($host['load_pct']) ? (float) $host['load_pct'] : null;
+$memPct  = isset($host['mem_pct']) && is_numeric($host['mem_pct']) ? (float) $host['mem_pct'] : null;
+$diskPct = isset($host['disk_pct']) && is_numeric($host['disk_pct']) ? (float) $host['disk_pct'] : null;
+$ttfb    = isset($resp['ttfb_ms']) && is_numeric($resp['ttfb_ms']) ? (int) $resp['ttfb_ms'] : null;
+
+/* Hälytykset */
+$alerts = [];
+if (!$siteUp) { $alerts[] = ['crit', $T['a_down']]; }
+foreach ($jobs as $j) {
+    if (is_array($j) && ($j['state'] ?? '') === 'late') {
+        $alerts[] = ['warn', sprintf($T['a_late'], $T['jobs'][$j['id']] ?? (string) $j['id'], $ago($j['last'] ?? ''))];
+    }
+}
+if ($ttfb !== null && $ttfb >= 1500) { $alerts[] = ['warn', sprintf($T['a_resp'], $n($ttfb))]; }
+if ($memPct !== null && $memPct >= 90) { $alerts[] = ['warn', $T['a_mem']]; }
+if ($diskPct !== null && $diskPct >= 90) { $alerts[] = ['warn', $T['a_disk']]; }
+
+$col = static fn(int $i): array => array_map(static fn($p) => is_array($p) && isset($p[$i]) && is_numeric($p[$i]) ? (float) $p[$i] : null, $hist);
+$stats = static function (array $vals, int $dec = 0) use ($n): ?array {
+    $v = array_values(array_filter($vals, static fn($x) => $x !== null));
+    return $v ? [$n(min($v), $dec), $n(array_sum($v) / count($v), $dec), $n(max($v), $dec)] : null;
+};
+?>
+<?php if (!$d): ?>
+    <p class="st-empty"><?= h($T['nodata']) ?></p>
+<?php else: ?>
+    <div class="st-head">
+      <span class="st-pill st-pill--<?= $siteUp ? 'ok' : 'crit' ?>"><span class="st-dot" aria-hidden="true"></span><?= h($siteUp ? $T['up'] : $T['down']) ?></span>
+      <?php if ($up && isset($up['pct']) && is_numeric($up['pct'])): ?>
+      <span><?= h($T['uptime30']) ?> <b><?= $n((float) $up['pct'], (float) $up['pct'] >= 99.995 ? 0 : 2) ?> %</b></span>
+      <?php endif; ?>
+      <?php if (!empty($host['uptime'])): ?>
+      <span><?= h($T['srv_up']) ?> <b><?= h(st_dur((int) $host['uptime'], $lang)) ?></b></span>
+      <?php endif; ?>
+      <span class="st-head__upd"><span class="st-live-dot" aria-hidden="true"></span><?= h($T['updated']) ?> <?= $time($d['updated'], 'st-upd') ?></span>
+    </div>
+
+    <div class="st-meters">
+      <?php
+      $meters = [
+          [$T['load'], $loadPct, st_level($loadPct, 70, 90), $loadPct === null ? '—' : $n($loadPct, 0) . ' %',
+           isset($host['cpus']) ? (int) $host['cpus'] . ' ' . $T['cores'] : ''],
+          [$T['mem'], $memPct, st_level($memPct, 75, 90), $memPct === null ? '—' : $n($memPct, 1) . ' %', ''],
+          [$T['disk'], $diskPct, st_level($diskPct, 75, 90), $diskPct === null ? '—' : $n($diskPct, 1) . ' %', ''],
+          [$T['resp'], $ttfb === null ? null : min(100, $ttfb / 15), st_level($ttfb === null ? null : (float) $ttfb, 600, 1500),
+           $ttfb === null ? '—' : $n($ttfb) . ' ms', 'TTFB'],
+      ];
+      foreach ($meters as [$lbl, $pct, $lvl, $txt, $sub]):
+          if ($pct === null && $txt === '—') { continue; } ?>
+      <div class="st-meter st-meter--<?= h($lvl) ?>">
+        <span class="st-meter__lbl"><?= h($lbl) ?><?php if ($sub !== ''): ?> <small><?= h($sub) ?></small><?php endif; ?></span>
+        <span class="st-meter__val"><?= h($txt) ?></span>
+        <?= st_bar($pct, $lvl) ?>
+      </div>
+      <?php endforeach; ?>
+    </div>
+
+    <div class="st-grid">
+      <div class="st-col">
+        <?php if (!empty($host['load']) && is_array($host['load'])): ?>
+        <section class="st-panel" aria-labelledby="st-p-load">
+          <h2 class="st-h2" id="st-p-load"><?= h($T['s_load']) ?></h2>
+          <table class="st-kv">
+            <?php foreach ([1, 5, 15] as $i => $m): ?>
+            <tr><th scope="row"><?= $m ?> <?= h($T['min']) ?></th><td><?= $n((float) $host['load'][$i], 2) ?></td></tr>
+            <?php endforeach; ?>
+            <?php if (!empty($host['cpus'])): ?><tr><th scope="row"><?= h($T['cores']) ?></th><td><?= (int) $host['cpus'] ?></td></tr><?php endif; ?>
+            <?php if (!empty($host['procs']) && is_array($host['procs'])): ?>
+            <tr><th scope="row"><?= h($T['procs']) ?></th><td><?= (int) $host['procs'][0] ?> / <?= (int) $host['procs'][1] ?></td></tr>
+            <?php endif; ?>
+          </table>
+        </section>
+        <?php endif; ?>
+
+        <?php if ($tr): ?>
+        <section class="st-panel" aria-labelledby="st-p-tr">
+          <h2 class="st-h2" id="st-p-tr"><?= h($T['s_traffic']) ?></h2>
+          <table class="st-kv">
+            <tr><th scope="row"><?= h($T['requests']) ?></th><td><?= $n($tr['requests'] ?? 0) ?></td></tr>
+            <tr><th scope="row"><?= h($T['pages_h']) ?></th><td class="st-c-ok"><?= $n($tr['human'] ?? 0) ?></td></tr>
+            <tr><th scope="row"><?= h($T['pages_b']) ?></th><td class="st-c-bot"><?= $n($tr['bot'] ?? 0) ?></td></tr>
+            <tr><th scope="row"><?= h($T['sent']) ?></th><td><?= h(st_bytes((float) ($tr['bytes'] ?? 0), $lang)) ?></td></tr>
+          </table>
+          <?php if (!empty($tr['status']) && is_array($tr['status'])): $stTot = max(1, array_sum($tr['status'])); ?>
+          <h3 class="st-h3"><?= h($T['status']) ?></h3>
+          <?php foreach ($tr['status'] as $k => $v):
+              $lvl = ['2xx' => 'ok', '3xx' => 'info', '4xx' => 'warn', '5xx' => 'crit'][$k] ?? 'none'; ?>
+          <div class="st-row"><span class="st-c-<?= h($lvl) ?>"><?= h((string) $k) ?></span><?= st_bar($v / $stTot * 100, $lvl) ?><span><?= $n($v) ?></span></div>
+          <?php endforeach; ?>
+          <?php endif; ?>
+        </section>
+        <?php endif; ?>
+
+        <?php $views = statuss_katselut(30); if ($views !== null): $vToday = (int) end($views); ?>
+        <section class="st-panel" aria-labelledby="st-p-views">
+          <h2 class="st-h2" id="st-p-views"><?= h($T['s_views']) ?></h2>
+          <table class="st-kv">
+            <tr><th scope="row"><?= h($T['today']) ?></th><td><?= $n($vToday) ?></td></tr>
+            <tr><th scope="row"><?= h($T['d30']) ?></th><td><?= $n(array_sum($views)) ?></td></tr>
+          </table>
+          <?= st_spark(array_values($views), $T['s_views'] . ' · ' . $T['d30'] . ': ' . $n(array_sum($views)), 'st-spark--views') ?>
+        </section>
+        <?php endif; ?>
+
+        <?php
+        $tests = is_array($lq['tests'] ?? null) ? $lq['tests'] : null;
+        $lh    = is_array($lq['pagespeed']['pages']['/'] ?? null) ? $lq['pagespeed']['pages']['/'] : null;
+        $ob    = is_array($lq['observatory'] ?? null) ? $lq['observatory'] : null;
+        if ($tests || $lh || $ob): ?>
+        <section class="st-panel" aria-labelledby="st-p-q">
+          <h2 class="st-h2" id="st-p-q"><?= h($T['s_quality']) ?></h2>
+          <table class="st-kv">
+            <?php if ($tests && is_array($tests['counts'] ?? null)):
+                $pass = $all = 0;
+                foreach ($tests['counts'] as $c) { if (is_array($c) && count($c) === 2) { $pass += (int) $c[0]; $all += (int) $c[1]; } } ?>
+            <tr><th scope="row">CI · <?= h($T['tests']) ?></th><td class="st-c-<?= ($tests['conclusion'] ?? '') === 'success' ? 'ok' : 'crit' ?>"><?= $pass ?> / <?= $all ?></td></tr>
+            <?php endif; ?>
+            <?php if ($lh):
+                foreach (['performance' => 'Lighthouse · perf', 'accessibility' => 'Lighthouse · a11y', 'best-practices' => 'Lighthouse · BP', 'seo' => 'Lighthouse · SEO'] as $k => $lbl):
+                    if (!isset($lh[$k]) || !is_numeric($lh[$k])) { continue; }
+                    $sc = (int) $lh[$k]; ?>
+            <tr><th scope="row"><?= h($lbl) ?></th><td class="st-c-<?= $sc >= 90 ? 'ok' : ($sc >= 50 ? 'warn' : 'crit') ?>"><?= $sc ?></td></tr>
+            <?php endforeach; endif; ?>
+            <?php if ($ob && isset($ob['grade'])): ?>
+            <tr><th scope="row">Observatory</th><td class="st-c-ok"><?= h((string) $ob['grade']) ?></td></tr>
+            <?php endif; ?>
+          </table>
+        </section>
+        <?php endif; ?>
+      </div>
+
+      <div class="st-col st-col--main">
+        <?php if ($jobs): ?>
+        <section class="st-panel" aria-labelledby="st-p-jobs">
+          <h2 class="st-h2" id="st-p-jobs"><?= h($T['s_jobs']) ?></h2>
+          <div class="st-scroll">
+          <table class="st-table">
+            <thead><tr><th scope="col"><?= h($T['j_state']) ?></th><th scope="col"><?= h($T['j_job']) ?></th><th scope="col" class="st-hide-s"><?= h($T['j_sched']) ?></th><th scope="col"><?= h($T['j_last']) ?></th></tr></thead>
+            <tbody>
+            <?php foreach ($jobs as $j):
+                if (!is_array($j) || !isset($j['id'])) { continue; }
+                $s = in_array($j['state'] ?? '', ['ok', 'late', 'missing'], true) ? $j['state'] : 'missing';
+                $lvl = ['ok' => 'ok', 'late' => 'warn', 'missing' => 'none'][$s]; ?>
+            <tr>
+              <td><span class="st-state st-c-<?= $lvl ?>"><span class="st-sq" aria-hidden="true"></span><span class="st-state__t"><?= h($T['st'][$s]) ?></span></span></td>
+              <td><?= h($T['jobs'][$j['id']] ?? (string) $j['id']) ?> <code class="st-hide-s"><?= h((string) $j['id']) ?></code></td>
+              <td class="st-hide-s"><?= h($T['every'][(string) ($j['every'] ?? '')] ?? '') ?></td>
+              <td><?= !empty($j['last']) ? $time($j['last']) : '—' ?></td>
+            </tr>
+            <?php endforeach; ?>
+            </tbody>
+          </table>
+          </div>
+          <?php $bk = is_array($d['backup'] ?? null) ? $d['backup'] : null; if ($bk && !empty($bk['last'])): ?>
+          <p class="st-note"><?= h($T['backup']) ?>: <?= $time($bk['last']) ?> · <?= (int) ($bk['count'] ?? 0) ?> <?= h($T['copies']) ?></p>
+          <?php endif; ?>
+        </section>
+        <?php endif; ?>
+
+        <section class="st-panel" aria-labelledby="st-p-ch">
+          <h2 class="st-h2" id="st-p-ch"><?= h($T['s_charts']) ?></h2>
+          <?php $rv = $col(1); $rs = $stats($rv); if ($rs): ?>
+          <div class="st-chart">
+            <div class="st-chart__head"><span><?= h($T['c_resp']) ?></span><span class="st-mut"><?= h(vsprintf($T['minmax'], $rs)) ?></span></div>
+            <?= st_spark($rv, $T['c_resp'] . ': ' . vsprintf($T['minmax'], $rs), 'st-spark--resp', 'ms') ?>
+          </div>
+          <?php endif; ?>
+          <?php $lv = $col(2); $ls = $stats($lv, 2); if ($ls): ?>
+          <div class="st-chart">
+            <div class="st-chart__head"><span><?= h($T['c_load']) ?></span><span class="st-mut"><?= h(vsprintf($T['minmax'], $ls)) ?></span></div>
+            <?= st_spark($lv, $T['c_load'] . ': ' . vsprintf($T['minmax'], $ls), 'st-spark--load') ?>
+          </div>
+          <?php endif; ?>
+          <?php if ($tr && !empty($tr['hours']) && is_array($tr['hours'])):
+              $hmax = max(1, ...array_map(static fn($x) => is_array($x) ? (int) $x[0] + (int) $x[1] : 0, $tr['hours']));
+              try { $h0 = (new DateTimeImmutable((string) ($tr['start'] ?? 'now')))->setTimezone($tz); } catch (Exception $e) { $h0 = new DateTimeImmutable('now', $tz); } ?>
+          <div class="st-chart">
+            <div class="st-chart__head"><span><?= h($T['c_hours']) ?></span>
+              <span class="st-legend"><span class="st-c-ok">■ <?= h($T['humans']) ?></span> <span class="st-c-bot">■ <?= h($T['bots']) ?></span></span></div>
+            <div class="st-hours" role="img" aria-label="<?= h($T['c_hours'] . ': ' . $T['humans'] . ' ' . ($tr['human'] ?? 0) . ', ' . $T['bots'] . ' ' . ($tr['bot'] ?? 0)) ?>">
+              <?php foreach ($tr['hours'] as $i => $hh):
+                  $hu = (int) ($hh[0] ?? 0); $bo = (int) ($hh[1] ?? 0); ?>
+              <span class="st-hour" title="<?= h($h0->modify("+$i hours")->format('H:00') . ' · ' . $T['humans'] . ' ' . $hu . ' · ' . $T['bots'] . ' ' . $bo) ?>">
+                <span class="st-hour__b" style="height:<?= round($bo / $hmax * 100, 1) ?>%"></span><span class="st-hour__h" style="height:<?= round($hu / $hmax * 100, 1) ?>%"></span>
+              </span>
+              <?php endforeach; ?>
+            </div>
+            <div class="st-axis"><span><?= h($h0->format('H:00')) ?></span><span><?= h($h0->modify('+12 hours')->format('H:00')) ?></span><span><?= h($h0->modify('+23 hours')->format('H:00')) ?></span></div>
+          </div>
+          <?php endif; ?>
+        </section>
+      </div>
+    </div>
+
+    <section class="st-alerts" aria-labelledby="st-p-al">
+      <h2 class="st-h2" id="st-p-al"><?= h($T['s_alerts']) ?></h2>
+      <?php if (!$alerts): ?>
+      <p class="st-alert st-alert--ok"><span class="st-sq" aria-hidden="true"></span><?= h($T['ok_all']) ?></p>
+      <?php else: foreach ($alerts as [$lvl, $msg]): ?>
+      <p class="st-alert st-alert--<?= h($lvl) ?>"><span class="st-sq" aria-hidden="true"></span><?= h($msg) ?></p>
+      <?php endforeach; endif; ?>
+    </section>
+<?php endif; ?>
+<?php if ($admin) { include __DIR__ . '/statuss_yllapito.php'; } ?>

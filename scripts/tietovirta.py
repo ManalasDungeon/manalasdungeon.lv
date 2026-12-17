@@ -43,9 +43,11 @@ HOSTS = {
     "www.googleapis.com": ("pagespeed", "Google PageSpeed"),
     "observatory-api.mdn.mozilla.net": ("observatory", "MDN Observatory"),
 }
-SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "E-mail", "errorlog": "error_log"}
+SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "E-mail", "errorlog": "error_log",
+           "server": "Server · cPanel", "accesslog": "access_log"}
 PAGES = {"index.php": "/", "portfolio.php": "/portfolio", "arhitektura.php": "/arhitektura",
-         "vidzeme.php": "/vidzeme", "vitrupe/index.php": "/vitrupe/", "blogi.php": "/blogi", "cv.php": "/cv"}
+         "vidzeme.php": "/vidzeme", "vitrupe/index.php": "/vitrupe/", "blogi.php": "/blogi", "cv.php": "/cv",
+         "statuss.php": "/statuss"}
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
 OUT_JSON = re.compile(r"public_html/([\w./-]+\.json)")
 
@@ -154,7 +156,7 @@ def php_reads(repo: Path, outputs: set[str]) -> dict[str, list[str]]:
 
 def build(repo: Path) -> dict:
     jobs = [j for j in (scan_job(p) for p in sorted((repo / "scripts").glob("*.py"))) if j]
-    order = {"cron-hourly": 0, "cron-daily": 1, "deploy": 2, "actions-schedule": 3, "actions-push": 4}
+    order = {"cron-5min": 0, "cron-hourly": 1, "cron-daily": 2, "deploy": 3, "actions-schedule": 4, "actions-push": 5}
     jobs.sort(key=lambda j: (order.get(j["run"], 9), j["id"]))
     data_ids = [o for j in jobs for o in j["outputs"] if o.endswith(".json")]
     pages = php_reads(repo, set(data_ids))

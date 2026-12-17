@@ -18,7 +18,7 @@ $QT = [
              'total' => 'Kopā', 'view' => 'Skatīt GitHub', 'lh' => 'Google Lighthouse', 'lh_note' => 'sākumlapa, mobilais',
              'cats' => ['performance' => 'Veiktspēja', 'accessibility' => 'Pieejamība', 'best-practices' => 'Labā prakse', 'seo' => 'SEO'],
              'obs' => 'Drošības galvenes', 'obs_note' => 'MDN HTTP Observatory', 'obs_tests' => '%d/%d testi izieti',
-             'report' => 'Atskaite', 'of' => 'no 100',
+             'report' => 'Atskaite', 'of' => 'no 100', 'status' => 'Servera statuss reāllaikā',
              'ago' => ['now' => 'tikko', 'm' => 'pirms %d min', 'h' => 'pirms %d h', 'd' => 'pirms %d d.']],
     'en' => ['title' => 'Live quality', 'lead' => 'Measured by external tools — refreshed automatically, no manual work.',
              'uptime' => 'Uptime, last 30 days', 'up' => 'Up', 'down' => 'Down',
@@ -28,7 +28,7 @@ $QT = [
              'total' => 'Total', 'view' => 'View on GitHub', 'lh' => 'Google Lighthouse', 'lh_note' => 'home page, mobile',
              'cats' => ['performance' => 'Performance', 'accessibility' => 'Accessibility', 'best-practices' => 'Best practices', 'seo' => 'SEO'],
              'obs' => 'Security headers', 'obs_note' => 'MDN HTTP Observatory', 'obs_tests' => '%d/%d tests passed',
-             'report' => 'Report', 'of' => 'out of 100',
+             'report' => 'Report', 'of' => 'out of 100', 'status' => 'Live server status',
              'ago' => ['now' => 'just now', 'm' => '%d min ago', 'h' => '%d h ago', 'd' => '%d d ago']],
     'fi' => ['title' => 'Laatu juuri nyt', 'lead' => 'Ulkopuolisten työkalujen mittaamat luvut — päivittyvät automaattisesti, ilman käsityötä.',
              'uptime' => 'Saatavuus 30 päivän ajalta', 'up' => 'Toiminnassa', 'down' => 'Alhaalla',
@@ -38,7 +38,7 @@ $QT = [
              'total' => 'Yhteensä', 'view' => 'Katso GitHubissa', 'lh' => 'Google Lighthouse', 'lh_note' => 'etusivu, mobiili',
              'cats' => ['performance' => 'Suorituskyky', 'accessibility' => 'Saavutettavuus', 'best-practices' => 'Hyvät käytännöt', 'seo' => 'SEO'],
              'obs' => 'Tietoturvaotsakkeet', 'obs_note' => 'MDN HTTP Observatory', 'obs_tests' => '%d/%d testiä läpi',
-             'report' => 'Raportti', 'of' => '/ 100',
+             'report' => 'Raportti', 'of' => '/ 100', 'status' => 'Palvelimen tila reaaliajassa',
              'ago' => ['now' => 'juuri nyt', 'm' => '%d min sitten', 'h' => '%d h sitten', 'd' => '%d pv sitten']],
 ];
 $qt = $QT[$ql];
@@ -144,4 +144,5 @@ if (!$up && !$tr && !$lh && !$ob) { return; }
     </div>
     <?php endif; ?>
   </div>
+  <p class="pf-lq__more"><a class="pf-lq__link" href="<?= h(page_url('statuss', $ql)) ?>"><?= h($qt['status']) ?> →</a></p>
 </section>

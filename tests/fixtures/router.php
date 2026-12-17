@@ -23,7 +23,7 @@ if ($path === '/sitemap.xml') {
 }
 
 /* Siistit osoitteet: /blogi → blogi.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
-$siistit = 'arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|vidzeme|viesu_gramata';
+$siistit = 'arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
 if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /blogi/ → 301 /blogi
     $qs = $_SERVER['QUERY_STRING'] ?? '';
     header('Location: /' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);

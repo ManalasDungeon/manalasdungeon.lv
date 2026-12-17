@@ -1,0 +1,500 @@
+#!/usr/bin/env python3
+"""Tilapaneeli (/statuss): kerää palvelimen ja sivuston tilan 5 minuutin välein.
+
+Kirjoittaa kaksi tiedostoa:
+  * public_html/data/tila.json — julkinen osa: kuorma ja muisti prosentteina, sivun vasteaika,
+    liikenne tunneittain (ihmiset/robotit), taustatöiden tila, varmuuskopion ikä ja 24 h historia.
+  * ~/scripts/tila_yksityinen.json — vain ylläpidolle (verkkojuuren ulkopuolella, oikeudet 600):
+    cPanelin resurssit rajoineen, kansioiden koot, virhelokien yhteenveto, varmuuskopiot,
+    suosituimmat sivut ja 404-osoitteet. PHP näyttää sen vain passkeyllä kirjautuneelle.
+
+Lähteet ovat valinnaisia: puuttuva tai epäonnistunut osa jätetään pois tai edellinen tieto
+säilyy. IP-osoitteita ei tallenneta (vain lukumäärä). Vain vakiokirjasto.
+
+  Cron:      */5 * * * *  ~/virtualenv/pytest/3.13/bin/python ~/scripts/tila.py
+  Tarkistus: python3 tila.py --tarkista   (tulostaa mitä löytyi, ei kirjoita mitään)
+"""
+from __future__ import annotations
+
+# Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
+AJO = "cron-5min"
+LAHTEET = ["server", "errorlog", "accesslog"]
+
+import argparse
+import glob
+import json
+import os
+import re
+import ssl
+import subprocess
+import sys
+import tempfile
+import time
+import urllib.request
+from collections import Counter
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import virhevahti as vv  # noqa: E402  (sama kansio: lokien haku ja virherivien muoto)
+
+HOME = os.environ.get("TILA_HOME", "/home3/manalasd")
+WEB = f"{HOME}/public_html"
+OUT = os.environ.get("TILA_OUT", "/home3/manalasd/public_html/data/tila.json")
+PRIVATE_OUT = os.environ.get("TILA_YKSITYINEN", f"{HOME}/scripts/tila_yksityinen.json")
+SITE = "https://manalasdungeon.lv/"
+UA = "manalasdungeon-tila/1.0"
+PROC = os.environ.get("TILA_PROC", "/proc")
+INTERVAL = 300                       # cronin väli sekunteina
+HISTORY = 288                        # 24 h viiden minuutin välein
+HOURLY = timedelta(minutes=55)       # raskaammat osat (uapi, kansioiden koot) kerran tunnissa
+LOG_TAIL = 20_000_000                # tavua access-lokin lopusta
+ERR_TAIL = 1_000_000                 # tavua virhelokin lopusta
+# cPanel: ~/access-logs -> domlogs/<tili>/ (manalasdungeon.lv ja manalasdungeon.lv-ssl_log; muut verkkotunnukset pois)
+ACCESS_PATTERNS = [f"{HOME}/access-logs/manalasdungeon.lv*", f"{HOME}/access-logs/www.manalasdungeon.lv*"]
+# cPanelin resurssirivit, jotka kiinnostavat (CloudLinuxin lve*-rivit aina mukaan); muut (sähköpostilistat ym.) pois
+UAPI_KEEP = ["disk_usage", "cachedmysqldiskusage", "bandwidth", "filesusage", "mysql_databases", "email_accounts"]
+
+# Taustatyöt: tunnus -> (ajoväli minuutteina tai None = julkaisussa, tiedosto josta viimeisin ajo näkyy)
+JOBS = [
+    ("tila", 5, None),
+    ("laika_dati", 60, f"{WEB}/vitrupe/data/laiks.json"),
+    ("laatu", 60, f"{WEB}/data/laatu.json"),
+    ("virhevahti", 60, f"{HOME}/scripts/.virhevahti_tila.json"),
+    ("github_aktiivisuus", 1440, f"{WEB}/data/github.json"),
+    ("varmuuskopio", 10080, f"{HOME}/varmuuskopiot/*"),
+    ("kasvu", None, f"{WEB}/data/kasvu.json"),
+]
+
+BOT = re.compile(r"bot|crawl|spider|slurp|curl|wget|python|httpx|go-http|java/|libwww|scan|monitor|uptime|"
+                 r"headless|lighthouse|preview|facebookexternalhit|feed|fetch|okhttp|axios|zgrab|nmap|masscan", re.I)
+ASSET = re.compile(r"\.(css|js|mjs|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|json|xml|txt|wav|mp3|mp4|pdf|zip|gz)$", re.I)
+# 1.2.3.4 - - [17/Dec/2026:14:03:11 +0200] "GET /joga?lang=fi HTTP/2" 200 5120 "-" "Mozilla/5.0 …"
+ACCESS = re.compile(r'^(?P<ip>\S+) \S+ \S+ \[(?P<time>[^\]]+)\] "(?P<method>[A-Z]+) (?P<path>\S+)[^"]*" '
+                    r'(?P<status>\d{3}) (?P<bytes>\d+|-)(?: "[^"]*" "(?P<ua>[^"]*)")?')
+
+
+# ---------- palvelin ----------
+
+def read_loadavg(proc: str = PROC) -> dict | None:
+    try:
+        with open(f"{proc}/loadavg", encoding="ascii") as f:
+            p = f.read().split()
+        run, total = (p[3].split("/") + ["0"])[:2]
+        return {"load": [float(p[0]), float(p[1]), float(p[2])], "procs": [int(run), int(total)]}
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def read_meminfo(proc: str = PROC) -> dict | None:
+    """-> {total_kb, avail_kb, pct, swap_pct}. CloudLinuxissa /proc/meminfo näyttää tilin oman rajan."""
+    try:
+        with open(f"{proc}/meminfo", encoding="ascii") as f:
+            m = {k.strip(): int(v.split()[0]) for k, v in (ln.split(":", 1) for ln in f if ":" in ln)}
+    except (OSError, ValueError):
+        return None
+    total = m.get("MemTotal", 0)
+    if total <= 0:
+        return None
+    avail = m.get("MemAvailable", m.get("MemFree", 0) + m.get("Buffers", 0) + m.get("Cached", 0))
+    st, sf = m.get("SwapTotal", 0), m.get("SwapFree", 0)
+    return {"total_kb": total, "avail_kb": avail, "pct": round((total - avail) / total * 100, 1),
+            "swap_pct": round((st - sf) / st * 100, 1) if st > 0 else None}
+
+
+def read_uptime(proc: str = PROC) -> int | None:
+    try:
+        with open(f"{proc}/uptime", encoding="ascii") as f:
+            return int(float(f.read().split()[0]))
+    except (OSError, ValueError, IndexError):
+        return None
+
+
+def measure(url: str = SITE, timeout: int = 20) -> dict | None:
+    """Etusivun vasteaika palvelimelta itseltään: ensimmäinen tavu (TTFB) ja koko sivu, ms."""
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Encoding": "identity"})
+    t0 = time.perf_counter()
+    try:
+        with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+            ttfb = time.perf_counter() - t0
+            body = r.read()
+            total = time.perf_counter() - t0
+            return {"ttfb_ms": round(ttfb * 1000), "total_ms": round(total * 1000), "status": r.status, "bytes": len(body)}
+    except Exception as e:                                   # verkko, TLS, HTTP-virhe
+        code = getattr(e, "code", None)
+        return {"ttfb_ms": None, "total_ms": None, "status": int(code) if isinstance(code, int) else 0, "bytes": 0}
+
+
+def parse_uapi(text: str) -> list[dict]:
+    """uapi ResourceUsage get_usages -> [{id, label, usage, max, fmt}] (max None = rajaton)."""
+    d = json.loads(text)
+    rows = (d.get("result") or {}).get("data") or []
+    out = []
+    for r in rows:
+        if not isinstance(r, dict) or r.get("usage") is None:
+            continue
+        try:
+            usage = float(r["usage"])
+            mx = float(r["maximum"]) if r.get("maximum") not in (None, "", "unlimited") else None
+        except (TypeError, ValueError):
+            continue
+        rid = str(r.get("id", ""))
+        if rid not in UAPI_KEEP and not rid.startswith("lve"):
+            continue
+        out.append({"id": rid, "label": str(r.get("description", r.get("id", ""))),
+                    "usage": usage, "max": mx, "fmt": str(r.get("formatter") or "")})
+    order = {k: i for i, k in enumerate(UAPI_KEEP)}
+    return sorted(out, key=lambda u: order.get(u["id"], len(order)))
+
+
+def fetch_uapi() -> list[dict] | None:
+    try:
+        p = subprocess.run(["uapi", "--output=json", "ResourceUsage", "get_usages"],
+                           capture_output=True, text=True, timeout=30, check=False)
+        return parse_uapi(p.stdout) if p.returncode == 0 and p.stdout.strip() else None
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return None
+
+
+def disk_pct(usages: list[dict] | None) -> float | None:
+    for u in usages or []:
+        if u["id"] in ("disk_usage", "disk") and u["max"]:
+            return round(u["usage"] / u["max"] * 100, 1)
+    return None
+
+
+def dir_sizes(root: str, top: int = 10) -> dict:
+    """public_html:n ylimmän tason kansiot ja tiedostot koon mukaan (symbolisia linkkejä ei seurata)."""
+    items: dict[str, int] = {}
+    try:
+        entries = list(os.scandir(root))
+    except OSError:
+        return {"total": 0, "items": []}
+    for e in entries:
+        try:
+            if e.is_symlink():
+                continue
+            if e.is_file():
+                items["(tiedostot)"] = items.get("(tiedostot)", 0) + e.stat().st_size
+            elif e.is_dir():
+                n = 0
+                for dp, _dn, fn in os.walk(e.path):
+                    for f in fn:
+                        try:
+                            n += os.lstat(os.path.join(dp, f)).st_size
+                        except OSError:
+                            pass
+                items[e.name + "/"] = n
+        except OSError:
+            continue
+    ordered = sorted(items.items(), key=lambda kv: -kv[1])
+    return {"total": sum(items.values()), "items": [[k, v] for k, v in ordered[:top]]}
+
+
+# ---------- taustatyöt ja varmuuskopiot ----------
+
+def newest_mtime(pattern: str) -> float | None:
+    files = [f for f in glob.glob(pattern) if os.path.isfile(f)]
+    return max((os.path.getmtime(f) for f in files), default=None)
+
+
+def job_state(period_min: int | None, age_s: float | None) -> str:
+    if age_s is None:
+        return "missing"
+    if period_min is None:
+        return "ok"
+    return "ok" if age_s <= period_min * 60 * 2 + INTERVAL else "late"
+
+
+def jobs_status(now: datetime, jobs: list = JOBS) -> list[dict]:
+    out = []
+    for jid, period, path in jobs:
+        t = now.timestamp() if path is None else newest_mtime(path)
+        age = None if t is None else max(0.0, now.timestamp() - t)
+        out.append({"id": jid, "every": period, "last": None if t is None else iso(t),
+                    "age": None if age is None else int(age), "state": job_state(period, age)})
+    return out
+
+
+def backups(pattern: str = f"{HOME}/varmuuskopiot/*") -> list[dict]:
+    files = [f for f in glob.glob(pattern) if os.path.isfile(f)]
+    files.sort(key=os.path.getmtime, reverse=True)
+    return [{"name": os.path.basename(f), "bytes": os.path.getsize(f), "time": iso(os.path.getmtime(f))} for f in files]
+
+
+# ---------- virhelokit ----------
+
+def err_time(s: str) -> datetime | None:
+    """'16-Dec-2026 14:03:11 Europe/Riga' -> aware datetime."""
+    p = s.split()
+    try:
+        t = datetime.strptime(f"{p[0]} {p[1]}", "%d-%b-%Y %H:%M:%S")
+        try:
+            tz = ZoneInfo(p[2]) if len(p) > 2 else timezone.utc
+        except Exception:
+            tz = timezone.utc
+        return t.replace(tzinfo=tz)
+    except (ValueError, IndexError):
+        return None
+
+
+def tail(path: str, limit: int) -> str:
+    with open(path, "rb") as f:
+        f.seek(0, os.SEEK_END)
+        size = f.tell()
+        f.seek(max(0, size - limit))
+        data = f.read()
+    if size > limit and b"\n" in data:
+        data = data[data.index(b"\n") + 1:]                 # ensimmäinen rivi voi olla katkennut
+    return data.decode("utf-8", errors="replace")
+
+
+def errors_summary(logs: list[str], now: datetime, home: str = HOME) -> dict:
+    """Virheet viimeisen 24 h ajalta: määrä lokeittain ja tasoittain sekä yleisimmät virheet."""
+    since = now - timedelta(hours=24)
+    per_log, levels, sigs = [], Counter(), {}
+    for path in logs:
+        try:
+            text = tail(path, ERR_TAIL)
+            size = os.path.getsize(path)
+        except OSError:
+            continue
+        n, last = 0, None
+        for line in text.splitlines():
+            m = vv.LINE.match(line)
+            level = m.group("level") if m else None
+            if not m:
+                m = vv.APP_LINE.match(line)
+                level = vv.APP_LEVEL if m else None
+            if not m:
+                continue
+            t = err_time(m.group("time"))
+            if t is None or t < since:
+                continue
+            msg = m.group("msg")
+            file = m.groupdict().get("file")
+            ln = m.groupdict().get("line")
+            n += 1
+            last = t
+            levels[level] += 1
+            key = vv.signature(level, msg, file, ln)
+            s = sigs.setdefault(key, {"level": level, "msg": msg[:200], "file": _short(file, home),
+                                      "line": ln, "count": 0, "last": None})
+            s["count"] += 1
+            s["last"] = t.astimezone(timezone.utc).isoformat(timespec="seconds")
+        per_log.append({"log": _short(path, home), "bytes": size, "n24": n,
+                        "last": last.astimezone(timezone.utc).isoformat(timespec="seconds") if last else None})
+    top = sorted(sigs.values(), key=lambda s: (-vv.SEVERITY.get(s["level"], 0), -s["count"]))[:8]
+    return {"total": sum(levels.values()), "levels": dict(levels), "logs": per_log, "top": top}
+
+
+def _short(p: str | None, home: str) -> str | None:
+    if not p:
+        return p
+    return p.replace(home + "/public_html/", "").replace(home + "/", "~/")
+
+
+# ---------- access-loki ----------
+
+def access_time(s: str) -> datetime | None:
+    try:
+        return datetime.strptime(s, "%d/%b/%Y:%H:%M:%S %z")
+    except ValueError:
+        return None
+
+
+def is_bot(ua: str | None) -> bool:
+    return not ua or ua == "-" or bool(BOT.search(ua))
+
+
+def bot_family(ua: str | None) -> str:
+    if not ua or ua == "-":
+        return "(tyhjä)"
+    m = re.search(r"([A-Za-z][\w.-]*(?:bot|crawler|spider|Slurp))", ua, re.I) or re.match(r"([\w.-]+)", ua)
+    return m.group(1)[:40] if m else ua[:40]
+
+
+def traffic_summary(lines, now: datetime) -> tuple[dict, dict]:
+    """-> (julkinen, yksityinen). Sivupyynnöt tunneittain ihmiset/robotit, tilakoodit, siirretyt tavut.
+    Omat mittaukset (UA) ja paneelin oma päivityspyyntö (osa=1) jätetään pois."""
+    since = now - timedelta(hours=24)
+    start_hour = (now - timedelta(hours=23)).replace(minute=0, second=0, microsecond=0)
+    hours = [[0, 0] for _ in range(24)]
+    status = Counter()
+    total = byt = 0
+    pages, notfound, bots, ips = Counter(), Counter(), Counter(), set()
+    for line in lines:
+        m = ACCESS.match(line)
+        if not m:
+            continue
+        t = access_time(m.group("time"))
+        if t is None or t < since or t > now + timedelta(minutes=5):
+            continue
+        ua = m.group("ua")
+        path = m.group("path")
+        if ua and ua.startswith(UA) or "osa=1" in path:
+            continue
+        total += 1
+        code = int(m.group("status"))
+        status[f"{code // 100}xx"] += 1
+        byt += int(m.group("bytes")) if m.group("bytes") != "-" else 0
+        bot = is_bot(ua)
+        if bot:
+            bots[bot_family(ua)] += 1
+        else:
+            ips.add(m.group("ip"))
+        bare = path.split("?", 1)[0]
+        page = m.group("method") in ("GET", "HEAD") and not ASSET.search(bare) and not bare.startswith(
+            ("/laskuri.php", "/csp-raportti.php", "/passkey/api", "/.well-known/"))
+        if code == 404:
+            notfound[bare[:120]] += 1
+        if page and code < 400:
+            idx = int((t - start_hour).total_seconds() // 3600)
+            if 0 <= idx < 24:
+                hours[idx][1 if bot else 0] += 1
+            if not bot:
+                pages[bare[:120]] += 1
+    public = {"hours": hours, "start": start_hour.astimezone(timezone.utc).isoformat(timespec="seconds"),
+              "requests": total, "bytes": byt, "status": dict(sorted(status.items())),
+              "human": sum(h[0] for h in hours), "bot": sum(h[1] for h in hours)}
+    private = {"top_pages": pages.most_common(10), "top_404": notfound.most_common(10),
+               "bots": bots.most_common(8), "unique_ips": len(ips)}
+    return public, private
+
+
+def access_lines(patterns: list[str] = ACCESS_PATTERNS):
+    for pat in patterns:
+        for f in sorted(glob.glob(pat)):
+            name = os.path.basename(f)
+            if os.path.isfile(f) and not name.endswith((".gz", ".bz2", ".zip", "bytes_log", "ftp_log")) and "error" not in name:
+                try:
+                    yield from tail(f, LOG_TAIL).splitlines()
+                except OSError:
+                    continue
+
+
+# ---------- kirjoitus ----------
+
+def iso(ts: float) -> str:
+    return datetime.fromtimestamp(ts, timezone.utc).isoformat(timespec="seconds")
+
+
+def load(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+            return d if isinstance(d, dict) else {}
+    except (OSError, ValueError):
+        return {}
+
+
+def write_atomic(path: str, data: dict, mode: int) -> None:
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=os.path.dirname(path), suffix=".tmp")
+    with os.fdopen(fd, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    os.chmod(tmp, mode)
+    os.replace(tmp, path)
+
+
+def push_history(hist: list, point: list, now: datetime) -> list:
+    """Lisää mittauspiste [unix, ttfb_ms, load1, mem_pct]; yli 24 h vanhat pois."""
+    cut = now.timestamp() - HISTORY * INTERVAL
+    h = [p for p in hist if isinstance(p, list) and len(p) == 4 and isinstance(p[0], (int, float)) and p[0] > cut]
+    h.append(point)
+    return h[-HISTORY:]
+
+
+def is_due(prev: dict, key: str, now: datetime) -> bool:
+    try:
+        return now - datetime.fromisoformat(str(prev.get(key, ""))) >= HOURLY
+    except ValueError:
+        return True
+
+
+def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, uapi_fn=fetch_uapi,
+            logs: list[str] | None = None, lines=None) -> tuple[dict, dict]:
+    la = read_loadavg()
+    mem = read_meminfo()
+    cpus = os.cpu_count() or 1
+    resp = measure_fn()
+
+    priv = {"updated": now.isoformat(timespec="seconds")}
+    if is_due(prev_priv, "usages_time", now):
+        u = uapi_fn()
+        priv["usages"], priv["usages_time"] = (u, now.isoformat(timespec="seconds")) if u is not None else \
+            (prev_priv.get("usages"), prev_priv.get("usages_time"))
+        priv["dirs"] = dir_sizes(WEB)
+        priv["dirs_time"] = now.isoformat(timespec="seconds")
+    else:
+        for k in ("usages", "usages_time", "dirs", "dirs_time"):
+            priv[k] = prev_priv.get(k)
+
+    errs = errors_summary(vv.find_logs(vv.PATTERNS) if logs is None else logs, now)
+    priv["errors"] = errs
+    bk = backups()
+    priv["backups"] = bk
+    tr_pub, tr_priv = traffic_summary(access_lines() if lines is None else lines, now)
+    has_traffic = tr_pub["requests"] > 0
+    priv["traffic"] = tr_priv if has_traffic else None
+    if mem:
+        priv["mem"] = {"total_kb": mem["total_kb"], "avail_kb": mem["avail_kb"]}
+
+    load1 = la["load"][0] if la else None
+    pub = {
+        "updated": now.isoformat(timespec="seconds"),
+        "interval": INTERVAL,
+        "host": {
+            "cpus": cpus,
+            "load": la["load"] if la else None,
+            "load_pct": round(load1 / cpus * 100, 1) if la else None,
+            "procs": la["procs"] if la else None,
+            "mem_pct": mem["pct"] if mem else None,
+            "swap_pct": mem["swap_pct"] if mem else None,
+            "disk_pct": disk_pct(priv.get("usages")),
+            "uptime": read_uptime(),
+        },
+        "response": resp,
+        "history": push_history(prev_pub.get("history") or [],
+                                 [int(now.timestamp()), resp["ttfb_ms"] if resp else None,
+                                  load1, mem["pct"] if mem else None], now),
+        "traffic": tr_pub if has_traffic else None,
+        "errors24": errs["total"],
+        "jobs": jobs_status(now),
+        "backup": {"count": len(bk), "last": bk[0]["time"] if bk else None},
+    }
+    return pub, priv
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--tarkista", action="store_true", help="tulosta mitä löytyi, älä kirjoita")
+    a = ap.parse_args(argv)
+    now = datetime.now(timezone.utc)
+    if a.tarkista:
+        print("Kuorma:", read_loadavg())
+        print("Muisti:", read_meminfo())
+        print("Vasteaika:", measure())
+        u = fetch_uapi()
+        print("cPanel uapi:", f"{len(u)} riviä: " + ", ".join(x["id"] for x in u) if u else "ei saatavilla")
+        acc = [f for p in ACCESS_PATTERNS for f in glob.glob(p) if os.path.isfile(f)]
+        print("Access-lokit:", acc or "ei löytynyt")
+        tr, _ = traffic_summary(access_lines(), now)
+        print(f"  24 h: {tr['requests']} pyyntöä, sivuja ihmisille {tr['human']}, roboteille {tr['bot']}")
+        print("Virhelokit:", len(vv.find_logs(vv.PATTERNS)), "| varmuuskopioita:", len(backups()))
+        for j in jobs_status(now):
+            print(f"  {j['id']:<20} {j['state']:<8} {j['last']}")
+        return 0
+    try:
+        pub, priv = collect(now, load(OUT), load(PRIVATE_OUT))
+        write_atomic(OUT, pub, 0o644)
+        write_atomic(PRIVATE_OUT, priv, 0o600)
+    except Exception as e:                       # ei koskaan kaada julkaisua; cron lähettää tulosteen
+        print(f"tila: {type(e).__name__}: {e}", file=sys.stderr)
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

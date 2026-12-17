@@ -26,6 +26,7 @@ desktop.ini
 # --- Lokit ---
 *.log
 error_log
+tila_yksityinen.json
 .manala_*
 
 # --- Testit: riippuvuudet, tulokset ja paikalliset kuvavertailun pohjakuvat ---

@@ -361,3 +361,4 @@
   .pf-lq__grid { grid-template-columns: 1fr; }
   .pf-lq__strip { height: 28px; gap: 2px; }
 }
+.pf-lq__more { margin: 1.1rem 0 0; text-align: right; }

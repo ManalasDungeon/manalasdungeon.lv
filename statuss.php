@@ -1,0 +1,168 @@
+<?php
+require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/laatu.php';        // saatavuus, testit, Lighthouse
+require_once __DIR__ . '/includes/statuss.php';      // tila.json, katselut, palkit ja kaaviot
+/**
+ * Tilapaneeli (/statuss) — palvelimen ja sivuston tila Glancesin hengessä.
+ * Kaksitasoinen: kaikille julkinen yleiskuva; passkeyllä kirjautunut näkee lisäksi
+ * cPanelin resurssit, virhelokit, varmuuskopiot ja liikenteen yksityiskohdat.
+ * ?osa=1 palauttaa vain päivittyvän osan (statuss.js hakee sen minuutin välein).
+ */
+
+$lang  = site_lang();
+$admin = statuss_admin();
+if ($admin) { header('Cache-Control: no-store, private'); }
+
+function st_url(string $lang): string { return page_url('statuss', $lang); }
+
+$T = [
+  'lv' => [
+    'title' => 'Statuss: serveris un vietne reāllaikā — Manalas Dungeon',
+    'desc'  => 'Manalas Dungeon servera un vietnes stāvoklis: slodze, atmiņa, atbildes laiks, datplūsma un fona uzdevumi. Atjaunojas ik pēc 5 minūtēm.',
+    'h1' => 'Statuss', 'lead' => 'Servera un vietnes stāvoklis reāllaikā. Python ik pēc 5 minūtēm savāc mērījumus, PHP tos parāda, un lapa pati atjaunojas ik minūti.',
+    'live' => 'Tiešraide', 'updated' => 'atjaunots', 'nodata' => 'Dati vēl nav savākti — pirmie mērījumi parādīsies pēc dažām minūtēm.',
+    'up' => 'Darbojas', 'down' => 'Nedarbojas', 'srv_up' => 'Servera darbības laiks', 'uptime30' => 'Pieejamība 30 d.',
+    'load' => 'Slodze', 'mem' => 'Atmiņa', 'disk' => 'Disks', 'resp' => 'Atbilde',
+    'cores' => 'kodoli', 'procs' => 'procesi', 'min' => 'min',
+    's_load' => 'Slodze', 's_traffic' => 'Datplūsma 24 h', 's_quality' => 'Kvalitāte', 's_views' => 'Lapu skatījumi',
+    's_jobs' => 'Fona uzdevumi', 's_charts' => 'Pēdējās 24 stundas', 's_alerts' => 'Brīdinājumi',
+    'requests' => 'pieprasījumi', 'pages_h' => 'lapas cilvēkiem', 'pages_b' => 'lapas robotiem', 'sent' => 'nosūtīts',
+    'status' => 'HTTP statuss', 'tests' => 'testi izieti', 'today' => 'šodien', 'd30' => '30 dienās',
+    'j_job' => 'Uzdevums', 'j_sched' => 'Grafiks', 'j_last' => 'Pēdējoreiz', 'j_state' => 'Stāvoklis',
+    'every' => ['5' => 'ik 5 min', '60' => 'ik stundu', '1440' => 'reizi dienā', '10080' => 'reizi nedēļā', '' => 'publicējot'],
+    'st' => ['ok' => 'kārtībā', 'late' => 'kavējas', 'missing' => 'nav datu'],
+    'jobs' => ['tila' => 'Statusa mērījumi', 'laika_dati' => 'Laikapstākļi', 'laatu' => 'Kvalitāte', 'virhevahti' => 'Kļūdu sargs',
+               'github_aktiivisuus' => 'GitHub aktivitāte', 'varmuuskopio' => 'Rezerves kopija', 'kasvu' => 'Pēdējā publicēšana'],
+    'c_resp' => 'Atbildes laiks (ms)', 'c_load' => 'Servera slodze', 'c_hours' => 'Lapas pa stundām', 'humans' => 'cilvēki', 'bots' => 'roboti',
+    'minmax' => 'min %s · vid. %s · maks. %s',
+    'ok_all' => 'Nav brīdinājumu — viss darbojas.', 'a_late' => '%s kavējas (pēdējoreiz %s)', 'a_down' => 'Vietne nedarbojas',
+    'a_resp' => 'Lēna atbilde: %s ms', 'a_mem' => 'Atmiņa gandrīz pilna', 'a_disk' => 'Disks gandrīz pilns',
+    'backup' => 'Rezerves kopija', 'copies' => 'kopijas',
+    'how' => 'Kā tas darbojas', 'how_p' => 'Python skripts (scripts/tila.py) ik pēc 5 minūtēm nolasa servera slodzi un atmiņu, izmēra sākumlapas atbildes laiku, saskaita datplūsmu no servera žurnāla un pārbauda fona uzdevumus. Rezultāts tiek saglabāts JSON failā, ko PHP parāda šeit. IP adreses netiek saglabātas.',
+    'arch' => 'Arhitektūra', 'portfolio' => 'Portfolio', 'home' => 'Sākumlapa',
+    'ago' => ['now' => 'tikko', 'm' => 'pirms %d min', 'h' => 'pirms %d h', 'd' => 'pirms %d d.'],
+  ],
+  'en' => [
+    'title' => 'Status: server and site, live — Manalas Dungeon',
+    'desc'  => 'Live status of the Manalas Dungeon server and site: load, memory, response time, traffic and background jobs. Refreshed every 5 minutes.',
+    'h1' => 'Status', 'lead' => 'Live status of the server and the site. Python collects the measurements every 5 minutes, PHP shows them, and the page refreshes itself every minute.',
+    'live' => 'Live', 'updated' => 'updated', 'nodata' => 'No data collected yet — the first measurements will appear in a few minutes.',
+    'up' => 'Up', 'down' => 'Down', 'srv_up' => 'Server uptime', 'uptime30' => 'Availability, 30 d',
+    'load' => 'Load', 'mem' => 'Memory', 'disk' => 'Disk', 'resp' => 'Response',
+    'cores' => 'cores', 'procs' => 'processes', 'min' => 'min',
+    's_load' => 'Load', 's_traffic' => 'Traffic, 24 h', 's_quality' => 'Quality', 's_views' => 'Page views',
+    's_jobs' => 'Background jobs', 's_charts' => 'Last 24 hours', 's_alerts' => 'Alerts',
+    'requests' => 'requests', 'pages_h' => 'pages to people', 'pages_b' => 'pages to bots', 'sent' => 'sent',
+    'status' => 'HTTP status', 'tests' => 'tests passed', 'today' => 'today', 'd30' => 'in 30 days',
+    'j_job' => 'Job', 'j_sched' => 'Schedule', 'j_last' => 'Last run', 'j_state' => 'State',
+    'every' => ['5' => 'every 5 min', '60' => 'hourly', '1440' => 'daily', '10080' => 'weekly', '' => 'on deploy'],
+    'st' => ['ok' => 'ok', 'late' => 'late', 'missing' => 'no data'],
+    'jobs' => ['tila' => 'Status measurements', 'laika_dati' => 'Weather', 'laatu' => 'Quality', 'virhevahti' => 'Error-log watcher',
+               'github_aktiivisuus' => 'GitHub activity', 'varmuuskopio' => 'Database backup', 'kasvu' => 'Latest deploy'],
+    'c_resp' => 'Response time (ms)', 'c_load' => 'Server load', 'c_hours' => 'Pages per hour', 'humans' => 'people', 'bots' => 'bots',
+    'minmax' => 'min %s · avg %s · max %s',
+    'ok_all' => 'No alerts — everything is running.', 'a_late' => '%s is late (last run %s)', 'a_down' => 'The site is down',
+    'a_resp' => 'Slow response: %s ms', 'a_mem' => 'Memory almost full', 'a_disk' => 'Disk almost full',
+    'backup' => 'Backup', 'copies' => 'copies',
+    'how' => 'How it works', 'how_p' => 'A Python script (scripts/tila.py) runs every 5 minutes: it reads the server load and memory, measures the home page response time, counts traffic from the server log and checks the background jobs. The result is saved as JSON, which PHP shows here. No IP addresses are stored.',
+    'arch' => 'Architecture', 'portfolio' => 'Portfolio', 'home' => 'Home page',
+    'ago' => ['now' => 'just now', 'm' => '%d min ago', 'h' => '%d h ago', 'd' => '%d d ago'],
+  ],
+  'fi' => [
+    'title' => 'Tila: palvelin ja sivusto reaaliajassa — Manalas Dungeon',
+    'desc'  => 'Manalas Dungeonin palvelimen ja sivuston tila: kuorma, muisti, vasteaika, liikenne ja taustatyöt. Päivittyy 5 minuutin välein.',
+    'h1' => 'Tila', 'lead' => 'Palvelimen ja sivuston tila reaaliajassa. Python kerää mittaukset 5 minuutin välein, PHP näyttää ne, ja sivu päivittyy itsestään minuutin välein.',
+    'live' => 'Suorana', 'updated' => 'päivitetty', 'nodata' => 'Dataa ei ole vielä kerätty — ensimmäiset mittaukset näkyvät muutaman minuutin päästä.',
+    'up' => 'Toiminnassa', 'down' => 'Alhaalla', 'srv_up' => 'Palvelin käynnissä', 'uptime30' => 'Saatavuus 30 pv',
+    'load' => 'Kuorma', 'mem' => 'Muisti', 'disk' => 'Levy', 'resp' => 'Vaste',
+    'cores' => 'ydintä', 'procs' => 'prosessia', 'min' => 'min',
+    's_load' => 'Kuorma', 's_traffic' => 'Liikenne 24 h', 's_quality' => 'Laatu', 's_views' => 'Sivujen katselut',
+    's_jobs' => 'Taustatyöt', 's_charts' => 'Viimeiset 24 tuntia', 's_alerts' => 'Hälytykset',
+    'requests' => 'pyyntöä', 'pages_h' => 'sivua ihmisille', 'pages_b' => 'sivua roboteille', 'sent' => 'lähetetty',
+    'status' => 'HTTP-tila', 'tests' => 'testiä läpi', 'today' => 'tänään', 'd30' => '30 päivässä',
+    'j_job' => 'Työ', 'j_sched' => 'Aikataulu', 'j_last' => 'Viimeksi', 'j_state' => 'Tila',
+    'every' => ['5' => '5 min välein', '60' => 'tunneittain', '1440' => 'päivittäin', '10080' => 'viikoittain', '' => 'julkaisussa'],
+    'st' => ['ok' => 'kunnossa', 'late' => 'myöhässä', 'missing' => 'ei dataa'],
+    'jobs' => ['tila' => 'Tilamittaukset', 'laika_dati' => 'Säätiedot', 'laatu' => 'Laatu', 'virhevahti' => 'Virhelokivahti',
+               'github_aktiivisuus' => 'GitHub-aktiivisuus', 'varmuuskopio' => 'Varmuuskopio', 'kasvu' => 'Viimeisin julkaisu'],
+    'c_resp' => 'Vasteaika (ms)', 'c_load' => 'Palvelimen kuorma', 'c_hours' => 'Sivut tunneittain', 'humans' => 'ihmiset', 'bots' => 'robotit',
+    'minmax' => 'min %s · ka. %s · maks. %s',
+    'ok_all' => 'Ei hälytyksiä — kaikki toimii.', 'a_late' => '%s myöhässä (viimeksi %s)', 'a_down' => 'Sivusto on alhaalla',
+    'a_resp' => 'Hidas vaste: %s ms', 'a_mem' => 'Muisti lähes täynnä', 'a_disk' => 'Levy lähes täynnä',
+    'backup' => 'Varmuuskopio', 'copies' => 'kopiota',
+    'how' => 'Miten tämä toimii', 'how_p' => 'Python-skripti (scripts/tila.py) lukee 5 minuutin välein palvelimen kuorman ja muistin, mittaa etusivun vasteajan, laskee liikenteen palvelimen lokista ja tarkistaa taustatyöt. Tulos tallentuu JSON-tiedostoon, jonka PHP näyttää tässä. IP-osoitteita ei tallenneta.',
+    'arch' => 'Arkkitehtuuri', 'portfolio' => 'Portfolio', 'home' => 'Etusivu',
+    'ago' => ['now' => 'juuri nyt', 'm' => '%d min sitten', 'h' => '%d h sitten', 'd' => '%d pv sitten'],
+  ],
+][$lang];
+
+$q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
+
+/* Päivittyvä osa yksinään (statuss.js) */
+if (isset($_GET['osa'])) {
+    header('Content-Type: text/html; charset=UTF-8');
+    header('X-Robots-Tag: noindex');
+    if (!$admin) { header('Cache-Control: no-cache'); }
+    include __DIR__ . '/includes/statuss_osa.php';
+    exit;
+}
+?>
+<!DOCTYPE html>
+<html lang="<?= $lang ?>">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<?= head_analytics('') ?>
+<title><?= h($T['title']) ?></title>
+<meta name="description" content="<?= h($T['desc']) ?>">
+<meta name="author" content="Marko Nakari">
+<meta name="robots" content="<?= $admin ? 'noindex, nofollow' : 'index, follow' ?>">
+<meta name="theme-color" content="#0d1117">
+<?= head_alternates('st_url', $lang, '') ?>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Manalas Dungeon">
+<meta property="og:title" content="<?= h($T['title']) ?>">
+<meta property="og:description" content="<?= h($T['desc']) ?>">
+<meta property="og:url" content="<?= h(st_url($lang)) ?>">
+<?= head_fonts('', '') ?><link rel="stylesheet" href="/<?= h(asset('statuss.css')) ?>">
+<script src="/<?= h(asset('statuss.js')) ?>" defer></script>
+</head>
+<body class="st-body">
+
+<header class="st-top">
+  <a class="st-brand" href="<?= h(SITE_URL . $q) ?>">manalasdungeon.lv</a>
+  <nav class="st-lang" aria-label="<?= h(['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang]) ?>">
+    <?php foreach (SITE_LANGS as $lg): ?>
+    <a href="<?= h(st_url($lg)) ?>" hreflang="<?= $lg ?>"<?= $lg === $lang ? ' aria-current="page"' : '' ?>><?= strtoupper($lg) ?></a>
+    <?php endforeach; ?>
+  </nav>
+</header>
+
+<main class="st-main">
+  <div class="st-intro">
+    <h1 class="st-h1"><span class="st-prompt" aria-hidden="true">$</span> <?= h($T['h1']) ?><span class="st-caret" aria-hidden="true"></span></h1>
+    <p class="st-lead"><?= h($T['lead']) ?></p>
+  </div>
+
+  <div id="st-live" class="st-live" data-src="<?= h('/statuss?' . http_build_query(array_filter(['lang' => $lang === SITE_DEFAULT_LANG ? null : $lang, 'osa' => 1]))) ?>">
+<?php include __DIR__ . '/includes/statuss_osa.php'; ?>
+  </div>
+
+  <section class="st-how" aria-labelledby="st-how-t">
+    <h2 class="st-h2" id="st-how-t"><?= h($T['how']) ?></h2>
+    <p><?= h($T['how_p']) ?></p>
+    <p class="st-links">
+      <a href="<?= h(page_url('arhitektura', $lang)) ?>"><?= h($T['arch']) ?> &rarr;</a>
+      <a href="<?= h(page_url('portfolio', $lang)) ?>"><?= h($T['portfolio']) ?> &rarr;</a>
+      <a href="https://github.com/ManalasDungeon/manalasdungeon.lv/blob/main/scripts/tila.py" target="_blank" rel="noopener">scripts/tila.py &rarr;</a>
+    </p>
+  </section>
+</main>
+
+<footer class="st-foot">
+  <a href="<?= h(SITE_URL . $q) ?>">&larr; <?= h($T['home']) ?></a>
+  <span>&copy; 2026 Marko Nakari</span>
+</footer>
+
+</body>
+</html>

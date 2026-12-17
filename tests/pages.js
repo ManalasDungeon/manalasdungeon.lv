@@ -30,6 +30,8 @@ module.exports = {
     { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },
     { name: 'linkit',      path: '/linkit' },
     { name: 'arkkitehtuuri', path: '/arhitektura' },
+    { name: 'statuss',     path: '/statuss', db: true, visual: false,          // ajat ("pirms 3 min") muuttuvat
+      contains: ['Statusa mērījumi', 'Kļūdu sargs', 'Nav brīdinājumu'], notContains: ['Ylläpito', 'Resurssit'] },
     { name: 'tietosuoja',  path: '/privatums' },
     { name: 'palaute',     path: '/palaute', noindex: true },
     { name: 'itsenaisyyspaiva', path: '/?fi6preview', db: true, visual: false,         // 6.12. sinivalkoinen teema ja lippu
