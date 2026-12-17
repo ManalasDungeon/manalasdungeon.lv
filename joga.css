@@ -462,17 +462,46 @@ html { scroll-behavior: smooth; }
   padding-right: clamp(1.8rem, 30%, 22rem);   /* tilaa lootuskuvalle oikealla */
   box-shadow: 0 18px 40px rgba(43,33,28,.18);
 }
-/* Lootus käsissä — kultainen viivapiirros taustalla */
+/* Lootus käsissä — kultainen viivapiirros taustalla. Hengittää samassa ujjayi-rytmissä kuin etusivun
+   Flow-teema (flow.css): sisään 5 s, pieni pidätys 1 s, tasainen uloshengitys 5 s = 11 s kierros.
+   Sisäänhengityksellä lootus kasvaa hieman, kirkastuu ja sen ympärille syttyy kultainen hehku;
+   takana sykkii lämmin valokehä. Liike käyttää scale-ominaisuutta, joten sijainnin transform säilyy. */
+.jg-studio { --elpa: 11s; }
 .jg-studio::after {
   content: ''; position: absolute; z-index: -1; pointer-events: none;
   right: clamp(.5rem, 3vw, 2.5rem); top: 50%; transform: translateY(-50%);
   width: clamp(200px, 28%, 300px); aspect-ratio: 566 / 593;
   background: url('images/asana_lootus.webp') center / contain no-repeat;
   opacity: .34;
+  transform-origin: 50% 60%;
+  animation: jg-lootus var(--elpa) linear infinite;
+}
+.jg-studio::before {                               /* valokehä lootuksen takana */
+  content: ''; position: absolute; z-index: -2; pointer-events: none;
+  right: clamp(-2rem, 0vw, 0rem); top: 50%; transform: translateY(-50%);
+  width: clamp(260px, 36%, 400px); aspect-ratio: 1;
+  background: radial-gradient(circle at 50% 46%, rgba(228,199,122,.32) 0%, rgba(192,138,46,.12) 38%, rgba(192,138,46,0) 68%);
+  animation: jg-kehä var(--elpa) linear infinite;
+}
+@keyframes jg-lootus {
+  0%     { scale: .97;  filter: brightness(1)    drop-shadow(0 0 0 rgba(228,199,122,0));
+           animation-timing-function: cubic-bezier(.3,.06,.7,.94); }
+  45.45% { scale: 1.035; filter: brightness(1.55) drop-shadow(0 0 16px rgba(243,217,138,.75));
+           animation-timing-function: linear; }
+  54.55% { scale: 1.035; filter: brightness(1.55) drop-shadow(0 0 16px rgba(243,217,138,.75));
+           animation-timing-function: cubic-bezier(.1,0,.9,1); }
+  100%   { scale: .97;  filter: brightness(1)    drop-shadow(0 0 0 rgba(228,199,122,0)); }
+}
+@keyframes jg-kehä {
+  0%     { opacity: .35; scale: .86; animation-timing-function: cubic-bezier(.3,.06,.7,.94); }
+  45.45% { opacity: 1;   scale: 1.06; animation-timing-function: linear; }
+  54.55% { opacity: 1;   scale: 1.06; animation-timing-function: cubic-bezier(.1,0,.9,1); }
+  100%   { opacity: .35; scale: .86; }
 }
 @media (max-width: 720px) {
   .jg-studio { padding-right: clamp(1.8rem, 4.5vw, 3rem); }
   .jg-studio::after { width: 70%; right: -12%; top: auto; bottom: -8%; transform: none; opacity: .12; }
+  .jg-studio::before { width: 90%; right: -22%; top: auto; bottom: -22%; transform: none; }
 }
 .jg-studio__title {
   font-family: 'Playfair Display', Georgia, serif; font-weight: 700; margin: 0 0 .8rem;
