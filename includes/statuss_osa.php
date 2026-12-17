@@ -31,7 +31,7 @@ $jobs = is_array($d['jobs'] ?? null) ? $d['jobs'] : [];
 $up   = is_array($lq['uptime'] ?? null) ? $lq['uptime'] : null;
 $siteUp = ($up['status'] ?? null) !== 'down' && (!$resp || (int) ($resp['status'] ?? 0) === 200);
 
-$loadPct = isset($host['load_pct']) && is_numeric($host['load_pct']) ? (float) $host['load_pct'] : null;
+$cpuPct  = isset($host['cpu_pct']) && is_numeric($host['cpu_pct']) ? (float) $host['cpu_pct'] : null;   // tilin oma (CloudLinux)
 $memPct  = isset($host['mem_pct']) && is_numeric($host['mem_pct']) ? (float) $host['mem_pct'] : null;
 $diskPct = isset($host['disk_pct']) && is_numeric($host['disk_pct']) ? (float) $host['disk_pct'] : null;
 $ttfb    = isset($resp['ttfb_ms']) && is_numeric($resp['ttfb_ms']) ? (int) $resp['ttfb_ms'] : null;
@@ -45,6 +45,7 @@ foreach ($jobs as $j) {
     }
 }
 if ($ttfb !== null && $ttfb >= 1500) { $alerts[] = ['warn', sprintf($T['a_resp'], $n($ttfb))]; }
+if ($cpuPct !== null && $cpuPct >= 90) { $alerts[] = ['warn', $T['a_cpu']]; }
 if ($memPct !== null && $memPct >= 90) { $alerts[] = ['warn', $T['a_mem']]; }
 if ($diskPct !== null && $diskPct >= 90) { $alerts[] = ['warn', $T['a_disk']]; }
 
@@ -71,9 +72,8 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
     <div class="st-meters">
       <?php
       $meters = [
-          [$T['load'], $loadPct, st_level($loadPct, 70, 90), $loadPct === null ? '—' : $n($loadPct, 0) . ' %',
-           isset($host['cpus']) ? (int) $host['cpus'] . ' ' . $T['cores'] : ''],
-          [$T['mem'], $memPct, st_level($memPct, 75, 90), $memPct === null ? '—' : $n($memPct, 1) . ' %', ''],
+          [$T['cpu'], $cpuPct, st_level($cpuPct, 70, 90), $cpuPct === null ? '—' : $n($cpuPct, 0) . ' %', $T['acct']],
+          [$T['mem'], $memPct, st_level($memPct, 75, 90), $memPct === null ? '—' : $n($memPct, 1) . ' %', $T['acct']],
           [$T['disk'], $diskPct, st_level($diskPct, 75, 90), $diskPct === null ? '—' : $n($diskPct, 1) . ' %', ''],
           [$T['resp'], $ttfb === null ? null : min(100, $ttfb / 15), st_level($ttfb === null ? null : (float) $ttfb, 600, 1500),
            $ttfb === null ? '—' : $n($ttfb) . ' ms', 'TTFB'],
@@ -102,6 +102,7 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
             <tr><th scope="row"><?= h($T['procs']) ?></th><td><?= (int) $host['procs'][0] ?> / <?= (int) $host['procs'][1] ?></td></tr>
             <?php endif; ?>
           </table>
+          <p class="st-note"><?= h($T['shared']) ?></p>
         </section>
         <?php endif; ?>
 

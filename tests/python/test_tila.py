@@ -189,8 +189,11 @@ class Kokonaisuus(unittest.TestCase):
         self.assertEqual(h[-1][1], 110)
 
     def test_tunneittain_vain_tunnin_valein(self):
-        self.assertTrue(tila.is_due({}, "usages_time", NOW))
-        self.assertFalse(tila.is_due({"usages_time": (NOW - timedelta(minutes=10)).isoformat()}, "usages_time", NOW))
+        self.assertTrue(tila.is_due({}, "dirs_time", NOW))
+        self.assertFalse(tila.is_due({"dirs_time": (NOW - timedelta(minutes=10)).isoformat()}, "dirs_time", NOW))
+        self.assertTrue(tila.is_fresh((NOW - timedelta(minutes=10)).isoformat(), NOW, timedelta(minutes=15)))
+        self.assertFalse(tila.is_fresh((NOW - timedelta(minutes=20)).isoformat(), NOW, timedelta(minutes=15)))
+        self.assertFalse(tila.is_fresh(None, NOW, timedelta(minutes=15)))
 
     def test_collect_ja_kirjoitus(self):
         d = tempfile.mkdtemp()
@@ -202,14 +205,17 @@ class Kokonaisuus(unittest.TestCase):
              mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}), \
              mock.patch.object(tila.os, "cpu_count", return_value=4):
             pub, priv = tila.collect(NOW, {}, {}, measure_fn=lambda: {"ttfb_ms": 180, "total_ms": 240, "status": 200, "bytes": 9},
-                                     uapi_fn=lambda: [{"id": "disk_usage", "label": "Disk", "usage": 1, "max": 4, "fmt": ""}],
+                                     uapi_fn=lambda: [{"id": "disk_usage", "label": "Disk", "usage": 1, "max": 4, "fmt": ""},
+                                                      {"id": "lvecpu", "label": "CPU", "usage": 6, "max": 100, "fmt": ""},
+                                                      {"id": "lvememphy", "label": "Mem", "usage": 256, "max": 1024, "fmt": ""}],
                                      logs=[], lines=[])
         self.assertEqual(pub["host"]["load_pct"], 25.0)
         self.assertEqual(pub["host"]["disk_pct"], 25.0)
-        self.assertEqual(pub["history"], [[int(NOW.timestamp()), 180, 1.0, 75.0]])
+        self.assertEqual((pub["host"]["cpu_pct"], pub["host"]["mem_pct"]), (6.0, 25.0))   # tilin omat, ei palvelimen
+        self.assertEqual(pub["history"], [[int(NOW.timestamp()), 180, 1.0, 6.0]])
         self.assertIsNone(pub["traffic"])
         self.assertNotIn("usages", pub)                                          # rajat vain yksityiseen
-        self.assertNotIn("mem", json.dumps(pub["host"]).replace("mem_pct", ""))
+        self.assertNotIn("1024", json.dumps(pub))                                 # muistiraja ei julkiseen
         self.assertEqual(priv["usages"][0]["max"], 4)
         out, pout = f"{d}/data/tila.json", f"{d}/scripts/tila_yksityinen.json"
         tila.write_atomic(out, pub, 0o644)
@@ -219,13 +225,18 @@ class Kokonaisuus(unittest.TestCase):
         self.assertEqual(tila.load(out)["host"]["cpus"], 4)
 
     def test_uapi_edellinen_sailyy(self):
-        prev = {"usages": [{"id": "x"}], "usages_time": (NOW - timedelta(minutes=10)).isoformat(),
-                "dirs": {"total": 5, "items": []}, "dirs_time": "x"}
-        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]):
-            _, priv = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: self.fail("ei kutsuta"),
-                                   logs=[], lines=[])
-        self.assertEqual(priv["usages"], [{"id": "x"}])
-        self.assertEqual(priv["dirs"]["total"], 5)
+        cpu = [{"id": "lvecpu", "label": "CPU", "usage": 50, "max": 100, "fmt": ""}]
+        prev = {"usages": cpu, "usages_time": (NOW - timedelta(minutes=10)).isoformat(),
+                "dirs": {"total": 5, "items": []}, "dirs_time": (NOW - timedelta(minutes=10)).isoformat()}
+        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
+             mock.patch.object(tila, "dir_sizes", side_effect=AssertionError("ei kutsuta")):
+            pub, priv = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[])
+            self.assertEqual(priv["usages"], cpu)                                # uapi epäonnistui -> edellinen
+            self.assertEqual(priv["dirs"]["total"], 5)
+            self.assertEqual(pub["host"]["cpu_pct"], 50.0)                       # 10 min vanha kelpaa
+            prev["usages_time"] = (NOW - timedelta(minutes=40)).isoformat()
+            pub, _ = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[])
+            self.assertIsNone(pub["host"]["cpu_pct"])                            # vanha luku ei julkiseen
 
 
 if __name__ == "__main__":

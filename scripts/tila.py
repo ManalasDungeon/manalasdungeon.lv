@@ -47,7 +47,8 @@ UA = "manalasdungeon-tila/1.0"
 PROC = os.environ.get("TILA_PROC", "/proc")
 INTERVAL = 300                       # cronin väli sekunteina
 HISTORY = 288                        # 24 h viiden minuutin välein
-HOURLY = timedelta(minutes=55)       # raskaammat osat (uapi, kansioiden koot) kerran tunnissa
+HOURLY = timedelta(minutes=55)       # kansioiden koot kerran tunnissa (uapi joka ajolla: tilin CPU ja muisti)
+USAGE_FRESH = timedelta(minutes=15)  # tätä vanhempia cPanel-lukuja ei näytetä julkisessa osassa
 LOG_TAIL = 20_000_000                # tavua access-lokin lopusta
 ERR_TAIL = 1_000_000                 # tavua virhelokin lopusta
 # cPanel: ~/access-logs -> domlogs/<tili>/ (manalasdungeon.lv ja manalasdungeon.lv-ssl_log; muut verkkotunnukset pois)
@@ -158,11 +159,16 @@ def fetch_uapi() -> list[dict] | None:
         return None
 
 
-def disk_pct(usages: list[dict] | None) -> float | None:
+def usage_pct(usages: list[dict] | None, *ids: str) -> float | None:
+    """Käyttö prosentteina tilin rajasta (julkiseen osaan vain prosentti, ei rajaa)."""
     for u in usages or []:
-        if u["id"] in ("disk_usage", "disk") and u["max"]:
+        if u["id"] in ids and u["max"]:
             return round(u["usage"] / u["max"] * 100, 1)
     return None
+
+
+def disk_pct(usages: list[dict] | None) -> float | None:
+    return usage_pct(usages, "disk_usage", "disk")
 
 
 def dir_sizes(root: str, top: int = 10) -> dict:
@@ -400,11 +406,18 @@ def write_atomic(path: str, data: dict, mode: int) -> None:
 
 
 def push_history(hist: list, point: list, now: datetime) -> list:
-    """Lisää mittauspiste [unix, ttfb_ms, load1, mem_pct]; yli 24 h vanhat pois."""
+    """Lisää mittauspiste [unix, ttfb_ms, palvelimen load1, tilin cpu_pct]; yli 24 h vanhat pois."""
     cut = now.timestamp() - HISTORY * INTERVAL
     h = [p for p in hist if isinstance(p, list) and len(p) == 4 and isinstance(p[0], (int, float)) and p[0] > cut]
     h.append(point)
     return h[-HISTORY:]
+
+
+def is_fresh(iso, now: datetime, limit: timedelta) -> bool:
+    try:
+        return now - datetime.fromisoformat(str(iso)) <= limit
+    except ValueError:
+        return False
 
 
 def is_due(prev: dict, key: str, now: datetime) -> bool:
@@ -422,15 +435,15 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     resp = measure_fn()
 
     priv = {"updated": now.isoformat(timespec="seconds")}
-    if is_due(prev_priv, "usages_time", now):
-        u = uapi_fn()
-        priv["usages"], priv["usages_time"] = (u, now.isoformat(timespec="seconds")) if u is not None else \
-            (prev_priv.get("usages"), prev_priv.get("usages_time"))
+    u = uapi_fn()
+    priv["usages"], priv["usages_time"] = (u, now.isoformat(timespec="seconds")) if u is not None else \
+        (prev_priv.get("usages"), prev_priv.get("usages_time"))
+    if is_due(prev_priv, "dirs_time", now):
         priv["dirs"] = dir_sizes(WEB)
         priv["dirs_time"] = now.isoformat(timespec="seconds")
     else:
-        for k in ("usages", "usages_time", "dirs", "dirs_time"):
-            priv[k] = prev_priv.get(k)
+        priv["dirs"], priv["dirs_time"] = prev_priv.get("dirs"), prev_priv.get("dirs_time")
+    usages = priv.get("usages") if is_fresh(priv.get("usages_time"), now, USAGE_FRESH) else None
 
     errs = errors_summary(vv.find_logs(vv.PATTERNS) if logs is None else logs, now)
     priv["errors"] = errs
@@ -443,23 +456,24 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
         priv["mem"] = {"total_kb": mem["total_kb"], "avail_kb": mem["avail_kb"]}
 
     load1 = la["load"][0] if la else None
+    cpu = usage_pct(usages, "lvecpu")
     pub = {
         "updated": now.isoformat(timespec="seconds"),
         "interval": INTERVAL,
         "host": {
             "cpus": cpus,
             "load": la["load"] if la else None,
-            "load_pct": round(load1 / cpus * 100, 1) if la else None,
+            "load_pct": round(load1 / cpus * 100, 1) if la else None,     # koko jaetun palvelimen kuorma
             "procs": la["procs"] if la else None,
-            "mem_pct": mem["pct"] if mem else None,
-            "swap_pct": mem["swap_pct"] if mem else None,
-            "disk_pct": disk_pct(priv.get("usages")),
+            "cpu_pct": cpu,                                                # tilin oma CPU (CloudLinux LVE)
+            "mem_pct": usage_pct(usages, "lvememphy", "lvemem"),           # tilin oma muisti rajasta
+            "disk_pct": disk_pct(usages),
             "uptime": read_uptime(),
         },
         "response": resp,
         "history": push_history(prev_pub.get("history") or [],
                                  [int(now.timestamp()), resp["ttfb_ms"] if resp else None,
-                                  load1, mem["pct"] if mem else None], now),
+                                  load1, cpu], now),
         "traffic": tr_pub if has_traffic else None,
         "errors24": errs["total"],
         "jobs": jobs_status(now),
