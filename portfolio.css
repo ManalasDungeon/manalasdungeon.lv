@@ -362,3 +362,10 @@
   .pf-lq__strip { height: 28px; gap: 2px; }
 }
 .pf-lq__more { margin: 1.1rem 0 0; text-align: right; }
+/* /statuss-linkki: tilavalo (vihreä = kaikki toimii) */
+.pf-btn--status { display: inline-flex; align-items: center; gap: .5rem; }
+.pf-valo { width: .55rem; height: .55rem; border-radius: 50%; background: #c9d1d9; flex: none; }
+.pf-btn--ok .pf-valo   { background: #3fb950; --vc: 63, 185, 80;  animation: pf-valo 2.6s ease-out infinite; }
+.pf-btn--warn .pf-valo { background: #e3b341; --vc: 227, 179, 65; animation: pf-valo 1.6s ease-out infinite; }
+.pf-btn--crit .pf-valo { background: #ff6b61; --vc: 255, 107, 97; animation: pf-valo 1s ease-out infinite; }
+@keyframes pf-valo { 0% { box-shadow: 0 0 0 0 rgba(var(--vc), .7); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(var(--vc), 0); } }

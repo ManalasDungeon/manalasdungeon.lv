@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
 require_once __DIR__ . '/includes/laatu.php';        // testimäärät viimeisimmästä testiajosta
 require_once __DIR__ . '/includes/henkilo.php';      // Person-rakenne hakukoneille
+require_once __DIR__ . '/includes/statuss.php';      // tilavalo /statuss-linkkiin
 /**
  * Julkinen projektiesittely (portfolio) — jaettavaksi esim. LinkedInissä.
  * Kolmikielinen: ?lang=en / ?lang=fi, oletus lv.
@@ -99,6 +100,7 @@ $C = [
     'l_vidzeme' => 'Vidzemes ceļvedis',
     'l_joga'    => 'Jogas lapa',
     'l_arch'    => 'Arhitektūra',
+    'l_status'  => 'Statuss tiešraidē',
     'contact'   => 'Kontakti',
   ],
 
@@ -177,6 +179,7 @@ $C = [
     'l_vidzeme' => 'Vidzeme guide',
     'l_joga'    => 'Yoga page',
     'l_arch'    => 'Architecture',
+    'l_status'  => 'Live status',
     'contact'   => 'Contact',
   ],
 
@@ -255,6 +258,7 @@ $C = [
     'l_vidzeme' => 'Vidzeme-opas',
     'l_joga'    => 'Joogasivu',
     'l_arch'    => 'Arkkitehtuuri',
+    'l_status'  => 'Tila suorana',
     'contact'   => 'Yhteystiedot',
   ],
 ];
@@ -267,6 +271,8 @@ $vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 $vidzemeUrl = $base . 'vidzeme' . $q;
 $jogaUrl    = $base . 'joga' . $q;
 $archUrl    = $base . 'arhitektura' . $q;
+$statusUrl  = $base . 'statuss' . $q;
+$valo       = statuss_valo();                            // ok / warn / crit / none
 $cvUrl      = $base . 'cv' . $q;
 $ogImage    = $base . 'images/portfolio_linkedin.jpg';   // baseline-JPEG, uusi nimi ohittaa LinkedInin välimuistin
 
@@ -341,6 +347,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
     <div class="pf-cta">
       <a class="pf-btn pf-btn--gold" href="<?= h($homeUrl) ?>"><?= h($T['cta_site']) ?> &rarr;</a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
+      <a class="pf-btn pf-btn--ghost pf-btn--status pf-btn--<?= h($valo) ?>" href="<?= h($statusUrl) ?>"><span class="pf-valo" aria-hidden="true"></span><?= h($T['l_status']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -423,6 +430,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <a class="pf-btn pf-btn--ghost" href="<?= h($vidzemeUrl) ?>"><?= h($T['l_vidzeme']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($jogaUrl) ?>"><?= h($T['l_joga']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
+      <a class="pf-btn pf-btn--ghost pf-btn--status pf-btn--<?= h($valo) ?>" href="<?= h($statusUrl) ?>"><span class="pf-valo" aria-hidden="true"></span><?= h($T['l_status']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>

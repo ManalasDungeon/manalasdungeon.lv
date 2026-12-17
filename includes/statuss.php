@@ -71,6 +71,30 @@ function statuss_katselut(int $days = 30): ?array
     return $out;
 }
 
+/**
+ * Etusivun tilavalo: 'ok' (kaikki kunnossa), 'warn' (data vanhaa tai taustatyö myöhässä),
+ * 'crit' (sivusto alhaalla) tai 'none' (ei dataa). Lukee vain valmiit JSON-tiedostot.
+ */
+function statuss_valo(): string
+{
+    $d = tila_data();
+    if (!$d) {
+        return 'none';
+    }
+    $lq = laatu_data();
+    $st = (int) ($d['response']['status'] ?? 200);
+    if (($lq['uptime']['status'] ?? null) === 'down' || $st >= 500) {
+        return 'crit';
+    }
+    try {
+        $age = time() - (new DateTimeImmutable((string) $d['updated']))->getTimestamp();
+    } catch (Exception $e) {
+        return 'none';
+    }
+    $late = array_filter(is_array($d['jobs'] ?? null) ? $d['jobs'] : [], static fn($j) => is_array($j) && ($j['state'] ?? '') === 'late');
+    return ($age > 20 * 60 || $late || $st !== 200) ? 'warn' : 'ok';
+}
+
 /** Värisävy raja-arvoista: ok / huom / kriit. */
 function st_level(?float $v, float $warn, float $crit): string
 {

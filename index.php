@@ -233,6 +233,8 @@ $linkGroups = [
 <?php
 // Henkilötiedot hakukoneille: yhteinen lähde includes/henkilo.php (sama CV-sivulla ja portfoliossa)
 require_once __DIR__ . '/includes/henkilo.php';
+require_once __DIR__ . '/includes/laatu.php';     // tilavalo: saatavuus (data/laatu.json)
+require_once __DIR__ . '/includes/statuss.php';   // tilavalo: data/tila.json
 $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 ?>
     <script type="application/ld+json">
@@ -448,6 +450,11 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     <div class="pagefoot">
         <span id="date_time_container"><span id="date_time"></span></span>
         <span class="pagefoot__links">
+            <?php $valo = statuss_valo();
+                  $valoT = ['lv' => ['Statuss', ['ok' => 'viss darbojas', 'warn' => 'nepieciešama uzmanība', 'crit' => 'vietne nedarbojas', 'none' => 'servera stāvoklis']],
+                            'en' => ['Status', ['ok' => 'all systems running', 'warn' => 'needs attention', 'crit' => 'site is down', 'none' => 'server status']],
+                            'fi' => ['Tila', ['ok' => 'kaikki toimii', 'warn' => 'vaatii huomiota', 'crit' => 'sivusto alhaalla', 'none' => 'palvelimen tila']]][$lang]; ?>
+            <a href="<?= e(page_url('statuss', $lang)) ?>" class="pagefoot__link pagefoot__status pagefoot__status--<?= e($valo) ?>" title="<?= e($valoT[0] . ': ' . $valoT[1][$valo]) ?>"><span class="pagefoot__valo" aria-hidden="true"></span><?= e($valoT[0]) ?><span class="sr-only"> — <?= e($valoT[1][$valo]) ?></span></a>
             <a href="<?= e(page_url('privatums', $lang)) ?>" class="pagefoot__link"><?= e($L['l_priv']) ?></a>
             <a href="https://portal.nano.lv/aff.php?aff=291" target="_blank" rel="noopener" id="hosting_link">nano.lv</a>
         </span>
