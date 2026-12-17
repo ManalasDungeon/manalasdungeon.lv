@@ -42,6 +42,7 @@ HOSTS = {
     "api.uptimerobot.com": ("uptimerobot", "UptimeRobot"),
     "www.googleapis.com": ("pagespeed", "Google PageSpeed"),
     "observatory-api.mdn.mozilla.net": ("observatory", "MDN Observatory"),
+    "www.php.net": ("phpnet", "php.net"),
 }
 SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "E-mail", "errorlog": "error_log",
            "server": "Server · cPanel", "accesslog": "access_log"}

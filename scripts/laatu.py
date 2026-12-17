@@ -227,11 +227,15 @@ def fetch_latest_tests(prev: dict | None) -> dict:
     if st != 200 or not data or not data.get("workflow_runs"):
         raise RuntimeError(f"testiajot: HTTP {st}")
     run = data["workflow_runs"][0]
-    if prev and prev.get("id") == run["id"] and prev.get("counts"):
+    if prev and prev.get("id") == run["id"] and prev.get("counts") \
+            and (prev.get("security") or {}).get("codeql"):
         return prev                                   # sama ajo: ei turhia pyyntöjä
     counts = {}
     st, jobs = gh(f"/repos/{REPO}/actions/runs/{run['id']}/jobs")
-    for job in (jobs or {}).get("jobs", []) if st == 200 else []:
+    job_list = (jobs or {}).get("jobs", []) if st == 200 else []
+    st, checks = gh(f"/repos/{REPO}/commits/{run.get('head_sha', '')}/check-runs?per_page=100")
+    security = security_scans(job_list, (checks or {}).get("check_runs", []) if st == 200 else [])
+    for job in job_list:
         m = re.search(r"/check-runs/(\d+)$", job.get("check_run_url", ""))
         if not m:
             continue
@@ -241,7 +245,19 @@ def fetch_latest_tests(prev: dict | None) -> dict:
     if not counts and prev and prev.get("counts"):
         counts = prev["counts"]                       # vanha ajo ilman merkintöjä: edelliset luvut
     return {"id": run["id"], "conclusion": run.get("conclusion"), "time": run.get("updated_at"),
-            "sha": str(run.get("head_sha", ""))[:7], "url": run.get("html_url"), "counts": counts}
+            "sha": str(run.get("head_sha", ""))[:7], "url": run.get("html_url"), "counts": counts, "security": security}
+
+
+def security_scans(jobs: list, check_runs: list) -> dict:
+    """Tietoturvaskannausten tulos samasta commitista: OWASP ZAP (Testit-työ 'zap') ja CodeQL
+    ('Analyze (kieli)' -tarkistukset). Arvo: 'success' / 'failure' / None (ei ajettu)."""
+    zap = next((j.get("conclusion") for j in jobs if j.get("name") == "zap"), None)
+    cq = [c.get("conclusion") for c in check_runs if str(c.get("name", "")).startswith("Analyze (")]
+    if not cq or any(c is None for c in cq):
+        codeql = None                                 # ei ajettu tai vielä kesken: haetaan uudelleen seuraavalla kerralla
+    else:
+        codeql = "success" if all(c in ("success", "neutral", "skipped") for c in cq) else "failure"
+    return {"zap": zap, "codeql": codeql, "codeql_langs": len(cq)}
 
 
 # ---------- PageSpeed ja Observatory ----------

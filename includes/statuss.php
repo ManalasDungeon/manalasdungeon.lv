@@ -92,7 +92,15 @@ function statuss_valo(): string
         return 'none';
     }
     $late = array_filter(is_array($d['jobs'] ?? null) ? $d['jobs'] : [], static fn($j) => is_array($j) && ($j['state'] ?? '') === 'late');
-    return ($age > 20 * 60 || $late || $st !== 200) ? 'warn' : 'ok';
+    $cert = $d['security']['cert']['days'] ?? null;
+    if (is_numeric($cert) && (int) $cert < 0) {
+        return 'crit';
+    }
+    $hdrs = is_array($d['security']['headers'] ?? null) ? $d['security']['headers'] : [];
+    $scan = is_array($lq['tests']['security'] ?? null) ? $lq['tests']['security'] : [];
+    $secBad = (is_numeric($cert) && (int) $cert < 14) || in_array(false, $hdrs, true)
+        || in_array('failure', [$scan['zap'] ?? null, $scan['codeql'] ?? null], true);
+    return ($age > 20 * 60 || $late || $st !== 200 || $secBad) ? 'warn' : 'ok';
 }
 
 /** Värisävy raja-arvoista: ok / huom / kriit. */

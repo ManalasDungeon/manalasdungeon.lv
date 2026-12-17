@@ -130,8 +130,12 @@ class Testiajo(unittest.TestCase):
             if "/workflows/testit.yml/runs" in path:
                 return 200, self.AJO
             if path.endswith("/jobs"):
-                return 200, {"jobs": [{"check_run_url": "https://api.github.com/repos/x/check-runs/11"},
-                                      {"check_run_url": "https://api.github.com/repos/x/check-runs/12"}]}
+                return 200, {"jobs": [{"name": "testit", "conclusion": "success", "check_run_url": "https://api.github.com/repos/x/check-runs/11"},
+                                      {"name": "php", "conclusion": "success", "check_run_url": "https://api.github.com/repos/x/check-runs/12"},
+                                      {"name": "zap", "conclusion": "success", "check_run_url": ""}]}
+            if "/commits/abcdef123/check-runs" in path:
+                return 200, {"check_runs": [{"name": "Analyze (python)", "conclusion": "success"},
+                                            {"name": "Analyze (actions)", "conclusion": "success"}, {"name": "zap", "conclusion": "success"}]}
             return 200, merkinnat.get(path.rsplit("/", 2)[-2], [])
         return f
 
@@ -144,9 +148,17 @@ class Testiajo(unittest.TestCase):
         self.assertEqual(t["counts"], {"selain": [177, 177], "phpunit": [105, 105], "python": [46, 46],
                                        "galleria": [22, 22]})
         self.assertEqual((t["conclusion"], t["sha"]), ("success", "abcdef1"))
+        self.assertEqual(t["security"], {"zap": "success", "codeql": "success", "codeql_langs": 2})
+
+    def test_tietoturvaskannaukset(self):
+        self.assertEqual(la.security_scans([{"name": "zap", "conclusion": "failure"}], []),
+                         {"zap": "failure", "codeql": None, "codeql_langs": 0})
+        kesken = [{"name": "Analyze (python)", "conclusion": None}, {"name": "Analyze (js)", "conclusion": "success"}]
+        self.assertIsNone(la.security_scans([], kesken)["codeql"])                 # kesken: haetaan myöhemmin
+        self.assertEqual(la.security_scans([], [{"name": "Analyze (python)", "conclusion": "failure"}])["codeql"], "failure")
 
     def test_sama_ajo_ei_hae_uudelleen(self):
-        edellinen = {"id": 77, "counts": {"selain": [1, 1]}}
+        edellinen = {"id": 77, "counts": {"selain": [1, 1]}, "security": {"zap": "success", "codeql": "success"}}
         kutsut = []
         def f(path):
             kutsut.append(path)

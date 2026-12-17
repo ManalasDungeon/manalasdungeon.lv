@@ -113,6 +113,58 @@ class Tyot(unittest.TestCase):
         self.assertEqual(b[0]["bytes"], 2)
 
 
+class Tietoturva(unittest.TestCase):
+    def test_otsakkeet(self):
+        h = {"strict-transport-security": "max-age=31536000; includeSubDomains", "content-security-policy": "default-src 'self'",
+             "x-frame-options": "SAMEORIGIN", "x-content-type-options": "nosniff", "referrer-policy": "strict-origin"}
+        r = tila.check_headers(h)
+        self.assertTrue(r["HSTS"] and r["CSP"] and r["nosniff"])
+        self.assertFalse(r["Permissions-Policy"])                                # puuttuu
+        self.assertFalse(tila.check_headers({"x-content-type-options": "sniff"})["nosniff"])
+        self.assertFalse(tila.check_headers({"strict-transport-security": "foo"})["HSTS"])
+
+    def test_varmenne(self):
+        c = {"notAfter": "Mar  1 12:00:00 2027 GMT", "issuer": ((("countryName", "US"),), (("organizationName", "Let's Encrypt"),))}
+        v = tila.parse_cert(c, NOW.timestamp())
+        self.assertEqual((v["days"], v["issuer"]), (73, "Let's Encrypt"))
+        self.assertIsNone(tila.parse_cert({}, NOW.timestamp()))
+
+    def test_security_txt(self):
+        d = tempfile.mkdtemp()
+        f = Path(d, "security.txt")
+        f.write_text("# kommentti\nContact: mailto:x@example.com\nExpires: 2027-11-28T00:00:00.000Z\n", encoding="utf-8")
+        s = tila.security_txt(str(f), NOW)
+        self.assertEqual((s["days"], s["expires"]), (345, "2027-11-28T00:00:00+00:00"))
+        f.write_text("Contact: mailto:x@example.com\n", encoding="utf-8")
+        self.assertIsNone(tila.security_txt(str(f), NOW))
+        self.assertIsNone(tila.security_txt(f"{d}/ei.txt", NOW))
+
+    def test_php_versiot_kerran_vuorokaudessa(self):
+        kutsut = []
+        def php():
+            kutsut.append(1)
+            return {"8.4": "8.4.29"}
+        kw = dict(measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[], cert_fn=lambda: None,
+                  php_fn=php, sectxt_fn=lambda now=None: None)
+        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
+             mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}):
+            _, priv = tila.collect(NOW, {}, {}, **kw)
+            self.assertEqual(priv["php_latest"]["versions"], {"8.4": "8.4.29"})
+            _, priv2 = tila.collect(NOW + timedelta(hours=5), {}, priv, **kw)
+            self.assertEqual(len(kutsut), 1)                                     # tuore -> ei uutta hakua
+            _, priv3 = tila.collect(NOW + timedelta(hours=25), {}, priv2, **dict(kw, php_fn=lambda: {}))
+            self.assertEqual(priv3["php_latest"], priv["php_latest"])            # haku epäonnistui -> edellinen
+
+    def test_otsakkeet_julkiseen_osaan(self):
+        resp = {"ttfb_ms": 50, "total_ms": 60, "status": 200, "bytes": 9, "headers": {"HSTS": True, "CSP": True}}
+        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
+             mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}):
+            pub, _ = tila.collect(NOW, {}, {}, measure_fn=lambda: dict(resp), uapi_fn=lambda: None, logs=[], lines=[],
+                                  cert_fn=lambda: {"days": 60}, php_fn=lambda: {}, sectxt_fn=lambda now=None: {"days": 300})
+        self.assertEqual(pub["security"], {"cert": {"days": 60}, "headers": {"HSTS": True, "CSP": True}, "securitytxt": {"days": 300}})
+        self.assertNotIn("headers", pub["response"])
+
+
 class Virheet(unittest.TestCase):
     def test_vain_24h_ja_ryhmittely(self):
         d = tempfile.mkdtemp()
@@ -208,7 +260,7 @@ class Kokonaisuus(unittest.TestCase):
                                      uapi_fn=lambda: [{"id": "disk_usage", "label": "Disk", "usage": 1, "max": 4, "fmt": ""},
                                                       {"id": "lvecpu", "label": "CPU", "usage": 6, "max": 100, "fmt": ""},
                                                       {"id": "lvememphy", "label": "Mem", "usage": 256, "max": 1024, "fmt": ""}],
-                                     logs=[], lines=[])
+                                     logs=[], lines=[], cert_fn=lambda: None, php_fn=lambda: {}, sectxt_fn=lambda now=None: None)
         self.assertEqual(pub["host"]["load_pct"], 25.0)
         self.assertEqual(pub["host"]["disk_pct"], 25.0)
         self.assertEqual((pub["host"]["cpu_pct"], pub["host"]["mem_pct"]), (6.0, 25.0))   # tilin omat, ei palvelimen
@@ -230,12 +282,14 @@ class Kokonaisuus(unittest.TestCase):
                 "dirs": {"total": 5, "items": []}, "dirs_time": (NOW - timedelta(minutes=10)).isoformat()}
         with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
              mock.patch.object(tila, "dir_sizes", side_effect=AssertionError("ei kutsuta")):
-            pub, priv = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[])
+            pub, priv = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[],
+                                     cert_fn=lambda: None, php_fn=lambda: {}, sectxt_fn=lambda now=None: None)
             self.assertEqual(priv["usages"], cpu)                                # uapi epäonnistui -> edellinen
             self.assertEqual(priv["dirs"]["total"], 5)
             self.assertEqual(pub["host"]["cpu_pct"], 50.0)                       # 10 min vanha kelpaa
             prev["usages_time"] = (NOW - timedelta(minutes=40)).isoformat()
-            pub, _ = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[])
+            pub, _ = tila.collect(NOW, {}, prev, measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[],
+                                  cert_fn=lambda: None, php_fn=lambda: {}, sectxt_fn=lambda now=None: None)
             self.assertIsNone(pub["host"]["cpu_pct"])                            # vanha luku ei julkiseen
 
 

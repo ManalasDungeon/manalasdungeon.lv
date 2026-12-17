@@ -49,6 +49,44 @@ if ($cpuPct !== null && $cpuPct >= 90) { $alerts[] = ['warn', $T['a_cpu']]; }
 if ($memPct !== null && $memPct >= 90) { $alerts[] = ['warn', $T['a_mem']]; }
 if ($diskPct !== null && $diskPct >= 90) { $alerts[] = ['warn', $T['a_disk']]; }
 
+/* Tietoturva: rivit [otsikko, taso, arvo, lisä] ja hälytykset */
+$sec  = is_array($d['security'] ?? null) ? $d['security'] : [];
+$scan = is_array($lq['tests']['security'] ?? null) ? $lq['tests']['security'] : [];
+$secRows = [];
+$cert = is_array($sec['cert'] ?? null) ? $sec['cert'] : null;
+if ($cert && isset($cert['days'])) {
+    $cd = (int) $cert['days'];
+    $lvl = $cd < 7 ? 'crit' : ($cd < 21 ? 'warn' : 'ok');
+    $secRows[] = [$T['sec']['cert'], $lvl, $cd < 0 ? $T['expired'] : $T['valid'] . ' · ' . sprintf($T['days'], $cd), (string) ($cert['issuer'] ?? '')];
+    if ($lvl !== 'ok') { $alerts[] = [$lvl, sprintf($T['a_cert'], $cd)]; }
+}
+$hdrs = is_array($sec['headers'] ?? null) ? $sec['headers'] : null;
+if ($hdrs) {
+    $okH = array_keys(array_filter($hdrs));
+    $missing = array_keys(array_filter($hdrs, static fn($v) => !$v));
+    $secRows[] = [$T['sec']['headers'], $missing ? 'warn' : 'ok', count($okH) . ' / ' . count($hdrs), $hdrs];
+    if ($missing) { $alerts[] = ['warn', sprintf($T['a_hdr'], implode(', ', $missing))]; }
+}
+if (isset($lq['observatory']['grade'])) {
+    $g = (string) $lq['observatory']['grade'];
+    $secRows[] = [$T['sec']['obs'], str_starts_with($g, 'A') ? 'ok' : (str_starts_with($g, 'B') ? 'warn' : 'crit'), $g, ''];
+}
+foreach (['zap' => 'OWASP ZAP', 'codeql' => 'CodeQL'] as $k => $nm) {
+    if (!isset($scan[$k]) || !is_string($scan[$k])) { continue; }
+    $okS = $scan[$k] === 'success';
+    $extra = $k === 'codeql' && !empty($scan['codeql_langs']) ? sprintf($T['langs'], (int) $scan['codeql_langs']) : $T['last_run'];
+    $secRows[] = [$T['sec'][$k], $okS ? 'ok' : 'crit', $okS ? $T['pass'] : $T['failed'], $extra];
+    if (!$okS) { $alerts[] = ['crit', sprintf($T['a_scan'], $nm)]; }
+}
+$stx = is_array($sec['securitytxt'] ?? null) ? $sec['securitytxt'] : null;
+if ($stx && isset($stx['days'])) {
+    $sd = (int) $stx['days'];
+    $lvl = $sd < 0 ? 'crit' : ($sd < 30 ? 'warn' : 'ok');
+    $secRows[] = [$T['sec']['sectxt'], $lvl, $sd < 0 ? $T['expired'] : $T['valid'] . ' · ' . sprintf($T['days'], $sd), 'RFC 9116'];
+    if ($lvl !== 'ok') { $alerts[] = [$lvl, sprintf($T['a_sectxt'], $sd)]; }
+}
+if ($secRows) { $secRows[] = [$T['sec']['admin'], 'ok', 'WebAuthn', $T['passkey']]; }
+
 $col = static fn(int $i): array => array_map(static fn($p) => is_array($p) && isset($p[$i]) && is_numeric($p[$i]) ? (float) $p[$i] : null, $hist);
 $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
     $v = array_values(array_filter($vals, static fn($x) => $x !== null));
@@ -188,6 +226,25 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
           <?php $bk = is_array($d['backup'] ?? null) ? $d['backup'] : null; if ($bk && !empty($bk['last'])): ?>
           <p class="st-note"><?= h($T['backup']) ?>: <?= $time($bk['last']) ?> · <?= (int) ($bk['count'] ?? 0) ?> <?= h($T['copies']) ?></p>
           <?php endif; ?>
+        </section>
+        <?php endif; ?>
+
+        <?php if ($secRows): ?>
+        <section class="st-panel" aria-labelledby="st-p-sec">
+          <h2 class="st-h2" id="st-p-sec"><?= h($T['s_sec']) ?></h2>
+          <ul class="st-sec">
+            <?php foreach ($secRows as [$lbl, $lvl, $val, $extra]): ?>
+            <li class="st-sec__row">
+              <span class="st-state st-c-<?= h($lvl) ?>"><span class="st-sq" aria-hidden="true"></span><span class="st-sec__lbl"><?= h($lbl) ?></span></span>
+              <span class="st-sec__val st-c-<?= h($lvl) ?>"><?= h($val) ?></span>
+              <?php if (is_array($extra)): ?>
+              <span class="st-sec__tags"><?php foreach ($extra as $nm => $on): ?><span class="st-tag st-c-<?= $on ? 'ok' : 'crit' ?>"><?= $on ? '✓' : '✗' ?> <?= h((string) $nm) ?></span> <?php endforeach; ?></span>
+              <?php elseif ($extra !== ''): ?>
+              <span class="st-sec__extra"><?= h($extra) ?></span>
+              <?php endif; ?>
+            </li>
+            <?php endforeach; ?>
+          </ul>
         </section>
         <?php endif; ?>
 

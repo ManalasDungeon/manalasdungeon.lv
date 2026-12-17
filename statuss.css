@@ -172,3 +172,13 @@ code { font-family: var(--mono); font-size: .86em; color: var(--mut); }
 }
 /* Minuutin päivityksessä palkit eivät kasva uudelleen nollasta */
 .st-live.is-refreshed .st-bar > span, .st-live.is-refreshed .st-hour > span { animation: none; }
+
+/* Tietoturva */
+.st-sec { list-style: none; margin: 0; padding: 0; }
+.st-sec__row { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: .15rem 1rem; align-items: baseline;
+  padding: .45rem 0; border-bottom: 1px solid var(--line); }
+.st-sec__row:last-child { border-bottom: 0; }
+.st-sec__lbl { color: var(--text); font-weight: 400; }
+.st-sec__val { text-align: right; font-weight: 700; white-space: nowrap; }
+.st-sec__extra, .st-sec__tags { grid-column: 1 / -1; padding-left: 1.05rem; color: var(--mut); font-size: .84rem; }
+.st-sec__tags .st-tag { margin-top: .25rem; }

@@ -59,6 +59,23 @@ $fmtUsage = static function (array $u) use ($b): array {
     </section>
     <?php endif; ?>
 
+    <?php
+    $phpBr  = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
+    $phpNew = $p['php_latest']['versions'][$phpBr] ?? null;
+    $phpNew = is_string($phpNew) && preg_match('/^\d+\.\d+\.\d+$/', $phpNew) ? $phpNew : null;
+    $phpOk  = $phpNew === null || version_compare(PHP_VERSION, $phpNew, '>=');
+    ?>
+    <section class="st-panel st-panel--span" aria-labelledby="st-a-php">
+      <h3 class="st-h2" id="st-a-php">PHP <span class="st-mut">(ei näy julkisella sivulla)</span></h3>
+      <table class="st-kv">
+        <tr><th scope="row">Verkkosivujen PHP</th><td><?= h(PHP_VERSION) ?> <span class="st-mut">(<?= h(PHP_SAPI) ?>)</span></td></tr>
+        <tr><th scope="row">Uusin <?= h($phpBr) ?>.x (php.net)</th><td><?= $phpNew !== null ? h($phpNew) : '—' ?></td></tr>
+        <tr><th scope="row">Tietoturvapäivitykset</th>
+            <td class="st-c-<?= $phpNew === null ? 'none' : ($phpOk ? 'ok' : 'warn') ?>"><?= $phpNew === null ? 'ei tietoa' : ($phpOk ? '✓ ajan tasalla' : '⚠ päivitys odottaa (nano.lv asentaa)') ?></td></tr>
+      </table>
+      <?php if (!empty($p['php_latest']['time'])): ?><p class="st-note">php.net tarkistettu <?= $time($p['php_latest']['time']) ?> (kerran vuorokaudessa)</p><?php endif; ?>
+    </section>
+
     <?php $e = is_array($p['errors'] ?? null) ? $p['errors'] : null; if ($e): ?>
     <section class="st-panel st-panel--span" aria-labelledby="st-a-err">
       <h3 class="st-h2" id="st-a-err">Virheet 24 h <span class="st-c-<?= (int) ($e['total'] ?? 0) > 0 ? 'warn' : 'ok' ?>"><?= (int) ($e['total'] ?? 0) ?></span></h3>

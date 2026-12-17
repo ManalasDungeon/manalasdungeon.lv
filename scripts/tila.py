@@ -4,6 +4,8 @@
 Kirjoittaa kaksi tiedostoa:
   * public_html/data/tila.json — julkinen osa: kuorma ja muisti prosentteina, sivun vasteaika,
     liikenne tunneittain (ihmiset/robotit), taustatöiden tila, varmuuskopion ikä ja 24 h historia.
+  * Tietoturva (julkinen): HTTPS-varmenteen voimassaolo, tietoturvaotsakkeet etusivun vastauksesta
+    ja security.txt:n Expires. Ylläpidolle php.netin uusin versio haaroittain (kerran vuorokaudessa).
   * ~/scripts/tila_yksityinen.json — vain ylläpidolle (verkkojuuren ulkopuolella, oikeudet 600):
     cPanelin resurssit rajoineen, kansioiden koot, virhelokien yhteenveto, varmuuskopiot,
     suosituimmat sivut ja 404-osoitteet. PHP näyttää sen vain passkeyllä kirjautuneelle.
@@ -18,13 +20,14 @@ from __future__ import annotations
 
 # Tietovirtakaavio (scripts/tietovirta.py): milloin ajetaan ja mitä muuta kuin URL-osoitteita luetaan/kirjoitetaan
 AJO = "cron-5min"
-LAHTEET = ["server", "errorlog", "accesslog"]
+LAHTEET = ["site", "server", "errorlog", "accesslog"]
 
 import argparse
 import glob
 import json
 import os
 import re
+import socket
 import ssl
 import subprocess
 import sys
@@ -55,6 +58,16 @@ ERR_TAIL = 1_000_000                 # tavua virhelokin lopusta
 ACCESS_PATTERNS = [f"{HOME}/access-logs/manalasdungeon.lv*", f"{HOME}/access-logs/www.manalasdungeon.lv*"]
 # cPanelin resurssirivit, jotka kiinnostavat (CloudLinuxin lve*-rivit aina mukaan); muut (sähköpostilistat ym.) pois
 UAPI_KEEP = ["disk_usage", "cachedmysqldiskusage", "bandwidth", "filesusage", "mysql_databases", "email_accounts"]
+
+HOST = "manalasdungeon.lv"
+SECURITY_TXT = f"{WEB}/.well-known/security.txt"
+PHP_BRANCHES = ["8.3", "8.4", "8.5", "8.6"]
+PHP_RELEASES = "https://www.php.net/releases/?json&version="
+DAILY = timedelta(hours=20)
+# Tietoturvaotsakkeet: (otsake pienillä kirjaimilla, näyttönimi, vaadittu arvon osa tai None)
+SEC_HEADERS = [("strict-transport-security", "HSTS", "max-age="), ("content-security-policy", "CSP", None),
+               ("x-frame-options", "X-Frame-Options", None), ("x-content-type-options", "nosniff", "nosniff"),
+               ("referrer-policy", "Referrer-Policy", None), ("permissions-policy", "Permissions-Policy", None)]
 
 # Taustatyöt: tunnus -> (ajoväli minuutteina tai None = julkaisussa, tiedosto josta viimeisin ajo näkyy)
 JOBS = [
@@ -122,10 +135,68 @@ def measure(url: str = SITE, timeout: int = 20) -> dict | None:
             ttfb = time.perf_counter() - t0
             body = r.read()
             total = time.perf_counter() - t0
-            return {"ttfb_ms": round(ttfb * 1000), "total_ms": round(total * 1000), "status": r.status, "bytes": len(body)}
+            return {"ttfb_ms": round(ttfb * 1000), "total_ms": round(total * 1000), "status": r.status, "bytes": len(body),
+                    "headers": check_headers({k.lower(): v for k, v in r.headers.items()})}
     except Exception as e:                                   # verkko, TLS, HTTP-virhe
         code = getattr(e, "code", None)
         return {"ttfb_ms": None, "total_ms": None, "status": int(code) if isinstance(code, int) else 0, "bytes": 0}
+
+
+def check_headers(h: dict[str, str]) -> dict[str, bool]:
+    """Tietoturvaotsakkeet: {näyttönimi: löytyikö (ja onko vaadittu arvo mukana)}."""
+    return {label: key in h and (need is None or need in h[key].lower()) for key, label, need in SEC_HEADERS}
+
+
+def cert_info(host: str = HOST, timeout: int = 10) -> dict | None:
+    """HTTPS-varmenteen voimassaolo: {days, expires, issuer}. Varmenne tarkistetaan normaalisti (ei ohitusta)."""
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    try:
+        with socket.create_connection((host, 443), timeout=timeout) as s, ctx.wrap_socket(s, server_hostname=host) as t:
+            c = t.getpeercert()
+    except (OSError, ssl.SSLError):
+        return None
+    return parse_cert(c, time.time())
+
+
+def parse_cert(c: dict, now: float) -> dict | None:
+    try:
+        exp = ssl.cert_time_to_seconds(c["notAfter"])
+    except (KeyError, ValueError, TypeError):
+        return None
+    issuer = next((v for rdn in c.get("issuer", ()) for k, v in rdn if k == "organizationName"), "")
+    return {"days": int((exp - now) // 86400), "expires": iso(exp), "issuer": issuer}
+
+
+def security_txt(path: str = SECURITY_TXT, now: datetime | None = None) -> dict | None:
+    """security.txt:n Expires-kenttä -> {days, expires}."""
+    try:
+        with open(path, encoding="utf-8") as f:
+            m = re.search(r"^Expires:\s*(\S+)", f.read(), re.M | re.I)
+        t = datetime.fromisoformat(m.group(1).replace("Z", "+00:00")) if m else None
+    except (OSError, ValueError):
+        return None
+    if t is None:
+        return None
+    now = now or datetime.now(timezone.utc)
+    return {"days": int((t - now).total_seconds() // 86400), "expires": t.astimezone(timezone.utc).isoformat(timespec="seconds")}
+
+
+def fetch_php_latest(branches: list[str] = PHP_BRANCHES, timeout: int = 20) -> dict[str, str]:
+    """php.netin uusin julkaisu kustakin haarasta: {'8.4': '8.4.29', ...}."""
+    ctx = ssl.create_default_context()
+    ctx.minimum_version = ssl.TLSVersion.TLSv1_2
+    out = {}
+    for b in branches:
+        req = urllib.request.Request(PHP_RELEASES + b, headers={"User-Agent": UA})
+        try:
+            with urllib.request.urlopen(req, timeout=timeout, context=ctx) as r:
+                v = json.loads(r.read().decode("utf-8")).get("version")
+        except Exception:
+            continue
+        if isinstance(v, str) and re.fullmatch(r"\d+\.\d+\.\d+", v) and v.startswith(b + "."):
+            out[b] = v
+    return out
 
 
 def parse_uapi(text: str) -> list[dict]:
@@ -428,7 +499,8 @@ def is_due(prev: dict, key: str, now: datetime) -> bool:
 
 
 def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, uapi_fn=fetch_uapi,
-            logs: list[str] | None = None, lines=None) -> tuple[dict, dict]:
+            logs: list[str] | None = None, lines=None, cert_fn=cert_info, php_fn=fetch_php_latest,
+            sectxt_fn=security_txt) -> tuple[dict, dict]:
     # cPanelin luvut ensin: muuten tilin CPU-lukemaan tulisi tämän ajon oma kuorma
     # (vasteajan mittaus käynnistää PHP:n samalla tilillä, kansioiden läpikäynti ja lokit)
     u = uapi_fn()
@@ -445,6 +517,12 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
         priv["dirs_time"] = now.isoformat(timespec="seconds")
     else:
         priv["dirs"], priv["dirs_time"] = prev_priv.get("dirs"), prev_priv.get("dirs_time")
+    php_prev = prev_priv.get("php_latest") if isinstance(prev_priv.get("php_latest"), dict) else None
+    if php_prev is None or not is_fresh(php_prev.get("time"), now, DAILY):
+        got = php_fn()
+        priv["php_latest"] = {"time": now.isoformat(timespec="seconds"), "versions": got} if got else php_prev
+    else:
+        priv["php_latest"] = php_prev
     usages = priv.get("usages") if is_fresh(priv.get("usages_time"), now, USAGE_FRESH) else None
 
     errs = errors_summary(vv.find_logs(vv.PATTERNS) if logs is None else logs, now)
@@ -480,7 +558,14 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
         "errors24": errs["total"],
         "jobs": jobs_status(now),
         "backup": {"count": len(bk), "last": bk[0]["time"] if bk else None},
+        "security": {
+            "cert": cert_fn(),
+            "headers": (resp or {}).get("headers") or (prev_pub.get("security") or {}).get("headers"),
+            "securitytxt": sectxt_fn(now=now),
+        },
     }
+    if resp:
+        resp.pop("headers", None)
     return pub, priv
 
 
@@ -499,6 +584,8 @@ def main(argv: list[str] | None = None) -> int:
         print("Access-lokit:", acc or "ei löytynyt")
         tr, _ = traffic_summary(access_lines(), now)
         print(f"  24 h: {tr['requests']} pyyntöä, sivuja ihmisille {tr['human']}, roboteille {tr['bot']}")
+        print("Varmenne:", cert_info(), "| security.txt:", security_txt())
+        print("php.net:", fetch_php_latest())
         print("Virhelokit:", len(vv.find_logs(vv.PATTERNS)), "| varmuuskopioita:", len(backups()))
         for j in jobs_status(now):
             print(f"  {j['id']:<20} {j['state']:<8} {j['last']}")
