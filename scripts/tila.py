@@ -5,7 +5,7 @@ Kirjoittaa kaksi tiedostoa:
   * public_html/data/tila.json — julkinen osa: kuorma ja muisti prosentteina, sivun vasteaika,
     liikenne tunneittain (ihmiset/robotit), taustatöiden tila, varmuuskopion ikä ja 24 h historia.
   * Tietoturva (julkinen): HTTPS-varmenteen voimassaolo, tietoturvaotsakkeet etusivun vastauksesta
-    ja security.txt:n Expires. Ylläpidolle php.netin uusin versio haaroittain (kerran vuorokaudessa).
+    ja security.txt:n Expires. Ylläpidolle php.netin uusin versio haaroittain (kaksi kertaa vuorokaudessa).
   * ~/scripts/tila_yksityinen.json — vain ylläpidolle (verkkojuuren ulkopuolella, oikeudet 600):
     cPanelin resurssit rajoineen, kansioiden koot, virhelokien yhteenveto, varmuuskopiot,
     suosituimmat sivut ja 404-osoitteet. PHP näyttää sen vain passkeyllä kirjautuneelle.
@@ -63,7 +63,7 @@ HOST = "manalasdungeon.lv"
 SECURITY_TXT = f"{WEB}/.well-known/security.txt"
 PHP_BRANCHES = ["8.3", "8.4", "8.5", "8.6"]
 PHP_RELEASES = "https://www.php.net/releases/?json&version="
-DAILY = timedelta(hours=20)
+PHP_CHECK = timedelta(hours=11, minutes=55)  # php.net kaksi kertaa vuorokaudessa (julkaisut 4 viikon välein)
 # Tietoturvaotsakkeet: (otsake pienillä kirjaimilla, näyttönimi, vaadittu arvon osa tai None)
 SEC_HEADERS = [("strict-transport-security", "HSTS", "max-age="), ("content-security-policy", "CSP", None),
                ("x-frame-options", "X-Frame-Options", None), ("x-content-type-options", "nosniff", "nosniff"),
@@ -518,7 +518,7 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     else:
         priv["dirs"], priv["dirs_time"] = prev_priv.get("dirs"), prev_priv.get("dirs_time")
     php_prev = prev_priv.get("php_latest") if isinstance(prev_priv.get("php_latest"), dict) else None
-    if php_prev is None or not is_fresh(php_prev.get("time"), now, DAILY):
+    if php_prev is None or not is_fresh(php_prev.get("time"), now, PHP_CHECK):
         got = php_fn()
         priv["php_latest"] = {"time": now.isoformat(timespec="seconds"), "versions": got} if got else php_prev
     else:

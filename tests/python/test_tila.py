@@ -139,7 +139,7 @@ class Tietoturva(unittest.TestCase):
         self.assertIsNone(tila.security_txt(str(f), NOW))
         self.assertIsNone(tila.security_txt(f"{d}/ei.txt", NOW))
 
-    def test_php_versiot_kerran_vuorokaudessa(self):
+    def test_php_versiot_12_tunnin_valein(self):
         kutsut = []
         def php():
             kutsut.append(1)
@@ -151,9 +151,13 @@ class Tietoturva(unittest.TestCase):
             _, priv = tila.collect(NOW, {}, {}, **kw)
             self.assertEqual(priv["php_latest"]["versions"], {"8.4": "8.4.29"})
             _, priv2 = tila.collect(NOW + timedelta(hours=5), {}, priv, **kw)
-            self.assertEqual(len(kutsut), 1)                                     # tuore -> ei uutta hakua
+            self.assertEqual(len(kutsut), 1)                                     # alle 12 h -> ei uutta hakua
+            _, priv2 = tila.collect(NOW + timedelta(hours=12), {}, priv, **kw)
+            self.assertEqual(len(kutsut), 2)                                     # 12 h -> haetaan uudelleen
+            _, priv2 = tila.collect(NOW + timedelta(hours=13), {}, priv2, **kw)
+            self.assertEqual(len(kutsut), 2)                                     # tuore -> ei uutta hakua
             _, priv3 = tila.collect(NOW + timedelta(hours=25), {}, priv2, **dict(kw, php_fn=lambda: {}))
-            self.assertEqual(priv3["php_latest"], priv["php_latest"])            # haku epäonnistui -> edellinen
+            self.assertEqual(priv3["php_latest"], priv2["php_latest"])           # haku epäonnistui -> edellinen
 
     def test_otsakkeet_julkiseen_osaan(self):
         resp = {"ttfb_ms": 50, "total_ms": 60, "status": 200, "bytes": 9, "headers": {"HSTS": True, "CSP": True}}

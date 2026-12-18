@@ -63,7 +63,13 @@ $fmtUsage = static function (array $u) use ($b): array {
     $phpBr  = PHP_MAJOR_VERSION . '.' . PHP_MINOR_VERSION;
     $phpNew = $p['php_latest']['versions'][$phpBr] ?? null;
     $phpNew = is_string($phpNew) && preg_match('/^\d+\.\d+\.\d+$/', $phpNew) ? $phpNew : null;
-    $phpOk  = $phpNew === null || version_compare(PHP_VERSION, $phpNew, '>=');
+    $phpCmp = $phpNew === null ? null : version_compare(PHP_VERSION, $phpNew);   // -1 vanhempi, 0 sama, 1 uudempi
+    $phpTxt = match ($phpCmp) {
+        null    => 'ei tietoa',
+        -1      => '⚠ päivitys odottaa (nano.lv asentaa)',
+        0       => '✓ ajan tasalla',
+        default => '✓ ajan tasalla',
+    };
     ?>
     <section class="st-panel st-panel--span" aria-labelledby="st-a-php">
       <h3 class="st-h2" id="st-a-php">PHP <span class="st-mut">(ei näy julkisella sivulla)</span></h3>
@@ -71,9 +77,10 @@ $fmtUsage = static function (array $u) use ($b): array {
         <tr><th scope="row">Verkkosivujen PHP</th><td><?= h(PHP_VERSION) ?> <span class="st-mut">(<?= h(PHP_SAPI) ?>)</span></td></tr>
         <tr><th scope="row">Uusin <?= h($phpBr) ?>.x (php.net)</th><td><?= $phpNew !== null ? h($phpNew) : '—' ?></td></tr>
         <tr><th scope="row">Tietoturvapäivitykset</th>
-            <td class="st-c-<?= $phpNew === null ? 'none' : ($phpOk ? 'ok' : 'warn') ?>"><?= $phpNew === null ? 'ei tietoa' : ($phpOk ? '✓ ajan tasalla' : '⚠ päivitys odottaa (nano.lv asentaa)') ?></td></tr>
+            <td class="st-c-<?= $phpCmp === null ? 'none' : ($phpCmp < 0 ? 'warn' : 'ok') ?>"><?= h($phpTxt) ?></td></tr>
       </table>
-      <?php if (!empty($p['php_latest']['time'])): ?><p class="st-note">php.net tarkistettu <?= $time($p['php_latest']['time']) ?> (kerran vuorokaudessa)</p><?php endif; ?>
+      <?php if ($phpCmp === 1): ?><p class="st-note">Palvelimen PHP on uudempi kuin php.netin viimeksi tarkistettu tieto; luku päivittyy seuraavalla tarkistuksella.</p><?php endif; ?>
+      <?php if (!empty($p['php_latest']['time'])): ?><p class="st-note">php.net tarkistettu <?= $time($p['php_latest']['time']) ?> (kaksi kertaa vuorokaudessa)</p><?php endif; ?>
     </section>
 
     <?php $e = is_array($p['errors'] ?? null) ? $p['errors'] : null; if ($e): ?>
