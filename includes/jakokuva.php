@@ -69,10 +69,19 @@ function jakokuva_sivu(string $s, string $lang): ?array
     return ['kicker' => $kicker, 'title' => $title, 'sub' => $sub, 'tags' => $k[$s]['tags'], 'accent' => $k[$s]['accent']];
 }
 
-/** Jakokuvan osoite sivulle (absoluuttinen, kuten Open Graph vaatii). */
+/**
+ * Jakokuvan osoite (absoluuttinen, kuten Open Graph vaatii). Siisti .png-polku ilman kyselyosaa,
+ * koska LinkedIn ei hyväksynyt og.php?s=…&lang=… -muotoa; .htaccess ohjaa sen og.php:lle.
+ */
 function jakokuva_url(string $s, string $lang): string
 {
-    return SITE_URL . 'og.php?' . http_build_query(['s' => $s, 'lang' => $lang]);
+    return SITE_URL . 'og/' . $s . '-' . $lang . '.png';
+}
+
+/** Ziņas-päivityksen jakokuva (päivitykset ilman omaa kuvaa). */
+function jakokuva_zina_url(int $id, string $lang): string
+{
+    return SITE_URL . 'og/zina-' . $id . '-' . $lang . '.png';
 }
 
 /** og:image-, mitat-, alt- ja twitter:card-tagit yhdellä kertaa. */
@@ -80,7 +89,8 @@ function jakokuva_tagit(string $url, string $alt): string
 {
     $u = htmlspecialchars($url, ENT_QUOTES, 'UTF-8');
     $a = htmlspecialchars($alt, ENT_QUOTES, 'UTF-8');
-    return "<meta property=\"og:image\" content=\"$u\">\n<meta property=\"og:image:type\" content=\"image/png\">\n"
+    return "<meta name=\"image\" property=\"og:image\" content=\"$u\">\n<meta property=\"og:image:secure_url\" content=\"$u\">\n"
+         . "<meta property=\"og:image:type\" content=\"image/png\">\n"
          . "<meta property=\"og:image:width\" content=\"" . JK_W . "\">\n<meta property=\"og:image:height\" content=\"" . JK_H . "\">\n"
          . "<meta property=\"og:image:alt\" content=\"$a\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">\n";
 }

@@ -31,6 +31,10 @@ RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ zina.php?id=$1 [L,QSA]
 # Julkinen API: /api/v1/... → api_v1.php (polku luetaan REQUEST_URIsta); dokumentaatio /api
 RewriteRule ^api/v1(/.*)?$ api_v1.php [L,QSA]
 
+# Jakokuvat siistein osoittein: /og/statuss-fi.png → og.php?s=statuss&lang=fi, /og/zina-12-lv.png → og.php?zina=12&lang=lv
+RewriteRule ^og/zina-([0-9]+)-(lv|en|fi)\.png$ og.php?zina=$1&lang=$2 [L]
+RewriteRule ^og/([a-z_]+)-(lv|en|fi)\.png$ og.php?s=$1&lang=$2 [L]
+
 # Portfolion case-tarinat: /portfolio/statuss → tapaus.php?t=statuss (tuntematon → tapaus.php:n 404)
 RewriteRule ^portfolio/([a-z0-9-]+)/?$ tapaus.php?t=$1 [L,QSA]
 

@@ -15,6 +15,14 @@ if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
     require $root . '/zina.php';
     return true;
 }
+/* Jakokuvat: /og/statuss-fi.png → og.php?s=statuss&lang=fi */
+if (preg_match('#^/og/(?:zina-([0-9]+)|([a-z_]+))-(lv|en|fi)\.png$#', $path, $m)) {
+    if ($m[1] !== '') { $_GET['zina'] = $m[1]; } else { $_GET['s'] = $m[2]; }
+    $_GET['lang'] = $m[3];
+    chdir($root);
+    require $root . '/og.php';
+    return true;
+}
 /* Julkinen API: /api/v1/... → api_v1.php */
 if (preg_match('#^/api/v1(/.*)?$#', $path)) {
     $_SERVER['SCRIPT_NAME'] = '/api_v1.php';

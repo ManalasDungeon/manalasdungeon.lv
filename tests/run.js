@@ -358,12 +358,12 @@ async function checkJakokuvat(api, haveDb) {
     const ok = b.length > 24 && b.subarray(1, 4).toString() === 'PNG';
     return { r, ok, w: ok ? b.readUInt32BE(16) : 0, h: ok ? b.readUInt32BE(20) : 0 };
   };
-  for (const [s, l] of [['statuss', 'fi'], ['arhitektura', 'lv'], ['cv', 'en'], ['vidzeme', 'lv'], ['viesu_gramata', 'en']]) {
-    const p = await png(`/og.php?s=${s}&lang=${l}`);
+  for (const [s, l] of [['statuss', 'fi'], ['arhitektura', 'lv'], ['cv', 'en'], ['vidzeme', 'lv'], ['viesu_gramata', 'en'], ['case_passkey', 'en'], ['api', 'fi']]) {
+    const p = await png(`/og/${s}-${l}.png`);
     rec('jakokuvat', `${s} (${l}): PNG 1200 × 630`, p.ok && p.w === 1200 && p.h === 630, `HTTP ${p.r.status()} ${p.w}×${p.h}`);
   }
   if (haveDb) {
-    const p = await png('/og.php?zina=1&lang=lv');
+    const p = await png('/og/zina-1-lv.png');
     rec('jakokuvat', 'ziņas-päivityksen kortti otsikosta', p.ok && p.w === 1200, `HTTP ${p.r.status()}`);
     const q = await api.get(ORIGIN + '/og.php?zina=3&lang=lv');
     rec('jakokuvat', 'julkaisemattomalle luonnokselle ei korttia (404)', q.status() === 404, `HTTP ${q.status()}`);
@@ -372,8 +372,8 @@ async function checkJakokuvat(api, haveDb) {
   rec('jakokuvat', 'tuntematon sivu -> 404', x.status() === 404, `HTTP ${x.status()}`);
   for (const sivu of ['/statuss?lang=fi', '/arhitektura', '/cv?lang=en']) {
     const t = await (await api.get(ORIGIN + sivu)).text();
-    const m = t.match(/<meta property="og:image" content="([^"]+)"/);
-    rec('jakokuvat', `${sivu}: og:image -> og.php ja twitter:card`, !!m && m[1].includes('og.php?s=') && t.includes('summary_large_image'),
+    const m = t.match(/<meta name="image" property="og:image" content="([^"]+)"/);
+    rec('jakokuvat', `${sivu}: og:image siistinä .png-osoitteena ja twitter:card`, !!m && /\/og\/[a-z_]+-(lv|en|fi)\.png$/.test(m[1]) && t.includes('summary_large_image'),
         m ? m[1] : 'og:image puuttuu');
   }
 }
