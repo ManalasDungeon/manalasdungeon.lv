@@ -259,7 +259,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
     <meta property="og:title" content="<?= h($T['title']) ?>">
     <meta property="og:url" content="<?= h(gb_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
-
+    <?= jakokuva_tagit(jakokuva_url('viesu_gramata', $lang), $T['title']) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('viesu_gramata.css')) ?>">
 </head>

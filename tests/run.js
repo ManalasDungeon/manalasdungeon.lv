@@ -335,6 +335,49 @@ async function checkSecurityTxt(api) {
       isNaN(exp) ? 'Expires puuttuu' : new Date(exp).toISOString().slice(0, 10));
 }
 
+/* ---------- 7d. GitHub-README:n elävät merkit (shields.io endpoint -JSON) ---------- */
+async function checkMerkit(api) {
+  const odotus = { status: /^(all systems running|needs attention|down|unknown)$/, uptime: /^\d+(\.\d+)?%$/,
+                   tests: /passing$/, security: /Observatory/, lighthouse: /^\d+ · \d+ · \d+ · \d+$/, response: /^\d+ ms$/ };
+  for (const [m, re] of Object.entries(odotus)) {
+    const r = await api.get(ORIGIN + '/merkki.php?m=' + m);
+    let j = {};
+    try { j = await r.json(); } catch (e) { /* ei JSONia */ }
+    rec('merkit', `${m}: shields.io-muoto ja järkevä arvo`, r.status() === 200 && j.schemaVersion === 1 && re.test(j.message || ''),
+        `HTTP ${r.status()} ${j.message || ''}`);
+  }
+  const r = await api.get(ORIGIN + '/merkki.php?m=olematon');
+  rec('merkit', 'tuntematon merkki -> 404', r.status() === 404, `HTTP ${r.status()}`);
+}
+
+/* ---------- 7e. Jakokuvat (og.php): PNG 1200 × 630 ja sivujen og:image osoittaa niihin ---------- */
+async function checkJakokuvat(api, haveDb) {
+  const png = async (url) => {
+    const r = await api.get(ORIGIN + url);
+    const b = r.status() === 200 ? await r.body() : Buffer.alloc(0);
+    const ok = b.length > 24 && b.subarray(1, 4).toString() === 'PNG';
+    return { r, ok, w: ok ? b.readUInt32BE(16) : 0, h: ok ? b.readUInt32BE(20) : 0 };
+  };
+  for (const [s, l] of [['statuss', 'fi'], ['arhitektura', 'lv'], ['cv', 'en'], ['vidzeme', 'lv'], ['viesu_gramata', 'en']]) {
+    const p = await png(`/og.php?s=${s}&lang=${l}`);
+    rec('jakokuvat', `${s} (${l}): PNG 1200 × 630`, p.ok && p.w === 1200 && p.h === 630, `HTTP ${p.r.status()} ${p.w}×${p.h}`);
+  }
+  if (haveDb) {
+    const p = await png('/og.php?zina=1&lang=lv');
+    rec('jakokuvat', 'ziņas-päivityksen kortti otsikosta', p.ok && p.w === 1200, `HTTP ${p.r.status()}`);
+    const q = await api.get(ORIGIN + '/og.php?zina=3&lang=lv');
+    rec('jakokuvat', 'julkaisemattomalle luonnokselle ei korttia (404)', q.status() === 404, `HTTP ${q.status()}`);
+  }
+  const x = await api.get(ORIGIN + '/og.php?s=olematon');
+  rec('jakokuvat', 'tuntematon sivu -> 404', x.status() === 404, `HTTP ${x.status()}`);
+  for (const sivu of ['/statuss?lang=fi', '/arhitektura', '/cv?lang=en']) {
+    const t = await (await api.get(ORIGIN + sivu)).text();
+    const m = t.match(/<meta property="og:image" content="([^"]+)"/);
+    rec('jakokuvat', `${sivu}: og:image -> og.php ja twitter:card`, !!m && m[1].includes('og.php?s=') && t.includes('summary_large_image'),
+        m ? m[1] : 'og:image puuttuu');
+  }
+}
+
 /* Lomakkeet kestävät oudon syötteen: taulukoksi muotoiltu kenttä (nimi[]=…) ei saa kaataa sivua (500),
    ja istuntoeväste on HttpOnly + SameSite (ei JavaScriptille eikä muiden sivustojen lomakkeille). */
 async function checkLomakeSyote(api, haveDb) {
@@ -534,6 +577,8 @@ if (PREPARE) {
     await checkProtected(api);
     await checkZinas(api, haveDb);
     await checkSecurityTxt(api);
+    await checkMerkit(api);
+    await checkJakokuvat(api, haveDb);
     await checkLaskuri(api, haveDb);
     const puhdas = await request.newContext();                    // oma konteksti: ei aiempia evästeitä
     await checkLomakeSyote(puhdas, haveDb);

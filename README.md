@@ -1,10 +1,18 @@
 # Manalas Dungeon — manalasdungeon.lv
 
 [![Testit](https://github.com/ManalasDungeon/manalasdungeon.lv/actions/workflows/testit.yml/badge.svg)](https://github.com/ManalasDungeon/manalasdungeon.lv/actions/workflows/testit.yml)
+[![Status](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Dstatus)](https://manalasdungeon.lv/statuss)
+[![Uptime](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Duptime)](https://manalasdungeon.lv/statuss)
+[![Tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Dtests)](https://github.com/ManalasDungeon/manalasdungeon.lv/actions/workflows/testit.yml)
+[![Security](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Dsecurity)](https://manalasdungeon.lv/statuss)
+[![Lighthouse](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Dlighthouse)](https://pagespeed.web.dev/analysis?url=https%3A%2F%2Fmanalasdungeon.lv%2F)
+[![Response](https://img.shields.io/endpoint?url=https%3A%2F%2Fmanalasdungeon.lv%2Fmerkki.php%3Fm%3Dresponse)](https://manalasdungeon.lv/statuss)
+
+<sub>The badges are live: cron jobs on the server write the measurements as JSON, and [`merkki.php`](merkki.php) serves them in the shields.io endpoint format.</sub>
 
 A trilingual personal website with **passwordless administration (WebAuthn / FIDO2 passkeys)**, built from scratch with **PHP 8.4 and MySQL** — no CMS, no framework.
 
-**Live:** [manalasdungeon.lv](https://manalasdungeon.lv) · **Case study:** [manalasdungeon.lv/portfolio](https://manalasdungeon.lv/portfolio) · **Links:** [manalasdungeon.lv/linkit](https://manalasdungeon.lv/linkit)
+**Live:** [manalasdungeon.lv](https://manalasdungeon.lv) · **Live status:** [manalasdungeon.lv/statuss](https://manalasdungeon.lv/statuss) · **Case study:** [manalasdungeon.lv/portfolio](https://manalasdungeon.lv/portfolio) · **Links:** [manalasdungeon.lv/linkit](https://manalasdungeon.lv/linkit)
 
 > 🇱🇻 **Latviski:** Trīsvalodu (latviešu, angļu, somu) personīga vietne ar bezparoles administrēšanu (passkey, WebAuthn / FIDO2). Izstrādāta no nulles ar PHP 8.4 un MySQL bez satura pārvaldības sistēmas.
 >
@@ -21,6 +29,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Live quality panel on the portfolio** — 30-day uptime from UptimeRobot, the latest CI run with its real test counts (each job records them as a GitHub annotation, so the numbers on the pages are never edited by hand), Google Lighthouse scores and the MDN HTTP Observatory grade, refreshed by a small Python cron job (`scripts/laatu.py`).
 - **Project growth chart on the architecture page** — `scripts/kasvu.py` reads the git history during every cPanel deploy (`git log --numstat`) and the page draws lines of code by language, commits per day and milestones as an inline SVG.
 - **Data-flow diagram generated from the code** — on every deploy `scripts/tietovirta.py` reads the background jobs (the hosts they call, the JSON files they write) and the PHP pages that read those files, and the architecture page draws source → job → JSON → page as an animated inline SVG.
+- **Generated share images** — `og.php` draws a 1200 × 630 Open Graph card (PHP GD + FreeType, subsetted OFL fonts in `fonts/og/`) for pages and for news posts without their own photo, caches it under `data/og/` and serves it with an ETag. LinkedIn, Facebook and X show a designed card instead of a cropped background photo.
 - **Live status page** (`/statuss`) — a Glances-style dashboard: `scripts/tila.py` runs every 5 minutes, reads the account's own CPU and memory use (CloudLinux LVE) and the shared server's load, measures the home page response time, counts traffic from the access log (people vs. bots, no IP addresses stored) and checks every background job. A security panel shows the HTTPS certificate's remaining days, the security headers of the live response, the MDN Observatory grade, the latest OWASP ZAP and CodeQL results and the security.txt expiry. PHP renders it and the page refreshes itself every minute. Signed in with a passkey, the same page also shows cPanel resource limits, the web PHP version against the latest php.net release, folder sizes, PHP errors, backups and top 404s from a JSON file kept outside the web root.
 - **PHP error-log watcher** — `scripts/virhevahti.py` reads only the new lines of the server's PHP error logs every hour, groups identical errors and sends one email; the same error is repeated at most once a day.
 - **Photo gallery** — a lightweight PHP gallery without a database: WebP thumbnails, EXIF rotation, Google Takeout import with duplicate detection. Location (rounded to ~100 m) and camera are kept for the owner only; public images are stripped of EXIF and GPS. Admin uses the same passkey sign-in as the rest of the site.

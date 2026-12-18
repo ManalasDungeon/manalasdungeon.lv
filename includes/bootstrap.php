@@ -245,3 +245,6 @@ function send_security_headers(): void
     // .htaccess:stä: LiteSpeed ei korvaa PHP:n otsakkeita vaan lähettäisi molemmat ("nosniff, nosniff").
 }
 send_security_headers();
+
+// Jakokuvat (og:image): kortit, osoitteet ja meta-tagit — includes/jakokuva.php
+require_once __DIR__ . '/jakokuva.php';

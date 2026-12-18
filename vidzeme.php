@@ -361,7 +361,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <meta property="og:description" content="<?= h($T['lead']) ?>">
     <meta property="og:url" content="<?= h(vz_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
-
+    <?= jakokuva_tagit(jakokuva_url('vidzeme', $lang), $T['title']) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('vidzeme.css')) ?>">
 </head>

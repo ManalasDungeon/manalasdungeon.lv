@@ -232,8 +232,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <meta property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h($cvUrl($lang)) ?>">
-<meta property="og:image" content="<?= h(SITE_URL) ?>images/portfolio_linkedin.jpg">
-<script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<?= jakokuva_tagit(jakokuva_url('cv', $lang), $T['title']) ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= h(asset('cv.css')) ?>">
 </head>
 <body>

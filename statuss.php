@@ -142,7 +142,7 @@ if (isset($_GET['osa'])) {
 <meta property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h(st_url($lang)) ?>">
-<?= head_fonts('', '') ?><link rel="stylesheet" href="/<?= h(asset('statuss.css')) ?>">
+<?= jakokuva_tagit(jakokuva_url('statuss', $lang), $T['title']) ?><?= head_fonts('', '') ?><link rel="stylesheet" href="/<?= h(asset('statuss.css')) ?>">
 <script src="/<?= h(asset('statuss.js')) ?>" defer></script>
 </head>
 <body class="st-body">

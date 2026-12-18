@@ -26,7 +26,6 @@ function ar_url(string $lg): string { return page_url('arhitektura', $lg); }
 $q            = $lang === $default ? '' : '?lang=' . $lang;
 $homeUrl      = $base . $q;
 $portfolioUrl = $base . 'portfolio' . $q;
-$ogImage      = $base . 'images/portfolio_linkedin.jpg';
 
 /* ===================================================================
    Tekstit
@@ -548,11 +547,7 @@ $navIds = array_keys($T['nav']);
 <meta name="title" property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h(ar_url($lang)) ?>">
-<meta name="image" property="og:image" content="<?= h($ogImage) ?>">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="627">
-<meta property="og:locale" content="<?= h($locale[$lang]) ?>">
-<meta name="twitter:card" content="summary_large_image">
+<?= jakokuva_tagit(jakokuva_url('arhitektura', $lang), $T['title']) ?><meta property="og:locale" content="<?= h($locale[$lang]) ?>">
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= h(asset('portfolio.css')) ?>">
 <link rel="stylesheet" href="<?= h(asset('arhitektura.css')) ?>">
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
