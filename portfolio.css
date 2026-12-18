@@ -369,3 +369,10 @@
 .pf-btn--warn .pf-valo { background: #e3b341; --vc: 227, 179, 65; animation: pf-valo 1.6s ease-out infinite; }
 .pf-btn--crit .pf-valo { background: #ff6b61; --vc: 255, 107, 97; animation: pf-valo 1s ease-out infinite; }
 @keyframes pf-valo { 0% { box-shadow: 0 0 0 0 rgba(var(--vc), .7); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(var(--vc), 0); } }
+
+/* Case-tarinat (linkit /portfolio/<slug>, tapaus.php) */
+.pf-cases { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1.1rem; }
+.pf-case { text-decoration: none; display: flex; flex-direction: column; border-top: 4px solid var(--case-accent, var(--lv-red)); }
+.pf-case__kicker { font-size: .72rem; letter-spacing: .14em; text-transform: uppercase; font-weight: 800; color: #6b5a4c; margin-bottom: .45rem; }
+.pf-case__go { font-weight: 800; color: var(--lv-red); }
+@media (max-width: 960px) { .pf-cases { grid-template-columns: 1fr; } }

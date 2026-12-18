@@ -60,6 +60,11 @@ foreach (SIVUKARTTA as $polku => $tiedosto) {
     if ($polku === 'blogi' && $uusinZina !== null && $uusinZina > $lastmod) $lastmod = $uusinZina;
     echo sivukartta_rivit(static fn(string $lg): string => page_url($polku, $lg), $lastmod, $x);
 }
+require_once __DIR__ . '/includes/tapaukset.php';
+$tpMod = date('Y-m-d', @filemtime(__DIR__ . '/includes/tapaukset.php') ?: time());
+foreach (tapaus_slugit() as $tp) {                       // portfolion case-tarinat
+    echo sivukartta_rivit(static fn(string $lg): string => tapaus_url($tp, $lg), $tpMod, $x);
+}
 foreach ($zinat as $z) {
     echo sivukartta_rivit(static fn(string $lg): string => zina_url($z, $lg), substr($z['izveidots'], 0, 10), $x);
 }

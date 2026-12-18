@@ -12,7 +12,7 @@
 
 A trilingual personal website with **passwordless administration (WebAuthn / FIDO2 passkeys)**, built from scratch with **PHP 8.4 and MySQL** — no CMS, no framework.
 
-**Live:** [manalasdungeon.lv](https://manalasdungeon.lv) · **Live status:** [manalasdungeon.lv/statuss](https://manalasdungeon.lv/statuss) · **Case study:** [manalasdungeon.lv/portfolio](https://manalasdungeon.lv/portfolio) · **Links:** [manalasdungeon.lv/linkit](https://manalasdungeon.lv/linkit)
+**Live:** [manalasdungeon.lv](https://manalasdungeon.lv) · **Live status:** [manalasdungeon.lv/statuss](https://manalasdungeon.lv/statuss) · **Portfolio:** [manalasdungeon.lv/portfolio](https://manalasdungeon.lv/portfolio?lang=en) · **Case studies:** [status dashboard](https://manalasdungeon.lv/portfolio/statuss?lang=en), [passkeys from scratch](https://manalasdungeon.lv/portfolio/passkey?lang=en), [photo gallery](https://manalasdungeon.lv/portfolio/galerija?lang=en) · **Links:** [manalasdungeon.lv/linkit](https://manalasdungeon.lv/linkit)
 
 > 🇱🇻 **Latviski:** Trīsvalodu (latviešu, angļu, somu) personīga vietne ar bezparoles administrēšanu (passkey, WebAuthn / FIDO2). Izstrādāta no nulles ar PHP 8.4 un MySQL bez satura pārvaldības sistēmas.
 >

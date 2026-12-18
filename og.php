@@ -11,6 +11,7 @@ $lang = in_array($_GET['lang'] ?? '', SITE_LANGS, true) ? (string) $_GET['lang']
 $card = null;
 
 if (isset($_GET['s'])) {
+    require_once __DIR__ . '/includes/tapaukset.php';   // case_<slug>-kortit
     $card = jakokuva_sivu((string) $_GET['s'], $lang);
 } elseif (isset($_GET['zina']) && ctype_digit((string) $_GET['zina']) && is_file(__DIR__ . '/db_config.php')) {
     require_once __DIR__ . '/includes/zinas.php';

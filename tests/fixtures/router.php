@@ -15,6 +15,14 @@ if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
     require $root . '/zina.php';
     return true;
 }
+/* Portfolion case-tarinat: /portfolio/statuss → tapaus.php?t=statuss */
+if (preg_match('#^/portfolio/([a-z0-9-]+)/?$#', $path, $m)) {
+    $_GET['t'] = $m[1];
+    $_SERVER['SCRIPT_NAME'] = '/tapaus.php';
+    chdir($root);
+    require $root . '/tapaus.php';
+    return true;
+}
 /* Sivukartta: /sitemap.xml → sitemap.php */
 if ($path === '/sitemap.xml') {
     chdir($root);

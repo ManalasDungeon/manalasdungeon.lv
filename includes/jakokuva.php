@@ -47,6 +47,15 @@ function jakokuva_sivu(string $s, string $lang): ?array
             'fi' => ['VIERASKIRJA', 'Jätä viesti', 'Tervehdys, vinkki tai linkki — jokainen viesti luetaan.'],
         ],
     ];
+    if (str_starts_with($s, 'case_') && function_exists('tapaus')) {
+        $c = tapaus(substr($s, 5), $lang);
+        if ($c === null) {
+            return null;
+        }
+        $kick = ['lv' => 'GADĪJUMA IZPĒTE', 'en' => 'CASE STUDY', 'fi' => 'CASE-TARINA'][$lang] ?? 'CASE STUDY';
+        return ['kicker' => $kick, 'title' => (string) $c['title'], 'sub' => (string) $c['summary'],
+                'tags' => array_slice($c['tags'], 0, 5), 'accent' => (string) $c['accent']];
+    }
     if (!isset($k[$s][$lang])) {
         return null;
     }

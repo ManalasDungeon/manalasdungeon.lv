@@ -28,6 +28,9 @@ RewriteRule ^(arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privat
 # (otsikko-osa vain luettavuutta varten; zina.php ohjaa väärän tai vanhan muodon oikeaan 301:llä)
 RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ zina.php?id=$1 [L,QSA]
 
+# Portfolion case-tarinat: /portfolio/statuss → tapaus.php?t=statuss (tuntematon → tapaus.php:n 404)
+RewriteRule ^portfolio/([a-z0-9-]+)/?$ tapaus.php?t=$1 [L,QSA]
+
 # Sivukartta muodostetaan tietokannasta (uudet päivitykset mukana automaattisesti)
 RewriteRule ^sitemap\.xml$ sitemap.php [L]
 

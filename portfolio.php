@@ -3,6 +3,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 require_once __DIR__ . '/includes/laatu.php';        // testimäärät viimeisimmästä testiajosta
 require_once __DIR__ . '/includes/henkilo.php';      // Person-rakenne hakukoneille
 require_once __DIR__ . '/includes/statuss.php';      // tilavalo /statuss-linkkiin
+require_once __DIR__ . '/includes/tapaukset.php';    // case-tarinat (/portfolio/<slug>)
 /**
  * Julkinen projektiesittely (portfolio) — jaettavaksi esim. LinkedInissä.
  * Kolmikielinen: ?lang=en / ?lang=fi, oletus lv.
@@ -39,6 +40,7 @@ $C = [
       ['PHP 8.4', 'un MySQL, bez ietvara'],
       ['FIDO2', 'passkey pieteikšanās'],
     ],
+    's_cases' => 'Gadījuma izpētes', 'cases_lead' => 'Trīs risinājumi tuvāk: problēma, lēmumi, rezultāti un kods.', 'l_case' => 'Gadījuma izpēte', 'l_read' => 'Lasīt',
     's_features' => 'Kas ir vietnē',
     'features' => [
       ['Administrēšana bez parolēm',
@@ -118,6 +120,7 @@ $C = [
       ['PHP 8.4', 'and MySQL, no framework'],
       ['FIDO2', 'passkey sign-in'],
     ],
+    's_cases' => 'Case studies', 'cases_lead' => 'Three solutions up close: the problem, the decisions, the results and the code.', 'l_case' => 'Case study', 'l_read' => 'Read',
     's_features' => 'What’s on the site',
     'features' => [
       ['Passwordless administration',
@@ -197,6 +200,7 @@ $C = [
       ['PHP 8.4', 'ja MySQL, ei sovelluskehystä'],
       ['FIDO2', 'passkey-kirjautuminen'],
     ],
+    's_cases' => 'Case-tarinat', 'cases_lead' => 'Kolme ratkaisua läheltä: ongelma, päätökset, tulokset ja koodi.', 'l_case' => 'Case-tarina', 'l_read' => 'Lue',
     's_features' => 'Mitä sivustolla on',
     'features' => [
       ['Salasanaton ylläpito',
@@ -364,6 +368,21 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <span class="pf-stat__label"><?= h($label) ?></span>
     </div>
     <?php endforeach; ?>
+  </section>
+
+  <section class="pf-section" id="case">
+    <h2 class="pf-h2"><?= h($T['s_cases']) ?></h2>
+    <p class="pf-section__lead"><?= h($T['cases_lead']) ?></p>
+    <div class="pf-cases">
+      <?php foreach (tapaus_slugit() as $cs): $cc = tapaus($cs, $lang); if (!$cc) { continue; } ?>
+      <a class="pf-card pf-case" href="<?= h(tapaus_url($cs, $lang)) ?>" style="--case-accent: <?= h($cc['accent']) ?>">
+        <span class="pf-case__kicker"><?= h($T['l_case']) ?></span>
+        <span class="pf-card__title"><?= h($cc['title']) ?></span>
+        <span class="pf-card__text"><?= h($cc['summary']) ?></span>
+        <span class="pf-case__go"><?= h($T['l_read']) ?> &rarr;</span>
+      </a>
+      <?php endforeach; ?>
+    </div>
   </section>
 
   <section class="pf-section">
