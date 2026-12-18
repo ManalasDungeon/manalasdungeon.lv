@@ -63,7 +63,7 @@ function tapaus(string $slug, string $lang): ?array
             ],
             'solution' => [
                 'A Python script (standard library only) runs every five minutes. It asks cPanel for the account’s own CPU and memory use, measures the home page response time, counts traffic from the access log, checks the HTTPS certificate, the security headers and security.txt, and looks at when each background job last ran.',
-                'It writes two JSON files: a public one for /statuss and a private one outside the web root. PHP renders the page, and JavaScript fetches a fresh server-rendered fragment every minute. Signed in with a passkey, the same URL also shows resource limits, PHP errors, folder sizes and backups.',
+                'It writes two JSON files: a public one for /statuss and a private one outside the web root. PHP renders the page, and JavaScript fetches a fresh server-rendered fragment every minute. Signed in with a passkey, the same URL also shows resource limits, the error-log summary, folder sizes and backups.',
             ],
             'flow' => [['cron · 5 min', 'tila.py'], ['cPanel UAPI, /proc, logs', 'measurements'], ['tila.json', 'public / private'],
                        ['statuss.php', 'server-rendered'], ['statuss.js', 'refresh every 60 s']],
