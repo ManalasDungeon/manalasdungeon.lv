@@ -31,6 +31,13 @@ RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ zina.php?id=$1 [L,QSA]
 # Julkinen API: /api/v1/... → api_v1.php (polku luetaan REQUEST_URIsta); dokumentaatio /api
 RewriteRule ^api/v1(/.*)?$ api_v1.php [L,QSA]
 
+# robots.txt PHP:n kautta (aina 200 eikä 206; LinkedIn ei hakenut kuvia 206:n jälkeen)
+RewriteRule ^robots\.txt$ robots.php [L]
+SetEnvIf Request_URI "^/robots\.(txt|php)$" EI_ROBOTS
+<IfModule mod_headers.c>
+    RequestHeader unset Range env=EI_ROBOTS
+</IfModule>
+
 # Jakokuvat: /og/statuss-fi-1a2b3c4d.png. Kun tiedosto on jo olemassa, palvelin jakaa sen suoraan;
 # muuten og.php piirtää sen ja tallentaa (tunniste tarkistetaan, väärä → 404).
 RewriteCond %{REQUEST_FILENAME} !-f

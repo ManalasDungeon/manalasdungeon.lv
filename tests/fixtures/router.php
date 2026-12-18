@@ -15,6 +15,11 @@ if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
     require $root . '/zina.php';
     return true;
 }
+/* robots.txt → robots.php */
+if ($path === '/robots.txt') {
+    require $root . '/robots.php';
+    return true;
+}
 /* Jakokuvat: /og/statuss-fi-1a2b3c4d.png → og.php (ellei tiedostoa jo ole) */
 if (preg_match('#^/og/(?:zina-([0-9]+)|([a-z_]+))-(lv|en|fi)(?:-([0-9a-f]{8}))?\.png$#', $path, $m) && !is_file($root . $path)) {
     if ($m[1] !== '') { $_GET['zina'] = $m[1]; } else { $_GET['s'] = $m[2]; }

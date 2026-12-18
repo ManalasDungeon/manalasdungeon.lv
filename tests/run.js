@@ -335,6 +335,14 @@ async function checkSecurityTxt(api) {
       isNaN(exp) ? 'Expires puuttuu' : new Date(exp).toISOString().slice(0, 10));
 }
 
+/* ---------- 7c2. robots.txt: aina 200 ja koko sisältö, myös Range-pyyntöön (LinkedInBot) ---------- */
+async function checkRobots(api) {
+  const r = await api.get(ORIGIN + '/robots.txt', { headers: { Range: 'bytes=0-10000' } });
+  const t = await r.text();
+  rec('robots', 'Range-pyyntöön 200 ja koko sisältö (ei 206)', r.status() === 200 && t.includes('Allow: /') && t.includes('Sitemap:'), `HTTP ${r.status()}`);
+  rec('robots', 'text/plain', (r.headers()['content-type'] || '').startsWith('text/plain'), r.headers()['content-type'] || '-');
+}
+
 /* ---------- 7d. GitHub-README:n elävät merkit (shields.io endpoint -JSON) ---------- */
 async function checkMerkit(api) {
   const odotus = { status: /^(all systems running|needs attention|down|unknown)$/, uptime: /^\d+(\.\d+)?%$/,
@@ -619,6 +627,7 @@ if (PREPARE) {
     await checkProtected(api);
     await checkZinas(api, haveDb);
     await checkSecurityTxt(api);
+    await checkRobots(api);
     await checkMerkit(api);
     await checkJakokuvat(api, haveDb);
     await checkApi(api, haveDb);
