@@ -78,3 +78,6 @@ __pycache__/
 /galleria/media/
 /galleria/import/*
 !/galleria/import/.htaccess
+
+# Jakokuvat (og.php tallentaa ne ensimmäisellä haulla)
+/og/

@@ -70,18 +70,47 @@ function jakokuva_sivu(string $s, string $lang): ?array
 }
 
 /**
- * Jakokuvan osoite (absoluuttinen, kuten Open Graph vaatii). Siisti .png-polku ilman kyselyosaa,
- * koska LinkedIn ei hyväksynyt og.php?s=…&lang=… -muotoa; .htaccess ohjaa sen og.php:lle.
+ * Kortin sisällön tunniste (8 heksamerkkiä): osa tiedostonimeä, joten kuva vaihtuu itsestään,
+ * kun teksti tai ulkoasu (JK_VERSIO) muuttuu, eikä vanhaa tarvitse tyhjentää.
+ * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string} $c
+ */
+function jakokuva_tunniste(array $c): string
+{
+    return substr(sha1(JK_VERSIO . json_encode($c)), 0, 8);
+}
+
+/**
+ * Jakokuvan osoite (absoluuttinen, kuten Open Graph vaatii): /og/<sivu>-<kieli>-<tunniste>.png.
+ * Ensimmäinen haku menee og.php:lle (.htaccess, kun tiedostoa ei vielä ole), joka tallentaa kuvan
+ * tavalliseksi tiedostoksi /og/-kansioon; sen jälkeen palvelin jakaa sen kuten minkä tahansa kuvan.
  */
 function jakokuva_url(string $s, string $lang): string
 {
-    return SITE_URL . 'og/' . $s . '-' . $lang . '.png';
+    $c = jakokuva_sivu($s, $lang);
+    return $c === null ? SITE_URL . 'images/portfolio_linkedin.jpg'
+                       : SITE_URL . 'og/' . $s . '-' . $lang . '-' . jakokuva_tunniste($c) . '.png';
 }
 
-/** Ziņas-päivityksen jakokuva (päivitykset ilman omaa kuvaa). */
-function jakokuva_zina_url(int $id, string $lang): string
+/**
+ * Ziņas-päivityksen kortti tietokantarivistä (virsraksts, teksts, izveidots).
+ * @param array<string, mixed> $r
+ * @return array{kicker: string, title: string, sub: string, tags: list<string>, accent: string}
+ */
+function jakokuva_zina_kortti(array $r, string $lang): array
 {
-    return SITE_URL . 'og/zina-' . $id . '-' . $lang . '.png';
+    $pv = (new DateTimeImmutable((string) $r['izveidots'], new DateTimeZone('Europe/Helsinki')))->format('d.m.Y');
+    return ['kicker' => (['lv' => 'ZIŅAS', 'en' => 'NEWS', 'fi' => 'PÄIVITYKSET'][$lang] ?? 'NEWS') . ' · ' . $pv,
+            'title' => (string) $r['virsraksts'], 'sub' => zina_ote((string) $r['teksts'], $lang),
+            'tags' => [], 'accent' => '#e05561'];
+}
+
+/**
+ * Ziņas-päivityksen jakokuva (päivitykset ilman omaa kuvaa).
+ * @param array<string, mixed> $r
+ */
+function jakokuva_zina_url(array $r, string $lang): string
+{
+    return SITE_URL . 'og/zina-' . (int) $r['id'] . '-' . $lang . '-' . jakokuva_tunniste(jakokuva_zina_kortti($r, $lang)) . '.png';
 }
 
 /** og:image-, mitat-, alt- ja twitter:card-tagit yhdellä kertaa. */

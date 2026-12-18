@@ -52,7 +52,7 @@ $vanhempi = $naapuri('vanhempi');
 $blogUrl = static fn(string $lg): string => page_url('blogi', $lg);
 $kuva    = zina_kuva($r['teksts']);
 $ogKuva  = $kuva ? SITE_URL . 'blogi_kuvat/' . rawurlencode($kuva)
-                 : jakokuva_zina_url((int) $r['id'], $lang);   // jakokortti otsikosta
+                 : jakokuva_zina_url($r, $lang);   // jakokortti otsikosta
 $kuvaus  = zina_ote($r['teksts'], $lang);
 $aika    = new DateTimeImmutable($r['izveidots'], new DateTimeZone('Europe/Helsinki'));
 

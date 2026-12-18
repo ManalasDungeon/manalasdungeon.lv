@@ -15,10 +15,11 @@ if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
     require $root . '/zina.php';
     return true;
 }
-/* Jakokuvat: /og/statuss-fi.png → og.php?s=statuss&lang=fi */
-if (preg_match('#^/og/(?:zina-([0-9]+)|([a-z_]+))-(lv|en|fi)\.png$#', $path, $m)) {
+/* Jakokuvat: /og/statuss-fi-1a2b3c4d.png → og.php (ellei tiedostoa jo ole) */
+if (preg_match('#^/og/(?:zina-([0-9]+)|([a-z_]+))-(lv|en|fi)(?:-([0-9a-f]{8}))?\.png$#', $path, $m) && !is_file($root . $path)) {
     if ($m[1] !== '') { $_GET['zina'] = $m[1]; } else { $_GET['s'] = $m[2]; }
     $_GET['lang'] = $m[3];
+    $_GET['h'] = $m[4] ?? '';
     chdir($root);
     require $root . '/og.php';
     return true;
