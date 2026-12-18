@@ -15,6 +15,13 @@ if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
     require $root . '/zina.php';
     return true;
 }
+/* Julkinen API: /api/v1/... → api_v1.php */
+if (preg_match('#^/api/v1(/.*)?$#', $path)) {
+    $_SERVER['SCRIPT_NAME'] = '/api_v1.php';
+    chdir($root);
+    require $root . '/api_v1.php';
+    return true;
+}
 /* Portfolion case-tarinat: /portfolio/statuss → tapaus.php?t=statuss */
 if (preg_match('#^/portfolio/([a-z0-9-]+)/?$#', $path, $m)) {
     $_GET['t'] = $m[1];
@@ -31,7 +38,7 @@ if ($path === '/sitemap.xml') {
 }
 
 /* Siistit osoitteet: /blogi → blogi.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
-$siistit = 'arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
+$siistit = 'api|arhitektura|blogi|celojums|cv|joga|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
 if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /blogi/ → 301 /blogi
     $qs = $_SERVER['QUERY_STRING'] ?? '';
     header('Location: /' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);

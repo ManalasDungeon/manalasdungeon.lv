@@ -18,6 +18,7 @@ const SIVUKARTTA = [
     'portfolio'     => 'portfolio.php',
     'arhitektura'   => 'arhitektura.php',
     'statuss'       => 'statuss.php',
+    'api'           => 'api.php',
     'blogi'         => 'blogi.php',
     'celojums'      => 'celojums.php',
     'vidzeme'       => 'vidzeme.php',

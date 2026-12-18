@@ -52,7 +52,7 @@ function asset(string $path): string
  * Jos kutsussa on vielä vanha muoto 'joga.php', pääte jätetään pois.
  */
 const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'joga', 'linkit', 'palaute', 'portfolio',
-                     'privatums', 'rss', 'statuss', 'vidzeme', 'viesu_gramata'];
+                     'privatums', 'rss', 'statuss', 'vidzeme', 'viesu_gramata', 'api'];
 function page_url(string $file, string $lang): string
 {
     $sivu = preg_replace('/\.php$/', '', $file);

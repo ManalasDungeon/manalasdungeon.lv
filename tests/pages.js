@@ -33,6 +33,7 @@ module.exports = {
     { name: 'case-statuss',  path: '/portfolio/statuss', contains: ['Reāllaika statusa panelis', 'Lēmumi un kompromisi', 'scripts/tila.py'] },
     { name: 'case-passkey',  path: '/portfolio/passkey', contains: ['bez parolēm', 'CBOR'] },
     { name: 'case-galerija', path: '/portfolio/galerija', contains: ['Google Takeout', 'EXIF'] },
+    { name: 'api',         path: '/api', contains: ['/weather/vitrupe', 'OpenAPI 3.1', 'Izmēģināt'] },
     { name: 'statuss',     path: '/statuss', db: true, visual: false,          // ajat ("pirms 3 min") muuttuvat
       contains: ['Statusa mērījumi', 'Kļūdu sargs', 'Nav brīdinājumu'], notContains: ['Ylläpito', 'Resurssit'] },
     { name: 'tietosuoja',  path: '/privatums' },

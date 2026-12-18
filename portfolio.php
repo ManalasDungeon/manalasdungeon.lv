@@ -276,6 +276,7 @@ $vidzemeUrl = $base . 'vidzeme' . $q;
 $jogaUrl    = $base . 'joga' . $q;
 $archUrl    = $base . 'arhitektura' . $q;
 $statusUrl  = $base . 'statuss' . $q;
+$apiUrl     = $base . 'api' . $q;
 $valo       = statuss_valo();                            // ok / warn / crit / none
 $cvUrl      = $base . 'cv' . $q;
 $ogImage    = $base . 'images/portfolio_linkedin.jpg';   // baseline-JPEG, uusi nimi ohittaa LinkedInin välimuistin
@@ -352,6 +353,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <a class="pf-btn pf-btn--gold" href="<?= h($homeUrl) ?>"><?= h($T['cta_site']) ?> &rarr;</a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
       <a class="pf-btn pf-btn--ghost pf-btn--status pf-btn--<?= h($valo) ?>" href="<?= h($statusUrl) ?>"><span class="pf-valo" aria-hidden="true"></span><?= h($T['l_status']) ?></a>
+      <a class="pf-btn pf-btn--ghost" href="<?= h($apiUrl) ?>">API</a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>
@@ -450,6 +452,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <a class="pf-btn pf-btn--ghost" href="<?= h($jogaUrl) ?>"><?= h($T['l_joga']) ?></a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($archUrl) ?>"><?= h($T['l_arch']) ?></a>
       <a class="pf-btn pf-btn--ghost pf-btn--status pf-btn--<?= h($valo) ?>" href="<?= h($statusUrl) ?>"><span class="pf-valo" aria-hidden="true"></span><?= h($T['l_status']) ?></a>
+      <a class="pf-btn pf-btn--ghost" href="<?= h($apiUrl) ?>">API</a>
       <a class="pf-btn pf-btn--ghost" href="<?= h($cvUrl) ?>">CV</a>
       <a class="pf-btn pf-btn--ghost" href="https://github.com/ManalasDungeon/manalasdungeon.lv" target="_blank" rel="noopener">GitHub</a>
     </div>

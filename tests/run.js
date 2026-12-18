@@ -378,6 +378,39 @@ async function checkJakokuvat(api, haveDb) {
   }
 }
 
+/* ---------- 7f. Julkinen API (/api/v1): JSON, CORS, ETag/304, virheet RFC 9457 -muodossa ---------- */
+async function checkApi(api, haveDb) {
+  const get = async (p, opt = {}) => { const r = await api.fetch(ORIGIN + p, opt); let j = null; try { j = JSON.parse(await r.text()); } catch (e) { /* - */ } return { r, j }; };
+  let { r, j } = await get('/api/v1');
+  rec('api', 'hakemisto listaa päätepisteet', r.status() === 200 && Array.isArray(j?.endpoints) && j.endpoints.length >= 5, `HTTP ${r.status()}`);
+  ({ r, j } = await get('/api/v1/openapi.json'));
+  rec('api', 'OpenAPI 3.1 -kuvaus', r.status() === 200 && j?.openapi === '3.1.0' && !!j?.paths?.['/status'], `HTTP ${r.status()}`);
+  ({ r, j } = await get('/api/v1/status'));
+  const etag = r.headers()['etag'] || '';
+  rec('api', 'status: tila, CORS ja ETag', r.status() === 200 && ['ok', 'warn', 'crit', 'none'].includes(j?.state)
+      && r.headers()['access-control-allow-origin'] === '*' && etag !== '' && Array.isArray(j?.jobs), `HTTP ${r.status()} ${j?.state}`);
+  const c = await api.fetch(ORIGIN + '/api/v1/status', { headers: { 'If-None-Match': etag } });
+  rec('api', 'status: sama ETag -> 304', c.status() === 304, `HTTP ${c.status()}`);
+  ({ r, j } = await get('/api/v1/quality'));
+  rec('api', 'quality: testimäärät ja Lighthouse', r.status() === 200 && j?.tests?.total > 0 && typeof j?.lighthouse?.performance === 'number', `HTTP ${r.status()}`);
+  ({ r, j } = await get('/api/v1/weather/vitrupe'));
+  rec('api', 'weather/vitrupe: ennuste ja aurinko', r.status() === 200 && Array.isArray(j?.forecast) && j.forecast.length > 0 && !!j?.sun?.sunrise, `HTTP ${r.status()}`);
+  ({ r, j } = await get('/api/v1/weather/vidzeme'));
+  rec('api', 'weather/vidzeme: neljä kaupunkia ja joet', r.status() === 200 && j?.towns?.length === 4 && Array.isArray(j?.rivers), `HTTP ${r.status()}`);
+  if (haveDb) {
+    ({ r, j } = await get('/api/v1/news?limit=2&lang=fi'));
+    rec('api', 'news: rajaus ja osoitteet, ei luonnoksia', r.status() === 200 && j?.items?.length > 0 && j.items.length <= 2
+        && j.items.every(i => i.url.includes('/blogi/') && i.url.includes('lang=fi')) && !JSON.stringify(j).includes('piilotettu'), `HTTP ${r.status()}`);
+  }
+  ({ r, j } = await get('/api/v1/news?limit=99'));
+  rec('api', 'virheellinen parametri -> 400 problem+json', r.status() === 400 && (r.headers()['content-type'] || '').startsWith('application/problem+json')
+      && j?.parameter === 'limit', `HTTP ${r.status()}`);
+  ({ r, j } = await get('/api/v1/olematon'));
+  rec('api', 'tuntematon päätepiste -> 404 problem+json', r.status() === 404 && j?.status === 404, `HTTP ${r.status()}`);
+  ({ r } = await get('/api/v1/status', { method: 'POST' }));
+  rec('api', 'kirjoitus estetty -> 405', r.status() === 405 && (r.headers()['allow'] || '').includes('GET'), `HTTP ${r.status()}`);
+}
+
 /* Lomakkeet kestävät oudon syötteen: taulukoksi muotoiltu kenttä (nimi[]=…) ei saa kaataa sivua (500),
    ja istuntoeväste on HttpOnly + SameSite (ei JavaScriptille eikä muiden sivustojen lomakkeille). */
 async function checkLomakeSyote(api, haveDb) {
@@ -579,6 +612,7 @@ if (PREPARE) {
     await checkSecurityTxt(api);
     await checkMerkit(api);
     await checkJakokuvat(api, haveDb);
+    await checkApi(api, haveDb);
     await checkLaskuri(api, haveDb);
     const puhdas = await request.newContext();                    // oma konteksti: ei aiempia evästeitä
     await checkLomakeSyote(puhdas, haveDb);

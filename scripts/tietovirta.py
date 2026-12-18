@@ -48,7 +48,7 @@ SPECIAL = {"git": "Git", "code": "Code", "site": "manalasdungeon.lv", "email": "
            "server": "Server · cPanel", "accesslog": "access_log"}
 PAGES = {"index.php": "/", "portfolio.php": "/portfolio", "arhitektura.php": "/arhitektura",
          "vidzeme.php": "/vidzeme", "vitrupe/index.php": "/vitrupe/", "blogi.php": "/blogi", "cv.php": "/cv",
-         "statuss.php": "/statuss"}
+         "statuss.php": "/statuss", "api_v1.php": "/api/v1"}
 URL = re.compile(r"https?://([a-z0-9.-]+)", re.I)
 OUT_JSON = re.compile(r"public_html/([\w./-]+\.json)")
 

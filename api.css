@@ -1,0 +1,37 @@
+/* API-dokumentaatio (/api) — statuss.css:n terminaalityylin päälle */
+.ap-facts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1px; margin: 0 0 1.6rem;
+  background: var(--line); border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+.ap-facts > div { background: var(--panel); padding: .75rem 1rem; }
+.ap-facts dt { font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; color: var(--mut); margin-bottom: .2rem; }
+.ap-facts dd { margin: 0; font-weight: 700; overflow-wrap: anywhere; }
+.ap-facts code { color: var(--ok); font-size: .9rem; }
+.ap-h2 { margin-top: .4rem; }
+
+.ap-ep { margin-bottom: 1rem; }
+.ap-ep__head { margin: 0 0 .35rem; display: flex; align-items: center; gap: .7rem; font-size: 1.05rem; flex-wrap: wrap; }
+.ap-get { background: var(--ok); color: var(--bg); font-weight: 800; font-size: .78rem; padding: .15rem .5rem; border-radius: 4px; letter-spacing: .06em; }
+.ap-path { color: #fff; font-size: 1.05rem; }
+.ap-sum { margin: 0 0 .2rem; }
+.ap-desc { margin: 0 0 .7rem; }
+.ap-params { margin: .5rem 0 .8rem; }
+.ap-cap { text-align: left; color: var(--mut); font-size: .78rem; letter-spacing: .12em; text-transform: uppercase; padding-bottom: .35rem; }
+.ap-params td { white-space: normal; vertical-align: top; }
+.ap-in { display: block; margin-top: .35rem; background: var(--bg); color: var(--text); border: 1px solid var(--line);
+  border-radius: 4px; padding: .3rem .45rem; font: inherit; width: 8rem; }
+.ap-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem; margin-top: .6rem; }
+.ap-btn { font: inherit; font-weight: 700; color: var(--text); background: transparent; border: 1px solid var(--line);
+  border-radius: 6px; padding: .4rem .9rem; cursor: pointer; }
+.ap-btn:hover, .ap-btn:focus-visible { border-color: var(--info); color: #fff; }
+.ap-btn--go { background: var(--ok); color: var(--bg); border-color: var(--ok); }
+.ap-btn--go:hover, .ap-btn--go:focus-visible { background: #56d364; color: var(--bg); }
+.ap-curl { color: var(--mut); font-size: .84rem; overflow-wrap: anywhere; }
+.ap-out { margin-top: .9rem; }
+.ap-out__meta { margin: 0 0 .4rem; font-size: .86rem; color: var(--mut); display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
+.ap-out__meta b { color: var(--text); }
+.ap-out__body, .ap-code { margin: 0; max-height: 26rem; overflow: auto; background: #06090d; border: 1px solid var(--line);
+  border-radius: 6px; padding: .8rem 1rem; font: .84rem/1.5 var(--mono); color: var(--text); white-space: pre; }
+.ap-code { max-height: none; }
+.j-k { color: #79c0ff; } .j-s { color: #a5d6ff; } .j-n { color: #ffa657; } .j-b { color: #ff7b72; } .j-z { color: var(--mut); }
+.ap-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+@media (max-width: 900px) { .ap-two { grid-template-columns: 1fr; } .ap-facts { grid-template-columns: 1fr 1fr; } }
+@media (max-width: 520px) { .ap-facts { grid-template-columns: 1fr; } }

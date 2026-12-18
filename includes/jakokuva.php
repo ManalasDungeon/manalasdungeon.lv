@@ -34,6 +34,12 @@ function jakokuva_sivu(string $s, string $lang): ?array
             'en' => ['CV', 'Marko Nakari — software developer', 'Web development with PHP and MySQL, accessibility and security.'],
             'fi' => ['CV', 'Marko Nakari — ohjelmistokehittäjä', 'Web-kehitys PHP:llä ja MySQL:llä, saavutettavuus ja tietoturva.'],
         ],
+        'api' => [
+            'accent' => '#58a6ff', 'tags' => ['REST', 'OpenAPI 3.1', 'JSON', 'ETag', 'CORS'],
+            'lv' => ['API', 'Publiskais JSON API', 'Statuss, kvalitāte, laikapstākļi un ziņas — bez atslēgas, ar OpenAPI aprakstu un izmēģināšanu pārlūkā.'],
+            'en' => ['API', 'Public JSON API', 'Status, quality, weather and news — no key, with an OpenAPI description and try-it-now in the browser.'],
+            'fi' => ['API', 'Julkinen JSON-rajapinta', 'Tila, laatu, sää ja päivitykset — ei avainta, OpenAPI-kuvaus ja kokeilu suoraan selaimessa.'],
+        ],
         'vidzeme' => [
             'accent' => '#58a6ff', 'tags' => ['Open-Meteo', 'LVĢMC', 'Python'],
             'lv' => ['VIDZEME', 'Laikapstākļi un upes Vidzemē', 'Salacgrīva, Limbaži, Cēsis un Valmiera · Gaujas un Salacas ūdens līmenis.'],
