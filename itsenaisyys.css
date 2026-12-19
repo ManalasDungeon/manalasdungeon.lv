@@ -20,10 +20,6 @@ body.fi6{
 }
 body.fi6 .eyebrow .dot{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.18)}
 
-/* Lumisade (lumisade.js, sinivalkoiset hiutaleet): sama kerros kuin joulukauden kartite.css:ssä */
-.lumisade{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
-.lumisade ~ main.wrap{position:relative; z-index:1}
-
 /* ---- Lippu ja tervehdys ---- */
 .fi6-juhla{
   display:flex; align-items:center; gap:clamp(12px,3vw,22px);

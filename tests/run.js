@@ -747,6 +747,44 @@ async function checkSiirtymat(browser) {
   }
 }
 
+/* ---------- 7b3. Etusivun hiukkasmaisema (hiukkaset.js): palvelin valitsee tyylin, canvas piirtää, hiiri pöyhii,
+   napautus lähettää renkaan. Automaattiselaimelle vain ?hiukkaset-parametrilla (muut kuvakaappaukset pysyvät samoina) ---------- */
+async function checkHiukkaset(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    const html = await (await page.request.get(ORIGIN + '/')).text();
+    const tyyli = (html.match(/<canvas class="hiukkaset"[^>]*data-tyyli="([a-z]+)"/) || [])[1];
+    rec('hiukkaset', 'etusivulla hiukkaskerros ja palvelimen valitsema tyyli', /^(lumi|sade|sumu|tahdet|tulikarpaset|kide|valo)$/.test(tyyli || ''), String(tyyli));
+    await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+    rec('hiukkaset', 'automaattiselaimelle ei piirretä ilman ?hiukkaset (vakaat kuvakaappaukset)', (await page.$$('canvas.hiukkaset')).length === 0, '');
+    await page.goto(ORIGIN + '/?hiukkaset=tahdet', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('canvas.hiukkaset')?.dataset.kaynnissa === '1', null, { timeout: 5000 });
+    const d = await page.$eval('canvas.hiukkaset', (c) => ({ nyt: c.dataset.nyt, maara: +c.dataset.maara, pos: getComputedStyle(c).position, pe: getComputedStyle(c).pointerEvents }));
+    rec('hiukkaset', 'canvas piirtää (?hiukkaset=tahdet), kiinteä kerros, ei ota klikkauksia', d.nyt === 'tahdet' && d.maara > 20 && d.pos === 'fixed' && d.pe === 'none', JSON.stringify(d));
+    const vp = page.viewportSize();
+    for (let k = 0; k < 3; k++) for (let i = 0; i < 40; i++) { await page.mouse.move(vp.width * (0.2 + i * 0.018), vp.height * (0.25 + k * 0.2)); await page.waitForTimeout(16); }
+    await page.waitForFunction(() => +(document.querySelector('canvas.hiukkaset').dataset.poyhitty || 0) > 0, null, { timeout: 3000 }).catch(() => {});
+    const poyhitty = await page.$eval('canvas.hiukkaset', (c) => +(c.dataset.poyhitty || 0));
+    rec('hiukkaset', 'hiiren liike pöyhii hiukkasia sivuun', poyhitty > 0, `${poyhitty} hiukkasta`);
+    await page.mouse.click(vp.width * 0.7, vp.height * 0.5);
+    rec('hiukkaset', 'napautus lähettää renkaan', (await page.$eval('canvas.hiukkaset', (c) => c.dataset.renkaat)) === '1', '');
+    const linkki = await page.evaluate(() => { const a = document.querySelector('main.wrap a'); const r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && (e === a || a.contains(e)); });
+    rec('hiukkaset', 'kortin linkit ovat hiukkasten päällä ja klikattavissa', linkki, '');
+    for (const t of ['lumi', 'sade', 'sumu', 'tulikarpaset', 'kide', 'valo']) {
+      await page.goto(ORIGIN + '/?hiukkaset=' + t + '.flow', { waitUntil: 'load' });
+      await page.waitForFunction(() => document.querySelector('canvas.hiukkaset')?.dataset.kaynnissa === '1', null, { timeout: 5000 }).catch(() => {});
+    }
+    rec('hiukkaset', 'kaikki tyylit ja Flow-paletti piirtyvät ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('hiukkaset', 'hiukkasmaisema', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -983,6 +1021,7 @@ if (PREPARE) {
     await checkTietovirta(browser);
     await checkSaakaaviot(browser);
     await checkSiirtymat(browser);
+    await checkHiukkaset(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

@@ -213,7 +213,7 @@ $linkGroups = [
     $fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
         ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
     /* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
-       ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade jatkuu. */
+       ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade (hiukkaset.js) jatkuu. */
     $sd = isset($_GET['flowpreview']) ? null : syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
         ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
     /* Flow-ulkoasu joulukauden jälkeen (?flowpreview esikatseluun) */
@@ -259,6 +259,12 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 <?php endif; ?>
 </head>
 <body<?php $bodyLuokat = trim(($fi6 ? 'fi6 ' : '') . ($flow ? 'flow' : '')); echo $bodyLuokat !== '' ? ' class="' . $bodyLuokat . '"' : ''; ?> style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
+<?php
+    /* Hiukkasmaisema: Vitrupen sää ja vuorokaudenaika + teema (includes/hiukkaset.php, hiukkaset.js) */
+    require_once __DIR__ . '/includes/hiukkaset.php';
+    $hkTeema = ($kartite || $sd) ? 'juhla' : ($fi6 ? 'fi6' : ($flow ? 'flow' : ''));
+    echo '    ' . hiukkaset_html(hiukkaset_asetus(hiukkaset_laiks(), time(), $hkTeema)) . "\n";
+?>
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->
@@ -480,9 +486,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     <?php if ($fi6): ?>
     <script src="<?= e(asset('itsenaisyys.js')) ?>" defer></script>
     <?php endif; ?>
-    <?php if ($kartite || $sd || $fi6): /* lumisade kerran, vaikka useampi teema olisi päällä (esikatselu) */ ?>
-    <script src="<?= e(asset('lumisade.js')) ?>" defer></script>
-    <?php endif; ?>
+    <script src="<?= e(asset('hiukkaset.js')) ?>" defer></script>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
     <script src="<?= e(asset('main.js')) ?>" defer></script>        <!-- defer: ajetaan date_time.js:n jälkeen -->
