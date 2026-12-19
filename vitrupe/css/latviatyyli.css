@@ -21,7 +21,7 @@
 * { box-sizing: border-box; }
 
 body {
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   color: var(--lv-ink);
   background: var(--lv-cream);
   line-height: 1.65;
@@ -29,7 +29,7 @@ body {
 
 h1, h2, h3, h4, h5,
 .navbar-brand, .card-title {
-  font-family: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif;
   color: var(--lv-red);
   letter-spacing: .2px;
 }
@@ -115,7 +115,7 @@ h1, h2, h3, h4, h5,
 .section-title h2 { font-size: 2rem; margin: 0; }
 .section-title span {
   display: block; font-size: .78rem; letter-spacing: 3px; text-transform: uppercase;
-  color: var(--lv-amber); font-family: 'Nunito Sans', sans-serif; font-weight: 700; margin-top: .35rem;
+  color: var(--lv-amber); font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 700; margin-top: .35rem;
 }
 
 /* ---------- Kortit ---------- */

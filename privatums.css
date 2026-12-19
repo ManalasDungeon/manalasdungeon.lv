@@ -7,7 +7,7 @@
 html{-webkit-text-size-adjust:100%}
 body{
   margin:0; background:var(--pr-paper); color:var(--pr-ink);
-  font:17px/1.7 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font:17px/1.7 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 }
 .pr-band{height:8px; background:linear-gradient(var(--pr-red) 0 40%, #fff 40% 60%, var(--pr-red) 60% 100%)}
 .pr-top{
@@ -24,7 +24,7 @@ body{
 .pr-lang a.active{background:var(--pr-red); border-color:var(--pr-red); color:#fff}
 .pr-main{max-width:760px; margin:0 auto; padding:28px 20px 72px}
 .pr-eyebrow{margin:0; color:var(--pr-gold); text-transform:uppercase; letter-spacing:.2em; font-size:.75rem; font-weight:700}
-h1,h2{font-family:'Playfair Display', Georgia, 'Times New Roman', serif; line-height:1.2; color:var(--pr-ink)}
+h1,h2{font-family:'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif; line-height:1.2; color:var(--pr-ink)}
 h1{font-size:clamp(2rem, 6vw, 2.8rem); margin:.2em 0 .3em}
 h2{font-size:1.35rem; margin:0 0 .5em}
 .pr-lead{font-size:1.12rem; color:var(--pr-quiet); margin:0 0 .4em}

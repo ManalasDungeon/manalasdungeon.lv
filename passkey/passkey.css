@@ -21,7 +21,7 @@
     radial-gradient(90% 60% at 50% 0%, rgba(158, 27, 50, .10), transparent 70%),
     var(--lv-cream);
   color: var(--lv-ink);
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.6;
 }
 .pk-body::before {
@@ -52,10 +52,10 @@
   letter-spacing: .18em; text-transform: uppercase; color: var(--lv-amber);
 }
 .pk-title {
-  margin: 0 0 .8rem; font-family: 'Playfair Display', Georgia, serif;
+  margin: 0 0 .8rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
   font-weight: 700; font-size: clamp(1.6rem, 4vw, 2rem); line-height: 1.15; color: var(--lv-ink);
 }
-.pk-sub { margin: 0 0 .5rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; }
+.pk-sub { margin: 0 0 .5rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.25rem; }
 .pk-lead { margin: 0 0 1.3rem; color: #4a3d34; }
 .pk-note { margin: 0 0 1rem; color: #6b5d52; font-size: .93rem; }
 .pk-foot { margin: 1.6rem 0 0; font-size: .85rem; }
@@ -116,7 +116,7 @@ code { background: var(--lv-linen); border-radius: 5px; padding: .05em .35em; fo
   border-radius: 10px; padding: .85rem 1.1rem; margin-bottom: .7rem;
 }
 .pk-device__info { display: flex; flex-wrap: wrap; align-items: baseline; gap: .3rem .6rem; }
-.pk-device__name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.08rem; color: var(--lv-red); }
+.pk-device__name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.08rem; color: var(--lv-red); }
 .pk-device__meta { flex-basis: 100%; font-size: .8rem; color: #8a7a6c; }
 .pk-badge {
   background: var(--pk-ok); color: #fff; font-size: .68rem; font-weight: 800;

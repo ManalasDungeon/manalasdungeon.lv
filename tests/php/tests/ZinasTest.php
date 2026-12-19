@@ -56,6 +56,13 @@ final class ZinasTest extends TestCase
         self::assertStringNotContainsString('<br />' . "\n" . '<figure', $html, 'ylimääräinen rivinvaihto kuvan edeltä pois');
     }
 
+    public function testHtmlKuvallaMitatJosTiedostoOn(): void
+    {
+        // leveys ja korkeus varaavat kuvalle tilan ennen latautumista (ei asettelun hyppyä, CLS)
+        $html = zina_html('[kuva:marraskuun_aamu.jpg]');
+        self::assertStringContainsString('<img src="/blogi_kuvat/marraskuun_aamu.jpg" width="1600" height="497" alt="" loading="lazy">', $html);
+    }
+
     public function testHtmlKuvaEiPaaseKansionUlkopuolelle(): void
     {
         self::assertStringNotContainsString('<img', zina_html('[kuva:../db_config.php]'));

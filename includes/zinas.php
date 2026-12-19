@@ -43,7 +43,10 @@ function zina_html(string $t): string
     $s = nl2br(htmlspecialchars($t, ENT_QUOTES, 'UTF-8'));
     $s = preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', static function ($m) {
         if (strpos($m[1], '..') !== false) return '';
-        return '<figure class="zina-fig"><img src="/blogi_kuvat/' . rawurlencode($m[1]) . '" alt="" loading="lazy"></figure>';
+        // leveys ja korkeus kuvatiedostosta: selain varaa kuvalle tilan jo ennen latautumista (ei CLS-hyppyä)
+        $koko = @getimagesize(dirname(__DIR__) . '/blogi_kuvat/' . $m[1]);
+        $wh = is_array($koko) && $koko[0] > 0 && $koko[1] > 0 ? ' width="' . (int)$koko[0] . '" height="' . (int)$koko[1] . '"' : '';
+        return '<figure class="zina-fig"><img src="/blogi_kuvat/' . rawurlencode($m[1]) . '"' . $wh . ' alt="" loading="lazy"></figure>';
     }, $s) ?? $s;
     // siistitään ylimääräiset rivinvaihdot kuvien ympäriltä
     $s = preg_replace('#(<br\s*/?>\s*)+<figure#', '<figure', $s) ?? $s;

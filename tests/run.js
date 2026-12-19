@@ -480,6 +480,60 @@ async function checkLaskuri(api, haveDb) {
   rec('laskuri', 'taulussa ei ole kävijäkohtaisia sarakkeita (vain päivä, tyyppi, kohde, kieli, määrä)', String(rivi).trim() === '5', `sarakkeita ${rivi}`);
 }
 
+/* ---------- 7c1. Asettelun vakaus (CLS): jokainen sivu tyhjällä välimuistilla ja hitaalla verkolla
+   (fontit 1,2 s, muut tiedostot 0,3 s viiveellä), vieritettynä loppuun asti. Mitataan kuten Chrome ja
+   analytics.js: suurin istuntoikkuna, ei käyttäjän aiheuttamia siirtymiä. Raja 0,1 = Googlen "hyvä". ---------- */
+const CLS_RAJA = 0.1;
+async function checkCls(browser, pages) {
+  const tyot = [];
+  for (const p of pages) for (const [vpName, vp] of Object.entries(CFG.viewports)) tyot.push({ p, vpName, vp });
+  const yksi = async ({ p, vpName, vp }) => {
+    const ctx = await browser.newContext({ viewport: vp });
+    try {
+      await ctx.route(/\.(woff2?|ttf|otf|css|js|jpe?g|png|webp|avif|gif|svg)(\?|$)/i, async r => {
+        await new Promise(ok => setTimeout(ok, /\.(woff2?|ttf|otf)(\?|$)/i.test(r.request().url()) ? 1200 : 300));
+        await r.continue().catch(() => {});
+      });
+      await ctx.addInitScript(() => {
+        window.__siirtymat = [];
+        try {
+          new PerformanceObserver(l => l.getEntries().forEach(e => {
+            if (e.hadRecentInput) return;
+            const lahde = (e.sources || []).map(x => x.node && x.node.nodeType === 1
+              ? x.node.tagName.toLowerCase() + (x.node.id ? '#' + x.node.id : '') + (typeof x.node.className === 'string' && x.node.className ? '.' + x.node.className.trim().split(/\s+/)[0] : '')
+              : '#text')[0] || '?';
+            window.__siirtymat.push({ t: e.startTime, v: e.value, lahde });
+          })).observe({ type: 'layout-shift', buffered: true });
+        } catch (e) { /* - */ }
+      });
+      const tab = await ctx.newPage();
+      await tab.goto(ORIGIN + p.path, { waitUntil: 'load', timeout: 30000 });
+      await tab.waitForTimeout(700);
+      const korkeus = await tab.evaluate(() => Math.min(document.documentElement.scrollHeight, 8000));
+      for (let y = vp.height; y < korkeus; y += vp.height) {
+        await tab.evaluate(y => window.scrollTo(0, y), y);
+        await tab.waitForTimeout(120);
+      }
+      await tab.waitForTimeout(500);
+      const s = await tab.evaluate(() => window.__siirtymat);
+      let suurin = 0, ikkuna = 0, eka = 0, vika = 0, lahteet = {}, suurimmanLahteet = {};
+      for (const e of s) {
+        if (ikkuna && e.t - vika < 1000 && e.t - eka < 5000) { ikkuna += e.v; } else { ikkuna = e.v; eka = e.t; lahteet = {}; }
+        vika = e.t;
+        lahteet[e.lahde] = (lahteet[e.lahde] || 0) + e.v;
+        if (ikkuna > suurin) { suurin = ikkuna; suurimmanLahteet = { ...lahteet }; }
+      }
+      const mista = Object.entries(suurimmanLahteet).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ');
+      rec('asettelun vakaus', `${p.name} (${vpName}): CLS ${suurin.toFixed(3)} ≤ ${CLS_RAJA}`, suurin <= CLS_RAJA, mista || '');
+    } catch (e) {
+      rec('asettelun vakaus', `${p.name} (${vpName}): CLS`, false, e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  };
+  for (let i = 0; i < tyot.length; i += 4) await Promise.all(tyot.slice(i, i + 4).map(yksi));
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -711,6 +765,7 @@ if (PREPARE) {
       process.stdout.write('.');
     }
     console.log('');
+    await checkCls(browser, pages);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

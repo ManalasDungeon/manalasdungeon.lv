@@ -9,7 +9,7 @@
 .tp-crumb:hover { border-bottom-color: #fff; }
 .tp-title {
   margin: .2rem 0 .9rem; max-width: 22em;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: clamp(1.9rem, 4.6vw, 3.1rem); line-height: 1.12; color: #fff;
 }
 .tp-summary { max-width: 46rem; }

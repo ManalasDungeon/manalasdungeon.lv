@@ -64,7 +64,7 @@
 
 /* ---- Sisältö (sama dialogissa ja palaute.php-sivulla) ---- */
 .fb-title{
-  font-family:"Playfair Display", Georgia, serif; font-weight:700;
+  font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700;
   font-size:1.55rem; line-height:1.15; margin:0 28px 8px 0; color:#fff;
 }
 .fb-lead{font-size:1.02rem; line-height:1.5; color:rgba(var(--cream-rgb,245,236,224),.86); margin:0 0 16px}

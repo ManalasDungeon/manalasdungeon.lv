@@ -24,7 +24,7 @@
   margin: 0;
   background: var(--lv-cream);
   color: var(--lv-ink);
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.65;
 }
 /* Älä näytä etusivun (manala.css) taustakuvaa vieraskirjassa —
@@ -82,12 +82,12 @@
   box-shadow: 0 10px 26px rgba(43, 33, 28, .07);
 }
 .gb-subtitle {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   color: var(--lv-ink); font-size: 1.5rem; margin: 0 0 1.2rem;
   display: flex; align-items: center; gap: .6rem;
 }
 .gb-subtitle::before { content: ''; width: 26px; height: 3px; background: var(--lv-amber); border-radius: 2px; }
-.gb-count { color: var(--lv-amber); font-family: 'Nunito Sans', sans-serif; font-size: 1rem; font-weight: 700; }
+.gb-count { color: var(--lv-amber); font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-size: 1rem; font-weight: 700; }
 
 /* ---------- Viestit (palaute) ---------- */
 .gb-msg { border-radius: 10px; padding: .75rem 1rem; margin: 0 0 1rem; font-weight: 600; font-size: .95rem; }
@@ -97,7 +97,7 @@
 /* ---------- Lomake ---------- */
 .gb-form { display: flex; flex-direction: column; }
 .gb-label {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: .74rem;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; font-size: .74rem;
   letter-spacing: .12em; text-transform: uppercase; color: var(--lv-amber);
   margin: .6rem 0 .35rem;
 }
@@ -112,7 +112,7 @@
 .gb-submit {
   margin-top: 1.3rem; align-self: flex-start;
   background: var(--lv-red); color: #fff; border: 2px solid var(--lv-red);
-  font-family: 'Nunito Sans', sans-serif; font-weight: 700; letter-spacing: .02em;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 700; letter-spacing: .02em;
   padding: .7rem 1.8rem; border-radius: 40px; cursor: pointer;
   box-shadow: 0 8px 20px rgba(158, 27, 50, .22); transition: transform .18s, background .18s, box-shadow .18s;
 }
@@ -130,7 +130,7 @@
 }
 .gb-entry:last-child { margin-bottom: 0; }
 .gb-entry-head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: .35rem; flex-wrap: wrap; }
-.gb-name { font-family: 'Playfair Display', serif; font-weight: 700; color: var(--lv-red); font-size: 1.08rem; }
+.gb-name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; color: var(--lv-red); font-size: 1.08rem; }
 .gb-date { font-size: .8rem; color: #8a7a6c; white-space: nowrap; }
 .gb-text { margin: 0; color: #3f342c; }
 
@@ -159,7 +159,7 @@
   display: inline-flex; align-items: center; gap: .7rem;
   background: linear-gradient(135deg, var(--lv-red) 0%, var(--lv-red-dark) 100%);
   color: #fff; text-decoration: none;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.18rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.18rem;
   letter-spacing: .01em; padding: .85rem 2.1rem; border-radius: 40px;
   border: 2px solid var(--lv-amber);
   box-shadow: 0 8px 24px rgba(158, 27, 50, .38);

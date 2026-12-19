@@ -23,12 +23,12 @@ img { max-width: 100%; display: block; }
 .lv-center { text-align: center; }
 
 /* headingit tummiksi (moderni editorial-ilme) — karmiini on aksentti */
-h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--lv-ink); }
+h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; color: var(--lv-ink); }
 
 /* ---------- Eyebrow ---------- */
 .lv-eyebrow {
   display: inline-flex; align-items: center; gap: .6rem;
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800;
   font-size: .76rem; letter-spacing: .22em; text-transform: uppercase;
   color: var(--lv-amber); margin: 0 0 1rem;
 }
@@ -41,7 +41,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   display: inline-flex; align-items: center; gap: .5rem;
   background: var(--lv-red); color: #fff; text-decoration: none;
   padding: .85rem 1.9rem; border-radius: 40px;
-  font-family: 'Nunito Sans', sans-serif; font-weight: 700; letter-spacing: .02em;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 700; letter-spacing: .02em;
   border: 2px solid var(--lv-red);
   box-shadow: 0 8px 20px rgba(158, 27, 50, .25);
   transition: transform .2s, background .2s, box-shadow .2s, color .2s, border-color .2s;
@@ -51,7 +51,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-btn--ghost:hover { background: #fff; color: var(--lv-red); border-color: #fff; }
 
 .lv-textlink {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 700;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 700;
   color: var(--lv-red); text-decoration: none; letter-spacing: .01em;
   border-bottom: 2px solid var(--lv-amber-light); padding-bottom: 2px;
   transition: color .2s, border-color .2s;
@@ -68,7 +68,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath stroke='rgba(255,255,255,0.9)' stroke-width='2' stroke-linecap='round' d='M4 8h22M4 15h22M4 22h22'/%3E%3C/svg%3E");
 }
 .lv-nav.is-solid { background: var(--lv-cream) !important; border-bottom: 1px solid var(--lv-line); box-shadow: 0 2px 16px rgba(43,33,28,.08); padding-top: .55rem; padding-bottom: .55rem; }
-.lv-nav .navbar-brand { font-family: 'Playfair Display', serif; font-weight: 700; letter-spacing: 1px; }
+.lv-nav .navbar-brand { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; letter-spacing: 1px; }
 .lv-nav .navbar-nav .nav-link { font-weight: 600; }
 /* Viesu grāmata korostettuna napina */
 .lv-nav .nav-link.lv-nav__cta {
@@ -138,14 +138,14 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-feature__body { padding: 1.4rem 1.5rem 1.6rem; display: flex; flex-direction: column; flex: 1; }
 .lv-feature__body h3 { margin: 0 0 .5rem; font-size: 1.3rem; }
 .lv-feature__body p { margin: 0 0 1.1rem; font-size: .97rem; line-height: 1.6; color: #4a3d34; flex: 1; }
-.lv-feature__more { font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lv-red); }
+.lv-feature__more { font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; font-size: .82rem; letter-spacing: .1em; text-transform: uppercase; color: var(--lv-red); }
 
 /* Parallax-sitaatti (signature) */
 .lv-quote { position: relative; background-size: cover; background-position: center; background-attachment: fixed; padding: clamp(5rem, 12vw, 9rem) 0; color: #fff; text-align: center; }
 .lv-quote::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(43,20,16,.72), rgba(110,18,35,.55)); }
 .lv-quote__inner { position: relative; z-index: 2; max-width: 840px; margin-inline: auto; padding: 0 24px; }
-.lv-quote p { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.4; color: #fff; }
-.lv-quote cite { display: block; margin-top: 1.6rem; font-family: 'Nunito Sans', sans-serif; font-style: normal; font-weight: 800; font-size: .82rem; letter-spacing: .22em; text-transform: uppercase; color: var(--lv-amber-light); }
+.lv-quote p { margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; font-weight: 500; font-size: clamp(1.5rem, 3.4vw, 2.5rem); line-height: 1.4; color: #fff; }
+.lv-quote cite { display: block; margin-top: 1.6rem; font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-style: normal; font-weight: 800; font-size: .82rem; letter-spacing: .22em; text-transform: uppercase; color: var(--lv-amber-light); }
 
 /* Galleria-esikatselu */
 .lv-gallery { display: grid; grid-template-columns: repeat(4, 1fr); grid-auto-rows: 165px; gap: 14px; margin-bottom: 2.6rem; }
@@ -177,7 +177,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-footer__grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 2.5rem; padding: clamp(2.6rem, 5vw, 4rem) 0 2rem; }
 .lv-footer__brand h3 { color: #fff; margin: 0 0 .6rem; font-size: 1.5rem; }
 .lv-footer__brand p { margin: 0; color: rgba(245,238,226,.7); max-width: 30ch; line-height: 1.6; }
-.lv-footer__col h4 { color: var(--lv-amber-light); font-family: 'Nunito Sans', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; margin: 0 0 .9rem; }
+.lv-footer__col h4 { color: var(--lv-amber-light); font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; margin: 0 0 .9rem; }
 .lv-footer__col a { color: rgba(245,238,226,.85); text-decoration: none; display: block; padding: .22rem 0; transition: color .2s; }
 .lv-footer__col a:hover { color: var(--lv-amber-light); }
 .lv-footer__bottom { border-top: 1px solid rgba(255,255,255,.12); padding: 1.3rem 0; text-align: center; font-size: .85rem; color: rgba(245,238,226,.65); }
@@ -210,7 +210,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   display: inline-flex; align-items: center; gap: .7rem;
   background: linear-gradient(135deg, var(--lv-red) 0%, var(--lv-red-dark) 100%);
   color: #fff; text-decoration: none;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.12rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.12rem;
   padding: .8rem 2rem; border-radius: 40px;
   border: 2px solid var(--lv-amber);
   box-shadow: 0 8px 22px rgba(158, 27, 50, .3);
@@ -225,7 +225,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-pager__btn:hover .lv-pager__arrow--next { transform: translateX(5px); }
 .lv-pager__btn:hover .lv-pager__arrow--prev { transform: translateX(-5px); }
 .lv-pager__count {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800;
   font-size: .8rem; letter-spacing: .18em; text-transform: uppercase;
   color: var(--lv-amber);
   border: 2px solid var(--lv-line); border-radius: 40px;
@@ -315,7 +315,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-ikoni {
   display: flex; flex-direction: column; align-items: center; gap: .55rem; padding: .6rem; border-radius: 12px;
   color: var(--lv-red); text-decoration: none; text-align: center; line-height: 1.15;
-  font-family: 'Playfair Display', Georgia, serif; font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.02rem; letter-spacing: .06em; text-transform: uppercase;
   transition: transform .25s, color .25s;
 }
 .lv-ikoni svg { width: 46px; height: 46px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
@@ -330,7 +330,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .z-pohja { fill: var(--lv-cream); }
 .z-reuna { fill: none; stroke: var(--lv-amber); stroke-width: 1.6; stroke-dasharray: 3 4; }
 .z-reuna--sisa { stroke-dasharray: none; stroke-width: 1.2; opacity: .7; }
-.z-teksti { font: 700 12.5px 'Nunito Sans', sans-serif; letter-spacing: .18em; fill: var(--lv-ink); }
+.z-teksti { font: 700 12.5px 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; letter-spacing: .18em; fill: var(--lv-ink); }
 .z-auseklis path { fill: none; stroke: var(--lv-red); stroke-width: 3; stroke-linejoin: round; }
 .z-auseklis .z-ohut { stroke-width: 1.6; opacity: .75; }
 
@@ -340,7 +340,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-mosaiikki__kuva img { width: 100%; height: 100%; object-fit: cover; transition: transform .8s ease; }
 .lv-mosaiikki__kuva span {
   position: absolute; inset: 0; display: flex; align-items: flex-end; padding: 1.1rem;
-  color: #fff; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; line-height: 1.25;
+  color: #fff; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.15rem; line-height: 1.25;
   background: linear-gradient(to top, rgba(110,18,35,.85), rgba(110,18,35,0) 60%); opacity: 0; transition: opacity .35s;
 }
 .lv-mosaiikki__kuva:hover img, .lv-mosaiikki__kuva:focus-visible img { transform: scale(1.07); }
@@ -364,12 +364,12 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   text-align: center;
 }
 .lv-weather__title {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif;
   color: var(--lv-red);
   margin-bottom: 1.5rem;
 }
 .lv-weather__sub {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif;
   color: var(--lv-red);
   font-size: 1.3rem;
   margin: 2rem 0 1rem;
@@ -387,7 +387,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   border-radius: 14px;
   padding: 1.25rem 1rem;
   box-shadow: 0 6px 18px rgba(60, 20, 20, .08);
-  font-family: 'Nunito Sans', sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif;
 }
 .lv-weather__now { border-top-color: var(--lv-red); }
 .lv-weather__label {
@@ -398,7 +398,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 }
 .lv-weather__icon { font-size: 2.2rem; line-height: 1.2; margin: .3rem 0; }
 .lv-weather__temp {
-  font-family: 'Playfair Display', serif;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif;
   font-size: 2.6rem;
   color: var(--lv-red);
   line-height: 1;
@@ -449,7 +449,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #85570F;
 }
 .lv-beach__num {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 2.8rem; line-height: 1;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 2.8rem; line-height: 1;
   color: var(--lv-red); font-variant-numeric: lining-nums;
 }
 .lv-beach__num small { font-size: .45em; color: #6b5b4b; margin-left: .1em; }
@@ -458,7 +458,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
 .lv-beach__meter i.on { background: var(--lv-amber); }
 .lv-beach--winter .lv-beach__meter i.on { background: #5B7FA3; }
 .lv-beach__headline {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.3rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.3rem;
   color: var(--lv-ink); margin: 0; line-height: 1.3; font-variant-numeric: lining-nums;
 }
 .lv-beach__sub { margin: .25rem 0 0; font-weight: 600; color: #3d5876; }
@@ -516,7 +516,7 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', Georgia, serif; color: var(--l
   margin: 0; font-size: .72rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: #9FE3C4;
 }
 .lv-aurora__headline {
-  margin: .25rem 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  margin: .25rem 0 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: 1.25rem; line-height: 1.3; color: #fff;
 }
 .lv-aurora__sub { margin: .2rem 0 0; color: #C9D6E6; font-weight: 600; }

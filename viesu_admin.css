@@ -13,7 +13,7 @@
   padding-bottom: 1rem; border-bottom: 3px solid var(--lv-amber);
 }
 .ga-head h1 {
-  font-family: 'Playfair Display', Georgia, serif; color: var(--lv-red);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; color: var(--lv-red);
   font-size: clamp(1.4rem, 3vw, 2rem); margin: 0;
 }
 .ga-logout {
@@ -37,7 +37,7 @@
 .ga-actions form { margin: 0; }
 
 .ga-btn {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 700; font-size: .85rem;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 700; font-size: .85rem;
   border: 2px solid var(--lv-line); background: #fff; color: #4A3D34;
   border-radius: 30px; padding: .45rem 1.15rem; cursor: pointer;
   transition: background .15s, color .15s, border-color .15s, filter .15s;

@@ -53,7 +53,7 @@
 .ar-layer--acc .ar-layer__left  { fill: rgba(140, 95, 25, .7); }
 .ar-layer--acc .ar-layer__right { fill: rgba(170, 120, 35, .6); }
 .ar-layer__lead  { stroke: rgba(228, 199, 122, .6); stroke-width: 1; stroke-dasharray: 3 3; }
-.ar-layer__label { fill: #fff; font: 700 15px 'Nunito Sans', system-ui, sans-serif; letter-spacing: .02em; }
+.ar-layer__label { fill: #fff; font: 700 15px 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing: .02em; }
 .ar-layer--acc .ar-layer__label { fill: #F3D98A; }
 .ar-packet { fill: #F3D98A; filter: drop-shadow(0 0 6px #F3D98A) drop-shadow(0 0 14px rgba(243, 217, 138, .8)); }
 
@@ -82,7 +82,7 @@
 
 .ar-main { min-width: 0; padding-bottom: 1rem; }
 .ar-sec { margin-top: clamp(3rem, 7vw, 4.6rem); scroll-margin-top: 24px; }
-.ar-h3 { margin: 2rem 0 .9rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.25rem; color: var(--lv-ink); }
+.ar-h3 { margin: 2rem 0 .9rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.25rem; color: var(--lv-ink); }
 
 /* ---------- Ilmestymisanimaatio ---------- */
 .js [data-reveal] {
@@ -114,7 +114,7 @@
 }
 .ar-pcard__icon svg { width: 26px; height: 26px; }
 .ar-pcard:hover .ar-pcard__icon { transform: rotate(-8deg) scale(1.08); }
-.ar-pcard h3 { margin: 0 0 .4rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.18rem; color: var(--lv-red); }
+.ar-pcard h3 { margin: 0 0 .4rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.18rem; color: var(--lv-red); }
 .ar-pcard p { margin: 0; color: #4a3d34; font-size: .96rem; }
 
 /* ---------- Kaaviot ---------- */
@@ -123,7 +123,7 @@
   padding: clamp(.8rem, 2vw, 1.4rem); box-shadow: 0 14px 34px rgba(43, 33, 28, .08);
 }
 .ar-fig__scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
-.ar-diagram { display: block; width: 100%; height: auto; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-diagram { display: block; width: 100%; height: auto; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; }
 .ar-fig figcaption {
   display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
   margin-top: .8rem; padding-top: .8rem; border-top: 1px solid var(--lv-line);
@@ -274,7 +274,7 @@
 .ar-table__icon { width: 36px; height: 36px; color: var(--lv-amber-light); margin-bottom: .6rem; }
 .ar-table.is-in .ar-table__icon { animation: arPulse 3s ease-in-out infinite; animation-delay: calc(var(--i) * .5s); }
 @keyframes arPulse { 50% { transform: translateY(-3px); filter: drop-shadow(0 0 8px rgba(228, 199, 122, .8)); } }
-.ar-table h3 { margin: 0 0 .35rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.2rem; }
+.ar-table h3 { margin: 0 0 .35rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.2rem; }
 .ar-table p { margin: 0; font-size: .92rem; color: rgba(255, 255, 255, .9); }
 
 .ar-ticks { list-style: none; margin: 0; padding: 0; display: grid; gap: .55rem; }
@@ -311,12 +311,12 @@
 /* ---------- Kaksi huomiota, sarakkeet, värit ---------- */
 .ar-two { display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.1rem; }
 .ar-q { background: var(--lv-linen); border-radius: 14px; padding: 1.1rem 1.2rem 1rem; border-top: 3px solid var(--lv-red); }
-.ar-q h3 { margin: 0 0 .3rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.08rem; }
+.ar-q h3 { margin: 0 0 .3rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.08rem; }
 .ar-q p { margin: 0; font-size: .93rem; color: #5b4c41; }
 
 .ar-cols { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; }
 .ar-col { background: #fff; border: 1px solid var(--lv-line); border-radius: 16px; padding: 1.2rem 1.2rem 1rem; }
-.ar-col h3 { margin: 0 0 .6rem; font-family: 'Playfair Display', Georgia, serif; font-size: 1.15rem; color: var(--lv-red); }
+.ar-col h3 { margin: 0 0 .6rem; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.15rem; color: var(--lv-red); }
 .ar-col ul { margin: 0; padding: 0 0 0 1.1rem; display: grid; gap: .35rem; font-size: .92rem; color: #4a3d34; }
 .ar-col li::marker { color: var(--lv-amber); }
 
@@ -349,7 +349,7 @@
 }
 .ar-dec[open] summary::after { transform: rotate(225deg) translateY(-2px); }
 .ar-dec summary:hover { color: var(--lv-red); }
-.ar-dec__n { font-family: 'Playfair Display', Georgia, serif; color: var(--lv-amber); font-size: 1.15rem; }
+.ar-dec__n { font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; color: var(--lv-amber); font-size: 1.15rem; }
 .ar-dec__body { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; padding: 0 1.1rem 1.1rem 3.3rem; animation: arOpen .4s ease; }
 @keyframes arOpen { from { opacity: 0; transform: translateY(-6px); } }
 .ar-dec__body p { margin: 0; font-size: .93rem; color: #5b4c41; }
@@ -408,12 +408,12 @@ html { scroll-behavior: smooth; }
   display: flex; flex-direction: column;
 }
 .ar-gstats b {
-  font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--lv-red);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: clamp(1.5rem, 3vw, 2rem); color: var(--lv-red);
   line-height: 1.1; font-variant-numeric: lining-nums;
 }
 .ar-gstats span { font-size: .85rem; color: #5b4c41; font-weight: 600; }
 
-.ar-growth__svg { width: 100%; min-width: 620px; display: block; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-growth__svg { width: 100%; min-width: 620px; display: block; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; }
 .ar-growth__grid { stroke: var(--lv-line); stroke-width: 1; }
 .ar-growth__base { stroke: #b9ad9c; stroke-width: 1; }
 .ar-growth__ylab { font-size: 11px; fill: #6b5b4b; text-anchor: end; font-variant-numeric: lining-nums; }
@@ -455,7 +455,7 @@ html { scroll-behavior: smooth; }
 }
 
 /* ---------- Tietovirrat (includes/tietovirta_osio.php) ---------- */
-.ar-flow__svg { width: 100%; min-width: 680px; display: block; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-flow__svg { width: 100%; min-width: 680px; display: block; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; }
 .ar-flow__head { font-size: 10.5px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; fill: #85570F; text-anchor: middle; }
 .ar-flow__node rect { fill: #fff; stroke: var(--lv-line); stroke-width: 1.2; }
 .ar-flow__node text { font-size: 11.5px; font-weight: 700; fill: var(--lv-ink); text-anchor: middle; }
@@ -463,10 +463,10 @@ html { scroll-behavior: smooth; }
 .ar-flow__node--src rect { fill: var(--lv-linen); }
 .ar-flow__node--job rect { fill: var(--lv-red); stroke: var(--lv-red); }
 .ar-flow__node--job text { fill: #fff; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; }
-.ar-flow__node--job .ar-flow__sub { fill: #F3D9A4; font-family: 'Nunito Sans', system-ui, sans-serif; }
+.ar-flow__node--job .ar-flow__sub { fill: #F3D9A4; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; }
 .ar-flow__node--dat text { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10.5px; }
 .ar-flow__node--alert rect { fill: #FBE7EA; stroke: var(--lv-red); stroke-dasharray: 3 2; }
-.ar-flow__node--alert text { font-family: 'Nunito Sans', system-ui, sans-serif; color: var(--lv-red); fill: var(--lv-red); }
+.ar-flow__node--alert text { font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; color: var(--lv-red); fill: var(--lv-red); }
 .ar-flow__node--page rect { fill: #E7F4EC; stroke: #2E9E5B; }
 .ar-flow__node--page text { fill: #1C6B3A; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 11px; }
 /* Reunat: data "virtaa" katkoviivana lähteestä sivulle */

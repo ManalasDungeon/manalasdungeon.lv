@@ -72,11 +72,14 @@ function head_alternates(callable $url, string $lang, string $indent = '    '): 
 }
 
 /** Omat fontit: preload otsikkofontille (näkyy heti) + kaikki @font-face-määrittelyt. */
-function head_fonts(string $preload = 'playfair-display-latin-wght-normal.woff2', string $indent = '    '): string
+/** @param string|list<string> $preload esiladattavat fonttitiedostot (latviankielinen sivu: myös latin-ext, jottei teksti hyppää kahdesti) */
+function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.woff2', string $indent = '    '): string
 {
     $lines = [];
-    if ($preload !== '') {
-        $lines[] = '<link rel="preload" href="/fonts/' . h($preload) . '" as="font" type="font/woff2" crossorigin>';
+    foreach ((array) $preload as $f) {
+        if ($f !== '') {
+            $lines[] = '<link rel="preload" href="/fonts/' . h($f) . '" as="font" type="font/woff2" crossorigin>';
+        }
     }
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('fonts.css')) . '">';
     return implode("\n" . $indent, $lines) . "\n";

@@ -35,7 +35,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Core Web Vitals from real visitors** — `analytics.js` measures LCP, INP, CLS and TTFB with the browser's own `PerformanceObserver` APIs (no library, no cookies) and sends them once with `sendBeacon` when the visitor leaves the page. `vitals.php` accepts same-origin requests only, ignores bots and unknown pages, rejects impossible values and stores only the page, “phone” or “desktop” and the four numbers. The status page and `/api/v1/vitals` show the 75th percentile over 28 days, good / needs-improvement / poor shares, phone and desktop separately and the most visited pages.
 - **PHP error-log watcher** — `scripts/virhevahti.py` reads only the new lines of the server's PHP error logs every hour, groups identical errors and sends one email; the same error is repeated at most once a day.
 - **Photo gallery** — a lightweight PHP gallery without a database: WebP thumbnails, EXIF rotation, Google Takeout import with duplicate detection. Location (rounded to ~100 m) and camera are kept for the owner only; public images are stripped of EXIF and GPS. Admin uses the same passkey sign-in as the rest of the site.
-- **Tested on every push** — 268 automated browser tests (Playwright) run in GitHub Actions: 29 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 22 gallery tests (EXIF/GPS parsing, Takeout import, GPS stripping), 120 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, Web Vitals percentiles, share images, news URLs), 104 Python unit tests for the cron jobs, PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
+- **Tested on every push** — 326 automated browser tests (Playwright) run in GitHub Actions: 29 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations, accessibility (axe-core, WCAG 2.1 AA) and layout stability (every page loaded on an empty cache with slow fonts and images, scrolled to the end, must stay under CLS 0.1). Locally the same suite also compares screenshots pixel by pixel. Plus 22 gallery tests (EXIF/GPS parsing, Takeout import, GPS stripping), 121 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, Web Vitals percentiles, share images, news URLs), 104 Python unit tests for the cron jobs, PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -204,7 +204,7 @@ PHP unit tests and static analysis need no database or browser:
 ```bash
 cd tests/php
 composer install
-vendor/bin/phpunit             # 120 tests
+vendor/bin/phpunit             # 121 tests
 vendor/bin/phpstan analyse     # level 6
 ```
 

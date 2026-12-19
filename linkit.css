@@ -21,7 +21,7 @@ html { -webkit-text-size-adjust: 100%; }
 .lk-body {
   margin: 0; min-height: 100vh; min-height: 100svh;
   color: var(--lv-cream);
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.5;
   background: var(--lv-wine);
   padding: clamp(3.6rem, 8vh, 5rem) max(16px, env(safe-area-inset-right, 0px)) 3rem max(16px, env(safe-area-inset-left, 0px));
@@ -81,7 +81,7 @@ html { -webkit-text-size-adjust: 100%; }
   box-shadow: 0 0 0 6px rgba(228,199,122,.16), 0 12px 28px rgba(0,0,0,.5);
 }
 .lk-avatar span {
-  font-family: 'Great Vibes', 'Playfair Display', Georgia, cursive; font-size: 4.2rem; line-height: 1;
+  font-family: 'Great Vibes', 'Playfair Display', 'Playfair Display Fallback', Georgia, cursive; font-size: 4.2rem; line-height: 1;
   padding: .08em .2em .22em; margin: -.04em 0 -.12em;   /* tilaa käsialan kaarille (background-clip) */
   background: linear-gradient(180deg, #FBEFC4 0%, #EACE82 35%, #C9962F 70%, #9A6A1C 100%);
   -webkit-background-clip: text; background-clip: text;
@@ -89,7 +89,7 @@ html { -webkit-text-size-adjust: 100%; }
 }
 .lk-name {
   margin: .8rem 0 .15rem;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: clamp(1.7rem, 6vw, 2.1rem); line-height: 1.15; letter-spacing: .01em;
   color: #fff; text-wrap: balance;
 }

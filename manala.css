@@ -121,7 +121,7 @@ body::after{
 }
 
 .name{
-  font-family:"Playfair Display", Georgia, serif; font-weight:700;
+  font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700;
   font-size:clamp(2.1rem,4.6vw,3rem); line-height:1.06; letter-spacing:.01em;
   text-shadow:0 2px 18px rgba(0,0,0,.4);
 }
@@ -211,7 +211,7 @@ body::after{
 }
 .detail__close:hover{color:#fff}
 .detail__title{
-  font-family:"Playfair Display", Georgia, serif; font-weight:700;
+  font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700;
   font-size:1.5rem; margin:0 24px 14px 0; color:#fff;
 }
 .detail__text{font-size:1.02rem; line-height:1.62; color:rgba(var(--cream-rgb),.9); margin:0 0 24px}

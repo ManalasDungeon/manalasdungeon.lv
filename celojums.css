@@ -53,14 +53,14 @@ body::before{
 
 /* Hero */
 .cel-hero{ text-align:center; padding:clamp(4.5rem,11vw,7rem) 0 1.5rem; }
-.cel-eyebrow{ display:inline-block; font-family:'Playfair Display',serif; letter-spacing:.24em;
+.cel-eyebrow{ display:inline-block; font-family:'Playfair Display', 'Playfair Display Fallback',serif; letter-spacing:.24em;
   text-transform:uppercase; font-size:clamp(1rem,2.6vw,1.35rem); font-weight:700;
   color:var(--gold-soft); margin:0 0 .6rem;
   background:rgba(20,10,10,0.42); border:1px solid rgba(255,255,255,.2);
   border-radius:30px; padding:.35rem 1.15rem;
   text-shadow:0 1px 3px rgba(0,0,0,.55), 0 2px 14px rgba(0,0,0,.6); }
 .cel-hero h1{
-  font-family:'Playfair Display',serif; font-weight:700; margin:0;
+  font-family:'Playfair Display', 'Playfair Display Fallback',serif; font-weight:700; margin:0;
   font-size:clamp(2.4rem,6.5vw,4.2rem); color:#fff; letter-spacing:.01em;
   text-shadow:0 2px 20px rgba(0,0,0,.55);
 }
@@ -79,7 +79,7 @@ body::before{
   text-decoration:none; transition:transform .2s; }
 .cel-vaakuna img{ height:clamp(84px,18vw,118px); width:auto; display:block;
   filter:drop-shadow(0 4px 12px rgba(0,0,0,.55)); }
-.cel-vaakuna-name{ font-family:'Playfair Display',serif; font-size:.82rem;
+.cel-vaakuna-name{ font-family:'Playfair Display', 'Playfair Display Fallback',serif; font-size:.82rem;
   letter-spacing:.1em; text-transform:uppercase; color:var(--gold-soft);
   text-shadow:0 1px 5px rgba(0,0,0,.7); }
 .cel-vaakuna:hover{ transform:translateY(-4px); }
@@ -93,9 +93,9 @@ body::before{
   padding:1.5rem 1.8rem; margin-bottom:1.5rem;
   box-shadow:0 10px 30px rgba(0,0,0,.35); backdrop-filter:blur(7px);
 }
-.cel-date{ display:inline-block; font-family:'Playfair Display',serif; font-size:.82rem;
+.cel-date{ display:inline-block; font-family:'Playfair Display', 'Playfair Display Fallback',serif; font-size:.82rem;
   letter-spacing:.14em; text-transform:uppercase; color:var(--gold-soft); margin-bottom:.4rem; }
-.cel-title{ font-family:'Playfair Display',serif; font-weight:700; color:#fff;
+.cel-title{ font-family:'Playfair Display', 'Playfair Display Fallback',serif; font-weight:700; color:#fff;
   font-size:clamp(1.4rem,3vw,1.9rem); margin:0 0 .7rem; line-height:1.2;
   text-shadow:0 1px 8px rgba(0,0,0,.5); }
 .cel-text{ color:var(--cream); font-size:1.08rem; line-height:1.8;
@@ -156,7 +156,7 @@ body::before{
 .cel-bottom{ text-align:center; margin-top:2.6rem; }
 .cel-btn{
   display:inline-flex; align-items:center; gap:.6rem;
-  font-family:'Playfair Display',serif; font-weight:700; font-size:1.12rem;
+  font-family:'Playfair Display', 'Playfair Display Fallback',serif; font-weight:700; font-size:1.12rem;
   color:#fff; text-decoration:none;
   background:linear-gradient(135deg,var(--red),var(--red-dark));
   border:2px solid var(--gold); border-radius:40px; padding:.8rem 2rem;

@@ -24,7 +24,7 @@ html { scroll-behavior: smooth; }
   margin: 0;
   background: var(--lv-cream);
   color: var(--lv-ink);
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.65;
   font-variant-numeric: lining-nums;
 }
@@ -97,7 +97,7 @@ html { scroll-behavior: smooth; }
 }
 .jg-title {
   /* Virtaava käsialafontti (Great Vibes) — kultainen liukuväri */
-  font-family: 'Great Vibes', 'Playfair Display', Georgia, cursive; font-weight: 400;
+  font-family: 'Great Vibes', 'Playfair Display', 'Playfair Display Fallback', Georgia, cursive; font-weight: 400;
   text-transform: none; letter-spacing: .01em; line-height: 1.1;
   font-size: clamp(4.4rem, 12vw, 8.2rem);
   /* Reilusti tilaa joka suuntaan: background-clip:text leikkaa kaiken laatikon ulkopuolelta,
@@ -171,13 +171,13 @@ html { scroll-behavior: smooth; }
 .jg-main { width: min(1120px, 92vw); margin: 0 auto; padding: clamp(2.6rem, 6vw, 4.2rem) 0 clamp(1rem, 3vw, 2rem); }
 .jg-section { margin-bottom: clamp(3rem, 7vw, 5rem); scroll-margin-top: 70px; }
 .jg-h2 {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; color: var(--lv-red);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; color: var(--lv-red);
   font-size: clamp(1.8rem, 4vw, 2.5rem); margin: 0 0 .9rem;
   display: flex; align-items: center; gap: .75rem;
 }
 .jg-h2::before { content: ''; width: 38px; height: 4px; background: var(--lv-amber); border-radius: 2px; flex: none; }
 .jg-h3 {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: .8rem;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; font-size: .8rem;
   letter-spacing: .18em; text-transform: uppercase; color: var(--lv-amber);
   margin: 2.4rem 0 1rem;
 }
@@ -220,7 +220,7 @@ html { scroll-behavior: smooth; }
   display: inline-block; font-size: .74rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase;
   color: var(--lv-red); background: #fff; border: 1px solid var(--lv-line); border-radius: 20px; padding: .12rem .7rem;
 }
-.jg-tl__title { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin: .45rem 0 .25rem; color: var(--lv-ink); }
+.jg-tl__title { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-size: 1.3rem; margin: .45rem 0 .25rem; color: var(--lv-ink); }
 .jg-tl__text { margin: 0; color: #4a3d34; }
 
 /* Lainaus */
@@ -232,10 +232,10 @@ html { scroll-behavior: smooth; }
 }
 .jg-quote::before {
   content: '“'; position: absolute; top: -.35em; left: 50%; transform: translateX(-50%);
-  font-family: 'Playfair Display', serif; font-size: 5rem; line-height: 1; color: var(--lv-amber);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-size: 5rem; line-height: 1; color: var(--lv-amber);
   background: var(--lv-cream); padding: 0 .2em;
 }
-.jg-quote__skt { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; font-size: clamp(1.4rem, 3.4vw, 2rem); color: var(--lv-red); }
+.jg-quote__skt { margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; font-size: clamp(1.4rem, 3.4vw, 2rem); color: var(--lv-red); }
 .jg-quote__tr { margin: .6rem 0 0; font-size: 1.15rem; font-weight: 600; }
 .jg-quote__src { display: block; margin-top: .8rem; font-style: normal; font-size: .8rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: var(--lv-amber); }
 
@@ -250,7 +250,7 @@ html { scroll-behavior: smooth; }
   width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center;
   background: var(--lv-red); color: #fff; font-weight: 800; font-size: .85rem; margin-bottom: .45rem;
 }
-.jg-limb__name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.2rem; color: var(--lv-ink); }
+.jg-limb__name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.2rem; color: var(--lv-ink); }
 .jg-limb__text { font-size: .93rem; color: #5a4c41; line-height: 1.5; }
 
 /* Vinyasa */
@@ -261,7 +261,7 @@ html { scroll-behavior: smooth; }
 .jg-vinyasa__grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: clamp(1.4rem, 4vw, 3rem); align-items: start; }
 .jg-vinyasa__text p { margin: 0 0 1rem; font-size: 1.06rem; }
 .jg-vinyasa__text p:first-child::first-letter {
-  float: left; font-family: 'Playfair Display', serif; font-weight: 700; color: var(--lv-red);
+  float: left; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; color: var(--lv-red);
   font-size: 3.4rem; line-height: .9; padding: .2rem .5rem 0 0;
 }
 .jg-elements { list-style: none; margin: 0; padding: 0; display: grid; gap: .7rem; }
@@ -312,7 +312,7 @@ html { scroll-behavior: smooth; }
 }
 .jg-sp__breath { font-size: .7rem; font-weight: 800; letter-spacing: .12em; text-transform: uppercase; color: var(--lv-amber); }
 .jg-sp--out .jg-sp__breath { color: var(--lv-red); }
-.jg-sp__skt { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; font-size: 1rem; line-height: 1.25; color: var(--lv-ink); }
+.jg-sp__skt { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; font-weight: 600; font-size: 1rem; line-height: 1.25; color: var(--lv-ink); }
 .jg-sp__tr { font-size: .86rem; color: #5a4c41; line-height: 1.4; }
 
 /* Tyylivertailu */
@@ -321,7 +321,7 @@ html { scroll-behavior: smooth; }
   background: #fff; border: 1px solid var(--lv-line); border-radius: 14px; padding: .95rem 1rem 1.05rem;
   display: flex; flex-direction: column; gap: .25rem;
 }
-.jg-style__name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.12rem; color: var(--lv-ink); }
+.jg-style__name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.12rem; color: var(--lv-ink); }
 .jg-style__text { font-size: .88rem; color: #5a4c41; line-height: 1.45; }
 .jg-style--mine {
   background: linear-gradient(135deg, var(--lv-red) 0%, var(--lv-red-dark) 100%);
@@ -332,7 +332,7 @@ html { scroll-behavior: smooth; }
 .jg-style--mine .jg-style__text { color: rgba(255,255,255,.92); }
 
 .jg-chill {
-  margin: 2rem 0 0; text-align: center; font-family: 'Playfair Display', serif; font-style: italic;
+  margin: 2rem 0 0; text-align: center; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic;
   font-size: clamp(1.3rem, 3vw, 1.7rem); color: var(--lv-red-dark);
 }
 
@@ -364,7 +364,7 @@ html { scroll-behavior: smooth; }
 .jg-core .jg-sub { color: rgba(251,247,240,.78); }
 .jg-core__intro { max-width: 50em; }
 .jg-core__intro p { margin: 0 0 1rem; font-size: 1.06rem; }
-.jg-core__intro p:last-child { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1.18rem; color: var(--lv-amber-light); }
+.jg-core__intro p:last-child { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; font-size: 1.18rem; color: var(--lv-amber-light); }
 
 /* Tapas & svadhyaya -pääkortit */
 .jg-niyama { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.8rem; }
@@ -384,7 +384,7 @@ html { scroll-behavior: smooth; }
 .jg-ny__icon svg { width: 24px; height: 24px; }
 .jg-ny__tag { margin: 0; font-size: .74rem; font-weight: 800; letter-spacing: .18em; text-transform: uppercase; color: #f0b56a; }
 .jg-ny__name {
-  margin: .15rem 0 .2rem; font-family: 'Playfair Display', serif; font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.4rem);
+  margin: .15rem 0 .2rem; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: clamp(1.9rem, 3.6vw, 2.4rem);
   color: #fff; line-height: 1.15;
 }
 .jg-ny__root { margin: 0 0 .9rem; font-style: italic; color: rgba(251,247,240,.7); font-size: .95rem; }
@@ -393,7 +393,7 @@ html { scroll-behavior: smooth; }
   margin: 0 0 1rem; padding: .85rem 1rem; border-radius: 12px;
   background: rgba(0,0,0,.2); border-left: 3px solid var(--lv-amber);
 }
-.jg-ny__skt { margin: 0; font-family: 'Playfair Display', serif; font-style: italic; color: var(--lv-amber-light); font-size: 1.02rem; }
+.jg-ny__skt { margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; color: var(--lv-amber-light); font-size: 1.02rem; }
 .jg-ny__tr { margin: .3rem 0 0; font-size: .95rem; }
 .jg-ny__sutra cite { display: block; margin-top: .4rem; font-style: normal; font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #f0b56a; }
 .jg-ny__mat { margin: 0; font-size: .96rem; color: rgba(251,247,240,.85); }
@@ -407,13 +407,13 @@ html { scroll-behavior: smooth; }
   padding: .8rem 1rem; border-radius: 14px; text-align: center;
   background: rgba(255,255,255,.06); border: 1px solid rgba(228,199,122,.3);
 }
-.jg-kriya__part span { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.12rem; color: #fff; }
+.jg-kriya__part span { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.12rem; color: #fff; }
 .jg-kriya__part small { font-size: .85rem; color: rgba(251,247,240,.75); }
 .jg-kriya__part--sum { background: linear-gradient(180deg, #FBEFC4 0%, #E4C77A 50%, #C08A2E 100%); border-color: transparent; }
 .jg-kriya__part--sum span { color: #3a0913; font-size: 1.2rem; }
 .jg-kriya__op { flex: 0 0 auto; align-self: center; font-size: 1.5rem; font-weight: 300; color: var(--lv-amber-light); }
 .jg-kriya__sutra { margin: .8rem 0 0; font-size: .85rem; color: rgba(251,247,240,.65); }
-.jg-kriya__sutra span { font-family: 'Playfair Display', serif; font-style: italic; color: var(--lv-amber-light); font-size: .98rem; }
+.jg-kriya__sutra span { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; color: var(--lv-amber-light); font-size: .98rem; }
 
 /* Tulen ajatelmat */
 .jg-fire { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: .8rem; }
@@ -424,7 +424,7 @@ html { scroll-behavior: smooth; }
   transition: border-color .2s, transform .2s, background .2s;
 }
 .jg-fi:hover { border-color: rgba(240,181,106,.7); transform: translateY(-2px); background: rgba(232,140,48,.1); }
-.jg-fi__name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 1.15rem; color: #fff; }
+.jg-fi__name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.15rem; color: #fff; }
 .jg-fi__tag { font-size: .72rem; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; color: #f0b56a; }
 .jg-fi__text { font-size: .92rem; line-height: 1.5; color: rgba(251,247,240,.85); margin-top: .2rem; }
 
@@ -434,10 +434,10 @@ html { scroll-behavior: smooth; }
   padding: .45rem 1rem; border-radius: 30px; font-size: .92rem;
   background: rgba(255,255,255,.07); border: 1px solid rgba(228,199,122,.4);
 }
-.jg-poses li span { font-family: 'Playfair Display', serif; font-style: italic; font-weight: 600; color: var(--lv-amber-light); margin-right: .25rem; }
+.jg-poses li span { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-style: italic; font-weight: 600; color: var(--lv-amber-light); margin-right: .25rem; }
 .jg-flame {
   margin: 2.2rem 0 0; text-align: center;
-  font-family: 'Great Vibes', 'Playfair Display', serif; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.3;
+  font-family: 'Great Vibes', 'Playfair Display', 'Playfair Display Fallback', serif; font-size: clamp(2rem, 5vw, 2.9rem); line-height: 1.3;
   color: #f6d48d; text-shadow: 0 0 22px rgba(232,140,48,.55);
 }
 
@@ -504,13 +504,13 @@ html { scroll-behavior: smooth; }
   .jg-studio::before { width: 90%; right: -22%; top: auto; bottom: -22%; transform: none; }
 }
 .jg-studio__title {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; margin: 0 0 .8rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; margin: 0 0 .8rem;
   font-size: clamp(1.7rem, 3.8vw, 2.3rem); color: var(--lv-amber-light);
 }
 .jg-studio__text { margin: 0 0 1rem; max-width: 50em; font-size: 1.06rem; }
 .jg-studio__welcome {
   margin: 0 0 1.2rem; max-width: 40em;
-  font-family: 'Playfair Display', Georgia, serif; font-style: italic; font-size: 1.15rem; line-height: 1.5;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-style: italic; font-size: 1.15rem; line-height: 1.5;
   color: var(--lv-amber-light);
   padding-left: 1rem; border-left: 3px solid var(--lv-amber);
 }
@@ -541,7 +541,7 @@ html { scroll-behavior: smooth; }
   display: inline-flex; align-items: center; gap: .6rem;
   background: linear-gradient(135deg, var(--lv-red) 0%, var(--lv-red-dark) 100%);
   color: #fff; text-decoration: none;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.1rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.1rem;
   padding: .8rem 2rem; border-radius: 40px; border: 2px solid var(--lv-amber);
   box-shadow: 0 8px 22px rgba(158, 27, 50, .3);
   transition: transform .2s, box-shadow .2s, border-color .2s;

@@ -29,9 +29,9 @@
 .sd55__kk{
   display:block; padding:calc(var(--k) * .09) 6px calc(var(--k) * .05); border-radius:14px 14px 0 0;
   background:linear-gradient(#b52530,#8d1d26); color:#fff;
-  font:700 calc(var(--k) * .085)/1 'Nunito Sans', system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase;
+  font:700 calc(var(--k) * .085)/1 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing:.16em; text-transform:uppercase;
 }
-.sd55__numerot{display:flex; justify-content:center; gap:4px; margin:calc(var(--k) * .07) 0 calc(var(--k) * .03); font:800 calc(var(--k) * .42)/1 'Playfair Display', Georgia, serif; font-variant-numeric:lining-nums tabular-nums}
+.sd55__numerot{display:flex; justify-content:center; gap:4px; margin:calc(var(--k) * .07) 0 calc(var(--k) * .03); font:800 calc(var(--k) * .42)/1 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-variant-numeric:lining-nums tabular-nums}
 .sd55__ikkuna{
   position:relative; display:block; width:.66em; height:1.04em; overflow:hidden; border-radius:7px;
   background:linear-gradient(#efe5d1,#fffaf0 30%,#fffaf0 70%,#e6d9bf);
@@ -44,7 +44,7 @@
 .sd55__ikkuna::before{content:""; position:absolute; left:0; right:0; top:50%; height:1px; background:rgba(60,40,20,.14); z-index:1}
 .sd55__rulla{display:block; will-change:transform}
 .sd55__rulla b{display:block; height:1.04em; line-height:1.04em; font-weight:800}
-.sd55__ala{display:block; font:700 calc(var(--k) * .065)/1.2 'Nunito Sans', system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a6a4a}
+.sd55__ala{display:block; font:700 calc(var(--k) * .065)/1.2 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing:.14em; text-transform:uppercase; color:#8a6a4a}
 
 /* Kalenteri "tömähtää", kun viimeinen numero putoaa paikalleen */
 .sd55.valmis .sd55__kalenteri{animation:sd55-tomahdys .55s cubic-bezier(.3,1.6,.5,1)}
@@ -66,7 +66,7 @@
 .sd55__kyltti{
   position:relative; margin:0; padding:calc(var(--k) * .1) calc(var(--k) * .14);
   background:#ffd21f; color:#111; border:3px solid #111; border-radius:6px; text-align:center;
-  font:900 calc(var(--k) * .17)/1 'Nunito Sans', system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase;
+  font:900 calc(var(--k) * .17)/1 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing:.06em; text-transform:uppercase;
   box-shadow:0 14px 26px -10px rgba(0,0,0,.7);
   opacity:0; transform:scale(2.2) rotate(-14deg);
 }

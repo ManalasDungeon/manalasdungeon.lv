@@ -23,7 +23,7 @@
   margin: 0;
   background: var(--lv-cream);
   color: var(--lv-ink);
-  font-family: 'Nunito Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   line-height: 1.65;
 }
 /* Älä näytä etusivun (manala.css) taustakuvaa täällä — yhtenäinen tausta. */
@@ -80,7 +80,7 @@
 
 /* Kullattu, kohokuvioitu otsikko (referenssin tyyli) */
 .vz-hero__title {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   text-transform: uppercase; letter-spacing: .015em; line-height: 1.02;
   font-size: clamp(1.7rem, 3.8vw, 3.2rem); margin: 0;
   background: linear-gradient(180deg, #FBEFC4 0%, #EACE82 36%, #C9962F 70%, #9A6A1C 100%);
@@ -90,7 +90,7 @@
 }
 .vz-hero__sub {
   margin: .75rem 0 0; color: #fff;
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800;
   text-transform: uppercase; letter-spacing: .18em;
   font-size: clamp(.66rem, 1.05vw, .9rem);
   text-shadow: 0 2px 8px rgba(0,0,0,.75);
@@ -110,7 +110,7 @@
 /* ---------- Viralliset oppaat (chip-rivi) ---------- */
 .vz-guides { width: min(1120px, 92vw); margin: clamp(1.3rem,3vw,1.9rem) auto 0; }
 .vz-guides__head {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: .76rem;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; font-size: .76rem;
   letter-spacing: .18em; text-transform: uppercase; color: var(--lv-amber);
   margin: 0 0 .8rem;
 }
@@ -122,6 +122,15 @@
   font-weight: 700; font-size: .9rem; transition: border-color .2s, transform .2s, box-shadow .2s;
 }
 .vz-chip::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--lv-amber); }
+/* Kapealla näytöllä kiinteä ruudukko: rivimäärä ei riipu tekstin leveydestä, joten fontin
+   latautuminen (latin ja latin-ext eri tahtiin) ei rivitä siruja uudelleen ja hypäytä sivua (CLS). */
+@media (max-width: 600px) {
+  .vz-chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vz-chip { min-width: 0; white-space: nowrap; }
+}
+@media (max-width: 480px) {
+  .vz-chips { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+}
 .vz-chip:hover { border-color: var(--lv-amber); transform: translateY(-2px); box-shadow: 0 8px 20px rgba(43,33,28,.1); }
 
 /* ---------- Pääsisältö ---------- */
@@ -130,7 +139,7 @@
 /* Novads-osio */
 .vz-novads { margin-bottom: clamp(2.6rem, 5vw, 4rem); }
 .vz-novads__title {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   color: var(--lv-red); font-size: clamp(1.6rem, 3.5vw, 2.2rem);
   margin: 0 0 1.4rem; display: flex; align-items: center; gap: .7rem;
 }
@@ -149,7 +158,7 @@
   border-bottom: 2px solid var(--lv-linen); padding-bottom: .7rem;
 }
 .vz-city__name {
-  font-family: 'Playfair Display', serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700;
   color: var(--lv-ink); font-size: 1.35rem; margin: 0;
 }
 .vz-city__hub { font-size: .82rem; font-weight: 700; color: var(--lv-red); text-decoration: none; white-space: nowrap; }
@@ -159,7 +168,7 @@
 .vz-cat { margin-top: 1.1rem; }
 .vz-cat:first-of-type { margin-top: 0; }
 .vz-cat__label {
-  font-family: 'Nunito Sans', sans-serif; font-weight: 800; font-size: .72rem;
+  font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; font-size: .72rem;
   letter-spacing: .12em; text-transform: uppercase; color: var(--lv-amber);
   margin: 0 0 .45rem; display: flex; align-items: center; gap: .5rem;
 }
@@ -188,7 +197,7 @@
   display: inline-flex; align-items: center; gap: .6rem;
   background: linear-gradient(135deg, var(--lv-red) 0%, var(--lv-red-dark) 100%);
   color: #fff; text-decoration: none;
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.1rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.1rem;
   padding: .8rem 2rem; border-radius: 40px; border: 2px solid var(--lv-amber);
   box-shadow: 0 8px 22px rgba(158, 27, 50, .3);
   transition: transform .2s, box-shadow .2s, border-color .2s;
@@ -253,7 +262,7 @@ html { scroll-behavior: smooth; }
   filter: drop-shadow(0 0 10px rgba(243,217,138,.65)) drop-shadow(0 2px 3px rgba(0,0,0,.35));
 }
 .vz-star__name {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   color: var(--lv-cream); font-size: clamp(.92rem, 2vw, 1.08rem); line-height: 1.2;
 }
 .vz-star--on .vz-star__name { color: #F3D98A; font-size: clamp(1.02rem, 2.3vw, 1.22rem); }
@@ -265,7 +274,7 @@ html { scroll-behavior: smooth; }
 .vz-history__text p:last-child { margin-bottom: 0; }
 .vz-history__milda {
   border-left: 4px solid var(--lv-amber); padding: .2rem 0 .2rem 1rem;
-  font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-style: italic;
   font-size: clamp(1.08rem, 1.8vw, 1.22rem) !important; color: var(--lv-red-dark) !important;
 }
 
@@ -290,7 +299,7 @@ html { scroll-behavior: smooth; }
   pointer-events: none;
 }
 .vz-insc__plate p {
-  margin: 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: clamp(1.25rem, 4.6vw, 2.6rem); letter-spacing: .16em; line-height: 1.25;
   background: linear-gradient(180deg, #E9C96E 0%, #C08A2E 55%, #8A5E17 100%);
   -webkit-background-clip: text; background-clip: text;
@@ -299,7 +308,7 @@ html { scroll-behavior: smooth; }
   padding: .1em .2em; /* ettei background-clip leikkaa Ē/Ī-viivoja */
 }
 .vz-insc__tr {
-  margin: .9rem 0 0; font-family: 'Playfair Display', Georgia, serif; font-style: italic;
+  margin: .9rem 0 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-style: italic;
   font-size: clamp(1.02rem, 1.8vw, 1.18rem); color: var(--lv-red-dark);
 }
 .vz-insc__by { margin: .35rem 0 0; font-size: .86rem; color: #6b5d50; letter-spacing: .04em; }
@@ -315,7 +324,7 @@ html { scroll-behavior: smooth; }
   box-shadow: 0 10px 26px rgba(43,33,28,.07);
 }
 .vz-hist-card__title {
-  font-family: 'Playfair Display', serif; font-weight: 700; color: var(--lv-ink);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; color: var(--lv-ink);
   font-size: 1.3rem; margin: 0 0 .8rem;
 }
 .vz-hist-card__list { list-style: none; margin: 0; padding: 0; }
@@ -328,7 +337,7 @@ html { scroll-behavior: smooth; }
 
 /* Aikajana */
 .vz-tl__title {
-  font-family: 'Playfair Display', serif; font-weight: 700; color: var(--lv-red);
+  font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; color: var(--lv-red);
   font-size: clamp(1.35rem, 2.8vw, 1.7rem); margin: clamp(2.4rem, 5vw, 3.2rem) 0 .3rem;
 }
 .vz-tl__intro { margin: 0 0 1.4rem; color: #6b5d50; font-style: italic; }
@@ -347,7 +356,7 @@ html { scroll-behavior: smooth; }
   background: var(--lv-cream); border: 3px solid var(--lv-red);
 }
 .vz-tl__year {
-  text-align: right; font-family: 'Playfair Display', serif; font-weight: 700;
+  text-align: right; font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700;
   color: var(--lv-red-dark); font-size: 1.02rem; line-height: 1.5;
 }
 .vz-tl__text { margin: 0; font-size: .98rem; line-height: 1.55; }
@@ -400,13 +409,13 @@ html { scroll-behavior: smooth; }
   display: flex; flex-direction: column;
 }
 .vz-wx__town {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: 1.2rem; color: var(--lv-ink); margin: 0 0 .35rem;
 }
 .vz-wx__now { display: flex; align-items: center; gap: .5rem; line-height: 1.1; }
 .vz-wx__icon { font-size: 2rem; }
 .vz-wx__temp {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 2.1rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 2.1rem;
   color: var(--lv-red); font-variant-numeric: lining-nums;
 }
 .vz-wx__desc { margin: .3rem 0 0; font-weight: 700; font-size: .95rem; }
@@ -436,7 +445,7 @@ html { scroll-behavior: smooth; }
 .vz-sun { margin: -.6rem 0 1.1rem; font-size: .92rem; color: #5a4a40; font-variant-numeric: lining-nums; }
 .vz-sun__icon { color: var(--lv-amber); }
 .vz-rivers__title {
-  font-family: 'Playfair Display', Georgia, serif; font-weight: 700; font-size: 1.25rem;
+  font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 1.25rem;
   color: var(--lv-ink); margin: 1.6rem 0 .8rem;
 }
 .vz-rivers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
@@ -445,14 +454,14 @@ html { scroll-behavior: smooth; }
   border-radius: 14px; padding: .9rem 1.1rem 1rem;
   box-shadow: 0 8px 20px rgba(43, 33, 28, .05);
 }
-.vz-river__name { margin: 0; font-family: 'Playfair Display', Georgia, serif; font-size: 1.1rem; color: var(--lv-ink); }
-.vz-river__name span { font-family: 'Nunito Sans', sans-serif; font-weight: 600; font-size: .85rem; color: #5a4a40; }
+.vz-river__name { margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.1rem; color: var(--lv-ink); }
+.vz-river__name span { font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 600; font-size: .85rem; color: #5a4a40; }
 .vz-river__level {
-  margin: .25rem 0 0; font-family: 'Playfair Display', Georgia, serif; font-weight: 700;
+  margin: .25rem 0 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: 1.9rem; line-height: 1.1; color: #2F4E6E; font-variant-numeric: lining-nums;
 }
 .vz-river__level small { font-size: .5em; color: #5a4a40; }
-.vz-river__arrow { font-family: 'Nunito Sans', sans-serif; font-size: .8em; margin-left: .2em; }
+.vz-river__arrow { font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-size: .8em; margin-left: .2em; }
 .vz-river--up .vz-river__arrow { color: var(--lv-red); }
 .vz-river--down .vz-river__arrow { color: #2F4E6E; }
 .vz-river--steady .vz-river__arrow { color: #85570F; }

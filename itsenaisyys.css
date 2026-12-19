@@ -34,7 +34,7 @@ body.fi6 .eyebrow .dot{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.1
 .fi6-juhla__teksti{min-width:0}
 .fi6-juhla p{margin:0}
 .fi6-juhla__pvm{
-  font-family:"Playfair Display", Georgia, serif; font-weight:700;
+  font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700;
   font-size:clamp(1.25rem,4.6vw,2.3rem); line-height:1.1; letter-spacing:.02em;
   white-space:nowrap; text-shadow:0 2px 14px rgba(0,10,30,.75);
 }
