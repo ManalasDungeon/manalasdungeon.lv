@@ -480,6 +480,81 @@ async function checkLaskuri(api, haveDb) {
   rec('laskuri', 'taulussa ei ole kävijäkohtaisia sarakkeita (vain päivä, tyyppi, kohde, kieli, määrä)', String(rivi).trim() === '5', `sarakkeita ${rivi}`);
 }
 
+/* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
+   ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
+async function checkVitals(api, haveDb) {
+  if (!haveDb) return;
+  const ua = 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome/140.0 Safari/537.36';
+  const send = (form, headers = {}) => api.post(ORIGIN + '/vitals.php',
+    { form, headers: { Origin: ORIGIN, 'User-Agent': ua, ...headers }, maxRedirects: 0 });
+  const rivit = () => { try { return Number(dbQuery('SELECT COUNT(*) FROM web_vitals') || 0); } catch (e) { return 0; } };
+  const lcpt = [1000, 1500, 2000, 3000];                          // p75 = 2000 ms
+  let r;
+  for (const [i, lcp] of lcpt.entries()) {
+    r = await send({ p: '/portfolio', k: 'fi', w: i < 2 ? '390' : '1440', lcp: String(lcp), inp: '120', cls: '0.0400', ttfb: '300' });
+  }
+  rec('vitals', 'kelvolliset mittaukset tallentuvat (taulu luodaan itse)', r.status() === 204 && rivit() === 4, `HTTP ${r.status()} · rivejä ${rivit()}`);
+  for (const [nimi, form, headers] of [
+    ['tuntematon sivu', { p: '/wp-login.php', w: '390', lcp: '900' }, {}],
+    ['mahdoton arvo', { p: '/', w: '390', lcp: '999999' }, {}],
+    ['näkymän leveys puuttuu', { p: '/', lcp: '900' }, {}],
+    ['ei yhtään aikaa (vain CLS)', { p: '/', w: '390', cls: '0.1' }, {}],
+    ['vieras sivusto (Origin)', { p: '/', w: '390', lcp: '900' }, { Origin: 'https://paha.example' }],
+    ['robotti', { p: '/', w: '390', lcp: '900' }, { 'User-Agent': 'Googlebot/2.1' }],
+  ]) {
+    const ennen = rivit();
+    r = await send(form, headers);
+    rec('vitals', `${nimi} hylätään (204, ei riviä)`, r.status() === 204 && rivit() === ennen, `rivejä ${rivit()}`);
+  }
+  const g = await api.get(ORIGIN + '/vitals.php');
+  rec('vitals', 'GET ei tallenna mitään (204)', g.status() === 204 && rivit() === 4, `HTTP ${g.status()}`);
+  const sarakkeet = dbQuery("SELECT GROUP_CONCAT(column_name ORDER BY column_name) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'web_vitals'");
+  rec('vitals', 'taulussa ei ole kävijäkohtaisia sarakkeita (ei IP:tä, selainta eikä tunnistetta)', sarakkeet === 'aika,cls,id,inp,laite,lcp,sivu,ttfb', sarakkeet);
+
+  let j = null;
+  r = await api.get(ORIGIN + '/api/v1/vitals');
+  try { j = await r.json(); } catch (e) { /* - */ }
+  const m = j?.metrics || {};
+  rec('vitals', 'API: p75, jakauma ja laitteet', r.status() === 200 && j?.samples === 4 && m.lcp?.p75 === 2000 && m.lcp?.rating === 'good'
+      && m.lcp?.distribution_pct?.good === 75 && m.lcp?.distribution_pct?.needs_improvement === 25 && m.cls?.p75 === 0.04
+      && m.lcp?.p75_by_device?.mobile === 1500 && m.lcp?.p75_by_device?.desktop === 3000 && j?.pages?.[0]?.path === '/portfolio',
+      `HTTP ${r.status()} ${JSON.stringify(m.lcp || {})}`);
+  const t = await (await api.get(ORIGIN + '/statuss?lang=fi')).text();
+  rec('vitals', 'tilapaneelissa Core Web Vitals -paneeli', t.includes('id="st-p-wv"') && t.includes('st-wv__card--ok') && t.includes('/portfolio'), '');
+
+  /* analytics.js oikeassa selaimessa: mittaa, lähettää poistuttaessa sivulta */
+  const browser = await chromium.launch({ args: [`--user-agent=${ua}`] });   // myös sendBeaconin otsakkeeseen (HeadlessChrome = robotti)
+  try {
+    const ctx = await browser.newContext({ userAgent: ua, viewport: { width: 390, height: 800 } });
+    await ctx.addInitScript(() => { try { localStorage.setItem('md_vitals_testi', '1'); } catch (e) { /* - */ } });
+    const page = await ctx.newPage();
+    const ennen = rivit();
+    await page.goto(ORIGIN + '/linkit?lang=fi', { waitUntil: 'load' });
+    await page.waitForTimeout(500);
+    await page.keyboard.press('Shift');
+    await page.waitForTimeout(300);
+    await page.goto(ORIGIN + '/cv?lang=fi', { waitUntil: 'load' });   // poistuminen sivulta lähettää mittauksen (sendBeacon)
+    for (let i = 0; i < 20 && rivit() === ennen; i++) await page.waitForTimeout(150);
+    const uusi = dbQuery("SELECT CONCAT_WS(',', sivu, laite, lcp > 0, cls IS NOT NULL, ttfb IS NOT NULL) FROM web_vitals ORDER BY id DESC LIMIT 1");
+    rec('vitals', 'analytics.js mittaa ja lähettää sivulta poistuttaessa (sivu, puhelin, LCP, CLS, TTFB)', rivit() === ennen + 1 && uusi === '/linkit,mobile,1,1,1', uusi);
+
+    /* Paneeli datan kanssa: mahtuu puhelimeen ilman vaakavieritystä ja läpäisee axe-tarkistuksen */
+    await page.goto(ORIGIN + '/statuss?lang=fi', { waitUntil: 'load' });
+    const leveys = await page.evaluate(() => [document.documentElement.scrollWidth, window.innerWidth,
+      [...document.querySelectorAll('.st-wv__table')].every(t => t.scrollWidth <= t.parentElement.clientWidth + 1)]);
+    rec('vitals', 'paneeli ja sivutaulukko mahtuvat puhelimen leveyteen', leveys[0] <= leveys[1] && leveys[2], JSON.stringify(leveys));
+    if (A11Y) {
+      await page.evaluate(AXE_SRC);
+      const res = await page.evaluate(() => window.axe.run('.st-wv', { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
+      const bad = res.violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
+      rec('vitals', 'paneeli datan kanssa: saavutettavuus (axe)', bad.length === 0, bad.map(v => v.id).join(', '));
+    }
+    await ctx.close();
+  } finally {
+    await browser.close();
+  }
+}
+
 /* ---------- 7d. Passkey-ylläpito oikealla selaimella (virtuaalinen FIDO2-autentikaattori) ---------- */
 async function checkPasskey(mailDir, haveDb) {
   if (!haveDb) return;
@@ -647,6 +722,7 @@ if (PREPARE) {
     await checkJakokuvat(api, haveDb);
     await checkApi(api, haveDb);
     await checkLaskuri(api, haveDb);
+    await checkVitals(api, haveDb);
     const puhdas = await request.newContext();                    // oma konteksti: ei aiempia evästeitä
     await checkLomakeSyote(puhdas, haveDb);
     await puhdas.dispose();

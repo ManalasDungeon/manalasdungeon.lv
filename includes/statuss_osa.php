@@ -283,6 +283,68 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
       </div>
     </div>
 
+    <?php $wv = vitals_kooste(); if ($wv !== null):
+        /* Arvo luettavaksi: ms → "1,24 s" tai "180 ms", CLS tuhannesosista → "0,05".
+           Pyöristys ylöspäin, jotta rajan ylittävä arvo ei näytä rajalta (2 504 ms → 2,51 s, ei 2,50 s). */
+        $wvTxt = static function (?int $v, string $m) use ($n): string {
+            if ($v === null) { return '—'; }
+            if ($m === 'cls') { return $n(ceil($v / 10) / 100, 2); }
+            return $v >= 1000 ? $n(ceil($v / 10) / 100, 2) . ' s' : $n($v) . ' ms';
+        };
+        $wvAll = $wv['laitteet']['all']['mittarit'] ?? []; ?>
+    <section class="st-panel st-wv" aria-labelledby="st-p-wv">
+      <h2 class="st-h2" id="st-p-wv"><?= h($T['s_wv']) ?></h2>
+      <?php if ((int) $wv['n'] === 0): ?>
+      <p class="st-note"><?= h($T['wv_empty']) ?></p>
+      <?php else: ?>
+      <p class="st-note"><?= h(sprintf($T['wv_note'], (int) ($wv['paivat'] ?? VITALS_JAKSO), $n((int) $wv['n']))) ?><?= (int) $wv['n'] < 20 ? ' · ' . h($T['wv_small']) : '' ?></p>
+      <div class="st-wv__grid">
+        <?php foreach (['lcp', 'inp', 'cls', 'ttfb'] as $m):
+            $mm = $wvAll[$m] ?? ['p75' => null, 'n' => 0, 'jakauma' => [0, 0, 0]];
+            $lvl = vitals_taso($mm['p75'], $m);
+            [$jg, $jn, $jp] = $mm['jakauma']; ?>
+        <div class="st-wv__card st-wv__card--<?= h($lvl) ?>">
+          <div class="st-wv__lbl"><b><?= strtoupper($m) ?></b> <span><?= h($T['wv'][$m]) ?></span></div>
+          <div class="st-wv__val st-c-<?= h($lvl) ?>"><?= h($wvTxt($mm['p75'], $m)) ?></div>
+          <?php if ($mm['n'] > 0): ?>
+          <div class="st-wv__dist" role="img" aria-label="<?= h(strtoupper($m) . ': ' . $T['wv_dist'][0] . ' ' . $jg . ' %, ' . $T['wv_dist'][1] . ' ' . $jn . ' %, ' . $T['wv_dist'][2] . ' ' . $jp . ' %') ?>">
+            <span class="st-wv__seg st-wv__seg--ok" style="width:<?= $jg ?>%"></span><span class="st-wv__seg st-wv__seg--warn" style="width:<?= $jn ?>%"></span><span class="st-wv__seg st-wv__seg--crit" style="width:<?= $jp ?>%"></span>
+          </div>
+          <div class="st-wv__pct"><span class="st-c-ok"><?= $jg ?> %</span><span class="st-c-warn"><?= $jn ?> %</span><span class="st-c-crit"><?= $jp ?> %</span></div>
+          <?php endif; ?>
+          <div class="st-wv__dev">
+            <?php foreach (['mobile', 'desktop'] as $dv):
+                $dm = $wv['laitteet'][$dv]['mittarit'][$m] ?? null;
+                if (!$dm || $dm['n'] === 0) { continue; } ?>
+            <span><?= h($T[$dv]) ?> <b class="st-c-<?= h(vitals_taso($dm['p75'], $m)) ?>"><?= h($wvTxt($dm['p75'], $m)) ?></b></span>
+            <?php endforeach; ?>
+          </div>
+        </div>
+        <?php endforeach; ?>
+      </div>
+      <?php if (!empty($wv['sivut'])): ?>
+      <div class="st-scroll">
+      <table class="st-table st-wv__table">
+        <thead><tr><th scope="col"><?= h($T['wv_page']) ?></th><th scope="col" class="st-num st-hide-s"><?= h($T['wv_n']) ?></th><th scope="col" class="st-num">LCP</th><th scope="col" class="st-num">INP</th><th scope="col" class="st-num">CLS</th></tr></thead>
+        <tbody>
+        <?php foreach ($wv['sivut'] as $sv): ?>
+        <tr>
+          <td><code><?= h($sv['sivu']) ?></code></td>
+          <td class="st-num st-hide-s"><?= $n($sv['n']) ?></td>
+          <?php foreach (['lcp', 'inp', 'cls'] as $m): ?>
+          <td class="st-num st-c-<?= h(vitals_taso($sv[$m], $m)) ?>"><?= h($wvTxt($sv[$m], $m)) ?></td>
+          <?php endforeach; ?>
+        </tr>
+        <?php endforeach; ?>
+        </tbody>
+      </table>
+      </div>
+      <?php endif; ?>
+      <p class="st-note"><?= h($T['wv_limits']) ?></p>
+      <?php endif; ?>
+    </section>
+    <?php endif; ?>
+
     <section class="st-alerts" aria-labelledby="st-p-al">
       <h2 class="st-h2" id="st-p-al"><?= h($T['s_alerts']) ?></h2>
       <?php if (!$alerts): ?>

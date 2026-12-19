@@ -2,6 +2,7 @@
 require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
 require_once __DIR__ . '/includes/laatu.php';        // saatavuus, testit, Lighthouse
 require_once __DIR__ . '/includes/statuss.php';      // tila.json, katselut, palkit ja kaaviot
+require_once __DIR__ . '/includes/vitals.php';       // Web Vitals oikeilta kävijöiltä
 /**
  * Tilapaneeli (/statuss) — palvelimen ja sivuston tila Glancesin hengessä.
  * Kaksitasoinen: kaikille julkinen yleiskuva; passkeyllä kirjautunut näkee lisäksi
@@ -44,7 +45,15 @@ $T = [
     'passkey' => 'tikai passkey (FIDO2), bez parolēm', 'langs' => '%d valodas', 'last_run' => 'pēdējā testu palaišana',
     'a_cert' => 'HTTPS sertifikāts beidzas pēc %d d.', 'a_hdr' => 'Trūkst drošības galvenes: %s', 'a_scan' => 'Drošības skenēšana neizdevās: %s',
     'a_sectxt' => 'security.txt derīgums beidzas pēc %d d.',
-    'how' => 'Kā tas darbojas', 'how_p' => 'Python skripts (scripts/tila.py) ik pēc 5 minūtēm nolasa konta CPU un atmiņu (CloudLinux) un servera slodzi, izmēra sākumlapas atbildes laiku, saskaita datplūsmu no servera žurnāla un pārbauda fona uzdevumus. Rezultāts tiek saglabāts JSON failā, ko PHP parāda šeit. IP adreses netiek saglabātas.',
+    'how' => 'Kā tas darbojas', 'how_p' => 'Python skripts (scripts/tila.py) ik pēc 5 minūtēm nolasa konta CPU un atmiņu (CloudLinux) un servera slodzi, izmēra sākumlapas atbildes laiku, saskaita datplūsmu no servera žurnāla un pārbauda fona uzdevumus. Rezultāts tiek saglabāts JSON failā, ko PHP parāda šeit. IP adreses netiek saglabātas. Apmeklētāju pieredzes skaitļus mēra pats apmeklētāja pārlūks (analytics.js), un PHP no tiem aprēķina 75. procentili.',
+    's_wv' => 'Apmeklētāju pieredze · Core Web Vitals',
+    'wv_note' => '75. procentile · %d dienas · %s mērījumi no īstiem apmeklētājiem (bez sīkdatnēm)',
+    'wv_empty' => 'Mērījumi tiek vākti — pirmie skaitļi parādīsies pēc pirmajiem apmeklējumiem.',
+    'wv_small' => 'Neliela izlase — skaitļi precizēsies, pieaugot apmeklējumiem.',
+    'wv' => ['lcp' => 'Lielākā satura attēlošana', 'inp' => 'Reakcija uz darbībām', 'cls' => 'Izkārtojuma nobīde', 'ttfb' => 'Servera atbilde'],
+    'wv_dist' => ['labi', 'jāuzlabo', 'slikti'], 'mobile' => 'telefons', 'desktop' => 'dators',
+    'wv_page' => 'Lapa', 'wv_n' => 'mērījumi',
+    'wv_limits' => 'Labi (Google): LCP ≤ 2,5 s · INP ≤ 200 ms · CLS ≤ 0,1 · TTFB ≤ 0,8 s',
     'arch' => 'Arhitektūra', 'portfolio' => 'Portfolio', 'home' => 'Sākumlapa',
     'ago' => ['now' => 'tikko', 'm' => 'pirms %d min', 'h' => 'pirms %d h', 'd' => 'pirms %d d.'],
   ],
@@ -76,7 +85,15 @@ $T = [
     'passkey' => 'passkey only (FIDO2), no passwords', 'langs' => '%d languages', 'last_run' => 'latest test run',
     'a_cert' => 'HTTPS certificate expires in %d d', 'a_hdr' => 'Missing security header: %s', 'a_scan' => 'Security scan failed: %s',
     'a_sectxt' => 'security.txt expires in %d d',
-    'how' => 'How it works', 'how_p' => 'A Python script (scripts/tila.py) runs every 5 minutes: it reads the account’s CPU and memory (CloudLinux) and the server load, measures the home page response time, counts traffic from the server log and checks the background jobs. The result is saved as JSON, which PHP shows here. No IP addresses are stored.',
+    'how' => 'How it works', 'how_p' => 'A Python script (scripts/tila.py) runs every 5 minutes: it reads the account’s CPU and memory (CloudLinux) and the server load, measures the home page response time, counts traffic from the server log and checks the background jobs. The result is saved as JSON, which PHP shows here. No IP addresses are stored. The visitor-experience numbers are measured by the visitor’s own browser (analytics.js), and PHP works out the 75th percentile from them.',
+    's_wv' => 'Visitor experience · Core Web Vitals',
+    'wv_note' => '75th percentile · %d days · %s measurements from real visitors (no cookies)',
+    'wv_empty' => 'Collecting measurements — the first numbers appear after the first visits.',
+    'wv_small' => 'Small sample — the numbers will settle as visits accumulate.',
+    'wv' => ['lcp' => 'Largest contentful paint', 'inp' => 'Interaction to next paint', 'cls' => 'Cumulative layout shift', 'ttfb' => 'Time to first byte'],
+    'wv_dist' => ['good', 'needs work', 'poor'], 'mobile' => 'phone', 'desktop' => 'desktop',
+    'wv_page' => 'Page', 'wv_n' => 'measurements',
+    'wv_limits' => 'Good (Google): LCP ≤ 2.5 s · INP ≤ 200 ms · CLS ≤ 0.1 · TTFB ≤ 0.8 s',
     'arch' => 'Architecture', 'portfolio' => 'Portfolio', 'home' => 'Home page',
     'ago' => ['now' => 'just now', 'm' => '%d min ago', 'h' => '%d h ago', 'd' => '%d d ago'],
   ],
@@ -108,7 +125,15 @@ $T = [
     'passkey' => 'vain passkey (FIDO2), ei salasanoja', 'langs' => '%d kieltä', 'last_run' => 'viimeisin testiajo',
     'a_cert' => 'HTTPS-varmenne vanhenee %d päivässä', 'a_hdr' => 'Tietoturvaotsake puuttuu: %s', 'a_scan' => 'Tietoturvaskannaus epäonnistui: %s',
     'a_sectxt' => 'security.txt vanhenee %d päivässä',
-    'how' => 'Miten tämä toimii', 'how_p' => 'Python-skripti (scripts/tila.py) lukee 5 minuutin välein tilin CPU:n ja muistin (CloudLinux) sekä palvelimen kuorman, mittaa etusivun vasteajan, laskee liikenteen palvelimen lokista ja tarkistaa taustatyöt. Tulos tallentuu JSON-tiedostoon, jonka PHP näyttää tässä. IP-osoitteita ei tallenneta.',
+    'how' => 'Miten tämä toimii', 'how_p' => 'Python-skripti (scripts/tila.py) lukee 5 minuutin välein tilin CPU:n ja muistin (CloudLinux) sekä palvelimen kuorman, mittaa etusivun vasteajan, laskee liikenteen palvelimen lokista ja tarkistaa taustatyöt. Tulos tallentuu JSON-tiedostoon, jonka PHP näyttää tässä. IP-osoitteita ei tallenneta. Kävijäkokemuksen luvut mittaa kävijän oma selain (analytics.js), ja PHP laskee niistä 75. persentiilin.',
+    's_wv' => 'Kävijäkokemus · Core Web Vitals',
+    'wv_note' => '75. persentiili · %d päivää · %s mittausta oikeilta kävijöiltä (ilman evästeitä)',
+    'wv_empty' => 'Mittauksia kerätään — ensimmäiset luvut näkyvät ensimmäisten käyntien jälkeen.',
+    'wv_small' => 'Pieni otos — luvut tarkentuvat käyntien kertyessä.',
+    'wv' => ['lcp' => 'Suurimman sisällön piirto', 'inp' => 'Reagointi toimintoihin', 'cls' => 'Asettelun siirtymät', 'ttfb' => 'Palvelimen vaste'],
+    'wv_dist' => ['hyvä', 'kohtalainen', 'huono'], 'mobile' => 'puhelin', 'desktop' => 'tietokone',
+    'wv_page' => 'Sivu', 'wv_n' => 'mittausta',
+    'wv_limits' => 'Hyvä (Google): LCP ≤ 2,5 s · INP ≤ 200 ms · CLS ≤ 0,1 · TTFB ≤ 0,8 s',
     'arch' => 'Arkkitehtuuri', 'portfolio' => 'Portfolio', 'home' => 'Etusivu',
     'ago' => ['now' => 'juuri nyt', 'm' => '%d min sitten', 'h' => '%d h sitten', 'd' => '%d pv sitten'],
   ],

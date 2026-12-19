@@ -9,6 +9,7 @@ require_once __DIR__ . '/includes/bootstrap.php';
 require_once __DIR__ . '/includes/laatu.php';
 require_once __DIR__ . '/includes/statuss.php';
 require_once __DIR__ . '/includes/api_spec.php';
+require_once __DIR__ . '/includes/vitals.php';
 
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Methods: GET, HEAD, OPTIONS');
@@ -122,6 +123,36 @@ switch ($path) {
             'lighthouse' => is_array($lh) ? array_intersect_key($lh, array_flip(['performance', 'accessibility', 'best-practices', 'seo'])) : null,
             'observatory' => isset($q['observatory']['grade']) ? (string) $q['observatory']['grade'] : null,
         ], 300, isset($q['updated']) ? (string) $q['updated'] : null);
+
+    case '/vitals':
+        $v = vitals_kooste();
+        if ($v === null) {
+            api_problem(503, 'Data not available yet', 'Web Vitals are not available.');
+        }
+        $arvo = static fn(?int $x, string $m): int|float|null => $x === null ? null : ($m === 'cls' ? round($x / 1000, 3) : $x);
+        $metrics = [];
+        foreach (array_keys(VITALS_RAJAT) as $m) {
+            $a = $v['laitteet']['all']['mittarit'][$m] ?? ['p75' => null, 'n' => 0, 'jakauma' => [0, 0, 0]];
+            [$g, $ni, $po] = $a['jakauma'];
+            $metrics[$m] = [
+                'unit' => $m === 'cls' ? 'score' : 'ms',
+                'p75' => $arvo($a['p75'], $m),
+                'rating' => ['ok' => 'good', 'warn' => 'needs-improvement', 'crit' => 'poor', 'none' => null][vitals_taso($a['p75'], $m)],
+                'samples' => $a['n'],
+                'distribution_pct' => ['good' => $g, 'needs_improvement' => $ni, 'poor' => $po],
+                'p75_by_device' => ['mobile' => $arvo($v['laitteet']['mobile']['mittarit'][$m]['p75'] ?? null, $m),
+                                    'desktop' => $arvo($v['laitteet']['desktop']['mittarit'][$m]['p75'] ?? null, $m)],
+                'thresholds' => ['good' => $arvo(VITALS_RAJAT[$m][0], $m), 'poor' => $arvo(VITALS_RAJAT[$m][1], $m)],
+            ];
+        }
+        api_json([
+            'window_days' => (int) ($v['paivat'] ?? VITALS_JAKSO),
+            'updated' => $v['paivitetty'] ?? null,
+            'samples' => (int) $v['n'],
+            'metrics' => $metrics,
+            'pages' => array_map(static fn(array $p) => ['path' => $p['sivu'], 'samples' => $p['n'],
+                'lcp_ms' => $p['lcp'], 'inp_ms' => $p['inp'], 'cls' => $arvo($p['cls'], 'cls')], $v['sivut']),
+        ], 300, isset($v['paivitetty']) ? (string) $v['paivitetty'] : null);
 
     case '/weather/vitrupe':
         $w = api_file('vitrupe/data/laiks.json');

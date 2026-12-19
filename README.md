@@ -29,12 +29,13 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 - **Live quality panel on the portfolio** — 30-day uptime from UptimeRobot, the latest CI run with its real test counts (each job records them as a GitHub annotation, so the numbers on the pages are never edited by hand), Google Lighthouse scores and the MDN HTTP Observatory grade, refreshed by a small Python cron job (`scripts/laatu.py`).
 - **Project growth chart on the architecture page** — `scripts/kasvu.py` reads the git history during every cPanel deploy (`git log --numstat`) and the page draws lines of code by language, commits per day and milestones as an inline SVG.
 - **Data-flow diagram generated from the code** — on every deploy `scripts/tietovirta.py` reads the background jobs (the hosts they call, the JSON files they write) and the PHP pages that read those files, and the architecture page draws source → job → JSON → page as an animated inline SVG.
-- **Public JSON API** (`/api/v1`) — read-only endpoints for the site status, quality, Vitrupe and Vidzeme weather and news, described in OpenAPI 3.1 (`/api/v1/openapi.json`). No key, CORS open, ETag + 304, errors as RFC 9457 problem+json. The documentation page [`/api`](https://manalasdungeon.lv/api?lang=en) is generated from the same description and lets you try every request in the browser.
-- **Generated share images** — `og.php` draws a 1200 × 630 Open Graph card (PHP GD + FreeType, subsetted OFL fonts in `fonts/og/`) for pages and for news posts without their own photo, caches it under `data/og/` and serves it with an ETag. LinkedIn, Facebook and X show a designed card instead of a cropped background photo.
+- **Public JSON API** (`/api/v1`) — read-only endpoints for the site status, quality, Core Web Vitals, Vitrupe and Vidzeme weather and news, described in OpenAPI 3.1 (`/api/v1/openapi.json`). No key, CORS open, ETag + 304, errors as RFC 9457 problem+json. The documentation page [`/api`](https://manalasdungeon.lv/api?lang=en) is generated from the same description and lets you try every request in the browser.
+- **Generated share images** — `includes/jakokuva.php` draws a 1200 × 630 Open Graph card (PHP GD + FreeType, subsetted OFL fonts in `fonts/og/`). Page cards are drawn ahead into `og/` by `php scripts/jakokuvat.php` and served through `raw.githubusercontent.com`, because LinkedIn's image fetcher never reached the shared host (a PHPUnit test fails if a card is missing or out of date); news posts without their own photo get a card from `og.php` on first request. LinkedIn, Facebook and X show a designed card instead of a cropped background photo.
 - **Live status page** (`/statuss`) — a Glances-style dashboard: `scripts/tila.py` runs every 5 minutes, reads the account's own CPU and memory use (CloudLinux LVE) and the shared server's load, measures the home page response time, counts traffic from the access log (people vs. bots, no IP addresses stored) and checks every background job. A security panel shows the HTTPS certificate's remaining days, the security headers of the live response, the MDN Observatory grade, the latest OWASP ZAP and CodeQL results and the security.txt expiry. PHP renders it and the page refreshes itself every minute. Signed in with a passkey, the same page also shows cPanel resource limits, the web PHP version against the latest php.net release, folder sizes, PHP errors, backups and top 404s from a JSON file kept outside the web root.
+- **Core Web Vitals from real visitors** — `analytics.js` measures LCP, INP, CLS and TTFB with the browser's own `PerformanceObserver` APIs (no library, no cookies) and sends them once with `sendBeacon` when the visitor leaves the page. `vitals.php` accepts same-origin requests only, ignores bots and unknown pages, rejects impossible values and stores only the page, “phone” or “desktop” and the four numbers. The status page and `/api/v1/vitals` show the 75th percentile over 28 days, good / needs-improvement / poor shares, phone and desktop separately and the most visited pages.
 - **PHP error-log watcher** — `scripts/virhevahti.py` reads only the new lines of the server's PHP error logs every hour, groups identical errors and sends one email; the same error is repeated at most once a day.
 - **Photo gallery** — a lightweight PHP gallery without a database: WebP thumbnails, EXIF rotation, Google Takeout import with duplicate detection. Location (rounded to ~100 m) and camera are kept for the owner only; public images are stripped of EXIF and GPS. Admin uses the same passkey sign-in as the rest of the site.
-- **Tested on every push** — 177 automated tests (Playwright) run in GitHub Actions: 24 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 22 gallery tests (EXIF/GPS parsing, Takeout import, GPS stripping), 105 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, news URLs), PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
+- **Tested on every push** — 268 automated browser tests (Playwright) run in GitHub Actions: 29 pages in three languages at desktop and phone sizes, PHP/JS errors, links, forms, CSP violations and accessibility (axe-core, WCAG 2.1 AA). Locally the same suite also compares screenshots pixel by pixel. Plus 22 gallery tests (EXIF/GPS parsing, Takeout import, GPS stripping), 120 PHPUnit unit tests (passkey cryptography with a real key pair and every rejection reason, the visitor counter, Web Vitals percentiles, share images, news URLs), 104 Python unit tests for the cron jobs, PHPStan at level 6, browser tests with a virtual FIDO2 authenticator, and an OWASP ZAP baseline scan of a copy of the site running in Apache (`.htaccess` included).
 - **Responsive** — mobile first; works on phones, tablets and desktops.
 
 ## Pages
@@ -71,7 +72,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 | Images | Python + Pillow (resizing, WebP, duotone tints, line art → transparent PNG, Open Graph images) |
 | Fonts | Self-hosted variable WOFF2 (Fontsource, OFL), latin + latin-ext subsets via `unicode-range` |
 | Testing | Playwright page tests with axe-core and pixelmatch, GitHub Actions with a MariaDB service; PHPUnit 13 and PHPStan 2 in `tests/php/`; Python `unittest` for the weather fetcher (Vitrupe, four Vidzeme towns, river levels, beach-day index, northern-lights watch), the GitHub activity fetcher, the quality panel, the growth chart, the data-flow diagram, the error-log watcher and the site monitor in `tests/python/`; OWASP ZAP in Docker (`tests/zap/`); Chromium’s virtual WebAuthn authenticator |
-| Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php` |
+| Statistics | Own cookie-free counter: `analytics.js` → `laskuri.php` → table `statistika` (page, day, language, count); admin view `tilastot.php`. Web Vitals: `analytics.js` → `vitals.php` → table `web_vitals` |
 
 ## Security
 
@@ -134,6 +135,7 @@ A trilingual personal website with **passwordless administration (WebAuthn / FID
 ├── arhitektura.php/.css/.js       Architecture overview
 ├── privatums.php, privatums.css   Privacy policy + cookie switch
 ├── analytics.js, laskuri.php      Cookie-free counter (browser → server)
+├── vitals.php                     Core Web Vitals from real visitors (browser → server)
 ├── tilastot.php                   Statistics view (behind the passkey)
 ├── 404.php, 404.css               Custom 404 page
 ├── rss.php                        News RSS feed
@@ -202,7 +204,7 @@ PHP unit tests and static analysis need no database or browser:
 ```bash
 cd tests/php
 composer install
-vendor/bin/phpunit             # 105 tests
+vendor/bin/phpunit             # 120 tests
 vendor/bin/phpstan analyse     # level 6
 ```
 

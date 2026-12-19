@@ -6,6 +6,7 @@ parameters:
         - ../../includes
         - ../../passkey/lib.php
         - ../../laskuri.php
+        - ../../vitals.php
         - ../../blogi.php
         - ../../zina.php
         - ../../rss.php

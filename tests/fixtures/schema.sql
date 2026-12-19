@@ -1,5 +1,5 @@
 -- Testitietokannan taulut (samat rakenteet kuin tuotannossa).
-DROP TABLE IF EXISTS zinas, viesu_gramata, admin_passkeys, admin_passkey_loki, statistika;   -- statistika ja admin_passkey_loki: koodi luo taulut itse
+DROP TABLE IF EXISTS zinas, viesu_gramata, admin_passkeys, admin_passkey_loki, statistika, web_vitals;   -- statistika, admin_passkey_loki ja web_vitals: koodi luo taulut itse
 
 CREATE TABLE zinas (
     id         INT UNSIGNED NOT NULL AUTO_INCREMENT,

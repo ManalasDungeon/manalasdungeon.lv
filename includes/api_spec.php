@@ -14,7 +14,7 @@ function api_spec(): array
         'info' => [
             'title' => 'manalasdungeon.lv public API',
             'version' => '1.0.0',
-            'summary' => 'Read-only JSON: site status, quality, weather on the Vidzeme coast and news.',
+            'summary' => 'Read-only JSON: site status, quality, Core Web Vitals, weather on the Vidzeme coast and news.',
             'description' => 'No key, no cookies, CORS open. Responses carry ETag and Cache-Control; '
                 . 'the data is refreshed by cron jobs (status every 5 minutes, weather hourly). Errors follow RFC 9457 (application/problem+json).',
             'contact' => ['name' => 'Marko Nakari', 'url' => 'https://manalasdungeon.lv/api'],
@@ -33,6 +33,14 @@ function api_spec(): array
                 'operationId' => 'getQuality', 'tags' => ['site'],
                 'summary' => 'Tests, Lighthouse, Observatory and uptime',
                 'responses' => ['200' => ['description' => 'Quality', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Quality']]]],
+                                '304' => ['description' => 'Not modified (ETag)'], '503' => $problem],
+            ]],
+            '/vitals' => ['get' => [
+                'operationId' => 'getVitals', 'tags' => ['site'],
+                'summary' => 'Core Web Vitals from real visitors',
+                'description' => 'LCP, INP, CLS and TTFB measured in visitors’ browsers (no cookies): 75th percentile over the last 28 days, '
+                    . 'good / needs-improvement / poor shares, phone and desktop separately, and the most visited pages.',
+                'responses' => ['200' => ['description' => 'Web Vitals', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Vitals']]]],
                                 '304' => ['description' => 'Not modified (ETag)'], '503' => $problem],
             ]],
             '/weather/vitrupe' => ['get' => [
@@ -85,6 +93,25 @@ function api_spec(): array
                         'performance' => ['type' => 'integer'], 'accessibility' => ['type' => 'integer'], 'best-practices' => ['type' => 'integer'], 'seo' => ['type' => 'integer']]],
                     'observatory' => ['type' => ['string', 'null'], 'description' => 'MDN HTTP Observatory grade.'],
                 ]],
+                'Metric' => ['type' => 'object', 'properties' => [
+                    'unit' => ['type' => 'string', 'enum' => ['ms', 'score']],
+                    'p75' => ['type' => ['number', 'null'], 'description' => '75th percentile.'],
+                    'rating' => ['type' => ['string', 'null'], 'enum' => ['good', 'needs-improvement', 'poor', null]],
+                    'samples' => ['type' => 'integer'],
+                    'distribution_pct' => ['type' => 'object', 'properties' => [
+                        'good' => ['type' => 'integer'], 'needs_improvement' => ['type' => 'integer'], 'poor' => ['type' => 'integer']]],
+                    'p75_by_device' => ['type' => 'object', 'properties' => ['mobile' => ['type' => ['number', 'null']], 'desktop' => ['type' => ['number', 'null']]]],
+                    'thresholds' => ['type' => 'object', 'description' => 'Google’s limits: good at most, poor above.', 'properties' => [
+                        'good' => ['type' => 'number'], 'poor' => ['type' => 'number']]]]],
+                'Vitals' => ['type' => 'object', 'required' => ['window_days', 'samples', 'metrics'], 'properties' => [
+                    'window_days' => ['type' => 'integer'], 'updated' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                    'samples' => ['type' => 'integer'],
+                    'metrics' => ['type' => 'object', 'properties' => [
+                        'lcp' => ['$ref' => '#/components/schemas/Metric'], 'inp' => ['$ref' => '#/components/schemas/Metric'],
+                        'cls' => ['$ref' => '#/components/schemas/Metric'], 'ttfb' => ['$ref' => '#/components/schemas/Metric']]],
+                    'pages' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                        'path' => ['type' => 'string'], 'samples' => ['type' => 'integer'], 'lcp_ms' => ['type' => ['integer', 'null']],
+                        'inp_ms' => ['type' => ['integer', 'null']], 'cls' => ['type' => ['number', 'null']]]]]]],
                 'Vitrupe' => ['type' => 'object', 'properties' => [
                     'updated' => $iso, 'location' => ['type' => 'object'], 'current' => ['type' => ['object', 'null']], 'forecast' => ['type' => 'array'],
                     'sea' => ['type' => ['object', 'null']], 'beach' => ['type' => ['object', 'null']], 'aurora' => ['type' => ['object', 'null']],

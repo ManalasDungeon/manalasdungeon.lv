@@ -54,4 +54,87 @@
   } else {
     katselu();
   }
+
+  /* 4) Web Vitals: kuinka nopeasti sivu latautui ja reagoi tällä laitteella (LCP, INP, CLS, TTFB).
+   *    Mitataan selaimen omilla PerformanceObserver-rajapinnoilla (ei kirjastoja) ja lähetetään
+   *    kerran, kun kävijä poistuu sivulta tai vaihtaa välilehteä: vain luvut, sivun osoite ja
+   *    näkymän leveys (palvelin tallentaa siitä vain "puhelin" tai "tietokone"). */
+  var testi = false;
+  try { testi = window.localStorage.getItem('md_vitals_testi') === '1'; } catch (e) { /* - */ }
+  if ((automaatti && !testi) || typeof PerformanceObserver !== 'function') { return; }
+  var tuetut = PerformanceObserver.supportedEntryTypes || [];
+  var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0]) || null;
+  var alku = nav && nav.activationStart > 0 ? nav.activationStart : 0;   // esihaettu sivu: aika avaamisesta
+  var piilossaAlussa = document.visibilityState === 'hidden' && !document.prerendering;
+  var lcp = null, cls = 0, clsIkkuna = 0, clsEka = 0, clsVika = 0, inpTop = [], inpMaara = 0, inpNahdyt = {};
+  var lahetetty = false;
+
+  var seurannat = [];
+  /** Tarkkailija; lähetettäessä käsitellään vielä jonossa olevat merkinnät (takeRecords). */
+  function seuraa(tyyppi, kasittely, lisa) {
+    if (tuetut.indexOf(tyyppi) === -1) { return null; }
+    try {
+      var o = new PerformanceObserver(function (l) { l.getEntries().forEach(kasittely); });
+      var asetus = { type: tyyppi, buffered: true };
+      for (var k in lisa) { asetus[k] = lisa[k]; }
+      o.observe(asetus);
+      seurannat.push(function () { o.takeRecords().forEach(kasittely); });
+      return o;
+    } catch (e) { return null; }
+  }
+
+  // LCP: suurimman näkyvän elementin piirtohetki; vain ennen kävijän ensimmäistä kosketusta tai näppäilyä piirretyt
+  var syote = Infinity;
+  seuraa('largest-contentful-paint', function (e) {
+    if (!piilossaAlussa && e.startTime < syote) { lcp = Math.max(0, e.startTime - alku); }
+  });
+  ['keydown', 'pointerdown'].forEach(function (t) {
+    addEventListener(t, function (e) { if (syote === Infinity) { syote = e.timeStamp || performance.now(); } }, { capture: true });
+  });
+
+  // CLS: suurin istuntoikkuna (siirtymät alle 1 s välein, ikkuna enintään 5 s), ei käyttäjän aiheuttamia
+  seuraa('layout-shift', function (e) {
+    if (e.hadRecentInput) { return; }
+    if (clsIkkuna && e.startTime - clsVika < 1000 && e.startTime - clsEka < 5000) {
+      clsIkkuna += e.value;
+    } else {
+      clsIkkuna = e.value; clsEka = e.startTime;
+    }
+    clsVika = e.startTime;
+    if (clsIkkuna > cls) { cls = clsIkkuna; }
+  });
+
+  // INP: vuorovaikutusten (klikkaus, näppäin) kesto; 50:tä kohti yksi poikkeama jätetään pois
+  function vuorovaikutus(e) {
+    if (!e.interactionId) { return; }
+    var vanha = inpNahdyt[e.interactionId];
+    if (vanha === undefined) { inpMaara++; }
+    if (vanha !== undefined && vanha >= e.duration) { return; }
+    inpNahdyt[e.interactionId] = e.duration;
+    inpTop = inpTop.filter(function (x) { return x.id !== e.interactionId; });
+    inpTop.push({ id: e.interactionId, d: e.duration });
+    inpTop.sort(function (a, b) { return b.d - a.d; });
+    inpTop.length = Math.min(inpTop.length, 10);
+  }
+  seuraa('event', vuorovaikutus, { durationThreshold: 40 });
+  seuraa('first-input', vuorovaikutus);
+
+  function laheta_vitals() {
+    if (lahetetty) { return; }
+    lahetetty = true;
+    seurannat.forEach(function (tyhjenna) { try { tyhjenna(); } catch (e) { /* - */ } });
+    var t = { p: location.pathname, k: kieli(), w: String(window.innerWidth || 0) };
+    if (lcp !== null) { t.lcp = String(Math.round(lcp)); }
+    if (inpTop.length) { t.inp = String(Math.round(inpTop[Math.min(inpTop.length - 1, Math.floor(inpMaara / 50))].d)); }
+    if (!piilossaAlussa) { t.cls = cls.toFixed(4); }
+    if (nav && nav.responseStart > 0) { t.ttfb = String(Math.round(Math.max(0, nav.responseStart - alku))); }
+    if (t.lcp === undefined && t.inp === undefined && t.ttfb === undefined) { return; }
+    var body = new URLSearchParams(t);
+    try {
+      if (navigator.sendBeacon && navigator.sendBeacon('/vitals.php', body)) { return; }
+    } catch (e) { /* jatketaan fetchillä */ }
+    try { fetch('/vitals.php', { method: 'POST', body: body, keepalive: true, credentials: 'omit' }); } catch (e) {}
+  }
+  addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') { laheta_vitals(); } }, true);
+  addEventListener('pagehide', laheta_vitals, true);
 })();
