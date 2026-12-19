@@ -1,0 +1,66 @@
+/* Sää-, meri- ja jokikaaviot (includes/saakaavio.php, saakaavio.js) — Vidzeme ja Vitrupe */
+.sk {
+  --sk-ink: #2B211C; --sk-mut: #6b5b4b; --sk-grid: #E6DCCB; --sk-future: rgba(192, 138, 46, .08);
+  --sk-accent: #9E1B32; --sk-sea: #2b7bb9;
+  position: relative; margin: 0; outline: none; border-radius: 12px;
+}
+.sk:focus-visible { box-shadow: 0 0 0 3px rgba(158, 27, 50, .35); }
+.sk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
+.sk-svg { display: block; width: 100%; min-width: 560px; height: auto; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; cursor: crosshair; }
+.sk-future { fill: var(--sk-future); }
+.sk-grid { stroke: var(--sk-grid); stroke-width: 1; }
+.sk-grid--zero { stroke: #b9ad9c; stroke-dasharray: 4 4; }
+.sk-vgrid { stroke: var(--sk-grid); stroke-width: 1; stroke-dasharray: 2 4; }
+.sk-ylab { font-size: 11px; fill: var(--sk-mut); text-anchor: end; font-variant-numeric: lining-nums tabular-nums; }
+.sk-xlab { font-size: 11px; fill: var(--sk-mut); text-anchor: middle; font-variant-numeric: lining-nums tabular-nums; }
+.sk-xlab--day { font-weight: 800; fill: var(--sk-ink); }
+.sk-now { stroke: var(--sk-accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.sk-now__lbl { font-size: 10px; font-weight: 800; fill: var(--sk-accent); text-anchor: middle; text-transform: uppercase; letter-spacing: .08em; }
+.sk-line { fill: none; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.sk-line--future { stroke-dasharray: 6 5; }
+.sk-area { opacity: .16; animation: sk-in 1s ease both; }
+.sk-line--sea { stroke: var(--sk-sea); }
+.sk-area--sea { fill: var(--sk-sea); opacity: .14; }
+.sk-zero__lbl { font-size: 10px; fill: var(--sk-mut); text-anchor: end; font-style: italic; }
+.sk-arrow path { stroke: #fff; stroke-width: .8; }
+.sk-arrow--calm path { fill: #8a9bb0; } .sk-arrow--mod path { fill: #4a7fb5; }
+.sk-arrow--fresh path { fill: #e08a2e; } .sk-arrow--strong path { fill: #c0392b; }
+.sk-wave { fill: var(--sk-sea); opacity: .55; }
+.sk-wlab { font-size: 10.5px; fill: var(--sk-mut); text-anchor: middle; font-weight: 700; font-variant-numeric: lining-nums tabular-nums; }
+.sk-rowlab { font-size: 10px; fill: var(--sk-mut); text-anchor: end; }
+.sk-cross { stroke: var(--sk-ink); stroke-width: 1; opacity: .45; pointer-events: none; }
+.sk-dot { fill: #fff; stroke: var(--sk-accent); stroke-width: 2.5; pointer-events: none; }
+.sk-dot--sea { stroke: var(--sk-sea); }
+@keyframes sk-in { from { opacity: 0; } }
+.sk-tip {
+  position: absolute; top: 2px; z-index: 3; pointer-events: none; min-width: 8.5rem;
+  background: #fffdf8; border: 1px solid var(--sk-grid); border-radius: 10px; padding: .4rem .6rem;
+  font-size: .82rem; line-height: 1.4; color: var(--sk-ink); text-align: left; white-space: nowrap;
+  box-shadow: 0 8px 20px rgba(43, 33, 28, .15);
+}
+.sk-tip[hidden] { display: none; }
+.sk-tip__time { font-weight: 800; margin-bottom: .1rem; }
+.sk-tip span { color: var(--sk-mut); }
+.sk-tip b { font-variant-numeric: lining-nums tabular-nums; }
+.sk-cap { margin: .4rem 0 0; font-size: .8rem; color: #6b5b4b; }
+
+/* Kaupunkivälilehdet (Vidzeme): ilman JavaScriptiä kaikki kaaviot näkyvät allekkain otsikoineen */
+.sk-tabs__list { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 .7rem; }
+.sk-tabs__list[hidden] { display: none; }
+.sk-tabs__tab {
+  border: 1px solid #E6DCCB; background: #fff; color: #2B211C; border-radius: 999px; padding: .35rem .9rem;
+  font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
+}
+.sk-tabs__tab[aria-selected="true"] { background: #9E1B32; border-color: #9E1B32; color: #fff; }
+.sk-tabs__tab:focus-visible { outline: 3px solid rgba(158, 27, 50, .4); outline-offset: 2px; }
+.sk-tabs.is-ready .sk-tabs__panel > h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.sk-tabs__panel > h4 { margin: 1rem 0 .4rem; font-size: 1rem; }
+.sk-tabs__panel[hidden] { display: none; }
+
+/* Joen 48 tunnin käyrä (Vidzemen jokikortit) */
+.sk-river { display: block; width: 100%; max-width: 240px; height: auto; margin-top: .45rem; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; }
+.sk-river__area { fill: #2b7bb9; opacity: .14; }
+.sk-river__line { fill: none; stroke: #2b7bb9; stroke-width: 2; stroke-linejoin: round; }
+.sk-river__dot { fill: #2b7bb9; stroke: #fff; stroke-width: 1.5; }
+.sk-river__lab { font-size: 10px; fill: #6b5b4b; font-variant-numeric: lining-nums tabular-nums; }
+.sk-river__lab--span { font-size: 9px; }

@@ -429,7 +429,34 @@ html { scroll-behavior: smooth; }
 .ar-growth__bar { fill: var(--lv-red); opacity: .75; }
 .ar-growth__stone line { stroke: var(--lv-ink); stroke-width: 1; stroke-dasharray: 3 3; opacity: .45; }
 .ar-growth__stone rect { fill: var(--lv-ink); }
-.ar-growth__stone text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; }
+.ar-growth__stone text { fill: #fff; font-size: 10px; font-weight: 800; text-anchor: middle; pointer-events: none; }
+.ar-growth__stone { cursor: pointer; outline: none; }
+.ar-growth__stone rect:not(.ar-growth__hit) { transition: fill .2s ease, transform .2s ease; transform-box: fill-box; transform-origin: center; }
+.ar-growth__stone .ar-growth__hit { fill: transparent; }
+.ar-growth__stone:hover rect:not(.ar-growth__hit), .ar-growth__stone.is-active rect:not(.ar-growth__hit) { fill: var(--lv-red); transform: scale(1.15); }
+.ar-growth__stone:hover line, .ar-growth__stone.is-active line { opacity: .9; stroke: var(--lv-red); }
+.ar-growth__stone:focus-visible rect:not(.ar-growth__hit) { stroke: var(--lv-red); stroke-width: 3; }
+.ar-growth { position: relative; }
+.ar-stone-card {
+  position: absolute; z-index: 5; width: min(20rem, calc(100% - 16px)); padding: .9rem 1rem .8rem;
+  background: #fffdf8; border: 1px solid var(--lv-line); border-top: 3px solid var(--lv-red); border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(43, 33, 28, .18); animation: ar-card-in .22s ease both;
+}
+.ar-stone-card[hidden] { display: none; }
+@keyframes ar-card-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+.ar-stone-card time { display: block; font-size: .8rem; font-weight: 700; color: #6b5b4b; margin-bottom: .35rem; font-variant-numeric: lining-nums tabular-nums; }
+.ar-stone-card h4 { display: flex; align-items: center; gap: .45rem; margin: .35rem 2rem .25rem 0; font-size: 1rem; color: var(--lv-ink); line-height: 1.3; }
+.ar-stone-card h4 .ar-stones__no { flex: none; background: var(--lv-red); }
+.ar-stone-card p { margin: 0 0 .45rem; font-size: .9rem; color: #4a3d34; line-height: 1.45; }
+.ar-stone-card__lines { padding-top: .45rem; border-top: 1px dashed var(--lv-line); font-size: .8rem !important; font-weight: 700; color: #6b5b4b !important; margin: .3rem 0 0 !important; font-variant-numeric: lining-nums tabular-nums; }
+.ar-stone-card__x {
+  position: absolute; top: .45rem; right: .5rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+  background: transparent; color: #6b5b4b; font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.ar-stone-card__x:hover, .ar-stone-card__x:focus-visible { background: var(--lv-line); color: var(--lv-ink); }
+.ar-stones li { transition: background .2s ease; border-radius: 8px; }
+.ar-stones li.is-active { background: rgba(158, 48, 57, .08); }
+.ar-stones li.is-active .ar-stones__no { background: var(--lv-red); }
 /* Piirtyy vasemmalta oikealle, kun osio tulee näkyviin (arhitektura.js lisää .is-in) */
 .ar-growth__wipe { transform-box: fill-box; transform-origin: left center; transform: scaleX(0); }
 .ar-growth.is-in .ar-growth__wipe { animation: ar-growth-wipe 2.2s cubic-bezier(.33, .1, .25, 1) .2s forwards; }
@@ -485,3 +512,36 @@ html { scroll-behavior: smooth; }
 .ar-live__valo { width: .55rem; height: .55rem; border-radius: 50%; background: #3fb950; flex: none;
   animation: ar-live 2.6s ease-out infinite; }
 @keyframes ar-live { 0% { box-shadow: 0 0 0 0 rgba(63, 185, 80, .7); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(63, 185, 80, 0); } }
+
+/* Tietovirtakaavion vuorovaikutus: reitin korostus ja kortti */
+.ar-flow { position: relative; }
+.ar-flow__node { cursor: pointer; outline: none; }
+.ar-flow__node rect { transition: stroke-width .2s ease, filter .2s ease, opacity .25s ease; }
+.ar-flow__node text { transition: opacity .25s ease; }
+.ar-flow__node:focus-visible rect { stroke: var(--lv-ink); stroke-width: 2.4; }
+.ar-flow__svg.is-focus .ar-flow__node:not(.is-on) rect, .ar-flow__svg.is-focus .ar-flow__node:not(.is-on) text { opacity: .28; }
+.ar-flow__svg.is-focus .ar-flow__node.is-on rect { stroke-width: 2.2; filter: drop-shadow(0 3px 6px rgba(43, 33, 28, .22)); }
+.ar-flow__svg.is-focus .ar-flow__edge:not(.is-on) { opacity: .12 !important; }
+.ar-flow__svg.is-focus .ar-flow__edge.is-on { stroke: var(--lv-red); stroke-width: 2.2; opacity: 1 !important; }
+.ar-flow__svg.is-focus .ar-flow__edge--back.is-on { stroke: #C9973A; }
+.ar-flow-card {
+  position: absolute; z-index: 5; width: min(19rem, calc(100% - 16px)); padding: .85rem 1rem .8rem;
+  background: #fffdf8; border: 1px solid var(--lv-line); border-top: 3px solid var(--lv-red); border-radius: 12px;
+  box-shadow: 0 16px 36px rgba(43, 33, 28, .18); animation: ar-card-in .22s ease both;
+}
+.ar-flow-card[hidden] { display: none; }
+.ar-flow-card h4 { margin: .2rem 2rem .1rem 0; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: .98rem; color: var(--lv-ink); word-break: break-word; }
+.ar-flow-card__kind { font-size: .7rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: #85570F; }
+.ar-flow-card__kind--job { color: var(--lv-red); } .ar-flow-card__kind--page { color: #1C6B3A; }
+.ar-flow-card__sub { margin: 0 0 .35rem; font-size: .82rem; color: #6b5b4b; font-weight: 600; }
+.ar-flow-card__row { display: grid; grid-template-columns: 7.2rem 1fr; gap: .5rem; margin: .3rem 0 0; font-size: .84rem; color: #6b5b4b; line-height: 1.4; }
+.ar-flow-card__row b { color: var(--lv-ink); font-weight: 700; word-break: break-word; font-variant-numeric: lining-nums tabular-nums; }
+.ar-flow-card__state--ok { color: #1C6B3A !important; } .ar-flow-card__state--late { color: #9A5B00 !important; } .ar-flow-card__state--missing { color: var(--lv-red) !important; }
+.ar-flow-card__api { margin: .55rem 0 0; padding-top: .5rem; border-top: 1px dashed var(--lv-line); font-size: .8rem; color: #6b5b4b; }
+.ar-flow-card__api a, .ar-flow-card__open { font-family: 'JetBrains Mono', ui-monospace, monospace; color: var(--lv-red); font-weight: 700; }
+.ar-flow-card__open { display: inline-block; margin-top: .55rem; font-size: .84rem; font-family: inherit; }
+.ar-flow-card__x {
+  position: absolute; top: .45rem; right: .5rem; width: 2rem; height: 2rem; border: 0; border-radius: 50%;
+  background: transparent; color: #6b5b4b; font-size: 1.3rem; line-height: 1; cursor: pointer;
+}
+.ar-flow-card__x:hover, .ar-flow-card__x:focus-visible { background: var(--lv-line); color: var(--lv-ink); }

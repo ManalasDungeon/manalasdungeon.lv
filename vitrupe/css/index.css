@@ -539,3 +539,8 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
   .lv-aurora__headline { font-size: 1.08rem; }
   .lv-aurora__kp { height: 38px; }
 }
+
+/* ---------- 48 tunnin kaaviot (includes/saakaavio.php) ---------- */
+.lv-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; text-align: left; }
+.lv-chart { min-width: 0; background: #fff; border: 1px solid var(--lv-line); border-radius: 16px; padding: 1rem 1rem .8rem; box-shadow: 0 10px 26px rgba(43, 33, 28, .06); }
+.lv-chart__title { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; color: var(--lv-ink); font-size: 1.05rem; margin: 0 0 .5rem; }

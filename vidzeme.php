@@ -364,6 +364,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <?= jakokuva_tagit(jakokuva_url('vidzeme', $lang), $T['title']) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts(['playfair-display-latin-wght-normal.woff2', 'nunito-sans-latin-wght-normal.woff2', 'nunito-sans-latin-ext-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('vidzeme.css')) ?>">
+    <link rel="stylesheet" href="<?= h(asset('saakaavio.css')) ?>">
 </head>
 <body class="vz-body">
 
@@ -520,5 +521,6 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
         <p class="vz-footer__copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; <?= h($T['role']) ?></p>
     </footer>
 
+<script src="<?= h(asset('saakaavio.js')) ?>" defer></script>
 </body>
 </html>

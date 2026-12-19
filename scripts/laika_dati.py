@@ -5,6 +5,7 @@ Hakee kerran tunnissa:
   * LVĢMC:n havainnot Ainažin asemalta (data.gov.lv, CC0)
   * Open-Meteo: nykyinen sää + 3 päivän ennuste Vitrupeen
   * Open-Meteo Marine: aallot ja meriveden lämpö
+  * Tuntisarjat kaavioihin (edelliset ja seuraavat 24 h): lämpötila, tuuli, merenpinta ja aallot
 ja kirjoittaa ne tiedostoon laiks.json, jonka PHP-sivu lukee.
 
 Samalla ajolla Vidzeme-sivun kaupungit (Salacgrīva, Limbaži, Cēsis, Valmiera):
@@ -136,6 +137,32 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine?" + urllib.parse.urlen
     "timezone": "Europe/Riga",
 })
 
+# Aikasarjakaaviot: tunneittain edelliset 24 h ja seuraavat 24 h (omat pyynnöt, jotta kaavion data
+# ei voi kaataa nykyhetkeä tai päiväennustetta; past_hours/forecast_hours koskevat vain tuntidataa)
+HOURLY_PARAMS = {
+    "hourly": "temperature_2m,wind_speed_10m,wind_direction_10m",
+    "wind_speed_unit": "ms",
+    "timezone": "Europe/Riga",
+    "past_hours": 24,
+    "forecast_hours": 25,
+}
+HOURLY_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode(
+    {"latitude": LAT, "longitude": LON, **HOURLY_PARAMS})
+TOWNS_HOURLY_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
+    "latitude": ",".join(str(t[2]) for t in TOWNS),
+    "longitude": ",".join(str(t[3]) for t in TOWNS),
+    **HOURLY_PARAMS,
+})
+# Merenpinta (vuorovesi + ilmanpaine + tuuli, mallista; ei navigointiin) ja aallonkorkeus
+MARINE_HOURLY_URL = "https://marine-api.open-meteo.com/v1/marine?" + urllib.parse.urlencode({
+    "latitude": SEA_LAT,
+    "longitude": SEA_LON,
+    "hourly": "sea_level_height_msl,wave_height",
+    "timezone": "Europe/Riga",
+    "past_hours": 24,
+    "forecast_hours": 25,
+})
+
 USER_AGENT = "VitrupesPludmale/1.0 (+https://manalasdungeon.lv/vitrupe/)"
 
 
@@ -246,6 +273,60 @@ def parse_forecast(data):
     return current, days
 
 
+def parse_hourly(data, fields):
+    """Open-Meteon tuntidata -> {"time": ["YYYY-MM-DD HH:MM", ...], avain: [arvo|None, ...]}.
+
+    fields: [(Open-Meteon nimi, oma avain, kerroin, desimaalit)]. Palauttaa None, jos aikoja ei ole
+    tai mikään sarja ei sisällä yhtään arvoa (esim. rannikkopiste mallin ulkopuolella).
+    """
+    h = (data or {}).get("hourly") or {}
+    times = h.get("time") or []
+    if not times:
+        return None
+    out = {"time": [str(t).replace("T", " ") for t in times]}
+    any_value = False
+    for src, dst, factor, digits in fields:
+        vals = list(h.get(src) or [])[:len(times)]
+        vals += [None] * (len(times) - len(vals))
+        conv = []
+        for v in vals:
+            if isinstance(v, (int, float)):
+                x = round(v * factor, digits)
+                conv.append(int(x) if digits == 0 else x)
+                any_value = True
+            else:
+                conv.append(None)
+        out[dst] = conv
+    return out if any_value else None
+
+
+WEATHER_FIELDS = [("temperature_2m", "temp", 1, 1), ("wind_speed_10m", "wind", 1, 1), ("wind_direction_10m", "dir", 1, 0)]
+SEA_FIELDS = [("sea_level_height_msl", "level", 100, 0), ("wave_height", "waves", 1, 1)]   # merenpinta cm
+
+
+def get_hourly():
+    return parse_hourly(fetch_json(HOURLY_URL), WEATHER_FIELDS)
+
+
+def get_sea_hourly():
+    return parse_hourly(fetch_json(MARINE_HOURLY_URL), SEA_FIELDS)
+
+
+def get_towns_hourly():
+    """Kaupunkien tuntisarjat yhdellä pyynnöllä -> {id: sarja}."""
+    data = fetch_json(TOWNS_HOURLY_URL)
+    if isinstance(data, dict):
+        data = [data]
+    if len(data) != len(TOWNS):
+        raise RuntimeError(f"Open-Meteo palautti {len(data)} pistettä, odotettiin {len(TOWNS)}")
+    out = {}
+    for (tid, *_rest), d in zip(TOWNS, data):
+        series = parse_hourly(d, WEATHER_FIELDS)
+        if series:
+            out[tid] = series
+    return out
+
+
 def get_sea():
     data = fetch_json(MARINE_URL)
     cur = data.get("current", {})
@@ -295,6 +376,9 @@ def parse_rivers(text):
             change = round(levels[t_last] - best[1])
             item["change"] = change
             item["trend"] = "up" if change > RIVER_TREND_CM else "down" if change < -RIVER_TREND_CM else "steady"
+        # Kaavioon tasatunnit viimeiseltä 48 tunnilta (vanhimmasta uusimpaan)
+        item["series"] = [[lv_time(t), v] for t, v in sorted(levels.items())
+                          if t.endswith(":00:00") and (dt_last - datetime.strptime(t, fmt)).total_seconds() <= 48 * 3600]
         temps = series.get((st, "WTEMD"))
         if temps:
             t_temp = max(temps)
@@ -482,12 +566,22 @@ def update_vidzeme():
         rivers = None
         errors.append(f"LVĢMC hydro: {e}")
 
+    try:                                 # kaaviodata ei ole kriittinen: virhe vain lokiin
+        hourly = get_towns_hourly()
+    except Exception as e:
+        hourly = {}
+        print(f"Open-Meteo tuntisarjat (Vidzeme): {e}", file=sys.stderr)
+
     result = []
     for tid, name, _lat, _lon, station in TOWNS:
         row = dict(prev.get(tid, {}))
         row.update({"id": tid, "name": name})
         if tid in towns:
             row.update(towns[tid])
+        if tid in hourly:
+            row["hourly"] = hourly[tid]
+        else:
+            row.pop("hourly", None)          # vanhaa vuorokautta ei näytetä uutena
         if tid in obs:
             row["observation"] = obs[tid]
         elif not station:
@@ -541,6 +635,17 @@ def main():
         result["sea"] = get_sea()
     except Exception as e:
         errors.append(f"Open-Meteo marine: {e}")
+
+    for key, getter in (("hourly", get_hourly), ("sea_hourly", get_sea_hourly)):
+        try:                             # kaaviodata ei ole kriittinen: virhe vain lokiin
+            series = getter()
+        except Exception as e:
+            series = None
+            print(f"Tuntisarja {key}: {e}", file=sys.stderr)
+        if series:
+            result[key] = series
+        else:
+            result.pop(key, None)            # vanhaa vuorokautta ei näytetä uutena
 
     try:
         result["aurora"] = get_aurora()

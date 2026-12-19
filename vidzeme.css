@@ -476,3 +476,6 @@ html { scroll-behavior: smooth; }
   .vz-river__level { grid-column: 2; grid-row: 1 / span 3; font-size: 1.6rem; margin: 0; }
   .vz-river__trend, .vz-river__temp { grid-column: 1; font-size: .8rem; }
 }
+
+/* 48 tunnin kaaviot (includes/saakaavio.php) */
+.vz-charts { background: #fff; border: 1px solid var(--lv-line, #E6DCCB); border-radius: 16px; padding: 1rem 1rem .8rem; margin-bottom: 1.5rem; }

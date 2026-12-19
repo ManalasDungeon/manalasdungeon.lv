@@ -63,6 +63,7 @@ function makeSiteCopy() {
     },
   });
   if (process.env.TEST_OVERLAY) fs.cpSync(process.env.TEST_OVERLAY, site, { recursive: true, dereference: true });
+  tuntisarjat(site);
   // Passkeyn testiasetukset (oikea config.php ei ole versionhallinnassa eikä testikopiossa)
   // WebAuthn vaatii, että sivun osoite vastaa rp_id:tä: testeissä http://localhost:PORT (localhost on selaimelle turvallinen)
   fs.writeFileSync(path.join(site, 'passkey', 'config.php'),
@@ -71,6 +72,31 @@ function makeSiteCopy() {
       .replace("'origins' => ['https://manalasdungeon.lv']", `'origins' => ['http://localhost:${PORT}']`));
   fs.copyFileSync(path.join(FIX, 'mail_config.test.php'), path.join(site, 'mail_config.php'));
   return { tmp, site };
+}
+
+/* Sääkaavioiden tuntisarjat testidataan: 24 h taaksepäin ja 24 h eteenpäin tästä hetkestä (Riian aikaa),
+   koska kaavio näytetään vain, kun sarja kattaa nykyhetken. Muoto kuten scripts/laika_dati.py kirjoittaa. */
+function tuntisarjat(site) {
+  const kansio = path.join(site, 'vitrupe', 'data');
+  const laiks = path.join(kansio, 'laiks.json'), vidz = path.join(kansio, 'vidzeme.json');
+  if (!fs.existsSync(laiks) || !fs.existsSync(vidz)) return;
+  const riika = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/Riga', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', hourCycle: 'h23' });
+  const alku = Date.now() - 24 * 3600e3;
+  const ajat = [...Array(49)].map((_, i) => riika.format(new Date(alku + i * 3600e3)).replace(/^(\d{4}-\d{2}-\d{2}) (\d{2}).*$/, '$1 $2:00'));
+  const r1 = (x) => Math.round(x * 10) / 10;
+  const saa = (siirto) => ({ time: ajat, temp: ajat.map((_, i) => r1(-2 + siirto + 4 * Math.sin(i / 7.6))),
+    wind: ajat.map((_, i) => r1(2 + (i % 9) * 1.4)), dir: ajat.map((_, i) => (180 + i * 5) % 360) });
+  const l = JSON.parse(fs.readFileSync(laiks, 'utf8'));
+  l.hourly = saa(0);
+  l.sea_hourly = { time: ajat, level: ajat.map((_, i) => Math.round(18 * Math.sin(i / 6.2))), waves: ajat.map((_, i) => r1(0.4 + 0.3 * Math.sin(i / 5))) };
+  fs.writeFileSync(laiks, JSON.stringify(l));
+  const v = JSON.parse(fs.readFileSync(vidz, 'utf8'));
+  (v.towns || []).forEach((t, j) => { t.hourly = saa(j); });
+  (v.rivers || []).forEach((r, j) => {            // käyrä päättyy aseman nykyiseen lukemaan
+    const k = (i) => 6 * Math.sin(i / 9 + j);
+    r.series = ajat.map((a, i) => [a, Math.round((r.level || 90) + k(i) - k(48))]);
+  });
+  fs.writeFileSync(vidz, JSON.stringify(v));
 }
 
 /* ---------- 2. Testitietokanta ---------- */
@@ -534,6 +560,144 @@ async function checkCls(browser, pages) {
   for (let i = 0; i < tyot.length; i += 4) await Promise.all(tyot.slice(i, i + 4).map(yksi));
 }
 
+/* ---------- 7c1b. Kasvukaavion virstanpylväät: numero avaa kortin merkin kohdalle (hiiri ja näppäimistö) ---------- */
+async function checkVirstanpylvaat(browser) {
+  for (const [vpName, vp] of Object.entries(CFG.viewports)) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/arhitektura?lang=fi', { waitUntil: 'load' });
+      const merkit = await page.locator('.ar-growth__stone').count();
+      const kortit = await page.locator('.ar-stone-card').count();
+      rec('virstanpylväät', `${vpName}: merkit ja kortit (${merkit}), kortit aluksi piilossa`, merkit >= 5 && merkit === kortit
+          && await page.locator('.ar-stone-card:not([hidden])').count() === 0, `merkkejä ${merkit}, kortteja ${kortit}`);
+      const g = page.locator('.ar-growth__stone').last();
+      await g.scrollIntoViewIfNeeded();
+      await g.locator('rect:not(.ar-growth__hit)').click();          // numeropilleri, kuten kävijä napauttaa
+      const kortti = page.locator('.ar-stone-card:not([hidden])');
+      const nakyy = await kortti.count() === 1 && await kortti.isVisible();
+      const laatikko = nakyy ? await kortti.boundingBox() : null;
+      const fig = await page.locator('.ar-growth').boundingBox();
+      rec('virstanpylväät', `${vpName}: napautus avaa kortin kaavion sisälle`, nakyy && laatikko.x >= fig.x - 1 && laatikko.x + laatikko.width <= fig.x + fig.width + 1
+          && await g.getAttribute('aria-expanded') === 'true' && await page.locator('.ar-stones li.is-active').count() >= 1,
+          laatikko ? JSON.stringify({ x: Math.round(laatikko.x), w: Math.round(laatikko.width), figX: Math.round(fig.x), figW: Math.round(fig.width) }) : 'ei korttia');
+      await page.keyboard.press('Escape');
+      const ekaMerkki = page.locator('.ar-growth__stone').first();
+      await ekaMerkki.focus();
+      await page.keyboard.press('Enter');
+      const fokus = await page.evaluate(() => document.activeElement && document.activeElement.className);
+      rec('virstanpylväät', `${vpName}: näppäimistö (Escape sulkee, Enter avaa ja vie fokuksen kortille)`,
+          await page.locator('.ar-stone-card:not([hidden])').count() === 1 && fokus === 'ar-stone-card__x', String(fokus));
+      await page.keyboard.press('Escape');
+      rec('virstanpylväät', `${vpName}: Escape sulkee ja palauttaa fokuksen merkkiin`,
+          await page.locator('.ar-stone-card:not([hidden])').count() === 0
+          && await page.evaluate(() => document.activeElement && document.activeElement.classList.contains('ar-growth__stone')), '');
+    } catch (e) {
+      rec('virstanpylväät', `${vpName}: virstanpylväät`, false, e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
+/* ---------- 7c1c. Tietovirtakaavio: reitin korostus ja kortti viimeisestä ajosta (data /api/v1/status-päätepisteestä) ---------- */
+async function checkTietovirta(browser) {
+  for (const [vpName, vp] of Object.entries(CFG.viewports)) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/arhitektura?lang=fi', { waitUntil: 'load' });
+      const solmuja = await page.locator('.ar-flow__node[role="button"]').count();
+      rec('tietovirta', `${vpName}: solmut ovat painikkeita, kortti aluksi piilossa`, solmuja >= 20 && await page.locator('#ar-flow-card').isHidden(), `solmuja ${solmuja}`);
+      const laatu = page.locator('.ar-flow__node[data-id="laatu"]');
+      await laatu.scrollIntoViewIfNeeded();
+      await page.waitForTimeout(400);
+      await laatu.locator('rect').hover();
+      const korostus = await page.evaluate(() => [document.querySelector('.ar-flow__svg').classList.contains('is-focus'),
+        document.querySelectorAll('.ar-flow__edge.is-on').length, document.querySelectorAll('.ar-flow__node.is-on').length,
+        !!document.querySelector('.ar-flow__node.is-on[data-id="laatu.json"]') && !!document.querySelector('.ar-flow__node.is-on[data-id="/portfolio"]')
+        && !document.querySelector('.ar-flow__node.is-on[data-id="laiks.json"]')]);
+      rec('tietovirta', `${vpName}: hiiri solmun päällä korostaa sen reitin (lähteet → laatu.py → laatu.json → sivut)`,
+          korostus[0] && korostus[1] >= 4 && korostus[3], JSON.stringify(korostus));
+      await laatu.locator('rect').click();
+      const kortti = page.locator('#ar-flow-card');
+      await page.waitForFunction(() => /sitten|myöhässä|ajallaan/.test(document.querySelector('#ar-flow-card .ar-flow-card__live')?.textContent || ''), null, { timeout: 5000 }).catch(() => {});
+      const teksti = await kortti.innerText().catch(() => '');
+      const k = await kortti.boundingBox(), f = await page.locator('.ar-flow').boundingBox();
+      rec('tietovirta', `${vpName}: napautus avaa kortin (lähteet, kohde, viimeisin ajo API:sta) kaavion sisälle`,
+          await kortti.isVisible() && teksti.includes('laatu.py') && teksti.includes('laatu.json') && /Viimeksi ajettu\s+.*(sitten|ajallaan|myöhässä)/.test(teksti)
+          && k && k.x >= f.x - 1 && k.x + k.width <= f.x + f.width + 1, teksti.replace(/\s+/g, ' ').slice(0, 160));
+      await page.keyboard.press('Escape');
+      rec('tietovirta', `${vpName}: Escape sulkee kortin ja poistaa korostuksen`, await kortti.isHidden()
+          && await page.evaluate(() => !document.querySelector('.ar-flow__svg').classList.contains('is-focus')), '');
+      const data = page.locator('.ar-flow__node[data-id="tila.json"]');
+      await data.focus();
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(300);
+      const linkki = await page.locator('#ar-flow-card .ar-flow-card__api a').getAttribute('href').catch(() => null);
+      const fokus = await page.evaluate(() => document.activeElement && document.activeElement.className);
+      rec('tietovirta', `${vpName}: näppäimistö: Enter avaa datatiedoston kortin (API-linkki), fokus kortille`,
+          linkki === '/api/v1/status' && fokus === 'ar-flow-card__x', `${linkki} · ${fokus}`);
+    } catch (e) {
+      rec('tietovirta', `${vpName}: tietovirtakaavio`, false, e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
+/* ---------- 7c1d. Sääkaaviot (Vidzeme ja Vitrupe): 48 h, nykyhetki näkyvissä, lukema osoittimella ja nuolinäppäimillä ---------- */
+async function checkSaakaaviot(browser) {
+  for (const [vpName, vp] of Object.entries(CFG.viewports)) {
+    const ctx = await browser.newContext({ viewport: vp });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/vidzeme?lang=fi', { waitUntil: 'load' });
+      const tabs = page.locator('.vz-charts .sk-tabs__tab');
+      const nakyvat = async () => page.locator('.vz-charts .sk-tabs__panel:not([hidden])').count();
+      rec('sääkaaviot', `${vpName}: Vidzeme — neljä kaupunkia välilehdillä, yksi kaavio kerrallaan`,
+          await tabs.count() === 4 && await nakyvat() === 1 && await page.locator('.vz-charts .sk[data-sk]').count() === 4, `välilehtiä ${await tabs.count()}`);
+      await tabs.nth(2).click();
+      rec('sääkaaviot', `${vpName}: välilehti vaihtaa kaupungin (Cēsis)`, await nakyvat() === 1
+          && await page.locator('#vz-panel-cesis').isVisible() && await tabs.nth(2).getAttribute('aria-selected') === 'true', '');
+      const fig = page.locator('#vz-panel-cesis .sk');
+      await fig.scrollIntoViewIfNeeded();
+      const nyt = page.locator('#vz-panel-cesis .sk-now');
+      const nb = await nyt.boundingBox(), fb = await fig.boundingBox();
+      rec('sääkaaviot', `${vpName}: nyt-viiva näkyy kaavion alueella (kapealla näytöllä vieritetty nykyhetkeen)`,
+          !!nb && nb.x >= fb.x && nb.x <= fb.x + fb.width, nb ? `${Math.round(nb.x)} / ${Math.round(fb.x)}–${Math.round(fb.x + fb.width)}` : '');
+      const viiva = await page.locator('#vz-panel-cesis .sk-line').first().boundingBox();
+      await page.mouse.click(nb.x + 30, viiva.y + viiva.height / 2);
+      const vihje = page.locator('#vz-panel-cesis .sk-tip');
+      const teksti = await vihje.innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: napautus näyttää tunnin lukeman (lämpötila ja tuuli suuntineen)`,
+          await vihje.isVisible() && /Lämpötila\s+[−\d]/.test(teksti) && /m\/s\s+(P|KO|I|KA|E|LO|L|LU)\b/.test(teksti), teksti.replace(/\s+/g, ' '));
+      await fig.focus();
+      await page.keyboard.press('Escape');
+      await page.keyboard.press('ArrowRight');
+      const ennen = await vihje.innerText().catch(() => '');
+      await page.keyboard.press('ArrowRight');
+      const jalkeen = await vihje.innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: nuolinäppäimet liikkuvat tunti kerrallaan`, await vihje.isVisible() && ennen !== jalkeen && /\d{2}:00/.test(jalkeen), `${ennen.split('\n')[0]} → ${jalkeen.split('\n')[0]}`);
+      rec('sääkaaviot', `${vpName}: jokien 48 h käyrät`, await page.locator('.vz-river .sk-river').count() === 3, '');
+
+      await page.goto(ORIGIN + '/vitrupe/?lang=fi', { waitUntil: 'load' });
+      const meri = page.locator('.lv-charts .sk--meri');
+      rec('sääkaaviot', `${vpName}: Vitrupe — lämpötila/tuuli ja merenpinta/aallot`,
+          await page.locator('.lv-charts .sk--saa').count() === 1 && await meri.count() === 1, '');
+      await meri.scrollIntoViewIfNeeded();
+      await meri.focus();
+      await page.keyboard.press('ArrowLeft');
+      const mt = await meri.locator('.sk-tip').innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: merenpinnan lukema (cm) ja aallot (m)`, /Merenpinta\s+[−\d]+ cm/.test(mt) && /Aallot\s+[\d,]+ m/.test(mt), mt.replace(/\s+/g, ' '));
+    } catch (e) {
+      rec('sääkaaviot', `${vpName}: sääkaaviot`, false, e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -766,6 +930,9 @@ if (PREPARE) {
     }
     console.log('');
     await checkCls(browser, pages);
+    await checkVirstanpylvaat(browser);
+    await checkTietovirta(browser);
+    await checkSaakaaviot(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

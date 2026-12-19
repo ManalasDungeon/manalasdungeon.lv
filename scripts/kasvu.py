@@ -41,6 +41,14 @@ MILESTONES = [
     ("python", r"sääosio"),
     ("gallery", r"^Galleria repoon"),
     ("monitor", r"^Valvonta: sivuston tarkistus"),
+    ("phpstan6", r"PHPStan taso 6"),
+    ("status", r"^Tilapaneeli /statuss"),
+    ("api", r"^Julkinen JSON-API"),
+    ("vitals", r"^Core Web Vitals"),
+]
+# Virstanpylväät, joita ei voi päätellä commit-otsikosta (päivä, jolloin raja ylittyi CI:ssä)
+DATE_MILESTONES = [
+    ("tests500", "2026-12-19"),      # 268 selain + 120 PHPUnit + 104 Python + 22 galleria = 514
 ]
 
 
@@ -105,6 +113,8 @@ def build(delta, commits, subjects, today: date) -> dict:
         hit = next((day for day, s in order if re.search(rx, s)), None)
         if hit:
             stones.append({"key": key, "date": hit})
+    stones += [{"key": k, "date": d} for k, d in DATE_MILESTONES if first.isoformat() <= d <= last.isoformat()]
+    stones.sort(key=lambda m: m["date"])                   # numerointi aikajärjestyksessä
     latest = days[-1]
     code = sum(latest[c] for c in CATEGORIES if c != "tests")
     return {"days": days, "milestones": stones, "commits": sum(commits.values()),

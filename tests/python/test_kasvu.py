@@ -62,6 +62,13 @@ class Rakenne(unittest.TestCase):
         d = kv.build(*kv.parse_log(LOKI), date(2026, 12, 4))
         self.assertEqual(d["milestones"], [{"key": "start", "date": "2026-11-30"}, {"key": "phpunit", "date": "2026-12-01"}])
 
+    def test_paivamaaravirstanpylvas_vain_jaksolla_ja_aikajarjestyksessa(self):
+        loki = "C 2026-12-17 Tilapaneeli /statuss: tila\n\nC 2026-12-15 Sääapufunktioille tyypit (PHPStan taso 6)\n"
+        d = kv.build(*kv.parse_log(loki), date(2026, 12, 20))
+        self.assertEqual([m["key"] for m in d["milestones"]], ["phpstan6", "status", "tests500"])
+        self.assertEqual([m["key"] for m in kv.build(*kv.parse_log(loki), date(2026, 12, 18))["milestones"]],
+                         ["phpstan6", "status"])
+
     def test_tyhja_historia(self):
         with self.assertRaises(RuntimeError):
             kv.build({}, {}, [], date(2026, 12, 4))

@@ -19,7 +19,13 @@ $VT = [
              'live' => 'Skatīt rezultātu tiešraidē: servera statuss',
              'back' => 'Dzeltenā bultiņa: katra testu palaišana saglabā testu skaitu GitHub, no kurienes laatu.py to nolasa.',
              'cap' => 'Python fona darbi raksta JSON failus, PHP lapas tos tikai lasa — lapa nekad negaida ārēju servisu. Ja avots nav pieejams, paliek iepriekšējie dati.',
-             'aria' => 'Datu plūsmas: %d avoti, %d fona darbi, %d datu faili, %d lapas'],
+             'aria' => 'Datu plūsmas: %d avoti, %d fona darbi, %d datu faili, %d lapas',
+             'hint' => 'Novietojiet peli uz mezgla vai pieskarieties tam: ceļš tiek izcelts, un kartīte parāda pēdējo palaišanu.',
+             'js' => ['kinds' => ['src' => 'Avots', 'job' => 'Fona darbs', 'dat' => 'Datu fails', 'page' => 'Lapa'],
+                      'from' => 'Saņem datus no', 'to' => 'Nodod datus uz', 'last' => 'Pēdējā palaišana', 'updated' => 'Dati atjaunināti',
+                      'api' => 'Tie paši dati API', 'open' => 'Atvērt lapu', 'close' => 'Aizvērt', 'loading' => 'Ielādē…',
+                      'now' => 'tikko', 'min' => 'pirms %d min', 'h' => 'pirms %d h', 'd' => 'pirms %d d.',
+                      'state' => ['ok' => 'laikā', 'late' => 'kavējas', 'missing' => 'nav datu']]],
     'en' => ['lead' => 'Where the data comes from and where it goes. The diagram is generated from the source code on every deploy, so it always matches what is live.',
              'cols' => ['Sources', 'Background jobs (Python)', 'Data (JSON)', 'Pages'],
              'run' => ['cron-5min' => 'cron · every 5 min', 'cron-hourly' => 'cron · hourly', 'cron-daily' => 'cron · daily', 'deploy' => 'on deploy',
@@ -29,7 +35,13 @@ $VT = [
              'live' => 'See it live: server status',
              'back' => 'Yellow arrow: every test run stores its test counts on GitHub, where laatu.py reads them.',
              'cap' => 'Python background jobs write JSON files and the PHP pages only read them — a page never waits for an outside service. If a source is down, the previous data stays.',
-             'aria' => 'Data flows: %d sources, %d background jobs, %d data files, %d pages'],
+             'aria' => 'Data flows: %d sources, %d background jobs, %d data files, %d pages',
+             'hint' => 'Hover over or tap a node: its route lights up and a card shows the latest run.',
+             'js' => ['kinds' => ['src' => 'Source', 'job' => 'Background job', 'dat' => 'Data file', 'page' => 'Page'],
+                      'from' => 'Gets data from', 'to' => 'Passes data to', 'last' => 'Last run', 'updated' => 'Data updated',
+                      'api' => 'Same data in the API', 'open' => 'Open page', 'close' => 'Close', 'loading' => 'Loading…',
+                      'now' => 'just now', 'min' => '%d min ago', 'h' => '%d h ago', 'd' => '%d d ago',
+                      'state' => ['ok' => 'on time', 'late' => 'late', 'missing' => 'no data']]],
     'fi' => ['lead' => 'Mistä data tulee ja minne se menee. Kaavio luodaan lähdekoodista jokaisella julkaisulla, joten se vastaa aina verkossa olevaa versiota.',
              'cols' => ['Lähteet', 'Taustatyöt (Python)', 'Data (JSON)', 'Sivut'],
              'run' => ['cron-5min' => 'cron · 5 min välein', 'cron-hourly' => 'cron · tunneittain', 'cron-daily' => 'cron · päivittäin', 'deploy' => 'julkaisussa',
@@ -39,7 +51,13 @@ $VT = [
              'live' => 'Katso tulos suorana: palvelimen tila',
              'back' => 'Keltainen nuoli: jokainen testiajo tallentaa testimäärät GitHubiin, josta laatu.py lukee ne.',
              'cap' => 'Python-taustatyöt kirjoittavat JSON-tiedostoja ja PHP-sivut vain lukevat niitä — sivu ei koskaan odota ulkoista palvelua. Jos lähde ei vastaa, edellinen data jää voimaan.',
-             'aria' => 'Tietovirrat: %d lähdettä, %d taustatyötä, %d datatiedostoa, %d sivua'],
+             'aria' => 'Tietovirrat: %d lähdettä, %d taustatyötä, %d datatiedostoa, %d sivua',
+             'hint' => 'Vie hiiri solmun päälle tai napauta sitä: reitti korostuu ja kortti kertoo viimeisimmän ajon.',
+             'js' => ['kinds' => ['src' => 'Lähde', 'job' => 'Taustatyö', 'dat' => 'Datatiedosto', 'page' => 'Sivu'],
+                      'from' => 'Saa dataa', 'to' => 'Antaa dataa', 'last' => 'Viimeksi ajettu', 'updated' => 'Data päivitetty',
+                      'api' => 'Sama data rajapinnasta', 'open' => 'Avaa sivu', 'close' => 'Sulje', 'loading' => 'Haetaan…',
+                      'now' => 'juuri nyt', 'min' => '%d min sitten', 'h' => '%d h sitten', 'd' => '%d vrk sitten',
+                      'state' => ['ok' => 'ajallaan', 'late' => 'myöhässä', 'missing' => 'ei tietoa']]],
 ];
 $vt = $VT[$vl];
 
@@ -71,9 +89,13 @@ $tv_label = static function (array $n, string $kind) use ($vt): array {
       <h2 class="pf-h2"><?= h($T['nav']['dataflow'] ?? 'Tietovirrat') ?></h2>
       <p class="pf-section__lead"><?= h($vt['lead']) ?></p>
 
-      <figure class="ar-fig ar-flow" data-reveal>
+      <?php /* Datatiedostot, joiden sisältö on myös julkisessa API:ssa (kortti hakee niistä päivitysajan) */
+          $tv_api = ['tila.json' => '/api/v1/status', 'laatu.json' => '/api/v1/quality',
+                     'laiks.json' => '/api/v1/weather/vitrupe', 'vidzeme.json' => '/api/v1/weather/vidzeme'];
+          $tv_conf = ['api' => $tv_api, 'status' => '/api/v1/status', 't' => $vt['js']]; ?>
+      <figure class="ar-fig ar-flow" data-reveal data-tv="<?= h((string) json_encode($tv_conf, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
         <div class="ar-fig__scroll">
-        <svg class="ar-flow__svg" viewBox="0 0 760 <?= (int) $H ?>" role="img"
+        <svg class="ar-flow__svg" viewBox="0 0 760 <?= (int) $H ?>" role="group"
              aria-label="<?= h(sprintf($vt['aria'], count($tv_cols[0][1]), count($tv_cols[1][1]), count($tv_cols[2][1]), count($tv_cols[3][1]))) ?>">
           <defs>
             <marker id="ar-flow-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
@@ -82,6 +104,7 @@ $tv_label = static function (array $n, string $kind) use ($vt): array {
               <path d="M0,0 L8,4 L0,8 Z" class="ar-flow__tip ar-flow__tip--back"/></marker>
           </defs>
 
+          <g aria-hidden="true">
           <?php foreach ($tv_cols as [$kind, $nodes, $x, $w]): ?>
           <text class="ar-flow__head" x="<?= $x + $w / 2 ?>" y="18"><?= h($vt['cols'][array_search($kind, ['src', 'job', 'dat', 'page'], true)]) ?></text>
           <?php endforeach; ?>
@@ -101,14 +124,18 @@ $tv_label = static function (array $n, string $kind) use ($vt): array {
                   $cls = ' ar-flow__edge--back';
               } ?>
           <path class="ar-flow__edge<?= $cls ?>" d="<?= $d ?>" style="--d: <?= round(($ei % 7) * 0.15, 2) ?>s"
+                data-a="<?= h((string) $e[0]) ?>" data-b="<?= h((string) $e[1]) ?>"
                 marker-end="url(#ar-flow-arrow<?= $cls ? '-back' : '' ?>)"/>
           <?php endforeach; ?>
+          </g>
 
           <?php foreach ($tv_cols as [$kind, $nodes, $x, $w]): foreach ($nodes as $n):
               [$px, $py] = $tv_pos[(string) ($n['id'] ?? '')];
               [$l1, $l2] = $tv_label($n, $kind);
               $is_alert = ($n['id'] ?? '') === 'email'; ?>
-          <g class="ar-flow__node ar-flow__node--<?= $kind ?><?= $is_alert ? ' ar-flow__node--alert' : '' ?>">
+          <g class="ar-flow__node ar-flow__node--<?= $kind ?><?= $is_alert ? ' ar-flow__node--alert' : '' ?>"
+             tabindex="0" role="button" aria-expanded="false" aria-controls="ar-flow-card" data-id="<?= h((string) ($n['id'] ?? '')) ?>"
+             data-kind="<?= $kind ?>" data-name="<?= h($l1) ?>" data-sub="<?= h($l2) ?>" aria-label="<?= h($l1 . ($l2 !== '' ? ', ' . $l2 : '')) ?>">
             <rect x="<?= $px ?>" y="<?= $py ?>" width="<?= $w ?>" height="<?= $NH ?>" rx="9"/>
             <?php if ($l2 !== ''): ?>
             <text x="<?= $px + $w / 2 ?>" y="<?= $py + 14 ?>"><?= h($l1) ?></text>
@@ -120,7 +147,8 @@ $tv_label = static function (array $n, string $kind) use ($vt): array {
           <?php endforeach; endforeach; ?>
         </svg>
         </div>
-        <figcaption><span><?= h($vt['cap']) ?> <?= h($vt['back']) ?><span class="ar-scrollhint"> · <?= h($T['scroll'] ?? '') ?></span></span></figcaption>
+        <div class="ar-flow-card" id="ar-flow-card" role="dialog" aria-live="polite" hidden></div>
+        <figcaption><span><?= h($vt['cap']) ?> <?= h($vt['back']) ?> <?= h($vt['hint']) ?><span class="ar-scrollhint"> · <?= h($T['scroll'] ?? '') ?></span></span></figcaption>
       </figure>
       <p class="ar-live"><a href="<?= h(page_url('statuss', $vl)) ?>"><span class="ar-live__valo" aria-hidden="true"></span><?= h($vt['live']) ?> &rarr;</a></p>
     </section>

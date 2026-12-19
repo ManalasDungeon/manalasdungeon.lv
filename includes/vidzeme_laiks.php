@@ -12,22 +12,23 @@ $vw = json_decode((string) file_get_contents($vw_file), true);
 if (!is_array($vw) || empty($vw['towns']) || !is_array($vw['towns'])) { return; }
 
 require_once __DIR__ . '/laiks_apu.php';
+require_once __DIR__ . '/saakaavio.php';
 
 $vl = (isset($lang) && in_array($lang, ['lv', 'en', 'fi'], true)) ? $lang : 'lv';
 $VT = [
-    'lv' => ['title' => 'Laikapstākļi Vidzemē', 'wind' => 'Vējš', 'obs' => 'Novērojums', 'today' => 'Šodien',
+    'lv' => ['title' => 'Laikapstākļi Vidzemē', 'chart' => 'Temperatūra un vējš: 24 h atpakaļ un 24 h uz priekšu', 'wind' => 'Vējš', 'obs' => 'Novērojums', 'today' => 'Šodien',
              'updated' => 'Atjaunināts', 'sources' => 'Dati', 'model' => 'prognozes modelis',
              'forecast' => '3 dienu prognoze', 'sun_in' => 'Cēsīs',
              'rivers' => 'Upju ūdens līmenis', 'level' => 'Līmenis', 'water' => 'Ūdens',
              'trend' => ['up' => 'ceļas', 'down' => 'krītas', 'steady' => 'stabils'], 'per_day' => 'diennaktī',
              'rivers_note' => 'Līmenis pret posteņa nulles atzīmi. Pirms laivu brauciena pārbaudiet aktuālo informāciju laivu nomās.'],
-    'en' => ['title' => 'Weather in Vidzeme', 'wind' => 'Wind', 'obs' => 'Observed', 'today' => 'Today',
+    'en' => ['title' => 'Weather in Vidzeme', 'chart' => 'Temperature and wind: the last 24 h and the next 24 h', 'wind' => 'Wind', 'obs' => 'Observed', 'today' => 'Today',
              'updated' => 'Updated', 'sources' => 'Data', 'model' => 'forecast model',
              'forecast' => '3-day forecast', 'sun_in' => 'In Cēsis',
              'rivers' => 'River levels', 'level' => 'Level', 'water' => 'Water',
              'trend' => ['up' => 'rising', 'down' => 'falling', 'steady' => 'steady'], 'per_day' => 'in 24 h',
              'rivers_note' => 'Level relative to the gauge zero. Before a canoe trip, check current conditions with the boat rental.'],
-    'fi' => ['title' => 'Sää Vidzemessä', 'wind' => 'Tuuli', 'obs' => 'Havainto', 'today' => 'Tänään',
+    'fi' => ['title' => 'Sää Vidzemessä', 'chart' => 'Lämpötila ja tuuli: edelliset 24 h ja seuraavat 24 h', 'wind' => 'Tuuli', 'obs' => 'Havainto', 'today' => 'Tänään',
              'updated' => 'Päivitetty', 'sources' => 'Lähteet', 'model' => 'ennustemalli',
              'forecast' => '3 päivän ennuste', 'sun_in' => 'Cēsisissä',
              'rivers' => 'Jokien vedenkorkeus', 'level' => 'Korkeus', 'water' => 'Vesi',
@@ -91,6 +92,31 @@ $vw_arrows = ['up' => '↑', 'down' => '↓', 'steady' => '→'];
         <?php endforeach; ?>
     </div>
 
+    <?php /* 48 tunnin kaaviot: yksi kaupunki kerrallaan välilehdillä (saakaavio.js), ilman JS:ää allekkain */
+        $vw_kaaviot = [];
+        foreach ($vw['towns'] as $town) {
+            if (!is_array($town) || !is_array($town['hourly'] ?? null)) { continue; }
+            $svg = sk_saa($town['hourly'], $vl, 'vz-' . (string) ($town['id'] ?? ''), (string) ($town['name'] ?? ''));
+            if ($svg !== '') { $vw_kaaviot[] = [(string) ($town['id'] ?? ''), (string) ($town['name'] ?? ''), $svg]; }
+        } ?>
+    <?php if ($vw_kaaviot): ?>
+    <h3 class="vz-rivers__title"><?= wx_h($vt['chart']) ?></h3>
+    <div class="sk-tabs vz-charts" data-sk-tabs>
+        <div class="sk-tabs__list" role="tablist" aria-label="<?= wx_h($vt['chart']) ?>" hidden>
+            <?php foreach ($vw_kaaviot as $i => [$tid, $tname]): ?>
+            <button type="button" class="sk-tabs__tab" role="tab" id="vz-tab-<?= wx_h($tid) ?>" aria-controls="vz-panel-<?= wx_h($tid) ?>"
+                    aria-selected="<?= $i === 0 ? 'true' : 'false' ?>"><?= wx_h($tname) ?></button>
+            <?php endforeach; ?>
+        </div>
+        <?php foreach ($vw_kaaviot as [$tid, $tname, $svg]): ?>
+        <div class="sk-tabs__panel" role="tabpanel" id="vz-panel-<?= wx_h($tid) ?>" aria-labelledby="vz-tab-<?= wx_h($tid) ?>">
+            <h4><?= wx_h($tname) ?></h4>
+            <?= $svg ?>
+        </div>
+        <?php endforeach; ?>
+    </div>
+    <?php endif; ?>
+
     <?php if ($vw_rivers): ?>
     <h3 class="vz-rivers__title"><?= wx_h($vt['rivers']) ?></h3>
     <div class="vz-rivers">
@@ -110,6 +136,7 @@ $vw_arrows = ['up' => '↑', 'down' => '↓', 'steady' => '→'];
             <?php if (isset($r['water_temp'])): ?>
             <p class="vz-river__temp"><?= wx_h($vt['water']) ?> <?= wx_num($r['water_temp'], 1, $vl) ?> °C</p>
             <?php endif; ?>
+            <?= sk_joki(is_array($r['series'] ?? null) ? $r['series'] : [], $vl, $r['river'] . ' · ' . $r['station']) ?>
         </article>
         <?php endforeach; ?>
     </div>

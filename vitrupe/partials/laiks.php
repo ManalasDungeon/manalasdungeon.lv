@@ -17,7 +17,7 @@ if (!in_array($wl, ['lv', 'en', 'fi'], true)) { $wl = 'lv'; }
 
 $WT = [
     'lv' => [
-        'title' => 'Laikapstākļi Vitrupē', 'now' => 'Tagad', 'wind' => 'Vējš', 'gust' => 'brāzmās',
+        'title' => 'Laikapstākļi Vitrupē', 'chart' => '48 stundas', 'chart_w' => 'Temperatūra un vējš', 'chart_s' => 'Jūras līmenis un viļņi', 'chart_note' => 'Jūras līmenis no modeļa (paisums, gaisa spiediens un vējš) — nav paredzēts navigācijai.', 'now' => 'Tagad', 'wind' => 'Vējš', 'gust' => 'brāzmās',
         'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'waves' => 'Viļņi',
         'obs' => 'Novērojums', 'forecast' => 'Prognoze', 'today' => 'Šodien', 'tomorrow' => 'Rīt',
         'updated' => 'Atjaunināts', 'sources' => 'Dati',
@@ -35,7 +35,7 @@ $WT = [
                       'precip' => 'nokrišņi', 'thunder' => 'pērkona negaiss', 'cloudy' => 'mākoņains'],
     ],
     'en' => [
-        'title' => 'Weather at Vitrupe', 'now' => 'Now', 'wind' => 'Wind', 'gust' => 'gusts',
+        'title' => 'Weather at Vitrupe', 'chart' => '48 hours', 'chart_w' => 'Temperature and wind', 'chart_s' => 'Sea level and waves', 'chart_note' => 'Sea level from a model (tides, air pressure and wind) — not for navigation.', 'now' => 'Now', 'wind' => 'Wind', 'gust' => 'gusts',
         'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'waves' => 'Waves',
         'obs' => 'Observation', 'forecast' => 'Forecast', 'today' => 'Today', 'tomorrow' => 'Tomorrow',
         'updated' => 'Updated', 'sources' => 'Data',
@@ -53,7 +53,7 @@ $WT = [
                       'precip' => 'precipitation', 'thunder' => 'thunderstorm', 'cloudy' => 'cloudy'],
     ],
     'fi' => [
-        'title' => 'Sää Vitrupessa', 'now' => 'Nyt', 'wind' => 'Tuuli', 'gust' => 'puuskissa',
+        'title' => 'Sää Vitrupessa', 'chart' => '48 tuntia', 'chart_w' => 'Lämpötila ja tuuli', 'chart_s' => 'Merenpinta ja aallot', 'chart_note' => 'Merenpinta mallista (vuorovesi, ilmanpaine ja tuuli) — ei navigointiin.', 'now' => 'Nyt', 'wind' => 'Tuuli', 'gust' => 'puuskissa',
         'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'waves' => 'Aallot',
         'obs' => 'Havainto', 'forecast' => 'Ennuste', 'today' => 'Tänään', 'tomorrow' => 'Huomenna',
         'updated' => 'Päivitetty', 'sources' => 'Lähteet',
@@ -74,6 +74,7 @@ $WT = [
 $t = $WT[$wl];
 
 require_once __DIR__ . '/../../includes/laiks_apu.php';
+require_once __DIR__ . '/../../includes/saakaavio.php';
 $t = array_merge(wx_common_texts($wl), $t);
 
 $cur = $wx['current'];
@@ -227,6 +228,17 @@ if ($beach) {
           · <?= wx_num($d['precip'] ?? null, 1, $wl) ?> mm</div>
       </div>
     <?php endforeach; ?>
+  </div>
+  <?php endif; ?>
+
+  <?php $sk_w = is_array($wx['hourly'] ?? null) ? sk_saa($wx['hourly'], $wl, 'vitrupe') : '';
+        $sk_m = is_array($wx['sea_hourly'] ?? null) ? sk_meri($wx['sea_hourly'], $wl, 'vitrupe-sea') : ''; ?>
+  <?php if ($sk_w !== '' || $sk_m !== ''): ?>
+  <h3 class="lv-weather__sub"><?= wx_h($t['chart']) ?></h3>
+  <div class="lv-charts">
+    <?php if ($sk_w !== ''): ?><div class="lv-chart"><h4 class="lv-chart__title"><?= wx_h($t['chart_w']) ?></h4><?= $sk_w ?></div><?php endif; ?>
+    <?php if ($sk_m !== ''): ?><div class="lv-chart"><h4 class="lv-chart__title"><?= wx_h($t['chart_s']) ?></h4><?= $sk_m ?>
+      <p class="sk-cap"><?= wx_h($t['chart_note']) ?></p></div><?php endif; ?>
   </div>
   <?php endif; ?>
 

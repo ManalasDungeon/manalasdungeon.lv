@@ -78,8 +78,22 @@ class PaaohjelmaTest(unittest.TestCase):
              mock.patch.object(ld, "get_forecast", ennuste), \
              mock.patch.object(ld, "get_sea", meri), \
              mock.patch.object(ld, "update_vidzeme", lambda: []), \
+             mock.patch.object(ld, "get_hourly", getattr(self, "tunnit", lambda: None)), \
+             mock.patch.object(ld, "get_sea_hourly", lambda: None), \
              mock.patch.object(ld, "get_aurora", lambda: {"kp": 2.0, "level": "unlikely"}):
             return ld.main()
+
+    def test_tuntisarja_mukaan_ja_kaatuessa_pois(self):
+        self.tunnit = lambda: {"time": ["2026-12-15 10:00"], "temp": [1.5], "wind": [3.0], "dir": [200]}
+        self.aja(lambda: {"temp": 1.0}, lambda: ({"temp": 2.0}, [{"date": "x"}]), lambda: {"water_temp": 3.5})
+        self.assertEqual(json.loads(Path(self.out).read_text(encoding="utf-8"))["hourly"]["temp"], [1.5])
+
+        def kaatuu():
+            raise OSError("ei yhteyttä")
+        self.tunnit = kaatuu
+        rc = self.aja(lambda: {"temp": 1.0}, lambda: ({"temp": 2.0}, [{"date": "x"}]), lambda: {"water_temp": 3.5})
+        self.assertEqual(rc, 0)                                        # kaaviodata ei kaada ajoa
+        self.assertNotIn("hourly", json.loads(Path(self.out).read_text(encoding="utf-8")))   # vanhaa ei näytetä
 
     def test_kirjoittaa_jsonin(self):
         rc = self.aja(lambda: {"station": "Ainaži", "temp": 1.0},
@@ -294,3 +308,44 @@ class RevontuletTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TuntisarjaTest(unittest.TestCase):
+    def test_muunnos_ja_puuttuvat_arvot(self):
+        data = {"hourly": {"time": ["2026-12-15T09:00", "2026-12-15T10:00", "2026-12-15T11:00"],
+                           "temperature_2m": [-1.04, None, 0.56], "wind_speed_10m": [3.0, 4.26],
+                           "wind_direction_10m": [200.4, 210, 220]}}
+        h = ld.parse_hourly(data, ld.WEATHER_FIELDS)
+        self.assertEqual(h["time"], ["2026-12-15 09:00", "2026-12-15 10:00", "2026-12-15 11:00"])
+        self.assertEqual(h["temp"], [-1.0, None, 0.6])
+        self.assertEqual(h["wind"], [3.0, 4.3, None])                  # lyhyt sarja täytetään
+        self.assertEqual(h["dir"], [200, 210, 220])
+
+    def test_merenpinta_senttimetreina(self):
+        h = ld.parse_hourly({"hourly": {"time": ["a", "b"], "sea_level_height_msl": [0.123, -0.05],
+                                        "wave_height": [0.42, None]}}, ld.SEA_FIELDS)
+        self.assertEqual((h["level"], h["waves"]), ([12, -5], [0.4, None]))
+
+    def test_tyhja_tai_pelkat_puuttuvat(self):
+        self.assertIsNone(ld.parse_hourly({}, ld.WEATHER_FIELDS))
+        self.assertIsNone(ld.parse_hourly({"hourly": {"time": ["a"], "sea_level_height_msl": [None]}}, ld.SEA_FIELDS))
+
+    def test_parametrit_vain_tuntidatalle(self):
+        for url in (ld.HOURLY_URL, ld.TOWNS_HOURLY_URL, ld.MARINE_HOURLY_URL):
+            self.assertIn("past_hours=24", url)
+            self.assertIn("forecast_hours=25", url)
+        self.assertNotIn("past", ld.FORECAST_URL)                      # päiväennuste ei muutu
+
+    def test_kaupunkien_sarjat_yhdella_pyynnolla(self):
+        def piste(t):
+            return {"hourly": {"time": ["2026-12-15T10:00"], "temperature_2m": [t],
+                               "wind_speed_10m": [2.0], "wind_direction_10m": [90]}}
+        with mock.patch.object(ld, "fetch_json", lambda url: [piste(t) for t in (1.0, 2.0, 3.0, 4.0)]):
+            h = ld.get_towns_hourly()
+        self.assertEqual(list(h), ["salacgriva", "limbazi", "cesis", "valmiera"])
+        self.assertEqual(h["cesis"]["temp"], [3.0])
+
+    def test_jokien_sarja_tasatunneittain(self):
+        r = {x["id"]: x for x in ld.parse_rivers(HYDRO)}
+        self.assertEqual(r["gauja_valmiera"]["series"],
+                         [["2026-12-14 10:00", 88.0], ["2026-12-14 22:00", 90.0], ["2026-12-15 10:00", 95.0]])
