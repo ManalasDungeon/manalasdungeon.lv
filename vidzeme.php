@@ -365,6 +365,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts(['playfair-display-latin-wght-normal.woff2', 'nunito-sans-latin-wght-normal.woff2', 'nunito-sans-latin-ext-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('vidzeme.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('saakaavio.css')) ?>">
+    <link rel="stylesheet" href="<?= h(asset('taivas.css')) ?>">
 </head>
 <body class="vz-body">
 

@@ -10,6 +10,7 @@ $locales = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
     <script src="/analytics.js?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/analytics.js') ?: 1) ?>"></script>
     <link rel="stylesheet" href="/fonts.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/fonts.css') ?: 1) ?>">
     <link rel="stylesheet" href="/saakaavio.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/saakaavio.css') ?: 1) ?>">
+    <link rel="stylesheet" href="/taivas.css?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/taivas.css') ?: 1) ?>">
     <title><?= e($page_title) ?></title>
     <meta name="description" content="<?= e($page_desc) ?>">
     <meta name="author" content="Marko Nakari">

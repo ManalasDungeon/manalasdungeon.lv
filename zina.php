@@ -111,7 +111,7 @@ $jsonld = [
   <main class="zinas-wrap">
     <article class="zina">
       <time class="zina-date" datetime="<?= e($aika->format('Y-m-d')) ?>"><?= e($aika->format($T['fmt'])) ?></time>
-      <h1 class="zina-title zina-title--sivu"><?= e($r['virsraksts']) ?></h1>
+      <h1 class="zina-title zina-title--sivu" style="view-transition-name: zina-<?= (int)$r['id'] ?>"><?= e($r['virsraksts']) ?></h1>
       <div class="zina-text"><?= zina_html($r['teksts']) ?></div>
     </article>
 

@@ -1,0 +1,14 @@
+/* Sivujen väliset siirtymät (View Transitions API, sama sivusto). Ladataan head_fonts():n kautta kaikille
+   pääsivuston sivuille. Selain, joka ei tue siirtymiä, vaihtaa sivun tavalliseen tapaan. */
+@view-transition { navigation: auto; }
+
+/* Koko sivu: vanha häipyy hieman ylöspäin, uusi nousee paikalleen */
+::view-transition-old(root) { animation: vt-ulos .2s ease-in both; }
+::view-transition-new(root) { animation: vt-sisaan .34s cubic-bezier(.2, .7, .2, 1) .05s both; }
+@keyframes vt-ulos { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes vt-sisaan { from { opacity: 0; transform: translateY(8px); } }
+
+/* Nimetyt elementit (case-kortin otsikko → case-sivun otsikko, uutisen otsikko → uutissivun otsikko)
+   liukuvat ja skaalautuvat uuteen paikkaansa */
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.2, .7, .2, 1); }
+::view-transition-old(*):only-child, ::view-transition-new(*):only-child { animation-duration: .3s; }

@@ -694,8 +694,14 @@ async function checkSaakaaviot(browser) {
       const jalkeen = await vihje.innerText().catch(() => '');
       rec('sääkaaviot', `${vpName}: nuolinäppäimet liikkuvat tunti kerrallaan`, await vihje.isVisible() && ennen !== jalkeen && /\d{2}:00/.test(jalkeen), `${ennen.split('\n')[0]} → ${jalkeen.split('\n')[0]}`);
       rec('sääkaaviot', `${vpName}: jokien 48 h käyrät`, await page.locator('.vz-river .sk-river').count() === 3, '');
+      const taivasV = await page.locator('.vz-weather .taivas .taivas__teksti').innerText().catch(() => '');
+      rec('sääkaaviot', `${vpName}: Vidzemen taivas (Cēsis: vuorokaudenaika ja sää)`, /^Cēsis nyt: (yö|aamuhämärä|päivä|iltahämärä) · /.test(taivasV), taivasV);
 
       await page.goto(ORIGIN + '/vitrupe/?lang=fi', { waitUntil: 'load' });
+      const taivas = page.locator('.lv-weather .taivas');
+      const tk = await taivas.boundingBox();
+      rec('sääkaaviot', `${vpName}: Vitrupen taivas (kiinteä korkeus, teksti omalla taustallaan)`,
+          /^Vitrupe nyt: /.test(await taivas.locator('.taivas__teksti').innerText().catch(() => '')) && !!tk && [120, 150].includes(Math.round(tk.height)), tk ? String(Math.round(tk.height)) : '');
       const meri = page.locator('.lv-charts .sk--meri');
       rec('sääkaaviot', `${vpName}: Vitrupe — lämpötila/tuuli ja merenpinta/aallot`,
           await page.locator('.lv-charts .sk--saa').count() === 1 && await meri.count() === 1, '');
@@ -709,6 +715,35 @@ async function checkSaakaaviot(browser) {
     } finally {
       await ctx.close();
     }
+  }
+}
+
+/* ---------- 7c1e. Sivujen väliset siirtymät (View Transitions): pagereveal-tapahtuma kertoo, tapahtuiko siirtymä ---------- */
+async function checkSiirtymat(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  await ctx.addInitScript(() => {
+    window.addEventListener('pagereveal', (e) => { window.__siirtyma = !!e.viewTransition; });
+  });
+  const page = await ctx.newPage();
+  try {
+    const kulje = async (mista, mihin) => {
+      await page.goto(ORIGIN + mista, { waitUntil: 'load' });
+      await Promise.all([page.waitForURL('**' + mihin.split('?')[0] + '**'), page.evaluate((u) => { location.assign(u); }, mihin)]);
+      await page.waitForLoadState('load');
+      await page.waitForTimeout(150);
+      return page.evaluate(() => window.__siirtyma === true);
+    };
+    rec('siirtymät', 'portfolio → case-sivu: sivujen välinen siirtymä', await kulje('/portfolio', '/portfolio/statuss'), '');
+    const nimi = await page.evaluate(() => getComputedStyle(document.querySelector('.tp-title')).viewTransitionName);
+    rec('siirtymät', 'case-otsikko liukuu kortista sivun otsikoksi (sama view-transition-name)', nimi === 'case-statuss', nimi);
+    rec('siirtymät', 'kielenvaihto (cv lv → en) siirtymällä', await kulje('/cv', '/cv?lang=en'), '');
+    const vt = await page.evaluate(() => [...document.styleSheets].some((ss) => { try { return [...ss.cssRules].some((r) => r.constructor.name === 'CSSViewTransitionRule' || /@view-transition/.test(r.cssText)); } catch (e) { return false; } }));
+    rec('siirtymät', '@view-transition-sääntö ladattu (siirtymat.css)', vt, '');
+    rec('siirtymät', 'blogi → uutinen siirtymällä', await kulje('/blogi', '/blogi/1-marraskuinen-aamu'), '');
+  } catch (e) {
+    rec('siirtymät', 'sivujen väliset siirtymät', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
   }
 }
 
@@ -947,6 +982,7 @@ if (PREPARE) {
     await checkVirstanpylvaat(browser);
     await checkTietovirta(browser);
     await checkSaakaaviot(browser);
+    await checkSiirtymat(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

@@ -1,0 +1,132 @@
+/* Sääosion taivas (includes/taivas.php): oikea vuorokaudenaika ja sää, pelkkää CSS:ää.
+   Kiinteä korkeus, joten paneeli ei hypi. Teksti on omalla taustallaan kaikissa tiloissa. */
+.taivas {
+  --taivas: linear-gradient(180deg, #6fb6e8 0%, #a9d4f0 55%, #d9eef9 100%);
+  --meri: linear-gradient(180deg, #3f86b8, #2a6390);
+  position: relative; height: 150px; margin: 0 auto 1.6rem; max-width: 1100px; overflow: hidden;
+  border-radius: 18px; background: var(--taivas); box-shadow: inset 0 0 0 1px rgba(43, 33, 28, .08);
+  text-align: left; isolation: isolate;
+}
+.taivas__kerrokset, .taivas__kerrokset > span { position: absolute; inset: 0; display: block; pointer-events: none; }
+
+/* Vuorokaudenaika */
+.taivas--aamu { --taivas: linear-gradient(180deg, #3d5a86 0%, #b68aa3 48%, #f0b48f 78%, #f8d9ae 100%); }
+.taivas--ilta { --taivas: linear-gradient(180deg, #17244a 0%, #4b3f7a 45%, #c56b6b 78%, #f2955e 100%); --meri: linear-gradient(180deg, #2c4f78, #1b3552); }
+.taivas--yo   { --taivas: linear-gradient(180deg, #070d24 0%, #111d40 60%, #1d2d57 100%); --meri: linear-gradient(180deg, #13243f, #0b1628); }
+
+/* Sää muuttaa taivaan sävyä */
+.taivas--paiva.taivas--overcast, .taivas--paiva.taivas--drizzle, .taivas--paiva.taivas--rain, .taivas--paiva.taivas--snow {
+  --taivas: linear-gradient(180deg, #8e9ba8 0%, #b6c0c9 60%, #d6dde3 100%); --meri: linear-gradient(180deg, #5f7f96, #476579); }
+.taivas--paiva.taivas--fog { --taivas: linear-gradient(180deg, #bfc6cb 0%, #d7dcdf 60%, #e9ecee 100%); --meri: linear-gradient(180deg, #8fa3b0, #7890a0); }
+.taivas--aamu.taivas--overcast, .taivas--aamu.taivas--rain, .taivas--aamu.taivas--snow, .taivas--aamu.taivas--fog, .taivas--aamu.taivas--drizzle {
+  --taivas: linear-gradient(180deg, #4f5d73 0%, #8b8a98 60%, #c4b4ab 100%); }
+.taivas--ilta.taivas--overcast, .taivas--ilta.taivas--rain, .taivas--ilta.taivas--snow, .taivas--ilta.taivas--fog, .taivas--ilta.taivas--drizzle {
+  --taivas: linear-gradient(180deg, #1c2233 0%, #3a3e55 60%, #6b5d6a 100%); }
+.taivas--yo.taivas--overcast, .taivas--yo.taivas--rain, .taivas--yo.taivas--snow, .taivas--yo.taivas--fog, .taivas--yo.taivas--drizzle {
+  --taivas: linear-gradient(180deg, #11151f 0%, #1d2330 60%, #2a3140 100%); }
+.taivas--thunder { --taivas: linear-gradient(180deg, #1f242e 0%, #3b4252 60%, #4c566a 100%); }
+
+/* Aurinko kaarellaan, kuu ja tähdet */
+.taivas__aurinko {
+  right: auto !important; bottom: auto !important; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%;
+  background: radial-gradient(circle, #fff7d6 0%, #ffd863 55%, #ffb938 100%);
+  box-shadow: 0 0 22px 8px rgba(255, 210, 90, .55), 0 0 70px 26px rgba(255, 200, 80, .25);
+  animation: taivas-hehku 5s ease-in-out infinite alternate;
+}
+.taivas--aamu .taivas__aurinko, .taivas--ilta .taivas__aurinko {
+  background: radial-gradient(circle, #fff0c9 0%, #ffad5c 60%, #f2783e 100%);
+  box-shadow: 0 0 26px 10px rgba(255, 150, 80, .55), 0 0 80px 30px rgba(255, 120, 60, .25);
+}
+@keyframes taivas-hehku { to { box-shadow: 0 0 30px 12px rgba(255, 210, 90, .65), 0 0 90px 34px rgba(255, 200, 80, .3); } }
+.taivas__kuu {
+  inset: 18% 12% auto auto !important; width: 26px; height: 26px; border-radius: 50%;
+  box-shadow: inset -8px 3px 0 0 #f3ecd2; filter: drop-shadow(0 0 8px rgba(243, 236, 210, .45));
+}
+.taivas__tahdet {
+  background-image:
+    radial-gradient(1.4px 1.4px at 8% 22%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 17% 48%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 29% 15%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 38% 38%, #fff 50%, transparent 51%),
+    radial-gradient(1.6px 1.6px at 47% 12%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 56% 44%, #fff 50%, transparent 51%),
+    radial-gradient(1.2px 1.2px at 64% 26%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 73% 52%, #fff 50%, transparent 51%),
+    radial-gradient(1.4px 1.4px at 81% 10%, #fff 50%, transparent 51%), radial-gradient(1px 1px at 92% 34%, #fff 50%, transparent 51%),
+    radial-gradient(1px 1px at 4% 56%, #fff 50%, transparent 51%), radial-gradient(1.2px 1.2px at 24% 64%, #fff 50%, transparent 51%);
+  animation: taivas-tuike 4s ease-in-out infinite alternate;
+}
+@keyframes taivas-tuike { from { opacity: .55; } to { opacity: 1; } }
+
+/* Pilvet ajelehtivat (kovalla tuulella nopeammin) */
+.taivas__pilvet {
+  inset: -10% -40% 30% -40% !important;
+  background:
+    radial-gradient(60px 22px at 14% 32%, rgba(255, 255, 255, .85), transparent 70%),
+    radial-gradient(90px 30px at 22% 38%, rgba(255, 255, 255, .7), transparent 70%),
+    radial-gradient(70px 24px at 52% 24%, rgba(255, 255, 255, .8), transparent 70%),
+    radial-gradient(110px 32px at 62% 30%, rgba(255, 255, 255, .6), transparent 70%),
+    radial-gradient(80px 26px at 86% 40%, rgba(255, 255, 255, .75), transparent 70%);
+  animation: taivas-ajelehdi 70s linear infinite;
+}
+.taivas__pilvet--paksu { inset: -20% -40% 18% -40% !important; opacity: .75; filter: grayscale(.4) brightness(.92); }
+.taivas--yo .taivas__pilvet, .taivas--ilta .taivas__pilvet { filter: brightness(.45) saturate(.6); }
+.taivas--tuuli .taivas__pilvet { animation-duration: 26s; }
+@keyframes taivas-ajelehdi { from { transform: translateX(-12%); } to { transform: translateX(12%); } }
+
+/* Utu: leveät pehmeät vyöt */
+.taivas__utu {
+  background: linear-gradient(90deg, transparent 0%, rgba(255, 255, 255, .55) 25%, rgba(255, 255, 255, .25) 50%, rgba(255, 255, 255, .6) 75%, transparent 100%);
+  inset: 30% -50% 10% -50% !important; filter: blur(10px); animation: taivas-utu 40s ease-in-out infinite alternate;
+}
+.taivas__utu--2 { inset: 52% -50% -5% -50% !important; opacity: .8; animation-duration: 55s; animation-direction: alternate-reverse; }
+.taivas--yo .taivas__utu, .taivas--ilta .taivas__utu { opacity: .35; }
+@keyframes taivas-utu { from { transform: translateX(-10%); } to { transform: translateX(10%); } }
+
+/* Sade ja tihku */
+.taivas__sade {
+  background-image: repeating-linear-gradient(105deg, transparent 0 14px, rgba(220, 232, 245, .55) 14px 15px, transparent 15px 31px);
+  background-size: 62px 62px; animation: taivas-sade .5s linear infinite; opacity: .8;
+}
+.taivas__sade--tihku { opacity: .45; animation-duration: .8s; }
+@keyframes taivas-sade { to { background-position: -16px 62px; } }
+
+/* Lumi: kaksi kerrosta eri tahtiin */
+.taivas__lumi {
+  background-image: radial-gradient(2px 2px at 10% 20%, #fff 60%, transparent 61%), radial-gradient(1.6px 1.6px at 40% 60%, #fff 60%, transparent 61%),
+                    radial-gradient(2.2px 2.2px at 70% 30%, #fff 60%, transparent 61%), radial-gradient(1.4px 1.4px at 85% 80%, #fff 60%, transparent 61%);
+  background-size: 90px 90px; animation: taivas-lumi 9s linear infinite;
+}
+.taivas__lumi--2 { background-size: 140px 140px; opacity: .7; animation-duration: 14s; }
+@keyframes taivas-lumi { to { background-position: 30px 140px; } }
+
+/* Ukkonen: harvat välähdykset */
+.taivas__salama { background: #fff; opacity: 0; animation: taivas-salama 9s linear infinite; mix-blend-mode: screen; }
+@keyframes taivas-salama { 0%, 91%, 94%, 100% { opacity: 0; } 92% { opacity: .55; } 93% { opacity: .15; } 93.5% { opacity: .4; } }
+
+/* Meri alareunassa, pieni kimallus */
+.taivas__meri {
+  inset: auto 0 0 0 !important; height: 22%; background: var(--meri);
+  -webkit-mask: linear-gradient(180deg, transparent, #000 35%); mask: linear-gradient(180deg, transparent, #000 35%);
+}
+.taivas__meri::after {
+  content: ''; position: absolute; inset: 0;
+  background-image: radial-gradient(6px 1.2px at 20% 40%, rgba(255, 255, 255, .55), transparent 70%),
+                    radial-gradient(9px 1.4px at 55% 70%, rgba(255, 255, 255, .45), transparent 70%),
+                    radial-gradient(5px 1px at 80% 30%, rgba(255, 255, 255, .5), transparent 70%);
+  background-size: 120px 100%; animation: taivas-kimallus 9s linear infinite; opacity: .7;
+}
+.taivas--yo .taivas__meri::after { opacity: .3; }
+@keyframes taivas-kimallus { to { background-position: 120px 0; } }
+
+/* Sisämaa: kuusimetsän siluetti horisontissa */
+.taivas__mets { position: absolute; left: 0; right: 0; bottom: 0; width: 100%; height: 34%; display: block; }
+.taivas__mets path { fill: #2f4a35; }
+.taivas--aamu .taivas__mets path { fill: #2b3346; } .taivas--ilta .taivas__mets path { fill: #141a2c; }
+.taivas--yo .taivas__mets path { fill: #050914; }
+.taivas--paiva.taivas--fog .taivas__mets path { fill: #7d8a86; }
+
+/* Teksti omalla taustallaan: kontrasti pysyy */
+.taivas__teksti {
+  position: absolute; left: 14px; bottom: 12px; z-index: 2; margin: 0; max-width: calc(100% - 28px);
+  padding: .35rem .75rem; border-radius: 999px; font-size: .88rem; font-weight: 700; line-height: 1.3;
+  background: rgba(255, 253, 248, .9); color: #2B211C; box-shadow: 0 4px 14px rgba(0, 0, 0, .12);
+}
+.taivas--tumma .taivas__teksti { background: rgba(8, 14, 32, .72); color: #fff; }
+@media (max-width: 600px) { .taivas { height: 120px; border-radius: 14px; } .taivas__teksti { font-size: .8rem; } }

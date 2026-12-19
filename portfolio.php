@@ -379,7 +379,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
       <?php foreach (tapaus_slugit() as $cs): $cc = tapaus($cs, $lang); if (!$cc) { continue; } ?>
       <a class="pf-card pf-case" href="<?= h(tapaus_url($cs, $lang)) ?>" style="--case-accent: <?= h($cc['accent']) ?>">
         <span class="pf-case__kicker"><?= h($T['l_case']) ?></span>
-        <span class="pf-card__title"><?= h($cc['title']) ?></span>
+        <span class="pf-card__title" style="view-transition-name: case-<?= h($cs) ?>"><?= h($cc['title']) ?></span>
         <span class="pf-card__text"><?= h($cc['summary']) ?></span>
         <span class="pf-case__go"><?= h($T['l_read']) ?> &rarr;</span>
       </a>

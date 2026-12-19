@@ -75,7 +75,7 @@ $ld = [
   </div>
   <div class="pf-hero__inner tp-hero__inner">
     <p class="pf-eyebrow"><a class="tp-crumb" href="<?= h($pfUrl) ?>">Portfolio</a> · <?= h($U['case']) ?></p>
-    <h1 class="tp-title"><?= h($C['title']) ?></h1>
+    <h1 class="tp-title" style="view-transition-name: case-<?= h($slug) ?>"><?= h($C['title']) ?></h1>
     <p class="pf-lead tp-summary"><?= h($C['summary']) ?></p>
     <dl class="tp-meta">
       <div><dt><?= h($U['role']) ?></dt><dd><?= h($U['role_v']) ?></dd></div>

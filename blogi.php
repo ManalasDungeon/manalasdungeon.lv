@@ -156,7 +156,7 @@ $latestTs = (int) db()->query(
         <?php foreach ($ryhma as $i => $r): ?>
           <article class="zina reveal <?= $i % 2 ? 'zina--oikea' : 'zina--vasen' ?>" id="zina-<?= (int)$r['id'] ?>" style="--rivi:<?= $i + 1 ?>">
             <time class="zina-date" datetime="<?= e(date('Y-m-d', strtotime($r['izveidots']))) ?>"><?= e(date($T['fmt'], strtotime($r['izveidots']))) ?></time>
-            <h3 class="zina-title"><a href="<?= e(zina_url($r, $lang)) ?>"><?= e($r['virsraksts']) ?></a></h3>
+            <h3 class="zina-title" style="view-transition-name: zina-<?= (int)$r['id'] ?>"><a href="<?= e(zina_url($r, $lang)) ?>"><?= e($r['virsraksts']) ?></a></h3>
             <div class="zina-text"><?= zina_html($r['teksts']) ?></div>
           </article>
         <?php endforeach; if ($n % 2 === 1): /* pariton määrä: vapaalle puolelle ornamentti */ ?>

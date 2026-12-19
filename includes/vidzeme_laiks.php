@@ -13,6 +13,7 @@ if (!is_array($vw) || empty($vw['towns']) || !is_array($vw['towns'])) { return; 
 
 require_once __DIR__ . '/laiks_apu.php';
 require_once __DIR__ . '/saakaavio.php';
+require_once __DIR__ . '/taivas.php';
 
 $vl = (isset($lang) && in_array($lang, ['lv', 'en', 'fi'], true)) ? $lang : 'lv';
 $VT = [
@@ -45,6 +46,9 @@ $vw_arrows = ['up' => '↑', 'down' => '↓', 'steady' => '→'];
 ?>
 <section class="vz-weather" aria-labelledby="vz-weather-title">
     <h2 class="vz-novads__title" id="vz-weather-title"><?= wx_h($vt['title']) ?></h2>
+    <?php /* Taivas: Cēsis (sama paikka kuin auringonnousu ja -lasku alla) */
+        $vw_cesis = array_values(array_filter($vw['towns'], static fn($x) => is_array($x) && ($x['id'] ?? '') === 'cesis'))[0] ?? null;
+        if (is_array($vw_cesis) && is_array($vw_cesis['current'] ?? null)) { echo taivas_html($vw_cesis['current'], 57.312, 25.274, $vl, 'Cēsis', null, false); } ?>
     <?php if ($vw_sun): ?>
     <p class="vz-sun"><span class="vz-sun__icon" aria-hidden="true">☀</span> <?= wx_h($vt['sun_in']) ?>: <?= wx_h(wx_sun_text($vw_sun, $vl)) ?></p>
     <?php endif; ?>

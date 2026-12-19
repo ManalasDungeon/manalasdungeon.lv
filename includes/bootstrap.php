@@ -82,6 +82,7 @@ function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.
         }
     }
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('fonts.css')) . '">';
+    $lines[] = '<link rel="stylesheet" href="/' . h(asset('siirtymat.css')) . '">';   // sivujen väliset siirtymät
     return implode("\n" . $indent, $lines) . "\n";
 }
 

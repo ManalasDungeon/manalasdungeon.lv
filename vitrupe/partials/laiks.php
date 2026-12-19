@@ -75,6 +75,7 @@ $t = $WT[$wl];
 
 require_once __DIR__ . '/../../includes/laiks_apu.php';
 require_once __DIR__ . '/../../includes/saakaavio.php';
+require_once __DIR__ . '/../../includes/taivas.php';
 $t = array_merge(wx_common_texts($wl), $t);
 
 $cur = $wx['current'];
@@ -117,6 +118,7 @@ if ($beach) {
 ?>
 <section class="lv-weather reveal" aria-labelledby="lv-weather-title">
   <h2 id="lv-weather-title" class="lv-weather__title"><?= wx_h($t['title']) ?></h2>
+  <?= taivas_html($cur, 57.62, 24.38, $wl, 'Vitrupe') ?>
 
   <?php if ($beach): ?>
   <div class="lv-beach<?= $b_winter ? ' lv-beach--winter' : '' ?>">
