@@ -79,5 +79,6 @@ __pycache__/
 /galleria/import/*
 !/galleria/import/.htaccess
 
-# Jakokuvat (og.php tallentaa ne ensimmäisellä haulla)
-/og/
+# Jakokuvat: sivukortit ovat repossa (scripts/jakokuvat.php), ziņas-kortit og.php tallentaa palvelimella
+/og/zina-*
+/og/*.tmp

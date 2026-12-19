@@ -8,6 +8,33 @@
 const JK_W = 1200;
 const JK_H = 630;
 const JK_VERSIO = 1;   // nosta, kun ulkoasu muuttuu → vanhat välimuistikuvat vaihtuvat
+/* Repoon valmiiksi piirretyt kuvat jaetaan GitHubin kautta: LinkedInin kuvanhaku ei tavoita
+   tätä palvelinta (sivut se hakee), muut palvelut saavat kuvat kummasta tahansa. */
+const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manalasdungeon.lv/main/';
+
+/**
+ * Kaikki sivukortit (ziņas-päivitysten kortit tehdään palvelimella haettaessa).
+ * @return list<string>
+ */
+function jakokuva_sivut(): array
+{
+    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'viesu_gramata'];
+    if (function_exists('tapaus_slugit')) {
+        foreach (tapaus_slugit() as $t) {
+            $s[] = 'case_' . $t;
+        }
+    }
+    return $s;
+}
+
+/**
+ * Repossa olevan tiedoston (esim. og/…png, images/…jpg) osoite GitHubin kautta,
+ * tai sivuston oma osoite, jos tiedostoa ei ole repossa.
+ */
+function jakokuva_ulkoinen(string $polku): string
+{
+    return is_file(dirname(__DIR__) . '/' . $polku) ? JK_ULKOINEN . $polku : SITE_URL . $polku;
+}
 
 /**
  * Sivujen kortit: [kicker, otsikko, alaotsikko, tagit, korostusväri] kielittäin.
@@ -79,16 +106,22 @@ function jakokuva_tunniste(array $c): string
     return substr(sha1(JK_VERSIO . json_encode($c)), 0, 8);
 }
 
+/** Sivukortin tiedostonimi og/-kansiossa: <sivu>-<kieli>-<tunniste>.png. */
+function jakokuva_nimi(string $s, string $lang): ?string
+{
+    $c = jakokuva_sivu($s, $lang);
+    return $c === null ? null : $s . '-' . $lang . '-' . jakokuva_tunniste($c) . '.png';
+}
+
 /**
- * Jakokuvan osoite (absoluuttinen, kuten Open Graph vaatii): /og/<sivu>-<kieli>-<tunniste>.png.
- * Ensimmäinen haku menee og.php:lle (.htaccess, kun tiedostoa ei vielä ole), joka tallentaa kuvan
- * tavalliseksi tiedostoksi /og/-kansioon; sen jälkeen palvelin jakaa sen kuten minkä tahansa kuvan.
+ * Jakokuvan osoite (absoluuttinen, kuten Open Graph vaatii).
+ * Repoon piirretty kuva (scripts/jakokuvat.php → og/) jaetaan GitHubin kautta; muuten
+ * /og/<nimi>.png, jonka ensimmäinen haku menee og.php:lle (.htaccess, kun tiedostoa ei vielä ole).
  */
 function jakokuva_url(string $s, string $lang): string
 {
-    $c = jakokuva_sivu($s, $lang);
-    return $c === null ? SITE_URL . 'images/portfolio_linkedin.jpg'
-                       : SITE_URL . 'og/' . $s . '-' . $lang . '-' . jakokuva_tunniste($c) . '.png';
+    $n = jakokuva_nimi($s, $lang);
+    return $n === null ? jakokuva_ulkoinen('images/portfolio_linkedin.jpg') : jakokuva_ulkoinen('og/' . $n);
 }
 
 /**

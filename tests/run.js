@@ -381,10 +381,11 @@ async function checkJakokuvat(api, haveDb) {
   for (const sivu of ['/statuss?lang=fi', '/arhitektura', '/cv?lang=en']) {
     const t = await (await api.get(ORIGIN + sivu)).text();
     const m = t.match(/<meta name="image" property="og:image" content="([^"]+)"/);
-    rec('jakokuvat', `${sivu}: og:image siistinä .png-osoitteena ja twitter:card`, !!m && /\/og\/[a-z_]+-(lv|en|fi)-[0-9a-f]{8}\.png$/.test(m[1]) && t.includes('summary_large_image'),
+    rec('jakokuvat', `${sivu}: og:image GitHubin kautta .png-osoitteena ja twitter:card`,
+        !!m && /^https:\/\/raw\.githubusercontent\.com\/ManalasDungeon\/manalasdungeon\.lv\/main\/og\/[a-z_]+-(lv|en|fi)-[0-9a-f]{8}\.png$/.test(m[1]) && t.includes('summary_large_image'),
         m ? m[1] : 'og:image puuttuu');
     if (m) {
-      const polku = new URL(m[1]).pathname;
+      const polku = '/og/' + m[1].split('/').pop();   // sama tiedosto on myös sivuston omassa /og/-kansiossa
       const a = await png(polku), b = await png(polku);   // 1. piirretään ja tallennetaan, 2. tavallinen tiedosto
       rec('jakokuvat', `${sivu}: og:image-osoite toimii myös toisella haulla`, a.ok && b.ok && b.w === 1200,
           `${a.r.status()} / ${b.r.status()}`);

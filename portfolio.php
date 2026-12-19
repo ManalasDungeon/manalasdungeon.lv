@@ -279,7 +279,7 @@ $statusUrl  = $base . 'statuss' . $q;
 $apiUrl     = $base . 'api' . $q;
 $valo       = statuss_valo();                            // ok / warn / crit / none
 $cvUrl      = $base . 'cv' . $q;
-$ogImage    = $base . 'images/portfolio_linkedin.jpg';   // baseline-JPEG, uusi nimi ohittaa LinkedInin välimuistin
+$ogImage    = jakokuva_ulkoinen('images/portfolio_linkedin.jpg');   // baseline-JPEG GitHubin kautta (LinkedIn)
 
 $ld = [
     '@context'    => 'https://schema.org',
