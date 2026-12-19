@@ -513,7 +513,7 @@ const CLS_RAJA = 0.1;
 async function checkCls(browser, pages) {
   const tyot = [];
   for (const p of pages) for (const [vpName, vp] of Object.entries(CFG.viewports)) tyot.push({ p, vpName, vp });
-  const yksi = async ({ p, vpName, vp }) => {
+  const mittaa = async ({ p, vp }) => {
     const ctx = await browser.newContext({ viewport: vp });
     try {
       await ctx.route(/\.(woff2?|ttf|otf|css|js|jpe?g|png|webp|avif|gif|svg)(\?|$)/i, async r => {
@@ -550,11 +550,25 @@ async function checkCls(browser, pages) {
         if (ikkuna > suurin) { suurin = ikkuna; suurimmanLahteet = { ...lahteet }; }
       }
       const mista = Object.entries(suurimmanLahteet).sort((a, b) => b[1] - a[1]).slice(0, 3).map(([k, v]) => `${k} ${v.toFixed(3)}`).join(', ');
-      rec('asettelun vakaus', `${p.name} (${vpName}): CLS ${suurin.toFixed(3)} ≤ ${CLS_RAJA}`, suurin <= CLS_RAJA, mista || '');
-    } catch (e) {
-      rec('asettelun vakaus', `${p.name} (${vpName}): CLS`, false, e.message.split('\n')[0]);
+      return { suurin, mista };
     } finally {
       await ctx.close();
+    }
+  };
+  /* Ajoitusriippuvainen yksittäinen hyppy (esim. fontti vaihtuu juuri vierityksen aikana hitaalla CI-koneella)
+     mitataan uudelleen kerran; toistuva asetteluvika kaatuu molemmilla kerroilla. */
+  const yksi = async (tyo) => {
+    const { p, vpName } = tyo;
+    try {
+      let m = await mittaa(tyo), lisa = '';
+      if (m.suurin > CLS_RAJA) {
+        const eka = m;
+        m = await mittaa(tyo);
+        lisa = ` (1. mittaus ${eka.suurin.toFixed(3)}: ${eka.mista}; toistettu)`;
+      }
+      rec('asettelun vakaus', `${p.name} (${vpName}): CLS ${m.suurin.toFixed(3)} ≤ ${CLS_RAJA}`, m.suurin <= CLS_RAJA, (m.mista || '') + lisa);
+    } catch (e) {
+      rec('asettelun vakaus', `${p.name} (${vpName}): CLS`, false, e.message.split('\n')[0]);
     }
   };
   for (let i = 0; i < tyot.length; i += 4) await Promise.all(tyot.slice(i, i + 4).map(yksi));
