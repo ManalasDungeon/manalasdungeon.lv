@@ -25,6 +25,7 @@ module.exports = {
       contains: ['Terveisiä Heinolasta'],
       notContains: ['Tämä odottaa hyväksyntää'], notInHtml: ['<img src=x onerror'] },
     { name: 'vidzeme',     path: '/vidzeme' },
+    { name: 'kartta',      path: '/karte', contains: ['Vidzeme dzīvajā kartē', 'Salacgrīva', 'Visi punkti tagad'] },
     { name: 'jooga',       path: '/joga' },
     { name: 'portfolio',   path: '/portfolio' },
     { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },

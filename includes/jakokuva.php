@@ -18,7 +18,7 @@ const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manalasdun
  */
 function jakokuva_sivut(): array
 {
-    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'viesu_gramata'];
+    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'viesu_gramata'];
     if (function_exists('tapaus_slugit')) {
         foreach (tapaus_slugit() as $t) {
             $s[] = 'case_' . $t;
@@ -72,6 +72,12 @@ function jakokuva_sivu(string $s, string $lang): ?array
             'lv' => ['VIDZEME', 'Laikapstākļi un upes Vidzemē', 'Salacgrīva, Limbaži, Cēsis un Valmiera · Gaujas un Salacas ūdens līmenis.'],
             'en' => ['VIDZEME', 'Weather and rivers in Vidzeme', 'Salacgrīva, Limbaži, Cēsis and Valmiera · water levels of the Gauja and the Salaca.'],
             'fi' => ['VIDZEME', 'Vidzemen sää ja joet', 'Salacgrīva, Limbaži, Cēsis ja Valmiera · Gaujan ja Salacan vedenkorkeus.'],
+        ],
+        'karte' => [
+            'accent' => '#58a6ff', 'tags' => ['SVG', 'Open-Meteo', 'LVĢMC', 'Natural Earth'],
+            'lv' => ['KARTE', 'Vidzeme dzīvajā kartē', 'Laikapstākļi, jūra un upes vienā kartē — 24 h atpakaļ un 24 h uz priekšu ar laika slīdni.'],
+            'en' => ['MAP', 'Vidzeme on a living map', 'Weather, sea and rivers on one map — 24 h back and 24 h ahead with a time slider.'],
+            'fi' => ['KARTTA', 'Vidzeme elävällä kartalla', 'Sää, meri ja joet yhdellä kartalla — 24 h taaksepäin ja eteenpäin aikaliukurilla.'],
         ],
         'viesu_gramata' => [
             'accent' => '#d2a8ff', 'tags' => ['PHP', 'MySQL'],

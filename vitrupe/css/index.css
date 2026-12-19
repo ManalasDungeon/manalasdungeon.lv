@@ -421,6 +421,9 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
 }
 .lv-weather__dayname { font-weight: 700; color: var(--lv-red); }
 .lv-weather__src { font-size: .8rem; color: #6b5b4b; margin-top: 1.5rem; }
+.lv-weather__kartta { margin: 1.6rem 0 0; }
+.lv-weather__kartta a { color: var(--lv-red); font-weight: 800; text-decoration: none; border-bottom: 2px solid currentColor; padding-bottom: .1rem; }
+.lv-weather__kartta a:hover { color: var(--lv-red-dark, #6e1223); }
 .lv-weather__src a { color: var(--lv-red); }
 
 @media (max-width: 576px) {

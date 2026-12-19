@@ -7,6 +7,7 @@ import json
 import os
 import tempfile
 import unittest
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest import mock
@@ -314,12 +315,13 @@ class TuntisarjaTest(unittest.TestCase):
     def test_muunnos_ja_puuttuvat_arvot(self):
         data = {"hourly": {"time": ["2026-12-15T09:00", "2026-12-15T10:00", "2026-12-15T11:00"],
                            "temperature_2m": [-1.04, None, 0.56], "wind_speed_10m": [3.0, 4.26],
-                           "wind_direction_10m": [200.4, 210, 220]}}
+                           "wind_direction_10m": [200.4, 210, 220], "weather_code": [3, 71, 0]}}
         h = ld.parse_hourly(data, ld.WEATHER_FIELDS)
         self.assertEqual(h["time"], ["2026-12-15 09:00", "2026-12-15 10:00", "2026-12-15 11:00"])
         self.assertEqual(h["temp"], [-1.0, None, 0.6])
         self.assertEqual(h["wind"], [3.0, 4.3, None])                  # lyhyt sarja täytetään
         self.assertEqual(h["dir"], [200, 210, 220])
+        self.assertEqual(h["code"], [3, 71, 0])                       # säätyyppi karttasivun aikaliukuriin
 
     def test_merenpinta_senttimetreina(self):
         h = ld.parse_hourly({"hourly": {"time": ["a", "b"], "sea_level_height_msl": [0.123, -0.05],
@@ -334,6 +336,7 @@ class TuntisarjaTest(unittest.TestCase):
         for url in (ld.HOURLY_URL, ld.TOWNS_HOURLY_URL, ld.MARINE_HOURLY_URL):
             self.assertIn("past_hours=24", url)
             self.assertIn("forecast_hours=25", url)
+        self.assertIn("weather_code", urllib.parse.unquote(ld.TOWNS_HOURLY_URL))
         self.assertNotIn("past", ld.FORECAST_URL)                      # päiväennuste ei muutu
 
     def test_kaupunkien_sarjat_yhdella_pyynnolla(self):

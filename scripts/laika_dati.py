@@ -140,7 +140,7 @@ MARINE_URL = "https://marine-api.open-meteo.com/v1/marine?" + urllib.parse.urlen
 # Aikasarjakaaviot: tunneittain edelliset 24 h ja seuraavat 24 h (omat pyynnöt, jotta kaavion data
 # ei voi kaataa nykyhetkeä tai päiväennustetta; past_hours/forecast_hours koskevat vain tuntidataa)
 HOURLY_PARAMS = {
-    "hourly": "temperature_2m,wind_speed_10m,wind_direction_10m",
+    "hourly": "temperature_2m,wind_speed_10m,wind_direction_10m,weather_code",
     "wind_speed_unit": "ms",
     "timezone": "Europe/Riga",
     "past_hours": 24,
@@ -300,7 +300,8 @@ def parse_hourly(data, fields):
     return out if any_value else None
 
 
-WEATHER_FIELDS = [("temperature_2m", "temp", 1, 1), ("wind_speed_10m", "wind", 1, 1), ("wind_direction_10m", "dir", 1, 0)]
+WEATHER_FIELDS = [("temperature_2m", "temp", 1, 1), ("wind_speed_10m", "wind", 1, 1), ("wind_direction_10m", "dir", 1, 0),
+                  ("weather_code", "code", 1, 0)]      # säätyyppi: karttasivun aikaliukuri
 SEA_FIELDS = [("sea_level_height_msl", "level", 100, 0), ("wave_height", "waves", 1, 1)]   # merenpinta cm
 
 

@@ -1,0 +1,217 @@
+/* =========================================================
+   Vidzeme dzīvajā kartē (karte.php) — perusulkoasu vidzeme.css:stä (värit, paluu, kielet, alatunniste)
+   Kartta on SVG: maa ja meri vuodenajan mukaan (kt--ziema / pavasaris / vasara / rudens),
+   vuorokaudenajan sävy (kt--yo / aamu / paiva / ilta) vaihtuu aikaliukurin mukana.
+   ========================================================= */
+
+.kt-hero {
+  background: var(--lv-red-dark); color: var(--lv-cream);
+  border-bottom: 4px solid var(--lv-amber);
+  padding: 5.2rem 1.25rem 2.4rem; text-align: center;
+}
+.kt-hero__eyebrow { margin: 0 0 .6rem; font-size: .78rem; font-weight: 700; letter-spacing: .18em; text-transform: uppercase; color: var(--lv-amber-light); }
+.kt-hero__title {
+  margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif;
+  font-size: clamp(2rem, 5vw, 3.2rem); line-height: 1.1; font-weight: 700;
+}
+.kt-hero__lead { max-width: 46rem; margin: 1rem auto 0; font-size: 1.05rem; line-height: 1.6; opacity: .92; }
+
+.kt-main { max-width: 1120px; margin: 0 auto; padding: 1.8rem 1rem 3rem; }
+
+/* ---------- Tasonapit ---------- */
+.kt-tasot { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 .9rem; }
+.kt-taso {
+  display: inline-flex; align-items: center; gap: .5rem; cursor: pointer;
+  font: inherit; font-size: .92rem; font-weight: 700; color: var(--lv-ink);
+  background: #fff; border: 1px solid var(--lv-line); border-radius: 30px; padding: .45rem 1rem;
+  transition: background-color .2s, border-color .2s, opacity .2s;
+}
+.kt-taso[aria-pressed="false"] { opacity: .62; background: var(--lv-linen); }
+.kt-taso[aria-pressed="false"] .kt-taso__merkki { background: transparent; }
+.kt-taso:hover { border-color: var(--lv-amber); }
+.kt-taso:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: 2px; }
+.kt-taso__merkki { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
+.kt-taso__merkki--saa { border-color: #c0602e; background: #ee8a3a; }
+.kt-taso__merkki--udens { border-color: #2f6d97; background: #4a90c0; }
+.kt-taso__merkki--vietas { border-color: #9e1b32; background: #fff; }
+.kt-taso__merkki--foto { border-color: #2b211c; background: #2b211c; }
+
+/* ---------- Kartta ---------- */
+.kt-lava {
+  position: relative; border-radius: 18px; overflow: hidden;
+  border: 1px solid var(--lv-line); box-shadow: 0 18px 40px rgba(43, 33, 28, .14);
+  background: #a9c8db;
+}
+.kt-svg { display: block; width: 100%; height: auto; aspect-ratio: 1000 / 817.8; }
+
+/* Vuodenajat: maa, meri ja naapurimaa */
+.kt { --maa: #e7e2c8; --meri: #9fc4dc; --naapuri: #dcdcd4; --novads: rgba(158, 27, 50, .1); --raja: rgba(158, 27, 50, .55); --joki: #3f80ad; }
+.kt--vasara    { --maa: #d9e4bd; --meri: #8fbfdd; --naapuri: #d8dccd; }
+.kt--pavasaris { --maa: #e1e8c5; --meri: #9cc6de; }
+.kt--rudens    { --maa: #eadcb8; --meri: #98bcd2; --naapuri: #ddd6c8; }
+.kt--ziema     { --maa: #eef1f3; --meri: #a8c3d4; --naapuri: #e2e5e8; --novads: rgba(158, 27, 50, .08); --joki: #6d9fc2; }
+
+.kt-meri { fill: var(--meri); transition: fill .8s; }
+.kt-naapuri { fill: var(--naapuri); stroke: #bdbdb3; stroke-width: 1; }
+.kt-maa { fill: var(--maa); stroke: #8b8571; stroke-width: 1.2; stroke-linejoin: round; transition: fill .8s; }
+.kt-novads { fill: var(--novads); stroke: var(--raja); stroke-width: 1.4; stroke-dasharray: 5 4; stroke-linejoin: round; }
+.kt-jarvi { fill: var(--meri); stroke: var(--joki); stroke-width: .8; }
+.kt-joki { fill: none; stroke: var(--joki); stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; }
+.kt-joki--daugava { stroke-width: 4; }
+
+.kt-yleis__tausta { fill: rgba(255, 255, 255, .78); stroke: rgba(43, 33, 28, .15); }
+.kt-yleis__maa { fill: var(--maa); stroke: #8b8571; stroke-width: .8; }
+.kt-yleis__rajaus { fill: rgba(158, 27, 50, .14); stroke: #9e1b32; stroke-width: 1.4; }
+
+.kt-nimi { font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; fill: #5a4d40; paint-order: stroke; stroke: rgba(255, 255, 255, .7); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.kt-nimi--novads { font-size: calc(15px * var(--kt-fs)); font-style: italic; letter-spacing: .04em; fill: rgba(110, 18, 35, .78); text-anchor: middle; }
+.kt-nimi--meri { font-size: calc(17px * var(--kt-fs)); font-style: italic; fill: #2f5f80; stroke: rgba(255, 255, 255, .35); letter-spacing: .12em; }
+.kt-nimi--maa { font-size: calc(15px * var(--kt-fs)); letter-spacing: .3em; text-transform: uppercase; fill: #8a8a80; text-anchor: middle; }
+.kt-nimi--kaupunki { font-size: calc(15px * var(--kt-fs)); font-weight: 700; }
+.kt-riika { fill: #5a4d40; stroke: #fff; stroke-width: 2; }
+
+/* Vuorokaudenajan sävy kartan päällä (pisteet pysyvät kirkkaina sen yläpuolella) */
+.kt-savy { fill: #0b1640; opacity: 0; pointer-events: none; transition: opacity 1s, fill 1s; }
+.kt--yo .kt-savy   { opacity: .42; fill: #0b1640; }
+.kt--aamu .kt-savy { opacity: .16; fill: #f39a5c; }
+.kt--ilta .kt-savy { opacity: .2; fill: #c4507a; }
+.kt--yo .kt-nimi--meri { fill: #cfe0ee; stroke: rgba(11, 22, 64, .4); }
+
+/* ---------- Pisteet ---------- */
+.kt-p { cursor: pointer; outline: none; }
+.kt-p__alue { fill: transparent; }
+.kt-p__pallo { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 3px 5px rgba(20, 12, 8, .35)); transition: fill .4s; }
+.kt-p--vitrupe .kt-p__pallo { stroke: var(--lv-amber-light, #e4c77a); stroke-width: 4; }
+.kt-p__lampo { font: 800 15px 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; fill: #fff; text-anchor: middle; pointer-events: none;
+  paint-order: stroke; stroke: rgba(0, 0, 0, .28); stroke-width: 2px; }
+.kt-p__ikoni { font-size: 17px; text-anchor: middle; pointer-events: none; }
+.kt-p__nimi, .kt-p__arvo { font: 700 14px 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; fill: var(--lv-ink, #2b211c); text-anchor: middle;
+  paint-order: stroke; stroke: rgba(255, 255, 255, .88); stroke-width: 4px; stroke-linejoin: round; pointer-events: none; }
+.kt-p__arvo { font-size: 13px; fill: #1f4f73; }
+.kt-p__nimi--oikea { text-anchor: start; }
+/* Merkit ja nimet kasvavat kapealla näytöllä (viewBox pienenee), jotta ne ovat luettavia ja napautettavia */
+.kt { --kt-s: 1; --kt-fs: 1; }
+.kt-p__sisus { transform: scale(var(--kt-s)); }
+.kt-nimi { font-size: calc(15px * var(--kt-fs)); }
+.kt-tuuli path { fill: #2b211c; stroke: #fff; stroke-width: 1.5; stroke-linejoin: round; }
+.kt-tuuli { transition: transform .5s cubic-bezier(.3, .7, .3, 1); pointer-events: none; }
+.kt-pisara { fill: #4a90c0; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .3)); }
+.kt-aalto { fill: none; stroke: #fff; stroke-width: 3; stroke-linecap: round; filter: drop-shadow(0 1px 2px rgba(20, 50, 80, .5)); }
+.kt-p--meri .kt-p__alue { fill: rgba(47, 109, 151, .55); stroke: #fff; stroke-width: 2.5; }
+.kt-aalto { animation: kt-aalto 3.2s ease-in-out infinite; }
+@keyframes kt-aalto { 50% { transform: translateX(3px); } }
+
+.kt-p:hover .kt-p__pallo, .kt-p:focus-visible .kt-p__pallo,
+.kt-p[aria-expanded="true"] .kt-p__pallo { stroke: var(--lv-red, #9e1b32); stroke-width: 4; }
+.kt-p:hover .kt-pisara, .kt-p:focus-visible .kt-pisara, .kt-p[aria-expanded="true"] .kt-pisara,
+.kt-p:hover .kt-p__alue, .kt-p:focus-visible .kt-p__alue { stroke: var(--lv-red, #9e1b32); }
+.kt-p:focus-visible .kt-p__alue { stroke-width: 3; stroke: var(--lv-red, #9e1b32); fill: rgba(255, 255, 255, .35); r: 34px; }
+.kt-pt { pointer-events: none; }
+.kt--yo .kt-p__nimi, .kt--yo .kt-p__arvo { fill: #fff; stroke: rgba(11, 22, 64, .7); }
+.kt--yo .kt-tuuli path { fill: #fff; stroke: #0b1640; }
+
+/* Nähtävyydet ja kuvat */
+.kt-vieta { fill: #fff; stroke: var(--lv-red, #9e1b32); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .3)); }
+.kt-vieta__kuvake { fill: var(--lv-red, #9e1b32); pointer-events: none; }
+.kt-p--nature .kt-vieta { stroke: #3d7a4f; }
+.kt-p--nature .kt-vieta__kuvake { fill: #3d7a4f; }
+.kt-foto { fill: #2b211c; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .35)); }
+.kt-foto__kuvake { fill: #fff; pointer-events: none; }
+.kt-foto__linssi { fill: #2b211c; pointer-events: none; }
+.kt-johto { stroke: rgba(43, 33, 28, .55); stroke-width: 1.2; stroke-dasharray: 2 3; }
+.kt-johto__paa { fill: rgba(43, 33, 28, .7); }
+.kt--yo .kt-johto { stroke: rgba(255, 255, 255, .6); }
+.kt--yo .kt-johto__paa { fill: #fff; }
+.kt-p:hover .kt-vieta, .kt-p:focus-visible .kt-vieta, .kt-p[aria-expanded="true"] .kt-vieta,
+.kt-p:hover .kt-foto, .kt-p:focus-visible .kt-foto, .kt-p[aria-expanded="true"] .kt-foto { stroke: var(--lv-amber, #c08a2e); stroke-width: 3.5; }
+.kt-kortti__meta { margin: 0 0 .6rem; font-size: .85rem; color: #6e6152; }
+.kt-kortti__kuvat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin: .4rem 0 .6rem; }
+.kt-kortti__kuvat img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; border-radius: 6px; display: block; background: var(--lv-linen); }
+.kt-kortti__linkit { display: flex; flex-wrap: wrap; gap: .3rem 1rem; }
+
+/* Joella ei ole mittausta valitulle tunnille (tulevaisuus) */
+.kt-p--ei-dataa { opacity: .5; }
+
+/* Piilotettu taso */
+.kt--ei-saa [data-kerros="saa"], .kt--ei-udens [data-kerros="udens"],
+.kt--ei-vietas [data-kerros="vietas"], .kt--ei-foto [data-kerros="foto"] { opacity: 0; pointer-events: none; visibility: hidden; }
+.kt-kerros { transition: opacity .3s; }
+
+/* ---------- Kortti ---------- */
+.kt-kortti {
+  position: absolute; z-index: 3; width: min(300px, calc(100% - 24px));
+  background: #fff; color: var(--lv-ink); border-radius: 14px; padding: 1rem 1.1rem 1rem;
+  box-shadow: 0 18px 40px rgba(20, 12, 8, .28); border: 1px solid var(--lv-line);
+  animation: kt-kortti .22s cubic-bezier(.2, .7, .2, 1);
+}
+.kt-kortti[hidden] { display: none; }
+@keyframes kt-kortti { from { opacity: 0; transform: translateY(6px) scale(.98); } }
+.kt-kortti__otsikko { margin: 0 2rem .1rem 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size: 1.3rem; color: var(--lv-red); }
+.kt-kortti__aika { margin: 0 0 .6rem; font-size: .8rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #7a6a58; }
+.kt-kortti__iso { display: flex; align-items: center; gap: .6rem; margin: 0 0 .35rem; }
+.kt-kortti__lampo { font-size: 2.1rem; font-weight: 800; line-height: 1; }
+.kt-kortti__ikoni { font-size: 1.8rem; line-height: 1; }
+.kt-kortti__rivi { margin: .2rem 0; font-size: .95rem; }
+.kt-kortti__rivi strong { font-weight: 800; }
+.kt-kortti__huom { margin: .3rem 0 0; font-size: .8rem; color: #7a6a58; }
+.kt-kortti__kayra { display: block; width: 100%; height: 56px; margin: .6rem 0 .3rem; }
+.kt-kortti__kayra .viiva { fill: none; stroke-width: 2.2; stroke-linejoin: round; stroke-linecap: round; }
+.kt-kortti__kayra .alue { opacity: .18; }
+.kt-kortti__kayra .nyt { stroke: #9b8c7a; stroke-width: 1; stroke-dasharray: 3 3; }
+.kt-kortti__kayra .valittu { stroke: var(--lv-red); stroke-width: 1.6; }
+.kt-kortti__kayra .piste { fill: var(--lv-red); stroke: #fff; stroke-width: 2; }
+.kt-kortti__linkki { display: inline-block; margin-top: .3rem; font-weight: 800; color: var(--lv-red); text-decoration: none; }
+.kt-kortti__linkki:hover { text-decoration: underline; }
+.kt-kortti__kiinni {
+  position: absolute; top: .55rem; right: .55rem; width: 32px; height: 32px; border-radius: 50%;
+  border: 0; background: var(--lv-linen); color: var(--lv-ink); font-size: 1.2rem; line-height: 1; cursor: pointer;
+}
+.kt-kortti__kiinni:hover, .kt-kortti__kiinni:focus-visible { background: var(--lv-red); color: #fff; outline: none; }
+
+/* ---------- Aikaliukuri ---------- */
+.kt-aika {
+  display: grid; grid-template-columns: auto auto 1fr minmax(9.5rem, auto); align-items: center; gap: .4rem .8rem;
+  margin: .9rem 0 0; padding: .7rem .9rem; background: #fff; border: 1px solid var(--lv-line); border-radius: 14px;
+}
+.kt-aika__toista {
+  width: 42px; height: 42px; border-radius: 50%; border: 0; cursor: pointer;
+  background: var(--lv-red); color: #fff; display: grid; place-items: center;
+}
+.kt-aika__toista:hover { background: var(--lv-red-dark); }
+.kt-aika__toista:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: 2px; }
+.kt-aika__toista:disabled { opacity: .45; cursor: default; }
+.kt-aika__toista svg { width: 20px; height: 20px; fill: currentColor; }
+.kt-ikoni-tauko { display: none; }
+.kt-aika__toista[aria-pressed="true"] .kt-ikoni-toista { display: none; }
+.kt-aika__toista[aria-pressed="true"] .kt-ikoni-tauko { display: inline; }
+.kt-aika__label { font-weight: 800; font-size: .9rem; }
+.kt-aika__liukuri { width: 100%; accent-color: var(--lv-red); min-height: 32px; }
+.kt-aika__arvo { font-weight: 800; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+.kt-lahteet { margin: .7rem 0 0; font-size: .82rem; color: #6e6152; }
+
+/* ---------- Taulukot ---------- */
+.kt-taulukot { margin-top: 2.4rem; }
+.kt-taulukot__h3 { margin: 1.6rem 0 .6rem; font-size: 1.1rem; color: var(--lv-red); }
+.kt-taulukko-kehys { overflow-x: auto; }
+.kt-taulukko { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--lv-line); border-radius: 12px; font-size: .95rem; }
+.kt-taulukko th, .kt-taulukko td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--lv-linen); }
+.kt-taulukko thead th { font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: #6e6152; background: var(--lv-linen); }
+.kt-taulukko tbody th { font-weight: 800; }
+.kt-paivitetty { margin: .8rem 0 0; font-size: .85rem; color: #6e6152; }
+
+@media (max-width: 820px) { .kt { --kt-s: 1.35; --kt-fs: 1.35; } }
+@media (max-width: 520px) { .kt { --kt-s: 1.85; --kt-fs: 1.85; } }
+.kt--rajattu { --kt-s: 1.4; --kt-fs: 1.55; }
+.kt--rajattu .kt-yleis { display: none; }
+
+/* ---------- Puhelin: kortti kartan alle, isommat kosketusalueet ---------- */
+@media (max-width: 640px) {
+  .kt-hero { padding-top: 4.6rem; }
+  .kt-main { padding: 1.2rem .6rem 2.4rem; }
+  .kt-lava { border-radius: 0; overflow: visible; background: none; border: 0; box-shadow: none; }
+  .kt-svg { border-radius: 12px; border: 1px solid var(--lv-line); box-shadow: 0 12px 28px rgba(43, 33, 28, .14); background: #a9c8db; }
+  .kt-kortti { position: relative; left: auto !important; top: auto !important; width: auto; margin: .6rem 0 0; }
+  .kt-aika { grid-template-columns: auto 1fr; }
+  .kt-aika__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kt-aika__arvo { grid-column: 1 / -1; text-align: center; }
+}

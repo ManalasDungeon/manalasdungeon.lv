@@ -116,7 +116,7 @@ if ($beach) {
     $b_reasons = array_values(array_filter(array_map(fn($r) => $t['reasons'][$r] ?? null, (array) ($beach['reasons'] ?? []))));
 }
 ?>
-<section class="lv-weather reveal" aria-labelledby="lv-weather-title">
+<section class="lv-weather reveal" id="laiks" aria-labelledby="lv-weather-title">
   <h2 id="lv-weather-title" class="lv-weather__title"><?= wx_h($t['title']) ?></h2>
   <?= taivas_html($cur, 57.62, 24.38, $wl, 'Vitrupe') ?>
 
@@ -243,6 +243,9 @@ if ($beach) {
       <p class="sk-cap"><?= wx_h($t['chart_note']) ?></p></div><?php endif; ?>
   </div>
   <?php endif; ?>
+
+  <?php $wx_kartta = ['lv' => ['Vitrupe un Vidzeme dzīvajā kartē', ''], 'en' => ['Vitrupe and Vidzeme on a living map', '?lang=en'], 'fi' => ['Vitrupe ja Vidzeme elävällä kartalla', '?lang=fi']][$wl] ?? ['Vitrupe un Vidzeme dzīvajā kartē', '']; ?>
+  <p class="lv-weather__kartta"><a href="https://manalasdungeon.lv/karte<?= $wx_kartta[1] ?>"><span aria-hidden="true">◉</span> <?= wx_h($wx_kartta[0]) ?> <span aria-hidden="true">→</span></a></p>
 
   <p class="lv-weather__src">
     <?= wx_h($t['sources']) ?>:

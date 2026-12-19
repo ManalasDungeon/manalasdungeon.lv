@@ -222,6 +222,7 @@ html { scroll-behavior: smooth; }
 }
 .vz-intro__hist span:first-child { color: var(--lv-amber); }
 .vz-intro__hist:hover { color: var(--lv-red-dark); border-color: var(--lv-amber); }
+.vz-intro__kartta { margin-left: 1.4rem; }   /* karttasivu (karte.php) */
 
 .vz-history {
   background: var(--lv-linen);

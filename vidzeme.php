@@ -390,6 +390,8 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <section class="vz-intro">
         <p class="vz-intro__text"><?= h($T['lead']) ?></p>
         <a class="vz-intro__hist" href="#vesture"><span aria-hidden="true">★</span> <?= h($H['link']) ?> <span aria-hidden="true">↓</span></a>
+        <?php $vzKartta = ['lv' => 'Dzīvā karte', 'en' => 'Living map', 'fi' => 'Elävä kartta'][$lang]; ?>
+        <a class="vz-intro__hist vz-intro__kartta" href="<?= h(page_url('karte', $lang)) ?>"><span aria-hidden="true">◉</span> <?= h($vzKartta) ?> <span aria-hidden="true">→</span></a>
     </section>
 
     <!-- Viralliset oppaat -->
