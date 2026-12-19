@@ -11,6 +11,8 @@ require __DIR__ . '/db_config.php';
 start_session();
 
 /* Lomakkeen kenttä aina merkkijonona: taulukoksi muotoiltu kenttä (nimi[]=…) ei kaada sivua */
+const GB_IP_PER_DAY  = 5;    // sama IP: enintään 5 viestiä / vrk (ja 30 s välein)
+const GB_ALL_PER_DAY = 30;   // koko sivusto: enintään 30 moderointia odottavaa viestiä / vrk
 $kentta = static fn(string $k): string => is_string($_POST[$k] ?? null) ? $_POST[$k] : '';
 
 /* =====================================================================
@@ -169,15 +171,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $tips = '';
         }
 
-        // Spam-rajoitus: sama IP enintään kerran / 30 s
+        // Spam-rajoitus (tallennetaan vain IP:n tiiviste): sama IP vähintään 30 s välein ja enintään
+        // GB_IP_PER_DAY viestiä vuorokaudessa; koko sivustolla enintään GB_ALL_PER_DAY moderointia
+        // odottavaa viestiä vuorokaudessa, ettei hyökkäys täytä jonoa eikä postilaatikkoa.
         $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|manala_salt');
         if (!$errors) {
             $stmt = db()->prepare(
-                'SELECT COUNT(*) FROM viesu_gramata
-                 WHERE ip_hash = ? AND izveidots > (NOW() - INTERVAL 30 SECOND)'
+                'SELECT COALESCE(SUM(izveidots > (NOW() - INTERVAL 30 SECOND)), 0) AS tuore, COUNT(*) AS vrk
+                 FROM viesu_gramata WHERE ip_hash = ? AND izveidots > (NOW() - INTERVAL 1 DAY)'
             );
             $stmt->execute([$ipHash]);
-            if ((int)$stmt->fetchColumn() > 0) {
+            $oma = $stmt->fetch(PDO::FETCH_ASSOC) ?: ['tuore' => 0, 'vrk' => 0];
+            $kaikki = (int) db()->query(
+                'SELECT COUNT(*) FROM viesu_gramata WHERE apstiprinats = 0 AND izveidots > (NOW() - INTERVAL 1 DAY)'
+            )->fetchColumn();
+            if ((int) $oma['tuore'] > 0 || (int) $oma['vrk'] >= GB_IP_PER_DAY || $kaikki >= GB_ALL_PER_DAY) {
                 $errors[] = $T['e_wait'];
             }
         }

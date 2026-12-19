@@ -585,6 +585,12 @@ async function checkForms(mailDir, haveDb) {
   rec('vieraskirja', 'väärä CSRF-tunniste ei tallenna', countRows() === n0);
   const res = await api.post('/viesu_gramata?lang=fi', { form: { csrf, nosaukums: 'Testaaja', zina: 'Uusi testiviesti odottaa moderointia', saite: '', tips: '', website: '' } });
   rec('vieraskirja', 'lähetys tallentuu odottamaan (HTTP ' + res.status() + ')', res.status() === 200 && countRows() === n0 + 1);
+  {
+    const p2 = await (await api.get('/viesu_gramata?lang=fi')).text();
+    const csrf2 = (p2.match(/name="csrf" value="([^"]+)"/) || [])[1];
+    const r2 = await api.post('/viesu_gramata?lang=fi', { form: { csrf: csrf2, nosaukums: 'Testaaja', zina: 'Toinen viesti heti perään', saite: '', tips: '', website: '' } });
+    rec('vieraskirja', 'toinen viesti heti perään torjutaan (pyyntöraja)', countRows() === n0 + 1 && (await r2.text()).includes('Odota hetki'));
+  }
   const after = await (await api.get('/viesu_gramata?lang=fi')).text();
   rec('vieraskirja', 'uusi viesti ei näy ennen hyväksyntää', !after.includes('Uusi testiviesti odottaa moderointia'));
   await api.dispose();
