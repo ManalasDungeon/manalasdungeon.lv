@@ -383,7 +383,7 @@ $TT = [
   ],
 ];
 $T = $TT[$lang];
-$ogImage = $base . 'images/joga_og.jpg';
+$ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (LinkedIn)
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">

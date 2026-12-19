@@ -86,7 +86,7 @@ $latestTs = (int) db()->query(
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
 <meta property="og:url" content="<?= e(blog_url($lang)) ?>">
-<meta property="og:image" content="<?= e($base) ?>images/blogi_bg.jpg">
+<meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/blogi_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
 <link rel="alternate" type="application/rss+xml" title="Manas ziņas — RSS" href="<?= e($base) ?>rss">
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('blogi.css')) ?>">

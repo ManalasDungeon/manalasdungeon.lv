@@ -121,7 +121,7 @@ $GROUPS = [
     ['guestbook',$T['guest'],   $T['guest_sub'],   $base . 'viesu_gramata' . $q, 'pen', false],
   ],
 ];
-$ogImage = $base . 'images/linkit_og.jpg';
+$ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (LinkedIn)
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">

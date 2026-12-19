@@ -69,7 +69,7 @@ $rows = db()->query(
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
 <meta property="og:url" content="<?= e(trip_url($lang)) ?>">
-<meta property="og:image" content="<?= e($base) ?>images/celojums_bg.jpg">
+<meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/celojums_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('celojums.css')) ?>">
 </head>

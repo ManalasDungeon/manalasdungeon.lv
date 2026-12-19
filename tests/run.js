@@ -392,6 +392,14 @@ async function checkJakokuvat(api, haveDb) {
       rec('jakokuvat', `${sivu}: ei noindex-otsaketta kuvassa`, !(b.r.headers()['x-robots-tag'] || '').includes('noindex'), b.r.headers()['x-robots-tag'] || '-');
     }
   }
+  /* Valokuvat (etusivu, blogi, celojums, jooga, linkit, portfolio) jaetaan myös GitHubin kautta */
+  for (const sivu of ['/', '/blogi', '/celojums', '/joga', '/linkit', '/portfolio']) {
+    const t = await (await api.get(ORIGIN + sivu)).text();
+    const m = t.match(/<meta (?:name="image" )?property="og:image" content="([^"]+)"/);
+    const ok = !!m && /^https:\/\/raw\.githubusercontent\.com\/ManalasDungeon\/manalasdungeon\.lv\/main\/images\/[a-z_]+\.jpg$/.test(m[1]);
+    const r = ok ? await api.get(ORIGIN + '/images/' + m[1].split('/').pop()) : null;
+    rec('jakokuvat', `${sivu}: og:image GitHubin kautta ja kuva on repossa`, ok && r.status() === 200, m ? m[1] : 'og:image puuttuu');
+  }
   const v = await api.get(ORIGIN + '/og/statuss-fi-00000000.png');
   rec('jakokuvat', 'väärä tunniste -> 404 (ei tiedostoja levylle)', v.status() === 404, `HTTP ${v.status()}`);
 }
