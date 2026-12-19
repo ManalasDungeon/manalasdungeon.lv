@@ -1,0 +1,54 @@
+/* Manalas Dungeon -tunnus (includes/tunnus.php, tunnus.js). Ladataan head_fonts():n kautta kaikille sivuille.
+   --tx / --ty (−1…1): osoittimen suunta tunnuksesta katsottuna; --kulma: 404-version katse (deg). */
+.tunnus { display: inline-block; flex: none; width: 1.7em; height: 1.7em; color: inherit; perspective: 300px; vertical-align: middle; line-height: 0; }
+.tunnus__svg {
+  width: 100%; height: 100%; overflow: visible; display: block;
+  transform: rotateX(calc(var(--ty, 0) * -16deg)) rotateY(calc(var(--tx, 0) * 16deg));
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+}
+.tunnus__hengitys { transform-box: fill-box; transform-origin: center; animation: tunnus-hengitys 11s linear infinite; }
+@keyframes tunnus-hengitys {
+  0%     { transform: scale(1);    animation-timing-function: cubic-bezier(.3, .06, .7, .94); }
+  45.45% { transform: scale(1.06); animation-timing-function: linear; }
+  54.55% { transform: scale(1.06); animation-timing-function: cubic-bezier(.1, 0, .9, 1); }
+  100%   { transform: scale(1); }
+}
+.tunnus__rengas { fill: none; stroke: currentColor; stroke-width: 1.4; opacity: .55; }
+.tunnus__pisteet circle { fill: currentColor; opacity: .75; }
+.tunnus__auseklis { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: round; }
+.tunnus__m { fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+/* Valo kulkee osoittimen puolelle ja kirkastuu sisäänhengityksellä */
+.tunnus__valo {
+  transform: translate(calc(var(--tx, 0) * 12px), calc(var(--ty, 0) * 12px));
+  transition: transform .6s cubic-bezier(.2, .7, .2, 1);
+  animation: tunnus-valo 11s linear infinite;
+}
+@keyframes tunnus-valo { 0%, 100% { opacity: .35; } 45.45%, 54.55% { opacity: .9; } }
+
+/* Pieni alatunnisteen versio: paksummat viivat, ei pisteitä */
+.tunnus--ala { width: 1.7em; height: 1.7em; margin: 0 .45em 0 0; opacity: .85; }
+.tunnus--ala .tunnus__auseklis { stroke-width: 4; }
+.tunnus--ala .tunnus__m { stroke-width: 4.6; }
+.tunnus--ala .tunnus__rengas { stroke-width: 2.6; }
+.tunnus--ala .tunnus__valo { display: none; }
+
+/* Etusivun kortti: kortin oikea yläkulma */
+.card:has(> .tunnus--kortti) { position: relative; }
+.tunnus--kortti {
+  position: absolute; top: clamp(18px, 2.6vw, 28px); right: clamp(18px, 2.6vw, 28px);
+  width: clamp(52px, 7vw, 68px); height: clamp(52px, 7vw, 68px);
+  color: var(--gold-bright, #f3d98a); filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .35));
+}
+body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
+
+/* Napautus (kosketus) tai klikkaus: yksi kierros */
+.tunnus.tunnus--pyorii .tunnus__tahti { animation: tunnus-kierros .9s cubic-bezier(.3, .1, .2, 1); }
+.tunnus__tahti { transform-box: fill-box; transform-origin: center; }
+@keyframes tunnus-kierros { to { transform: rotate(360deg); } }
+
+/* 404: tunnus on nolla "4 ✶ 4" -koodissa ja katsoo osoitinta kuin kompassi */
+.tunnus--leikki { width: .86em; height: .86em; margin: 0 .06em; vertical-align: -.32em; color: #e4c77a; }
+.tunnus--leikki .tunnus__tahti { transform: rotate(var(--kulma, 0deg)); transition: transform .9s cubic-bezier(.3, 1.5, .4, 1); }
+.tunnus--leikki.tunnus--etsii .tunnus__tahti { animation: tunnus-etsii 7s ease-in-out infinite; }
+@keyframes tunnus-etsii { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }
+.tunnus--leikki .tunnus__auseklis { stroke-width: 2.2; }

@@ -153,7 +153,7 @@ $nytVaihe = $D['vaiheet'][24];
         </section>
     </main>
 
-    <footer class="vz-footer">
+    <footer class="vz-footer"><?= tunnus_svg() ?>
         <a class="vz-footer-link" href="<?= h($vidzemeUrl) ?>">Vidzeme <span class="vz-arrow" aria-hidden="true">&rarr;</span></a>
         <a class="vz-footer-link" href="<?= h(str_replace('#laiks', '', $vitrupeUrl)) ?>">Vitrupe <span class="vz-arrow" aria-hidden="true">&rarr;</span></a>
         <p class="vz-footer__copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a></p>

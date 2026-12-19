@@ -515,7 +515,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
         </div>
     </section>
 
-    <footer class="vz-footer">
+    <footer class="vz-footer"><?= tunnus_svg() ?>
         <p class="vz-footer__note"><?= h($T['note']) ?></p>
         <?php $gb = ['lv' => 'Viesu grāmata', 'en' => 'Guestbook', 'fi' => 'Vieraskirja']; ?>
         <a class="vz-footer-link" href="viesu_gramata<?= $lang === $default ? '' : '?lang=' . $lang ?>">

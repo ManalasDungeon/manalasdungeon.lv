@@ -117,7 +117,7 @@ $rows = db()->query(
     <a class="cel-btn" href="<?= e($base) ?>viesu_gramata"><span class="cel-btn__arrow" aria-hidden="true">&#9998;</span> <?= e($T['guest']) ?></a>
   </div>
 
-  <footer class="cel-footer">
+  <footer class="cel-footer"><?= tunnus_svg() ?>
     &copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; Manalas Dungeon
   </footer>
 

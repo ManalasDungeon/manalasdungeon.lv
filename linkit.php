@@ -213,7 +213,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
             <figcaption><?= h($T['qr']) ?></figcaption>
         </figure>
 
-        <footer class="lk-foot">&copy; <?= date('Y') ?> Marko Nakari · <a href="<?= h($base . $q) ?>">manalasdungeon.lv</a></footer>
+        <footer class="lk-foot"><?= tunnus_svg() ?>&copy; <?= date('Y') ?> Marko Nakari · <a href="<?= h($base . $q) ?>">manalasdungeon.lv</a></footer>
     </main>
 
     <script nonce="<?= csp_nonce() ?>">

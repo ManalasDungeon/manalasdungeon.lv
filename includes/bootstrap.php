@@ -83,6 +83,7 @@ function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.
     }
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('fonts.css')) . '">';
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('siirtymat.css')) . '">';   // sivujen väliset siirtymät
+    $lines[] = '<link rel="stylesheet" href="/' . h(asset('tunnus.css')) . '">';      // Manalas Dungeon -tunnus (includes/tunnus.php)
     return implode("\n" . $indent, $lines) . "\n";
 }
 
@@ -252,3 +253,6 @@ send_security_headers();
 
 // Jakokuvat (og:image): kortit, osoitteet ja meta-tagit — includes/jakokuva.php
 require_once __DIR__ . '/jakokuva.php';
+
+// Manalas Dungeon -tunnus: tunnus_svg() — includes/tunnus.php
+require_once __DIR__ . '/tunnus.php';

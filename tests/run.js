@@ -857,6 +857,45 @@ async function checkKartta(browser) {
   }
 }
 
+/* ---------- 7b5. Manalas Dungeon -tunnus (includes/tunnus.php, tunnus.js): etusivun kortti, alatunnisteet ja 404 ---------- */
+async function checkTunnus(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/', { waitUntil: 'load' });
+    const k = await page.evaluate(() => { const t = document.querySelector('.card [data-tunnus="kortti"]'); if (!t) return null;
+      const s = t.querySelector('svg'), h = t.querySelector('.tunnus__hengitys');
+      return { nimi: s.getAttribute('aria-label'), rooli: s.getAttribute('role'), anim: getComputedStyle(h).animationName, l: Math.round(t.getBoundingClientRect().width) }; });
+    rec('tunnus', 'etusivun kortissa tunnus (nimi, hengitys, kiinteä koko)', !!k && k.nimi === 'Manalas Dungeon' && k.rooli === 'img' && k.anim === 'tunnus-hengitys' && k.l >= 40, JSON.stringify(k));
+    const vp = page.viewportSize();
+    await page.mouse.move(10, 10);
+    await page.mouse.move(vp.width - 20, vp.height - 20, { steps: 6 });
+    await page.waitForTimeout(150);
+    const tx = await page.$eval('[data-tunnus="kortti"]', (t) => parseFloat(t.style.getPropertyValue('--tx') || '0'));
+    rec('tunnus', 'tunnus kallistuu kohti osoitinta', tx > 0.2, `--tx ${tx}`);
+    await page.click('[data-tunnus="kortti"]');
+    rec('tunnus', 'klikkaus pyöräyttää tähden', await page.$eval('[data-tunnus="kortti"]', (t) => t.classList.contains('tunnus--pyorii')), '');
+    const alat = [];
+    for (const u of ['/vidzeme', '/portfolio', '/blogi', '/karte', '/linkit']) {
+      await page.goto(ORIGIN + u, { waitUntil: 'load' });
+      alat.push(await page.evaluate(() => { const t = document.querySelector('footer [data-tunnus="ala"]'); return !!t && t.querySelector('svg').getAttribute('aria-hidden') === 'true' && t.getBoundingClientRect().width < 40; }));
+    }
+    rec('tunnus', 'pieni koristetunnus alatunnisteissa (vidzeme, portfolio, blogi, karte, linkit)', alat.every(Boolean), JSON.stringify(alat));
+    await page.goto(ORIGIN + '/404.php', { waitUntil: 'load' });
+    await page.mouse.move(vp.width - 30, vp.height - 30, { steps: 4 });
+    await page.waitForTimeout(150);
+    const l = await page.evaluate(() => { const t = document.querySelector('.nf-code [data-tunnus="leikki"]'); return t && { kulma: t.style.getPropertyValue('--kulma'), etsii: t.classList.contains('tunnus--etsii') }; });
+    rec('tunnus', '404: tunnus on nolla ja kääntyy katsomaan osoitinta', !!l && /deg$/.test(l.kulma) && l.kulma !== '0deg' && !l.etsii, JSON.stringify(l));
+    rec('tunnus', 'tunnus ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('tunnus', 'tunnus', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1095,6 +1134,7 @@ if (PREPARE) {
     await checkSiirtymat(browser);
     await checkHiukkaset(browser);
     await checkKartta(browser);
+    await checkTunnus(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

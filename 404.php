@@ -38,7 +38,7 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
 </head>
 <body>
   <main class="nf">
-    <p class="nf-code" aria-hidden="true">404</p>
+    <p class="nf-code" aria-hidden="true">4<?= tunnus_svg('leikki') ?>4</p>
     <h1><?= h($T['title']) ?></h1>
     <p class="nf-lead"><?= h($T['lead']) ?></p>
     <p><a class="nf-btn" href="/<?= h($q) ?>"><?= h($T['home']) ?> →</a></p>

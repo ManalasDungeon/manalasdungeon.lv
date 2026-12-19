@@ -370,7 +370,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 
     </main>
 
-    <footer class="gb-footer">
+    <footer class="gb-footer"><?= tunnus_svg() ?>
         <?php if ($fromVitrupe): ?>
         <a class="gb-footer-link" href="<?= h($vitrupeUrl) ?>"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back']) ?></a>
         <?php else: ?>

@@ -137,7 +137,7 @@ $jsonld = [
     <a class="zinas-btn" href="<?= e($blogUrl($lang)) ?>"><span class="zinas-btn__arrow" aria-hidden="true">&larr;</span> <?= e($T['back']) ?></a>
   </div>
 
-  <footer class="zinas-footer">
+  <footer class="zinas-footer"><?= tunnus_svg() ?>
     &copy; <a href="<?= e(page_url('', $lang)) ?>">Marko Nakari</a> &middot; Manalas Dungeon &middot; <a href="/rss">RSS</a>
   </footer>
 

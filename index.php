@@ -339,6 +339,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         </aside>
         <?php endif; ?>
         <section class="card">
+            <?= tunnus_svg('kortti', 'Manalas Dungeon') ?>
             <?php if ($__lv18): /* juhlamerkki vain 18.11. */
                 $__lv18txt = ['lv' => 'Daudz laimes dzimšanas dienā, Latvija!', 'en' => 'Happy Independence Day, Latvia!', 'fi' => 'Hyvää itsenäisyyspäivää, Latvia!'][$lang]; ?>
             <p class="lv18-badge"><span class="lv18-flag" aria-hidden="true"></span><span class="lv18-date">18.11.</span> <?= e($__lv18txt) ?></p>

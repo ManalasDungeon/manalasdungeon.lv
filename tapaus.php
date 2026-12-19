@@ -170,7 +170,7 @@ $ld = [
 
 </main>
 
-<footer class="pf-footer">
+<footer class="pf-footer"><?= tunnus_svg() ?>
   <p><a href="https://www.linkedin.com/in/manalainen" target="_blank" rel="noopener">LinkedIn</a> ·
      <a href="https://github.com/ManalasDungeon" target="_blank" rel="noopener">GitHub</a> ·
      <a href="<?= h(page_url('cv', $lang)) ?>">CV</a></p>
