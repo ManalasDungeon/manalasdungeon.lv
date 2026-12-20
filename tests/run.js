@@ -405,7 +405,7 @@ async function checkJakokuvat(api, haveDb) {
   }
   const x = await api.get(ORIGIN + '/og.php?s=olematon');
   rec('jakokuvat', 'tuntematon sivu -> 404', x.status() === 404, `HTTP ${x.status()}`);
-  for (const sivu of ['/statuss?lang=fi', '/arhitektura', '/cv?lang=en']) {
+  for (const sivu of ['/', '/statuss?lang=fi', '/arhitektura', '/cv?lang=en']) {
     const t = await (await api.get(ORIGIN + sivu)).text();
     const m = t.match(/<meta name="image" property="og:image" content="([^"]+)"/);
     rec('jakokuvat', `${sivu}: og:image GitHubin kautta .png-osoitteena ja twitter:card`,
@@ -419,8 +419,8 @@ async function checkJakokuvat(api, haveDb) {
       rec('jakokuvat', `${sivu}: ei noindex-otsaketta kuvassa`, !(b.r.headers()['x-robots-tag'] || '').includes('noindex'), b.r.headers()['x-robots-tag'] || '-');
     }
   }
-  /* Valokuvat (etusivu, blogi, celojums, jooga, linkit, portfolio) jaetaan myös GitHubin kautta */
-  for (const sivu of ['/', '/blogi', '/celojums', '/joga', '/linkit', '/portfolio']) {
+  /* Valokuvat (blogi, celojums, jooga, linkit, portfolio) jaetaan myös GitHubin kautta; etusivulla oma kuvakortti */
+  for (const sivu of ['/blogi', '/celojums', '/joga', '/linkit', '/portfolio']) {
     const t = await (await api.get(ORIGIN + sivu)).text();
     const m = t.match(/<meta (?:name="image" )?property="og:image" content="([^"]+)"/);
     const ok = !!m && /^https:\/\/raw\.githubusercontent\.com\/ManalasDungeon\/manalasdungeon\.lv\/main\/images\/[a-z_]+\.jpg$/.test(m[1]);

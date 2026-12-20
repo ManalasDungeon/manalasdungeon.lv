@@ -191,17 +191,16 @@ $linkGroups = [
     <meta property="og:title" content="<?= e($L['title']) ?>">
     <meta property="og:description" content="<?= e($L['desc']) ?>">
     <meta property="og:url" content="<?= e(purl($lang)) ?>">
-    <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/info_bg.jpg')) ?>">
+    <?= jakokuva_tagit(jakokuva_url('koti', $lang), $L['title']) ?>
     <meta property="og:locale" content="<?= e($locales[$lang]) ?>">
     <?php foreach ($supported as $lg): if ($lg !== $lang): ?>
     <meta property="og:locale:alternate" content="<?= e($locales[$lg]) ?>">
     <?php endif; endforeach; ?>
 
     <!-- Twitter / X -->
-    <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<?= e($L['title']) ?>">
     <meta name="twitter:description" content="<?= e($L['desc']) ?>">
-    <meta name="twitter:image" content="<?= e(jakokuva_ulkoinen('images/info_bg.jpg')) ?>">
+    <meta name="twitter:image" content="<?= e(jakokuva_url('koti', $lang)) ?>">
 
     <?php $bg = hero_bg(); /* joulu–helmikuussa talvinen versio */ ?>
     <link rel="preload" as="image" href="<?= e(asset($bg['iso'])) ?>" media="(min-aspect-ratio: 3/4)">

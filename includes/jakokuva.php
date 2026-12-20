@@ -18,7 +18,7 @@ const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manalasdun
  */
 function jakokuva_sivut(): array
 {
-    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'hronika', 'viesu_gramata'];
+    $s = ['koti', 'statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'hronika', 'viesu_gramata'];
     if (function_exists('tapaus_slugit')) {
         foreach (tapaus_slugit() as $t) {
             $s[] = 'case_' . $t;
@@ -38,7 +38,7 @@ function jakokuva_ulkoinen(string $polku): string
 
 /**
  * Sivujen kortit: [kicker, otsikko, alaotsikko, tagit, korostusväri] kielittäin.
- * @return array{kicker: string, title: string, sub: string, tags: list<string>, accent: string}|null
+ * @return array{kicker: string, title: string, sub: string, tags: list<string>, accent: string, tausta?: string, kuvateksti?: string}|null
  */
 function jakokuva_sivu(string $s, string $lang): ?array
 {
@@ -101,6 +101,19 @@ function jakokuva_sivu(string $s, string $lang): ?array
         return ['kicker' => $kick, 'title' => (string) $c['title'], 'sub' => (string) $c['summary'],
                 'tags' => array_slice($c['tags'], 0, 5), 'accent' => (string) $c['accent']];
     }
+    if ($s === 'koti') {
+        /* Etusivu: Vitrupen auringonlasku taustana, tunnus ja nimi (jakokuva_png piirtää kuvakortin) */
+        $t = [
+            'lv' => ['Marko Nakari · programmatūras izstrādātājs no Heinolas', 'Portfolio, projekti un Vitrupes pludmale', 'Vitrupe, Vidzeme'],
+            'en' => ['Marko Nakari · software developer from Heinola', 'Portfolio, projects and Vitrupe beach', 'Vitrupe, Vidzeme, Latvia'],
+            'fi' => ['Marko Nakari · ohjelmistokehittäjä Heinolasta', 'Portfolio, projektit ja Vitrupen ranta', 'Vitrupe, Vidzeme, Latvia'],
+        ][$lang] ?? null;
+        if ($t === null) {
+            return null;
+        }
+        return ['kicker' => $t[0], 'title' => 'Manalas Dungeon', 'sub' => $t[1], 'tags' => ['PHP', 'JavaScript', 'Python', 'Kotlin', 'C#'],
+                'accent' => '#f0cf7a', 'tausta' => 'images/info_bg.jpg', 'kuvateksti' => $t[2]];
+    }
     if (!isset($k[$s][$lang])) {
         return null;
     }
@@ -111,7 +124,7 @@ function jakokuva_sivu(string $s, string $lang): ?array
 /**
  * Kortin sisällön tunniste (8 heksamerkkiä): osa tiedostonimeä, joten kuva vaihtuu itsestään,
  * kun teksti tai ulkoasu (JK_VERSIO) muuttuu, eikä vanhaa tarvitse tyhjentää.
- * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string} $c
+ * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string, tausta?: string, kuvateksti?: string} $c
  */
 function jakokuva_tunniste(array $c): string
 {
@@ -217,7 +230,7 @@ function jk_rivita(string $text, float $size, string $font, int $max, int $maxLi
 
 /**
  * Piirtää kortin PNG:ksi.
- * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string} $c
+ * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string, tausta?: string, kuvateksti?: string} $c
  */
 function jakokuva_png(array $c): string
 {
@@ -234,6 +247,9 @@ function jakokuva_png(array $c): string
     imagealphablending($im, true);
     imageantialias($im, true);
     $col = static fn(string $hex, int $alpha = 0): int => (int) imagecolorallocatealpha($im, ...[...jk_rgb($hex), $alpha]);
+    if (isset($c['tausta'])) {
+        return jk_kuvakortti($im, $c, $col, $serif, $mono, $monoB, $sans);
+    }
 
     /* Tausta: tumma pystyliukuväri ja korostusvärin hehku oikeassa yläkulmassa */
     for ($y = 0; $y < JK_H; $y++) {
@@ -320,8 +336,88 @@ function jakokuva_png(array $c): string
 }
 
 /**
+ * Valokuvakortti (etusivu): kuva peittää kortin, vasemmalla tumma viininpunainen liukuma tekstin alla,
+ * kultainen tunnus (images/og-tunnus.png, piirretty tunnus.php:n SVG:stä rsvg-convertilla), nimi, kuvaus ja tagit.
+ * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string, tausta?: string, kuvateksti?: string} $c
+ * @param callable(string, int=): int $col
+ */
+function jk_kuvakortti(\GdImage $im, array $c, callable $col, string $serif, string $mono, string $monoB, string $sans): string
+{
+    $juuri = dirname(__DIR__) . '/';
+    $kuva = @imagecreatefromjpeg($juuri . ($c['tausta'] ?? ''));
+    if ($kuva !== false) {
+        /* cover: korkeus täyteen, rajaus oikealle niin, että metsä ja auringonlasku jäävät näkyviin */
+        $kw = imagesx($kuva); $kh = imagesy($kuva);
+        $lahdeLeveys = (int) round($kh * JK_W / JK_H);
+        imagecopyresampled($im, $kuva, 0, 0, max(0, $kw - $lahdeLeveys), 0, JK_W, JK_H, min($kw, $lahdeLeveys), $kh);
+        imagedestroy($kuva);
+    }
+    /* Tekstin alle tumma viininpunainen liukuma vasemmalta ja alhaalta (lasketaan pienenä, venytetään) */
+    $gw = 240; $gh = 126;
+    $varjo = imagecreatetruecolor($gw, $gh);
+    if ($varjo !== false) {
+        imagealphablending($varjo, false);
+        imagesavealpha($varjo, true);
+        for ($gy = 0; $gy < $gh; $gy++) {
+            for ($gx = 0; $gx < $gw; $gx++) {
+                $vaaka = max(0.0, 1 - $gx / ($gw * .86)) ** 1.1;
+                $pysty = max(0.0, ($gy / $gh - .55) / .45) ** 1.6 * .55;
+                $p = min(.93, max($vaaka * .93, $pysty));
+                imagesetpixel($varjo, $gx, $gy, (int) imagecolorallocatealpha($varjo, 24, 6, 12, 127 - (int) round($p * 127)));
+            }
+        }
+        imagealphablending($im, true);
+        imagecopyresampled($im, $varjo, 0, 0, 0, 0, JK_W, JK_H, $gw, $gh);
+        imagedestroy($varjo);
+    }
+    $x0 = 80;
+    /* Yläreuna kuten muissa korteissa: lippu ja osoite */
+    imagefilledrectangle($im, $x0, 70, $x0 + 44, 77, $col('#9e3039'));
+    imagefilledrectangle($im, $x0, 78, $x0 + 44, 81, $col('#ffffff'));
+    imagefilledrectangle($im, $x0, 82, $x0 + 44, 89, $col('#9e3039'));
+    imagettftext($im, 22, 0, $x0 + 62, 89, $col('#f3e6d0'), $mono, 'manalasdungeon.lv');
+    /* Tunnus */
+    $tunnus = @imagecreatefrompng($juuri . 'images/og-tunnus.png');
+    if ($tunnus !== false) {
+        imagecopyresampled($im, $tunnus, $x0 - 22, 118, 0, 0, 176, 176, imagesx($tunnus), imagesy($tunnus));
+        imagedestroy($tunnus);
+    }
+    /* Nimi ja kuvaus pehmeällä varjolla, jotta ne erottuvat myös vaaleaa hiekkaa vasten */
+    $varjoteksti = static function (float $koko, int $x, int $y, string $vari, string $fontti, string $teksti) use ($im, $col): void {
+        foreach ([[-2, 0], [2, 0], [0, -2], [0, 2], [2, 2], [-2, 2], [2, -2], [-2, -2], [0, 4], [3, 3]] as [$dx, $dy]) {
+            imagettftext($im, $koko, 0, $x + $dx, $y + $dy, $col('#12040a', 104), $fontti, $teksti);
+        }
+        imagettftext($im, $koko, 0, $x, $y, $col($vari), $fontti, $teksti);
+    };
+    $varjoteksti(76, $x0, 378, '#ffffff', $serif, $c['title']);
+    $varjoteksti(25, $x0, 430, $c['accent'], $sans, $c['kicker']);
+    $varjoteksti(25, $x0, 470, '#f3e6d0', $sans, $c['sub']);
+    /* Tagit */
+    $tx = $x0;
+    $ty = 548;
+    foreach ($c['tags'] as $tag) {
+        $w = jk_leveys(18, $mono, $tag) + 32;
+        imagefilledrectangle($im, $tx, $ty - 30, $tx + $w, $ty + 12, $col('#1a060c', 50));
+        imagerectangle($im, $tx, $ty - 30, $tx + $w, $ty + 12, $col($c['accent'], 70));
+        imagettftext($im, 18, 0, $tx + 16, $ty, $col('#f3e6d0'), $mono, $tag);
+        $tx += $w + 12;
+    }
+    /* Kuvan paikka oikeassa alakulmassa */
+    $kt = $c['kuvateksti'] ?? '';
+    if ($kt !== '') {
+        imagettftext($im, 17, 0, JK_W - 40 - jk_leveys(17, $sans, $kt), JK_H - 32, $col('#ffffff', 30), $sans, $kt);
+    }
+    imagefilledrectangle($im, 0, JK_H - 8, JK_W, JK_H, $col($c['accent']));
+    ob_start();
+    imagepng($im, null, 6);
+    $png = (string) ob_get_clean();
+    imagedestroy($im);
+    return $png;
+}
+
+/**
  * Valmis kuva välimuistista tai piirrettynä (tallentaa data/og/).
- * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string} $c
+ * @param array{kicker: string, title: string, sub: string, tags: list<string>, accent: string, tausta?: string, kuvateksti?: string} $c
  */
 function jakokuva_tiedosto(array $c): ?string
 {
