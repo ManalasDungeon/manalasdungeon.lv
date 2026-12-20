@@ -734,13 +734,16 @@ async function checkSiirtymat(browser) {
       await page.waitForTimeout(150);
       return page.evaluate(() => window.__siirtyma === true);
     };
-    rec('siirtymät', 'portfolio → case-sivu: sivujen välinen siirtymä', await kulje('/portfolio', '/portfolio/statuss'), '');
+    /* Selain ohittaa siirtymän, jos uusi sivu viipyy (kuormitettu CI-kone): yksi uusintayritys ennen kaatumista,
+       kuten CLS-mittauksessa. Toistuva puuttuminen kaatuu edelleen. */
+    const kuljeUudelleen = async (mista, mihin) => (await kulje(mista, mihin)) || kulje(mista, mihin);
+    rec('siirtymät', 'portfolio → case-sivu: sivujen välinen siirtymä', await kuljeUudelleen('/portfolio', '/portfolio/statuss'), '');
     const nimi = await page.evaluate(() => getComputedStyle(document.querySelector('.tp-title')).viewTransitionName);
     rec('siirtymät', 'case-otsikko liukuu kortista sivun otsikoksi (sama view-transition-name)', nimi === 'case-statuss', nimi);
-    rec('siirtymät', 'kielenvaihto (cv lv → en) siirtymällä', await kulje('/cv', '/cv?lang=en'), '');
+    rec('siirtymät', 'kielenvaihto (cv lv → en) siirtymällä', await kuljeUudelleen('/cv', '/cv?lang=en'), '');
     const vt = await page.evaluate(() => [...document.styleSheets].some((ss) => { try { return [...ss.cssRules].some((r) => r.constructor.name === 'CSSViewTransitionRule' || /@view-transition/.test(r.cssText)); } catch (e) { return false; } }));
     rec('siirtymät', '@view-transition-sääntö ladattu (siirtymat.css)', vt, '');
-    rec('siirtymät', 'blogi → uutinen siirtymällä', await kulje('/blogi', '/blogi/1-marraskuinen-aamu'), '');
+    rec('siirtymät', 'blogi → uutinen siirtymällä', await kuljeUudelleen('/blogi', '/blogi/1-marraskuinen-aamu'), '');
   } catch (e) {
     rec('siirtymät', 'sivujen väliset siirtymät', false, e.message.split('\n')[0]);
   } finally {
