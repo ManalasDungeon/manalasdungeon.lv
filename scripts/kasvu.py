@@ -46,6 +46,21 @@ MILESTONES = [
     ("api", r"^Julkinen JSON-API"),
     ("vitals", r"^Core Web Vitals"),
 ]
+# Kronikan (/hronika) tapahtumat: ensimmäinen commit, jonka otsikko osuu (virstanpylväiden lisäksi)
+CHRONICLE = [
+    ("cleanurls", r"^Siistit osoitteet"),
+    ("cv", r"^CV-sivu"),
+    ("auseklis", r"^Vitrupe: pyöreä Auseklis-tunnus"),
+    ("vidzeme_saa", r"^Vidzeme: säätiedot"),
+    ("aurora_watch", r"^Revontulivahti"),
+    ("og_github", r"^Jakokuvat GitHubin kautta: LinkedIn"),
+    ("transitions", r"^Sivusiirtymät"),
+    ("particles", r"^Etusivun hiukkasmaisema"),
+    ("map", r"^Karttasivu"),
+    ("emblem", r"^Manalas Dungeon -tunnus"),
+    ("favicon", r"^Favicon, esiin piirtyvä tunnus ja revontulet"),
+    ("chronicle", r"^Komentokeskus ja kronikka"),
+]
 # Virstanpylväät, joita ei voi päätellä commit-otsikosta (päivä, jolloin raja ylittyi CI:ssä)
 DATE_MILESTONES = [
     ("tests500", "2026-12-19"),      # 268 selain + 120 PHPUnit + 104 Python + 22 galleria = 514
@@ -77,10 +92,13 @@ def parse_log(text: str) -> tuple[dict[str, dict[str, int]], dict[str, int], lis
     day = None
     for line in text.splitlines():
         if line.startswith("C "):
-            parts = line[2:].split(" ", 1)
+            parts = line[2:].split(" ", 2)
             day = parts[0]
             commits[day] = commits.get(day, 0) + 1
-            subjects.append((day, parts[1] if len(parts) > 1 else ""))
+            if len(parts) == 3 and re.fullmatch(r"[0-9a-f]{7,12}", parts[1]):   # "C päivä sha otsikko"
+                subjects.append((day, parts[2], parts[1]))
+            else:                                                             # "C päivä otsikko" (vanha muoto)
+                subjects.append((day, " ".join(parts[1:]), ""))
             continue
         cols = line.split("\t")
         if day is None or len(cols) != 3 or not cols[0].isdigit() or not cols[1].isdigit():
@@ -107,19 +125,30 @@ def build(delta, commits, subjects, today: date) -> dict:
             cum[c] += delta.get(k, {}).get(c, 0)
         days.append({"date": k, "commits": commits.get(k, 0), **{c: max(0, cum[c]) for c in CATEGORIES}})
         d += timedelta(days=1)
-    order = sorted(subjects)                               # vanhin ensin (sama päivä: aakkos, riittää)
+    subjects = [t if len(t) == 3 else (t[0], t[1], "") for t in subjects]
+    newest = list(subjects)                                # git log: uusin ensin
+    order = list(reversed(subjects))                       # vanhin ensin, saman päivän järjestys säilyy
     stones = []
     for key, rx in MILESTONES:
-        hit = next((day for day, s in order if re.search(rx, s)), None)
+        hit = next((day for day, s, _ in order if re.search(rx, s)), None)
         if hit:
             stones.append({"key": key, "date": hit})
+    chronicle = []
+    for key, rx in MILESTONES + CHRONICLE:
+        hit = next(((day, sha) for day, s, sha in order if re.search(rx, s)), None)
+        if hit:
+            chronicle.append({"key": key, "date": hit[0], "sha": hit[1]})
+    chronicle += [{"key": k, "date": d, "sha": ""} for k, d in DATE_MILESTONES if first.isoformat() <= d <= last.isoformat()]
+    chronicle.sort(key=lambda m: m["date"])
     stones += [{"key": k, "date": d} for k, d in DATE_MILESTONES if first.isoformat() <= d <= last.isoformat()]
     stones.sort(key=lambda m: m["date"])                   # numerointi aikajärjestyksessä
     latest = days[-1]
     code = sum(latest[c] for c in CATEGORIES if c != "tests")
     return {"days": days, "milestones": stones, "commits": sum(commits.values()),
             "active_days": len(commits), "first": first.isoformat(),
-            "totals": {c: latest[c] for c in CATEGORIES}, "code_lines": code, "test_lines": latest["tests"]}
+            "totals": {c: latest[c] for c in CATEGORIES}, "code_lines": code, "test_lines": latest["tests"],
+            "chronicle": chronicle,
+            "recent": [{"date": d, "sha": h, "subject": s[:120]} for d, s, h in newest[:8]]}
 
 
 def write_atomic(path: str, data: dict) -> None:
@@ -141,7 +170,7 @@ def main(argv: list[str] | None = None) -> int:
         print("kasvu: git-ohjelmaa ei löytynyt, kaaviota ei päivitetty", file=sys.stderr)
         return 0
     try:
-        out = subprocess.run([git, "-C", a.repo, "log", "--numstat", "--no-renames", "--format=C %ad %s",
+        out = subprocess.run([git, "-C", a.repo, "log", "--numstat", "--no-renames", "--format=C %ad %h %s",
                               "--date=short", "HEAD"], capture_output=True, text=True, timeout=120, check=True)
         data = build(*parse_log(out.stdout), datetime.now(timezone.utc).date())
         data["updated"] = datetime.now(timezone.utc).isoformat(timespec="seconds")

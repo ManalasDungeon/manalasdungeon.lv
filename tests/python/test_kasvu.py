@@ -69,6 +69,18 @@ class Rakenne(unittest.TestCase):
         self.assertEqual([m["key"] for m in kv.build(*kv.parse_log(loki), date(2026, 12, 18))["milestones"]],
                          ["phpstan6", "status"])
 
+    def test_kronikka_ja_viimeisimmat_shan_kanssa(self):
+        loki = ("C 2026-12-19 caacfc8 Karttasivu: Vidzeme dzīvajā kartē (/karte)\n\n"
+                "C 2026-12-19 2e55ebc Etusivun hiukkasmaisema Vitrupen sään mukaan\n\n"
+                "C 2026-12-18 f84e5b6 Julkinen JSON-API ja dokumentaatiosivu\n\n"
+                "C 2026-11-21 f2de876 manalasdungeon.lv: sivuston lähdekoodi ja automaattiset testit\n")
+        d = kv.build(*kv.parse_log(loki), date(2026, 12, 20))
+        self.assertEqual([(c["key"], c["sha"]) for c in d["chronicle"]],
+                         [("start", "f2de876"), ("api", "f84e5b6"), ("particles", "2e55ebc"), ("map", "caacfc8"), ("tests500", "")])
+        self.assertEqual(d["recent"][0], {"date": "2026-12-19", "sha": "caacfc8", "subject": "Karttasivu: Vidzeme dzīvajā kartē (/karte)"})
+        self.assertEqual(len(d["recent"]), 4)
+        self.assertEqual(d["milestones"][0], {"key": "start", "date": "2026-11-21"})   # virstanpylväät ennallaan (ei shaa)
+
     def test_tyhja_historia(self):
         with self.assertRaises(RuntimeError):
             kv.build({}, {}, [], date(2026, 12, 4))

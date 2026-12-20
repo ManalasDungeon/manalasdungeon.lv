@@ -56,6 +56,9 @@ body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
 @keyframes tunnus-piste { to { opacity: .75; } }
 @keyframes tunnus-hehku { 40% { filter: drop-shadow(0 0 10px currentColor); } }
 
+/* Kronikan kansi */
+.tunnus--hronika { width: 92px; height: 92px; color: #8b1a2b; }
+
 /* Napautus (kosketus) tai klikkaus: yksi kierros */
 .tunnus.tunnus--pyorii .tunnus__tahti { animation: tunnus-kierros .9s cubic-bezier(.3, .1, .2, 1); }
 .tunnus__tahti { transform-box: fill-box; transform-origin: center; }

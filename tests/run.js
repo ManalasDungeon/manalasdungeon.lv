@@ -938,6 +938,100 @@ async function checkRevontulet(browser) {
   }
 }
 
+/* ---------- 7b7. Dungeon Command Center (komento.js): Ctrl+K, haku toiminnoista, alinäkymät API:sta, näppäimistö, puhelimen nappi ---------- */
+async function checkKomento(browser) {
+  const vps = Object.entries(CFG.viewports);
+  const ctx = await browser.newContext({ viewport: vps[0][1] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
+    rec('komento', 'hakunappi kaikilla sivuilla (etusivu)', !!(await page.$('.kk-nappi')), '');
+    await page.keyboard.press('Control+K');
+    await page.waitForFunction(() => document.querySelectorAll('.kk[open] [role="option"]').length > 5, null, { timeout: 5000 });
+    const auki = await page.evaluate(() => { const d = document.querySelector('.kk'); const k = d.querySelector('.kk__kentta');
+      return { modaali: d.matches(':modal'), fokus: document.activeElement === k, rooli: k.getAttribute('role'), aktiivinen: !!document.getElementById(k.getAttribute('aria-activedescendant') || 'x'), otsikko: d.querySelector('h2').textContent }; });
+    rec('komento', 'Ctrl+K avaa modaalin dialogin, fokus hakukentässä (combobox + aktiivinen rivi)', auki.modaali && auki.fokus && auki.rooli === 'combobox' && auki.aktiivinen && /komentokeskus/i.test(auki.otsikko), JSON.stringify(auki));
+    await page.keyboard.type('weather');
+    const eka = await page.$eval('.kk [aria-selected="true"] .kk__nimi', (e) => e.textContent).catch(() => '');
+    rec('komento', 'haku löytää toiminnon toisella kielellä ("weather" → Sää nyt)', eka === 'Sää nyt', eka);
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => [...document.querySelectorAll('.kk [role="option"] .kk__nimi')].some((e) => /Vitrupe .*°C/.test(e.textContent)), null, { timeout: 5000 }).catch(() => {});
+    const saa = await page.$$eval('.kk [role="option"] .kk__nimi', (l) => l.map((e) => e.textContent));
+    rec('komento', 'sää-toiminto hakee lämpötilat API:sta (Vitrupe ja kaupungit)', saa.some((t) => /Vitrupe .*°C/.test(t)) && saa.some((t) => /Cēsis/.test(t)), saa.slice(0, 4).join(' | '));
+    await page.keyboard.press('Backspace');
+    await page.keyboard.type('cesis');
+    const ces = await page.$$eval('.kk [role="option"] .kk__nimi', (l) => l.map((e) => e.textContent));
+    rec('komento', 'tarkkeeton haku: "cesis" löytää Vidzemen', ces.includes('Koe Vidzeme'), ces.join(' | '));
+    await page.fill('.kk__kentta', 'api:n tila');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => /\d+ \/ \d+/.test(document.querySelector('.kk__lista').textContent), null, { timeout: 5000 }).catch(() => {});
+    rec('komento', 'tila-toiminto näyttää testit ja käytettävyyden', /Testit: \d+ \/ \d+/.test(await page.$eval('.kk__lista', (e) => e.textContent)), '');
+    await page.keyboard.press('Escape');
+    const kiinni = await page.evaluate(() => !document.querySelector('.kk').open);
+    rec('komento', 'Esc sulkee', kiinni, '');
+    await page.keyboard.press('Control+K');
+    await page.waitForSelector('.kk[open] [role="option"]');
+    await page.keyboard.type('englanniksi');
+    await Promise.all([page.waitForURL(/lang=en/, { timeout: 5000 }), page.keyboard.press('Enter')]);
+    rec('komento', 'kielen vaihto toiminnolla (Vaihda englanniksi → ?lang=en)', /lang=en/.test(page.url()), page.url());
+    await page.goto(ORIGIN + '/vidzeme', { waitUntil: 'load' });
+    await page.keyboard.press('Control+K');
+    await page.waitForSelector('.kk[open] [role="option"]');
+    await page.keyboard.type('kronik');
+    await Promise.all([page.waitForURL(/\/hronika/, { timeout: 5000 }), page.keyboard.press('Enter')]);
+    rec('komento', 'sivuhaku vie kronikkaan (latviankielinen sivu, suomenkielinen hakusana)', /\/hronika/.test(page.url()), page.url());
+    if (vps.length > 1) {
+      const mob = await browser.newContext({ viewport: vps[vps.length - 1][1], isMobile: true, hasTouch: true });
+      const mp = await mob.newPage();
+      mp.on('pageerror', (e) => virheet.push(e.message));
+      await mp.goto(ORIGIN + '/karte', { waitUntil: 'load' });
+      await mp.tap('.kk-nappi');
+      await mp.waitForSelector('.kk[open] [role="option"]', { timeout: 5000 }).catch(() => {});
+      const m = await mp.evaluate(() => { const d = document.querySelector('.kk'); const r = d && d.querySelector('.kk__kehys').getBoundingClientRect();
+        return { auki: !!(d && d.open), mahtuu: !!r && r.left >= 0 && r.right <= window.innerWidth, rivit: d ? d.querySelectorAll('[role="option"]').length : 0 }; });
+      rec('komento', 'puhelin: hakunappi avaa komentokeskuksen, mahtuu näytölle', m.auki && m.mahtuu && m.rivit > 5, JSON.stringify(m));
+      await mob.close();
+    }
+    rec('komento', 'komentokeskus ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('komento', 'komentokeskus', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* ---------- 7b8. Kronikka /hronika: tapahtumat git-historiasta, luvut, suodatin, /chronicle → /hronika ---------- */
+async function checkHronika(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/hronika?lang=en', { waitUntil: 'load' });
+    const d = await page.evaluate(() => ({ kk: document.querySelectorAll('.hr-kuukausi').length, m: document.querySelectorAll('.hr-merkinta').length,
+      eka: document.querySelector('.hr-merkinta .hr-merkinta__otsikko')?.textContent, sha: document.querySelectorAll('.hr-sha').length,
+      kartta: !!document.getElementById('hr-map'), testit: document.querySelector('[data-luku]') !== null }));
+    rec('kronikka', 'kuukausiluvut, alku (4/2026) ja git-tapahtumat commit-linkkeineen', d.kk >= 3 && d.m >= 10 && d.eka === 'The site finds a home' && d.sha >= 5 && d.kartta && d.testit, JSON.stringify(d));
+    await page.click('.hr-suodatin__nappi[data-luokka="drosiba"]');
+    const s = await page.evaluate(() => ({ nakyvat: [...document.querySelectorAll('.hr-merkinta')].filter((m) => !m.hidden).map((m) => m.dataset.luokka),
+      painettu: document.querySelector('.hr-suodatin__nappi[data-luokka="drosiba"]').getAttribute('aria-pressed') }));
+    rec('kronikka', 'luokkasuodatin näyttää vain tietoturvan (passkey, ZAP)', s.painettu === 'true' && s.nakyvat.length >= 2 && s.nakyvat.every((l) => l === 'drosiba'), JSON.stringify(s));
+    await page.click('.hr-suodatin__nappi[data-luokka=""]');
+    await page.waitForTimeout(1600);
+    const luku = await page.$eval('[data-luku]', (e) => e.textContent.trim());
+    rec('kronikka', 'luvut laskevat esiin oikeaan arvoon', /\d/.test(luku) && luku !== '0', luku);
+    const r = await page.request.get(ORIGIN + '/chronicle', { maxRedirects: 0 });
+    rec('kronikka', '/chronicle ohjaa kronikkaan', r.status() === 301 && /\/hronika$/.test(r.headers()['location'] || ''), `${r.status()} ${r.headers()['location']}`);
+    rec('kronikka', 'kronikka ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('kronikka', 'kronikka', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1178,6 +1272,8 @@ if (PREPARE) {
     await checkKartta(browser);
     await checkTunnus(browser);
     await checkRevontulet(browser);
+    await checkKomento(browser);
+    await checkHronika(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

@@ -51,7 +51,7 @@ function asset(string $path): string
  * Sivut ovat siistein osoittein ilman .php-päätettä (.htaccess: /joga avaa joga.php:n).
  * Jos kutsussa on vielä vanha muoto 'joga.php', pääte jätetään pois.
  */
-const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'joga', 'karte', 'linkit', 'palaute', 'portfolio',
+const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'hronika', 'joga', 'karte', 'linkit', 'palaute', 'portfolio',
                      'privatums', 'rss', 'statuss', 'vidzeme', 'viesu_gramata', 'api'];
 function page_url(string $file, string $lang): string
 {
@@ -89,6 +89,9 @@ function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.
     $lines[] = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
     $lines[] = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
     $lines[] = '<link rel="manifest" href="/site.webmanifest">';
+    // Dungeon Command Center (Ctrl+K): hakunappi ja dialogi kaikille sivuille (komento.js, komento.css, komennot.php)
+    $lines[] = '<link rel="stylesheet" href="/' . h(asset('komento.css')) . '">';
+    $lines[] = '<script src="/' . h(asset('komento.js')) . '" defer></script>';
     return implode("\n" . $indent, $lines) . "\n";
 }
 

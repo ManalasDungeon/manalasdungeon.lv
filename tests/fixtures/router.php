@@ -52,7 +52,7 @@ if ($path === '/sitemap.xml') {
 }
 
 /* Siistit osoitteet: /blogi → blogi.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
-$siistit = 'api|arhitektura|blogi|celojums|cv|joga|karte|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
+$siistit = 'api|arhitektura|blogi|celojums|cv|hronika|joga|karte|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
 if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /blogi/ → 301 /blogi
     $qs = $_SERVER['QUERY_STRING'] ?? '';
     header('Location: /' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);
@@ -65,6 +65,7 @@ if (preg_match('#^/(' . $siistit . ')$#', $path, $m)) {
     require $root . '/' . $m[1] . '.php';
     return true;
 }
+if ($path === '/chronicle' || $path === '/chronicle/') { header('Location: https://manalasdungeon.lv/hronika', true, 301); return true; }   // .htaccess
 if ($path === '/') { require $root . '/index.php'; return true; }
 
 /* vitrupe/.htaccess: kieliprefiksit /vitrupe/en/ ja /vitrupe/fi/ */

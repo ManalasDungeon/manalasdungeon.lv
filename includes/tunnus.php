@@ -11,7 +11,7 @@
  */
 
 /**
- * @param string $muoto 'kortti' (etusivu), 'ala' (alatunniste, pieni ja yksinkertaistettu) tai 'leikki' (404)
+ * @param string $muoto 'kortti' (etusivu), 'hronika' (kronikan kansi), 'ala' (alatunniste, pieni ja yksinkertaistettu) tai 'leikki' (404)
  * @param string $nimi  saavutettava nimi; tyhjä = koriste (aria-hidden)
  */
 function tunnus_svg(string $muoto = 'ala', string $nimi = ''): string
@@ -37,6 +37,6 @@ function tunnus_svg(string $muoto = 'ala', string $nimi = ''): string
         $js = '<script src="/' . htmlspecialchars(asset('tunnus.js'), ENT_QUOTES, 'UTF-8') . '" defer></script>';
     }
     // Etusivun kortissa tunnus piirtyy esiin: rengas, tähti, M, pisteet ja lopuksi hehku (tunnus.css)
-    $piirto = $muoto === 'kortti' ? ' tunnus--piirtyy' : '';
+    $piirto = in_array($muoto, ['kortti', 'hronika'], true) ? ' tunnus--piirtyy' : '';
     return '<span class="tunnus tunnus--' . $muoto . $piirto . '" data-tunnus="' . $muoto . '">' . $svg . '</span>' . $js;
 }

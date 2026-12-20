@@ -8,6 +8,8 @@ parameters:
         - ../../laskuri.php
         - ../../vitals.php
         - ../../karte.php
+        - ../../hronika.php
+        - ../../komennot.php
         - ../../blogi.php
         - ../../zina.php
         - ../../rss.php

@@ -1,0 +1,282 @@
+/* Dungeon Command Center: komentokeskus, joka avautuu Ctrl+K:lla (Macissa Cmd+K), /-näppäimellä tai
+ * sivun reunan hakunapista. Hakemisto (sivut, toiminnot, case-tarinat) tulee osoitteesta
+ * /komennot.php?lang=… vasta ensimmäisellä avauksella; elävä tieto (sää, tila, uutiset) haetaan
+ * julkisesta API:sta (/api/v1/…) vasta, kun toiminto valitaan.
+ *
+ * Saavutettavuus: natiivi <dialog> (modaali, Esc sulkee, tausta inertti), hakukenttä on combobox,
+ * tulokset listbox; aria-activedescendant kertoo valitun rivin, fokus palaa avaajaan.
+ * Haku vertaa otsikkoa, kuvausta ja kolmikielisiä avainsanoja ilman tarkkeita (cesis = Cēsis),
+ * joten "weather", "laiks" ja "sää" löytävät saman toiminnon. */
+(function () {
+  'use strict';
+  var LANG = (document.documentElement.lang || 'lv').slice(0, 2);
+  if (['lv', 'en', 'fi'].indexOf(LANG) < 0) LANG = 'lv';
+  var data = null, lataus = null, dlg, kentta, lista, tila, otsikko, avaaja = null;
+  var rivit = [], valittu = 0, nakyma = null;            /* nakyma: null = haku, muuten alinäkymän nimi */
+  var MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+
+  function hae() {
+    if (data) return Promise.resolve(data);
+    if (!lataus) {
+      lataus = fetch('/komennot.php?lang=' + LANG, { credentials: 'same-origin' })
+        .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+        .then(function (d) { data = d; return d; })
+        .catch(function (e) { lataus = null; throw e; });
+    }
+    return lataus;
+  }
+  function api(polku) {
+    return fetch('/api/v1/' + polku, { credentials: 'same-origin' }).then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); });
+  }
+
+  /* Sivuston omat osoitteet ovat hakemistossa absoluuttisia (SITE_URL): siirrytään aina samaan alkuperään */
+  function mene(url) {
+    location.href = String(url).replace(/^https:\/\/manalasdungeon\.lv\//, location.origin + '/');
+  }
+
+  /* ---- Haku: tarkkeeton vertailu, pisteytys ---- */
+  function norm(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[’'`]/g, ''); }
+  function pisteet(k, sanat) {
+    var o = norm(k.otsikko), kv = norm(k.kuvaus), av = norm(k.sanat), yht = 0;
+    for (var i = 0; i < sanat.length; i++) {
+      var s = sanat[i], p = 0;
+      if (o.indexOf(s) === 0) p = 100;
+      else if ((' ' + o).indexOf(' ' + s) >= 0) p = 70;
+      else if (o.indexOf(s) >= 0) p = 45;
+      else if ((' ' + av).indexOf(' ' + s) >= 0) p = 40;
+      else if (av.indexOf(s) >= 0) p = 22;
+      else if ((' ' + kv).indexOf(' ' + s) >= 0) p = 14;
+      else if (s.length >= 4 && alijono(s, o)) p = 6;            /* sumea (kirjoitusvirheet): kirjaimet järjestyksessä otsikossa */
+      if (!p) return 0;                                          /* kaikkien sanojen pitää osua */
+      yht += p;
+    }
+    return yht + (k.laji === 'toiminto' ? 3 : 0);
+  }
+  function alijono(s, t) { var j = 0; for (var i = 0; i < t.length && j < s.length; i++) if (t[i] === s[j]) j++; return j === s.length; }
+
+  /* ---- Rakentaminen ---- */
+  function el(n, a, t) { var e = document.createElement(n); for (var k in a) if (a.hasOwnProperty(k)) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
+
+  function rakenna() {
+    if (dlg) return;
+    dlg = el('dialog', { 'class': 'kk', 'aria-labelledby': 'kk-otsikko' });
+    var kehys = el('div', { 'class': 'kk__kehys' });
+    otsikko = el('h2', { 'class': 'kk__otsikko', id: 'kk-otsikko' }, 'Dungeon Command Center');
+    var rivi = el('div', { 'class': 'kk__hakurivi' });
+    rivi.innerHTML = '<svg class="kk__luuppi" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>';
+    kentta = el('input', { 'class': 'kk__kentta', type: 'text', role: 'combobox', 'aria-expanded': 'true', 'aria-controls': 'kk-lista',
+                            'aria-autocomplete': 'list', autocomplete: 'off', spellcheck: 'false', id: 'kk-kentta' });
+    var kbd = el('kbd', { 'class': 'kk__esc', 'aria-hidden': 'true' }, 'Esc');
+    rivi.appendChild(kentta); rivi.appendChild(kbd);
+    lista = el('ul', { 'class': 'kk__lista', id: 'kk-lista', role: 'listbox', 'aria-labelledby': 'kk-otsikko' });
+    tila = el('p', { 'class': 'kk__ohje', 'aria-live': 'polite' });
+    kehys.appendChild(otsikko); kehys.appendChild(rivi); kehys.appendChild(lista); kehys.appendChild(tila);
+    dlg.appendChild(kehys);
+    document.body.appendChild(dlg);
+
+    kentta.addEventListener('input', function () { if (nakyma) nakyma = null; nayta(); });
+    kentta.addEventListener('keydown', nappain);
+    lista.addEventListener('click', function (e) { var li = e.target.closest('[role="option"]'); if (li) suorita(+li.dataset.i); });
+    lista.addEventListener('mousemove', function (e) { var li = e.target.closest('[role="option"]'); if (li && +li.dataset.i !== valittu) valitse(+li.dataset.i, false); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) sulje(); });     /* klikkaus taustaan */
+    dlg.addEventListener('close', function () { document.documentElement.classList.remove('kk-auki'); if (avaaja && avaaja.focus) avaaja.focus(); });
+  }
+
+  function avaa() {
+    rakenna();
+    if (dlg.open) { kentta.focus(); kentta.select(); return; }
+    avaaja = document.activeElement;
+    nakyma = null; kentta.value = '';
+    lista.innerHTML = ''; tila.textContent = '…';
+    dlg.showModal();
+    document.documentElement.classList.add('kk-auki');
+    kentta.focus();
+    hae().then(function (d) {
+      otsikko.textContent = d.ui.nimi; kentta.placeholder = d.ui.haku; kentta.setAttribute('aria-label', d.ui.haku);
+      nayta();
+    }).catch(function () { tila.textContent = 'Error'; });
+  }
+  function sulje() { if (dlg && dlg.open) dlg.close(); }
+
+  /* ---- Näkymät ---- */
+  function nayta() {
+    if (!data) return;
+    var q = norm(kentta.value.trim()), U = data.ui;
+    rivit = [];
+    if (!q) {
+      ryhma(U.toiminnot, data.kohteet.filter(function (k) { return k.laji === 'toiminto'; }).slice(0, 6));
+      ryhma(U.sivut, data.kohteet.filter(function (k) { return k.laji === 'sivu'; }));
+      ryhma(U.tapaukset, data.kohteet.filter(function (k) { return k.laji === 'tapaus'; }));
+    } else {
+      var sanat = q.split(/\s+/);
+      var osumat = data.kohteet.map(function (k) { return [pisteet(k, sanat), k]; })
+        .filter(function (x) { return x[0] > 0; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
+      ryhma(U.tulokset, osumat.slice(0, 12));
+    }
+    piirra(rivit.length ? U.ohje : U.ei);
+  }
+  function ryhma(nimi, kohteet) {
+    if (!kohteet.length) return;
+    rivit.push({ ryhma: nimi });
+    kohteet.forEach(function (k) { rivit.push({ k: k }); });
+  }
+
+  function piirra(viesti) {
+    lista.innerHTML = '';
+    var n = 0, eka = -1;
+    rivit.forEach(function (r, i) {
+      if (r.ryhma) { lista.appendChild(el('li', { 'class': 'kk__ryhma', role: 'presentation' }, r.ryhma)); return; }
+      var k = r.k, li = el('li', { 'class': 'kk__rivi kk__rivi--' + (k.laji || 'tieto'), role: 'option', id: 'kk-r' + i, 'data-i': String(i), 'aria-selected': 'false' });
+      li.appendChild(el('span', { 'class': 'kk__merkki', 'aria-hidden': 'true' }, merkki(k)));
+      var t = el('span', { 'class': 'kk__teksti' });
+      t.appendChild(el('span', { 'class': 'kk__nimi' }, k.otsikko));
+      if (k.kuvaus) t.appendChild(el('span', { 'class': 'kk__kuvaus' }, k.kuvaus));
+      li.appendChild(t);
+      var lajinimi = { sivu: data.ui.t_sivu, toiminto: data.ui.t_toiminto, tapaus: data.ui.t_tapaus, uutinen: data.ui.t_uutinen }[k.laji];
+      if (lajinimi) li.appendChild(el('span', { 'class': 'kk__laji' }, lajinimi));
+      lista.appendChild(li);
+      if (eka < 0) eka = i;
+      n++;
+    });
+    tila.textContent = viesti || '';
+    if (eka >= 0) valitse(eka, false); else kentta.removeAttribute('aria-activedescendant');
+  }
+  function merkki(k) {
+    if (k.merkki) return k.merkki;
+    if (k.laji === 'toiminto') return { saa: '☀', tila: '◉', uutiset: '✦', kieli: 'Aa', linkki: '↗', hiukkaset: '✧', kopioi: '⧉' }[k.toiminto] || '›';
+    if (k.laji === 'tapaus') return '◆';
+    if (k.laji === 'uutinen') return '✦';
+    return '›';
+  }
+
+  function valitse(i, vieritys) {
+    if (!rivit[i] || rivit[i].ryhma) return;
+    var vanha = document.getElementById('kk-r' + valittu);
+    if (vanha) vanha.setAttribute('aria-selected', 'false');
+    valittu = i;
+    var li = document.getElementById('kk-r' + i);
+    if (!li) return;
+    li.setAttribute('aria-selected', 'true');
+    kentta.setAttribute('aria-activedescendant', li.id);
+    if (vieritys !== false) li.scrollIntoView({ block: 'nearest' });
+  }
+  function siirra(d) {
+    var i = valittu;
+    for (var n = 0; n < rivit.length; n++) {
+      i = (i + d + rivit.length) % rivit.length;
+      if (!rivit[i].ryhma) { valitse(i); return; }
+    }
+  }
+  function nappain(e) {
+    if (e.key === 'ArrowDown') { e.preventDefault(); siirra(1); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); siirra(-1); }
+    else if (e.key === 'Home' && !kentta.value) { e.preventDefault(); siirra(1); }
+    else if (e.key === 'Enter') { e.preventDefault(); suorita(valittu); }
+    else if (e.key === 'Backspace' && nakyma && !kentta.value) { e.preventDefault(); nakyma = null; nayta(); }
+  }
+
+  /* ---- Toiminnot ---- */
+  function suorita(i) {
+    var r = rivit[i];
+    if (!r || r.ryhma) return;
+    var k = r.k;
+    if (k.toiminto === 'takaisin') { nakyma = null; kentta.value = ''; nayta(); kentta.focus(); return; }
+    if (k.url) { mene(k.url); return; }
+    switch (k.toiminto) {
+      case 'kieli': vaihdaKieli(k.arvo); return;
+      case 'linkki': mene(k.arvo); return;
+      case 'kopioi':
+        var url = location.origin + location.pathname + (location.search.indexOf('lang=') >= 0 ? '?lang=' + LANG : '');
+        (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(function () { tila.textContent = data.ui.kopioitu; }, function () { tila.textContent = url; });
+        return;
+      case 'hiukkaset': alinakyma('hiukkaset', Promise.resolve(Object.keys(data.hiukkaset).map(function (t) {
+        return { otsikko: data.hiukkaset[t], kuvaus: '?hiukkaset=' + t, url: data.linkit.koti + (data.linkit.koti.indexOf('?') >= 0 ? '&' : '?') + 'hiukkaset=' + t, merkki: '✧' };
+      }))); return;
+      case 'saa': alinakyma('saa', saaRivit()); return;
+      case 'tila': alinakyma('tila', tilaRivit()); return;
+      case 'uutiset': alinakyma('uutiset', api('news?lang=' + LANG + '&limit=6').then(function (d) {
+        return d.items.map(function (u) {
+          return { laji: 'uutinen', otsikko: u.title, kuvaus: new Date(u.published).toLocaleDateString(LANG === 'en' ? 'en-GB' : LANG), url: u.url };
+        });
+      })); return;
+    }
+  }
+  function vaihdaKieli(lg) {
+    var alt = document.querySelector('link[rel="alternate"][hreflang="' + lg + '"]');
+    if (alt) { mene(alt.href); return; }
+    var u = new URL(location.href);
+    if (lg === 'lv') u.searchParams.delete('lang'); else u.searchParams.set('lang', lg);
+    location.href = u.toString();
+  }
+  function alinakyma(nimi, lupaus) {
+    nakyma = nimi; kentta.value = '';
+    rivit = []; lista.innerHTML = ''; tila.textContent = data.ui.lataa;
+    lupaus.then(function (r) {
+      if (nakyma !== nimi) return;
+      rivit = [{ k: { otsikko: data.ui.takaisin, toiminto: 'takaisin', merkki: '←' } }].concat(r.map(function (k) { return { k: k }; }));
+      piirra(data.ui.ohje);
+      if (rivit.length > 1) valitse(1);
+    }).catch(function () {
+      rivit = [{ k: { otsikko: data.ui.takaisin, toiminto: 'takaisin', merkki: '←' } }];
+      piirra(data.ui.virhe);
+    });
+  }
+
+  function saaMerkki(c) {
+    c = c | 0;
+    if (c === 0) return ['clear', '☀️']; if (c <= 2) return ['partly', '⛅']; if (c === 3) return ['overcast', '☁️'];
+    if (c <= 48) return ['fog', '🌫️']; if (c <= 57) return ['drizzle', '🌦️']; if (c <= 67 || (c >= 80 && c <= 82)) return ['rain', '🌧️'];
+    if (c <= 77 || c === 85 || c === 86) return ['snow', '🌨️']; return ['thunder', '⛈️'];
+  }
+  function aste(t) { var r = Math.round(t); return (r < 0 ? '−' + Math.abs(r) : r) + ' °C'; }
+  function suunta(d) { return d == null ? '' : data.suunnat[Math.round((((d % 360) + 360) % 360) / 45) % 8] + ' '; }
+  function saaRivi(nimi, c, url) {
+    var s = c && c.code != null ? saaMerkki(c.code) : null;
+    return { otsikko: nimi + (c && c.temp != null ? '  ' + aste(c.temp) : ''), merkki: s ? s[1] : '·', url: url,
+             kuvaus: (s ? data.saakoodit[s[0]] : '') + (c && c.wind != null ? ' · ' + data.ui.tuuli + ' ' + suunta(c.wind_dir) + Math.round(c.wind) + ' m/s' : '') };
+  }
+  function saaRivit() {
+    return Promise.all([api('weather/vitrupe').catch(function () { return null; }), api('weather/vidzeme').catch(function () { return null; })]).then(function (v) {
+      var r = [];
+      if (v[0] && v[0].current) r.push(saaRivi('Vitrupe', v[0].current, data.linkit.vitrupe));
+      if (v[1] && v[1].towns) v[1].towns.forEach(function (t) { r.push(saaRivi(t.name, t.current, data.linkit.vidzeme)); });
+      if (!r.length) throw new Error('ei säätä');
+      r.push({ otsikko: data.kohteet.filter(function (k) { return k.id === 'sivu-karte'; })[0].otsikko, kuvaus: '/karte', merkki: '◉', url: data.linkit.karte });
+      return r;
+    });
+  }
+  function tilaRivit() {
+    return Promise.all([api('status').catch(function () { return null; }), api('quality').catch(function () { return null; })]).then(function (v) {
+      var s = v[0], q = v[1], U = data.ui, r = [];
+      if (!s && !q) throw new Error('ei tilaa');
+      if (s) r.push({ otsikko: U['tila_' + (s.state || 'warn')] || s.state, merkki: s.state === 'ok' ? '●' : s.state === 'fail' ? '✕' : '◐',
+                      kuvaus: s.response_ms != null ? U.vastaus + ' ' + s.response_ms + ' ms' : '', url: data.linkit.statuss });
+      if (q && q.tests) r.push({ otsikko: U.testit + ': ' + q.tests.passing + ' / ' + q.tests.total, merkki: q.tests.conclusion === 'success' ? '✓' : '!',
+                                 kuvaus: 'Playwright · PHPUnit · Python · ZAP ' + (q.tests.zap || '') + ' · CodeQL ' + (q.tests.codeql || ''), url: data.linkit.statuss });
+      if (q && q.uptime_30d_pct != null) r.push({ otsikko: String(q.uptime_30d_pct).replace('.', LANG === 'en' ? '.' : ',') + ' %', merkki: '↑',
+                                                  kuvaus: U.kaynnissa + ' · 30 d', url: data.linkit.statuss });
+      r.push({ otsikko: 'API /api/v1', kuvaus: 'status · quality · vitals · weather · news', merkki: '{}', url: data.linkit.api });
+      return r;
+    });
+  }
+
+  /* ---- Avaaminen: Ctrl+K / Cmd+K, "/" (ei tekstikentässä), hakunappi ---- */
+  document.addEventListener('keydown', function (e) {
+    var kirjoittaa = /^(INPUT|TEXTAREA|SELECT)$/.test((e.target && e.target.tagName) || '') || (e.target && e.target.isContentEditable);
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+      e.preventDefault();
+      if (dlg && dlg.open) sulje(); else avaa();
+    } else if (e.key === '/' && !kirjoittaa && !e.ctrlKey && !e.metaKey && !(dlg && dlg.open)) {
+      e.preventDefault(); avaa();
+    }
+  });
+  var nappi = el('button', { type: 'button', 'class': 'kk-nappi', 'aria-haspopup': 'dialog', 'aria-keyshortcuts': 'Control+K Meta+K' });
+  nappi.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>'
+    + '<kbd class="kk-nappi__kbd" aria-hidden="true">' + (MAC ? '⌘' : 'Ctrl') + ' K</kbd>';
+  /* näkyvä pikanäppäin kuuluu myös saavutettavaan nimeen (WCAG 2.5.3 Label in Name) */
+  nappi.setAttribute('aria-label', { lv: 'Atvērt komandu centru', en: 'Open the command center', fi: 'Avaa komentokeskus' }[LANG] + ', ' + (MAC ? '⌘' : 'Ctrl') + ' K');
+  nappi.addEventListener('click', avaa);
+  nappi.addEventListener('pointerenter', function () { hae().catch(function () {}); }, { once: true });   /* esilataus */
+  document.body.appendChild(nappi);
+  window.komentokeskus = { avaa: avaa, sulje: sulje };
+})();

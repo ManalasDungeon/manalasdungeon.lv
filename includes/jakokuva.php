@@ -18,7 +18,7 @@ const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manalasdun
  */
 function jakokuva_sivut(): array
 {
-    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'viesu_gramata'];
+    $s = ['statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'hronika', 'viesu_gramata'];
     if (function_exists('tapaus_slugit')) {
         foreach (tapaus_slugit() as $t) {
             $s[] = 'case_' . $t;
@@ -78,6 +78,12 @@ function jakokuva_sivu(string $s, string $lang): ?array
             'lv' => ['KARTE', 'Vidzeme dzīvajā kartē', 'Laikapstākļi, jūra un upes vienā kartē — 24 h atpakaļ un 24 h uz priekšu ar laika slīdni.'],
             'en' => ['MAP', 'Vidzeme on a living map', 'Weather, sea and rivers on one map — 24 h back and 24 h ahead with a time slider.'],
             'fi' => ['KARTTA', 'Vidzeme elävällä kartalla', 'Sää, meri ja joet yhdellä kartalla — 24 h taaksepäin ja eteenpäin aikaliukurilla.'],
+        ],
+        'hronika' => [
+            'accent' => '#e3b341', 'tags' => ['git', 'CI', 'PHP', 'JSON'],
+            'lv' => ['HRONIKA', 'Manalas Dungeon hronika', 'Vietnes vēsture, ko tā pieraksta pati: pagrieziena punkti no git vēstures un dzīvi skaitļi.'],
+            'en' => ['CHRONICLE', 'The Manalas Dungeon Chronicle', 'The site’s history, written by itself: milestones from the git history and live figures.'],
+            'fi' => ['KRONIKKA', 'Manalas Dungeonin kronikka', 'Sivuston historia, jonka se kirjoittaa itse: virstanpylväät git-historiasta ja elävät luvut.'],
         ],
         'viesu_gramata' => [
             'accent' => '#d2a8ff', 'tags' => ['PHP', 'MySQL'],

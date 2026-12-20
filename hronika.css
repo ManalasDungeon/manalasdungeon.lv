@@ -1,0 +1,160 @@
+/* =========================================================
+   Hronika (hronika.php): vanhan kronikan ilme — pergamentti, rubriikkipunainen ja kulta,
+   Cinzel Decorative -otsikot, EB Garamond -teksti, sinetit mustelinjalla.
+   ========================================================= */
+:root {
+  --pergamentti: #f0e2bf; --pergamentti-2: #e6d3a8; --muste: #3b2416; --muste-2: #6b4b33;
+  --rubriikki: #8b1a2b; --kulta: #a87a22; --viiva: rgba(59, 36, 22, .28);
+  --pamati: #6b4b33; --drosiba: #8b1a2b; --kvalitate: #2f6b4f; --dati: #2b5f86; --dizains: #8a5a12;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+.hr-body {
+  margin: 0; color: var(--muste);
+  font: 400 1.18rem/1.65 'EB Garamond', Georgia, 'Times New Roman', serif;
+  /* Tumma kirjoituspöytä, jolla pergamentti lepää; valo lankeaa ylhäältä */
+  background-color: #231610;
+  background-image:
+    radial-gradient(ellipse 70% 45% at 50% 0%, rgba(255, 196, 120, .16), transparent 70%),
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(0, 0, 0, .45) 100%),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.012 .5' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .28 0 0 0 0 .14 0 0 0 .2 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-attachment: fixed, fixed, scroll;
+}
+a { color: var(--rubriikki); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+a:hover { color: #5e0f1c; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--kulta); outline-offset: 3px; border-radius: 4px; }
+
+.hr-back, .hr-lang a {
+  font: 600 .82rem/1 'Cinzel', 'EB Garamond', Georgia, serif; letter-spacing: .08em; text-decoration: none;
+  color: var(--muste); background: rgba(255, 248, 226, .7); border: 1px solid var(--viiva); border-radius: 999px; padding: .5rem .9rem;
+}
+.hr-back { position: absolute; top: 16px; left: 16px; }
+.hr-lang { position: absolute; top: 16px; right: 16px; display: flex; gap: .4rem; }
+.hr-lang a[aria-current] { background: var(--rubriikki); color: #fff6e2; border-color: var(--rubriikki); }
+
+/* Pergamenttiarkki: poltettu rosoinen reuna on 9-viipaleinen border-image (scripts/hronika_pergamentti.py),
+   jonka sisäosa on täsmälleen --pergamentti-väriä; läikät, kuidut, pilkut ja tahrat ovat ::before-kerroksessa
+   tekstin alla. Ei maskeja eikä suodattimia: toimii kaikissa selaimissa ja vierittää kevyesti. */
+.hr-kirja {
+  --reuna: 64px;
+  position: relative; z-index: 0; max-width: 880px; margin: 4.4rem auto 0; padding: 1.4rem .8rem 1.2rem;
+  border: var(--reuna) solid transparent;
+  border-image: url("/images/hronika/reuna.webp") 128 / var(--reuna) round;
+  background: var(--pergamentti) padding-box;
+}
+.hr-kirja::before {
+  content: ""; position: absolute; z-index: -1; pointer-events: none;
+  inset: calc(var(--reuna) * -.72);              /* ei yli rosoisen ulkoreunan */
+  background:
+    url("/images/hronika/tahra1.webp") no-repeat 94% 150px / 290px,
+    url("/images/hronika/tahra2.webp") no-repeat 1% 38% / 220px,
+    url("/images/hronika/tahra2.webp") no-repeat 97% 71% / 160px,
+    url("/images/hronika/tahra1.webp") no-repeat 8% 97% / 210px,
+    radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(120, 76, 28, .16) 100%),
+    url("/images/hronika/kuvio.webp") 0 0 / 768px;
+}
+
+
+/* Kansi */
+.hr-kansi { text-align: center; }
+.hr-kansi .tunnus { margin: 0 auto .6rem; display: block; }
+.hr-kansi__anno { margin: 0; font: 600 .85rem/1 'Cinzel', Georgia, serif; letter-spacing: .3em; color: var(--kulta); }
+.hr-kansi__otsikko {
+  margin: .5rem 0 .8rem; font: 700 clamp(2rem, 6vw, 3.3rem)/1.12 'Cinzel Decorative', 'Cinzel', Georgia, serif;
+  color: var(--rubriikki); text-shadow: 0 1px 0 rgba(255, 248, 226, .8);
+}
+.hr-kansi__johdanto { margin: 0 auto; max-width: 34rem; font-style: italic; font-size: 1.22rem; color: var(--muste-2); }
+.hr-koriste { margin: 1.4rem 0 .4rem; text-align: center; font-size: 1.8rem; color: var(--kulta); }
+
+/* Tänään */
+.hr-tanaan { margin: 1rem 0 2rem; padding: 1.1rem 1.2rem 1.2rem; border-top: 3px double var(--viiva); border-bottom: 3px double var(--viiva); }
+.hr-tanaan__otsikko { margin: 0 0 .7rem; text-align: center; font: 600 .9rem/1 'Cinzel', Georgia, serif; letter-spacing: .26em; text-transform: uppercase; color: var(--kulta); }
+.hr-luvut { display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: .8rem 1rem; margin: 0; text-align: center; }
+.hr-luku { display: flex; flex-direction: column-reverse; }
+.hr-luku dt { font-size: .95rem; font-style: italic; color: var(--muste-2); line-height: 1.25; }
+.hr-luku dd { margin: 0; font: 700 1.9rem/1.15 'Cinzel', Georgia, serif; color: var(--rubriikki); font-variant-numeric: lining-nums tabular-nums; }
+
+/* Suodatin */
+.hr-suodatin { display: flex; flex-wrap: wrap; justify-content: center; gap: .45rem; margin: 0 0 2.2rem; }
+.hr-suodatin__nappi {
+  display: inline-flex; align-items: center; gap: .4rem; cursor: pointer; padding: .4rem .8rem .4rem .55rem;
+  font: 600 .86rem/1 'Cinzel', Georgia, serif; letter-spacing: .04em; color: var(--muste);
+  background: rgba(255, 248, 226, .55); border: 1px solid var(--viiva); border-radius: 999px;
+  transition: background-color .2s, color .2s, border-color .2s;
+}
+.hr-suodatin__nappi[data-luokka=""] { padding-left: .8rem; }
+.hr-suodatin__nappi[aria-pressed="true"] { background: var(--muste); color: #fff6e2; border-color: var(--muste); }
+.hr-maara { font-family: 'EB Garamond', Georgia, serif; font-weight: 400; opacity: .75; }
+
+/* Aikajana: mustelinja vasemmalla, sinetit linjalla */
+.hr-aikajana, .hr-merkinnat { list-style: none; margin: 0; padding: 0; }
+.hr-aikajana { position: relative; --edistys: 1; }
+.hr-aikajana::before {
+  content: ""; position: absolute; left: 21px; top: .5rem; bottom: 0; width: 2px;
+  background: linear-gradient(var(--muste-2), var(--muste-2)) top / 100% calc(var(--edistys) * 100%) no-repeat, var(--viiva);
+}
+.hr-luku-osa + .hr-luku-osa { margin-top: 2.2rem; }
+.hr-kuukausi {
+  position: relative; margin: 0 0 1rem; padding-left: 58px;
+  font: 700 1.55rem/1.2 'Cinzel Decorative', 'Cinzel', Georgia, serif; color: var(--muste);
+}
+.hr-kuukausi__nro {
+  position: absolute; left: 0; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%;
+  display: grid; place-items: center; font: 700 .8rem/1 'Cinzel', Georgia, serif; color: #fff6e2;
+  background: radial-gradient(circle at 35% 30%, #b3324a, var(--rubriikki) 60%, #5e0f1c); box-shadow: 0 2px 0 rgba(0, 0, 0, .18), inset 0 0 0 3px rgba(255, 255, 255, .12);
+}
+.hr-kuukausi__vuosi { font-family: 'Cinzel', Georgia, serif; font-size: .95rem; letter-spacing: .12em; color: var(--kulta); margin-left: .3rem; }
+
+.hr-merkinta { position: relative; padding: .2rem 0 1.35rem 58px; transition: opacity .35s, transform .35s; }
+.hr-merkinta[hidden] { display: none; }
+.hr-sinetti {
+  position: absolute; left: 8px; top: .35rem; width: 28px; height: 28px; border-radius: 50%;
+  display: grid; place-items: center; font-size: .95rem; line-height: 1; color: #fff6e2;
+  background: var(--sininen, var(--muste-2)); box-shadow: 0 0 0 3px var(--pergamentti), 0 2px 3px rgba(0, 0, 0, .2);
+}
+.hr--pamati { --sininen: var(--pamati); } .hr--drosiba { --sininen: var(--drosiba); } .hr--kvalitate { --sininen: var(--kvalitate); }
+.hr--dati { --sininen: var(--dati); } .hr--dizains { --sininen: var(--dizains); }
+.hr-sinetti--pieni { position: static; width: 20px; height: 20px; font-size: .72rem; box-shadow: none; }
+.hr-pvm { display: block; font: 600 .78rem/1.2 'Cinzel', Georgia, serif; letter-spacing: .14em; color: var(--kulta); }
+.hr-merkinta__otsikko { margin: .1rem 0 .2rem; font: 700 1.3rem/1.25 'Cinzel', Georgia, serif; color: var(--rubriikki); }
+.hr-merkinta__teksti { margin: 0; }
+.hr-luku-osa .hr-merkinta:first-child .hr-merkinta__teksti::first-letter {   /* rubriikki-anfangi luvun alussa */
+  float: left; font: 700 3.1rem/.85 'Cinzel Decorative', 'Cinzel', Georgia, serif; color: var(--rubriikki); padding: .2rem .4rem 0 0;
+}
+.hr-merkinta__alla { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin: .35rem 0 0; font-size: .95rem; }
+.hr-luokka { font-style: italic; color: var(--sininen); }
+.hr-sha code, .hr-tuoreet code { font: 500 .8rem/1 'JetBrains Mono', ui-monospace, monospace; background: rgba(59, 36, 22, .08); padding: .1rem .3rem; border-radius: 4px; }
+.hr-avaa { font-weight: 600; }
+
+/* Esiin piirtyminen vierittäessä (hronika.js lisää .hr-js) */
+.hr-js .hr-merkinta:not(.hr-nakyy) { opacity: 0; transform: translateY(10px); }
+
+.hr-loppu { margin: 1rem 0 0; padding-left: 58px; font-style: italic; color: var(--muste-2); }
+
+/* Viimeisimmät muutokset */
+.hr-tuoreet { margin: 2.8rem 0 0; padding: 1.2rem 1.3rem; background: rgba(255, 248, 226, .5); border: 1px solid var(--viiva); border-radius: 6px; box-shadow: inset 0 0 30px rgba(120, 80, 30, .08); }
+.hr-tuoreet__otsikko { margin: 0; font: 700 1.1rem/1.2 'Cinzel', Georgia, serif; color: var(--rubriikki); }
+.hr-tuoreet__huom { margin: .2rem 0 .7rem; font-size: .92rem; font-style: italic; color: var(--muste-2); }
+.hr-tuoreet__lista { margin: 0; padding: 0; list-style: none; }
+.hr-tuoreet__lista li { display: flex; gap: .7rem; align-items: baseline; padding: .3rem 0; border-top: 1px dotted var(--viiva); font-size: 1rem; }
+.hr-tuoreet__lista time { flex: none; width: 3.2rem; font: 600 .78rem/1 'Cinzel', Georgia, serif; color: var(--kulta); }
+.hr-tuoreet__lista span { flex: 1; }
+.hr-lahde { margin: 1.4rem 0 0; font-size: .9rem; font-style: italic; color: var(--muste-2); text-align: center; }
+
+.hr-footer { text-align: center; padding: 1.5rem 1rem 4.5rem; color: #dcc59b; font-size: .95rem; }
+.hr-footer a { color: #f0cf7a; }
+.hr-footer a:hover { color: #fff1c8; }
+.hr-footer p { margin: .3rem 0 0; }
+
+@media (max-width: 600px) {
+  .hr-body { font-size: 1.08rem; }
+  .hr-kirja { --reuna: 30px; margin: 4rem 4px 0; padding: .8rem 0 .6rem; }
+  .hr-kirja::before { background-size: 200px, 160px, 120px, 150px, auto, 768px; }
+  .hr-luku dd { font-size: 1.5rem; }
+  .hr-kuukausi { font-size: 1.3rem; }
+}
+@media print {
+  .hr-back, .hr-lang, .hr-suodatin { display: none; } .hr-body { background: #fff; }
+  .hr-kirja { border: 0; margin: 0 auto; background: none; } .hr-kirja::before { display: none; } .hr-footer { color: var(--muste-2); }
+}
+@media (min-width: 700px) { .hr-luvut { grid-template-columns: repeat(5, 1fr); } }
