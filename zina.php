@@ -95,6 +95,7 @@ $jsonld = [
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= e(asset('blogi.css')) ?>">
 </head>
 <body class="zina-sivu" style="--blogi-bg:url(/<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(/<?= asset('images/blogi_bg_m.webp') ?>)">
+<?= ohituslinkki($lang) ?>
 
   <a class="zinas-back" href="<?= e($blogUrl($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
@@ -108,7 +109,7 @@ $jsonld = [
     <p class="zinas-eyebrow"><a href="<?= e($blogUrl($lang)) ?>"><?= e($T['blog']) ?></a></p>
   </header>
 
-  <main class="zinas-wrap">
+  <main id="sisalto" tabindex="-1" class="zinas-wrap">
     <article class="zina">
       <time class="zina-date" datetime="<?= e($aika->format('Y-m-d')) ?>"><?= e($aika->format($T['fmt'])) ?></time>
       <h1 class="zina-title zina-title--sivu" style="view-transition-name: zina-<?= (int)$r['id'] ?>"><?= e($r['virsraksts']) ?></h1>

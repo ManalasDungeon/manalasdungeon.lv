@@ -57,6 +57,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
     <?= head_fonts(['cinzel-decorative-latin-700-normal.woff2', 'eb-garamond-latin-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('hronika.css')) ?>">
 </head>
 <body class="hr-body">
+<?= ohituslinkki($lang) ?>
 
     <a class="hr-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
     <nav class="hr-lang" aria-label="Language">
@@ -65,7 +66,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
         <?php endforeach; ?>
     </nav>
 
-    <main class="hr-kirja">
+    <main id="sisalto" tabindex="-1" class="hr-kirja">
         <header class="hr-kansi">
             <?= tunnus_svg('hronika', 'Manalas Dungeon') ?>
             <p class="hr-kansi__anno"><?= h($T['eyebrow']) ?></p>

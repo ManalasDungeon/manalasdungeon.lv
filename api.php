@@ -94,6 +94,7 @@ $example = $base . '/status';
 <script src="/<?= h(asset('api.js')) ?>" defer></script>
 </head>
 <body class="st-body">
+<?= ohituslinkki($lang) ?>
 
 <header class="st-top">
   <a class="st-brand" href="<?= h(SITE_URL . $q) ?>">manalasdungeon.lv</a>
@@ -104,7 +105,7 @@ $example = $base . '/status';
   </nav>
 </header>
 
-<main class="st-main" data-loading="<?= h($T['loading']) ?>" data-copied="<?= h($T['copied']) ?>">
+<main id="sisalto" tabindex="-1" class="st-main" data-loading="<?= h($T['loading']) ?>" data-copied="<?= h($T['copied']) ?>">
   <div class="st-intro">
     <h1 class="st-h1"><span class="st-prompt" aria-hidden="true">$</span> <?= h($T['h1']) ?><span class="st-caret" aria-hidden="true"></span></h1>
     <p class="st-lead"><?= h($T['lead']) ?></p>

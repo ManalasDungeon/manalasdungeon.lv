@@ -199,7 +199,8 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
 </head>
 <?php $bg = hero_bg(); ?>
 <body style="--hero-bg:url(<?= h(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= h(asset($bg['m'])) ?>)">
-    <main class="wrap">
+<?= ohituslinkki($lang) ?>
+    <main id="sisalto" tabindex="-1" class="wrap">
         <section class="card fb-page">
             <?php if ($sent): ?>
                 <div class="fb-thanks">

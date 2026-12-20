@@ -92,6 +92,7 @@ $latestTs = (int) db()->query(
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('blogi.css')) ?>">
 </head>
 <body data-zina-ts="<?= (int)$latestTs ?>" style="--blogi-bg:url(<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(<?= asset('images/blogi_bg_m.webp') ?>)">
+<?= ohituslinkki($lang) ?>
 
   <a class="zinas-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
@@ -118,7 +119,7 @@ $latestTs = (int) db()->query(
   </header>
 
 
-  <main class="zinas-wrap" data-lisaa="<?= e($T['more']) ?>" data-vahemman="<?= e($T['less']) ?>">
+  <main id="sisalto" tabindex="-1" class="zinas-wrap" data-lisaa="<?= e($T['more']) ?>" data-vahemman="<?= e($T['less']) ?>">
     <?php if (!$rows): ?>
       <p class="zinas-empty"><?= e($kk === null ? $T['empty'] : $T['month_empty']) ?></p>
     <?php else: ?>

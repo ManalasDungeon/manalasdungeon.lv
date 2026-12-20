@@ -74,6 +74,7 @@ $rows = db()->query(
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('celojums.css')) ?>">
 </head>
 <body>
+<?= ohituslinkki($lang) ?>
 
   <a class="cel-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
@@ -101,7 +102,7 @@ $rows = db()->query(
     </div>
   </header>
 
-  <main class="cel-wrap">
+  <main id="sisalto" tabindex="-1" class="cel-wrap">
     <?php if (!$rows): ?>
       <p class="cel-empty"><?= e($T['empty']) ?></p>
     <?php else: foreach ($rows as $r): ?>

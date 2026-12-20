@@ -164,6 +164,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('linkit.css')) ?>">
 </head>
 <body class="lk-body" style="--lk-bg:url(<?= h(asset('images/linkit_bg.webp')) ?>)">
+<?= ohituslinkki($lang) ?>
 
     <nav class="lk-lang" aria-label="Language">
         <?php foreach ($supported as $lg): ?>
@@ -171,7 +172,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
         <?php endforeach; ?>
     </nav>
 
-    <main class="lk-card">
+    <main id="sisalto" tabindex="-1" class="lk-card">
         <header class="lk-head">
             <img class="lk-cover" src="<?= h(asset('images/linkit_cover.webp')) ?>" alt="Latvija — Cēsu pils saulrietā" width="1200" height="360">
             <div class="lk-avatar" aria-hidden="true"><span>M</span></div>

@@ -415,6 +415,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('joga.css')) ?>">
 </head>
 <body class="jg-body">
+<?= ohituslinkki($lang) ?>
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas-, Ceļojums- ja Vidzeme-sivuilla -->
     <a class="jg-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
@@ -442,7 +443,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
         <a class="jg-scroll" href="#history" aria-label="<?= h($T['nav']['history']) ?>">&#8964;</a>
     </header>
 
-    <main class="jg-main">
+    <main id="sisalto" tabindex="-1" class="jg-main">
 
         <!-- ===== Historia ===== -->
         <section class="jg-section" id="history">

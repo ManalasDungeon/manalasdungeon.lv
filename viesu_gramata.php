@@ -272,6 +272,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('viesu_gramata.css')) ?>">
 </head>
 <body class="gb-body">
+<?= ohituslinkki($lang) ?>
 
     <header class="gb-hero">
         <!-- Otsikko on kuvassa; h1 ruudunlukijoille ja hakukoneille -->
@@ -285,7 +286,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
         </div>
     </header>
 
-    <main class="gb-layout">
+    <main id="sisalto" tabindex="-1" class="gb-layout">
 
         <!-- VASEN: lomake -->
         <section class="gb-form-col">

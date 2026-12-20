@@ -258,6 +258,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 <?php endif; ?>
 </head>
 <body<?php $bodyLuokat = trim(($fi6 ? 'fi6 ' : '') . ($flow ? 'flow' : '')); echo $bodyLuokat !== '' ? ' class="' . $bodyLuokat . '"' : ''; ?> style="--hero-bg:url(<?= e(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= e(asset($bg['m'])) ?>)">
+<?= ohituslinkki($lang) ?>
 <?php
     /* Hiukkasmaisema: Vitrupen sää ja vuorokaudenaika + teema (includes/hiukkaset.php, hiukkaset.js) */
     require_once __DIR__ . '/includes/hiukkaset.php';
@@ -279,7 +280,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
         <span class="yoga-btn__label"><?= e($L['l_yoga']) ?></span>
     </a>
 
-    <main class="wrap">
+    <main id="sisalto" tabindex="-1" class="wrap">
         <?php if ($fi6):
             $n = $fi6['vuotta'];
             $fi6txt = [

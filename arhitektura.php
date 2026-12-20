@@ -553,6 +553,7 @@ $navIds = array_keys($T['nav']);
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body class="pf-body ar-body">
+<?= ohituslinkki($lang) ?>
 <div class="ar-progress" aria-hidden="true"><span></span></div>
 
 <header class="pf-hero ar-hero">
@@ -624,7 +625,7 @@ $navIds = array_keys($T['nav']);
     </ol>
   </nav>
 
-  <main class="ar-main">
+  <main id="sisalto" tabindex="-1" class="ar-main">
 
     <!-- 1 Periaatteet -->
     <section class="ar-sec" id="principles">

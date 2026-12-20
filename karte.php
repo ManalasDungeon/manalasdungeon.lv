@@ -61,6 +61,7 @@ $nytVaihe = $D['vaiheet'][24];
     <link rel="stylesheet" href="<?= h(asset('karte.css')) ?>">
 </head>
 <body class="vz-body">
+<?= ohituslinkki($lang) ?>
 
     <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
     <div class="vz-lang">
@@ -75,7 +76,7 @@ $nytVaihe = $D['vaiheet'][24];
         <p class="kt-hero__lead"><?= h($T['lead']) ?></p>
     </header>
 
-    <main class="kt-main">
+    <main id="sisalto" tabindex="-1" class="kt-main">
         <section class="kt kt--<?= h($D['kausi']) ?> kt--<?= h($nytVaihe) ?>" id="kartta"
                  data-kt="<?= h((string) json_encode(['d' => $D] + $kortit, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
             <div class="kt-tasot" role="group" aria-label="<?= h($T['layers']) ?>">

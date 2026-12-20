@@ -333,6 +333,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body class="pf-body">
+<?= ohituslinkki($lang) ?>
 
 <header class="pf-hero">
   <div class="pf-top">
@@ -361,7 +362,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
   </div>
 </header>
 
-<main class="pf-main">
+<main id="sisalto" tabindex="-1" class="pf-main">
 
   <section class="pf-stats" aria-label="<?= h($T['eyebrow']) ?>">
     <?php foreach ($T['stats'] as [$num, $label]): ?>

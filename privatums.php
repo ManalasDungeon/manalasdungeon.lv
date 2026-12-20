@@ -156,6 +156,7 @@ $home = page_url('', $lang);
 <link rel="stylesheet" href="/<?= h(asset('privatums.css')) ?>">
 </head>
 <body>
+<?= ohituslinkki($lang) ?>
   <div class="pr-band" aria-hidden="true"></div>
 
   <nav class="pr-top" aria-label="<?= h($T['h1']) ?>">
@@ -167,7 +168,7 @@ $home = page_url('', $lang);
     </span>
   </nav>
 
-  <main class="pr-main">
+  <main id="sisalto" tabindex="-1" class="pr-main">
     <p class="pr-eyebrow"><?= h($T['eyebrow']) ?></p>
     <h1><?= h($T['h1']) ?></h1>
     <p class="pr-lead"><?= h($T['lead']) ?></p>

@@ -37,7 +37,8 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
 <link rel="stylesheet" href="/<?= h(asset('404.css')) ?>">
 </head>
 <body>
-  <main class="nf">
+<?= ohituslinkki($lang) ?>
+  <main id="sisalto" tabindex="-1" class="nf">
     <p class="nf-code" aria-hidden="true">4<?= tunnus_svg('leikki') ?>4</p>
     <h1><?= h($T['title']) ?></h1>
     <p class="nf-lead"><?= h($T['lead']) ?></p>

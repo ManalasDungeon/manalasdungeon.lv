@@ -1111,6 +1111,36 @@ async function checkHronika(browser) {
   }
 }
 
+/* ---------- 7b9. Ohituslinkki "Siirry sisältöön": ensimmäinen Tab-kohde, näkyy fokuksessa, Enter vie pääsisältöön ---------- */
+async function checkOhitus(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  const page = await ctx.newPage();
+  const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+  const viat = [];
+  try {
+    for (const polku of SIVUT) {
+      await page.goto(ORIGIN + polku, { waitUntil: 'load' });
+      const piilossa = await page.$eval('.ohitus', (a) => a.getBoundingClientRect().bottom <= 0).catch(() => null);
+      await page.keyboard.press('Tab');
+      await page.waitForTimeout(60);
+      const f = await page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect();
+        return { ohitus: a.classList.contains('ohitus'), nakyy: r.top >= 0 && r.bottom <= innerHeight && r.width > 40, teksti: a.textContent.trim() }; });
+      await page.keyboard.press('Enter');
+      await page.waitForTimeout(120);
+      const kohde = await page.evaluate(() => { const a = document.activeElement; return a && a.id === 'sisalto' && a.tagName === 'MAIN'; });
+      if (piilossa !== true || !f.ohitus || !f.nakyy || !kohde) viat.push(`${polku}: ${JSON.stringify({ piilossa, ...f, kohde })}`);
+    }
+    rec('ohitus', `"Siirry sisältöön" ensimmäisenä, näkyy fokuksessa ja vie pääsisältöön (${SIVUT.length} sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
+    await page.goto(ORIGIN + '/cv?lang=fi', { waitUntil: 'load' });
+    rec('ohitus', 'ohituslinkin teksti sivun kielellä', await page.$eval('.ohitus', (a) => a.textContent.trim()) === 'Siirry sisältöön', '');
+  } catch (e) {
+    rec('ohitus', 'ohituslinkki', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1353,6 +1383,7 @@ if (PREPARE) {
     await checkRevontulet(browser);
     await checkKomento(browser);
     await checkHronika(browser);
+    await checkOhitus(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

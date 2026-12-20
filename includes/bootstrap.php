@@ -71,6 +71,16 @@ function head_alternates(callable $url, string $lang, string $indent = '    '): 
     return implode("\n" . $indent, $lines) . "\n";
 }
 
+/**
+ * "Siirry sisältöön" -ohituslinkki: ensimmäinen kohde sarkaimella, näkyy vain fokuksessa (yhteinen.css),
+ * vie sivun <main id="sisalto" tabindex="-1"> -elementtiin valikkojen ja yläpalkkien ohi (WCAG 2.4.1).
+ */
+function ohituslinkki(string $lang): string
+{
+    $t = ['lv' => 'Pāriet uz saturu', 'en' => 'Skip to content', 'fi' => 'Siirry sisältöön'][$lang] ?? 'Pāriet uz saturu';
+    return '<a class="ohitus" href="#sisalto">' . h($t) . '</a>';
+}
+
 /** Omat fontit: preload otsikkofontille (näkyy heti) + kaikki @font-face-määrittelyt. */
 /** @param string|list<string> $preload esiladattavat fonttitiedostot (latviankielinen sivu: myös latin-ext, jottei teksti hyppää kahdesti) */
 function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.woff2', string $indent = '    '): string
@@ -82,6 +92,7 @@ function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.
         }
     }
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('fonts.css')) . '">';
+    $lines[] = '<link rel="stylesheet" href="/' . h(asset('yhteinen.css')) . '">';    // kaikille sivuille yhteiset osat (ohituslinkki)
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('siirtymat.css')) . '">';   // sivujen väliset siirtymät
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('tunnus.css')) . '">';      // Manalas Dungeon -tunnus (includes/tunnus.php)
     // Favicon ja kuvakkeet tunnuksesta (favicon.svg, favicon.ico 16/32/48, apple-touch-icon.png, site.webmanifest)

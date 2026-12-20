@@ -63,6 +63,7 @@ $ld = [
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
 </head>
 <body class="pf-body tp-body" style="--tp-accent: <?= h($C['accent']) ?>">
+<?= ohituslinkki($lang) ?>
 
 <header class="pf-hero tp-hero">
   <div class="pf-top">
@@ -89,7 +90,7 @@ $ld = [
   </div>
 </header>
 
-<main class="pf-main tp-main">
+<main id="sisalto" tabindex="-1" class="pf-main tp-main">
 
   <div class="tp-two">
     <section class="pf-section tp-sec">

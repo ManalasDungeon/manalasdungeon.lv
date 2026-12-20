@@ -368,6 +368,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <link rel="stylesheet" href="<?= h(asset('taivas.css')) ?>">
 </head>
 <body class="vz-body">
+<?= ohituslinkki($lang) ?>
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas- ja Ceļojums-sivuilla -->
     <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
@@ -405,7 +406,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     </section>
 
     <!-- Kohteet novadseittain -->
-    <main class="vz-main">
+    <main id="sisalto" tabindex="-1" class="vz-main">
         <?php include __DIR__ . '/includes/vidzeme_laiks.php'; ?>
 
         <?php foreach ($AREAS as $area): ?>

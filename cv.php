@@ -236,6 +236,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= h(asset('cv.css')) ?>">
 </head>
 <body>
+<?= ohituslinkki($lang) ?>
   <nav class="cv-top" aria-label="<?= h($T['back']) ?>">
     <a class="cv-back" href="<?= h(page_url('', $lang)) ?>">&larr; <?= h($T['back']) ?></a>
     <div class="cv-lang">
@@ -245,7 +246,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
     </div>
   </nav>
 
-  <main class="cv-paper">
+  <main id="sisalto" tabindex="-1" class="cv-paper">
     <header class="cv-head">
       <div>
         <h1>Marko Nakari</h1>
