@@ -7,6 +7,7 @@
  *   lumi        sataa lunta (tai joulukausi / juhlapäivä: lipun väreissä)
  *   sade        sade tai ukkonen: ohuet pisarat tuulen kulmassa
  *   sumu        sumu: isoja, himmeitä utupilviä
+ *   revontulet  yö, selkeää ja Kp ≥ 5− (laiks.json aurora.kp_now): revontuliverhot ja tähdet
  *   tahdet      yö: tähtipölyä ja välillä tähdenlento
  *   tulikarpaset kesän illat ja valoisat yöt
  *   kide        talvipäivä pakkasella: kimaltelevia jääkiteitä
@@ -50,8 +51,11 @@ function hiukkaset_asetus(?array $laiks, int $nyt, string $teema = ''): array
     $kesa = in_array($kk, [6, 7, 8], true);
     $pakkanen = $cur !== null && is_numeric($cur['temp'] ?? null) ? (float) $cur['temp'] <= 0.0 : $talvi;
 
+    $kp = $cur !== null && is_array($laiks['aurora'] ?? null) && is_numeric($laiks['aurora']['kp_now'] ?? null) ? (float) $laiks['aurora']['kp_now'] : null;
     if ($teema === 'juhla' || $teema === 'fi6') {
         $tyyli = 'lumi';                                           // juhlakausien lumisade kuten ennenkin
+    } elseif ($saa !== null && taivas_revontulet($vaihe, $saa, $kp) > 0) {
+        $tyyli = 'revontulet';                                     // harvinainen: näkyy vain, kun revontulia voisi oikeasti nähdä
     } elseif ($saa === 'snow') {
         $tyyli = 'lumi';
     } elseif ($saa === 'rain' || $saa === 'drizzle' || $saa === 'thunder') {

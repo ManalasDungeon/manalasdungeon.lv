@@ -97,6 +97,13 @@ final class KarteTest extends TestCase
         $j = $d['joet'][0];
         $this->assertSame([96, 95], [$j['sarja'][23], $j['sarja'][24]]);
         $this->assertSame([-4, 'down'], [$j['muutos'], $j['suunta']]);
+        $this->assertSame(0, $d['revontulet']);                                 // päivä: ei revontulia
+        $yo = self::ts('2026-12-19 23:20');                                       // selkeä yö, tuore data, Kp 6
+        $laiks2 = ['current' => ['temp' => -6.0, 'code' => 0, 'wind' => 2, 'wind_dir' => 90], 'aurora' => ['kp_now' => 6.0],
+                   'updated' => gmdate('c', $yo - 1200)];
+        $this->assertSame(2, karte_data($laiks2, null, $yo)['revontulet']);
+        $laiks2['updated'] = gmdate('c', $yo - 4 * 3600);                         // vanha data: ei revontulia
+        $this->assertSame(0, karte_data($laiks2, null, $yo)['revontulet']);
     }
 
     public function testSvgJaTyhjaData(): void

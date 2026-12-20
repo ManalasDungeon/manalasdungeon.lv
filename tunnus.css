@@ -41,6 +41,21 @@
 }
 body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
 
+/* Etusivu: tunnus piirtyy esiin (pathLength="1"): rengas → tähti → M → pisteet → hehku, sitten hengittää */
+.tunnus--piirtyy .tunnus__rengas, .tunnus--piirtyy .tunnus__auseklis, .tunnus--piirtyy .tunnus__m { stroke-dasharray: 1; stroke-dashoffset: 1; }
+.tunnus--piirtyy .tunnus__rengas    { animation: tunnus-piirto .9s cubic-bezier(.6, 0, .3, 1) .15s forwards; }
+.tunnus--piirtyy .tunnus__auseklis  { animation: tunnus-piirto 1.4s cubic-bezier(.45, 0, .3, 1) .65s forwards; }
+.tunnus--piirtyy .tunnus__m         { animation: tunnus-piirto .6s cubic-bezier(.4, 0, .2, 1) 1.85s forwards; }
+.tunnus--piirtyy .tunnus__pisteet circle { opacity: 0; animation: tunnus-piste .35s ease forwards; }
+.tunnus--piirtyy .tunnus__pisteet circle:nth-child(1) { animation-delay: 2.3s; }
+.tunnus--piirtyy .tunnus__pisteet circle:nth-child(2) { animation-delay: 2.4s; }
+.tunnus--piirtyy .tunnus__pisteet circle:nth-child(3) { animation-delay: 2.5s; }
+.tunnus--piirtyy .tunnus__pisteet circle:nth-child(4) { animation-delay: 2.6s; }
+.tunnus--piirtyy .tunnus__svg { animation: tunnus-hehku 1.4s ease 2.35s; }
+@keyframes tunnus-piirto { to { stroke-dashoffset: 0; } }
+@keyframes tunnus-piste { to { opacity: .75; } }
+@keyframes tunnus-hehku { 40% { filter: drop-shadow(0 0 10px currentColor); } }
+
 /* Napautus (kosketus) tai klikkaus: yksi kierros */
 .tunnus.tunnus--pyorii .tunnus__tahti { animation: tunnus-kierros .9s cubic-bezier(.3, .1, .2, 1); }
 .tunnus__tahti { transform-box: fill-box; transform-origin: center; }

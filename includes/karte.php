@@ -335,9 +335,19 @@ function karte_data(?array $laiks, ?array $vidzeme, int $nyt): array
 
     $kk = (int) (new DateTimeImmutable('@' . $nyt))->setTimezone($tz)->format('n');
     $kausi = match (true) { $kk === 12 || $kk <= 2 => 'ziema', $kk <= 5 => 'pavasaris', $kk <= 8 => 'vasara', default => 'rudens' };
+    // Revontulet nykyhetkellä (vain nyt-tunnilla: Kp tiedetään vain tälle hetkelle): yö, selkeää, Kp ≥ 5−
+    $kp = null;
+    if (is_array($laiks) && is_numeric($laiks['aurora']['kp_now'] ?? null) && is_string($laiks['updated'] ?? null)
+        && ($lp = strtotime($laiks['updated'])) !== false && $nyt - $lp <= 3 * 3600) {
+        $kp = (float) $laiks['aurora']['kp_now'];
+    }
+    $vitrupe = $pisteet !== [] && $pisteet[0]['id'] === 'vitrupe' ? $pisteet[0] : null;
+    $revontulet = $vitrupe !== null && $vitrupe['code'][24] !== null ? taivas_revontulet($vaiheet[24], wx_code($vitrupe['code'][24])[0], $kp) : 0;
+    if (($esi = taivas_esikatselu()) > 0) { $revontulet = $esi; $vaiheet[24] = 'yo'; }   // ?revontulet
+
     $paivitetty = is_string($vidzeme['updated'] ?? null) ? $vidzeme['updated'] : (is_string($laiks['updated'] ?? null) ? $laiks['updated'] : null);
     return ['akseli' => $akseli, 'nyt' => 24, 'vaiheet' => $vaiheet, 'kausi' => $kausi, 'pisteet' => $pisteet,
-            'meri' => $meri, 'joet' => $joet, 'vietat' => $vl, 'kuvat' => $kuvat, 'paivitetty' => $paivitetty];
+            'meri' => $meri, 'joet' => $joet, 'vietat' => $vl, 'kuvat' => $kuvat, 'revontulet' => $revontulet, 'paivitetty' => $paivitetty];
 }
 
 /** Lämpötila näytölle: kokonaisluku ja oikea miinusmerkki. */

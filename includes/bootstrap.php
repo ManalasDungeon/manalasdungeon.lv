@@ -84,6 +84,11 @@ function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('fonts.css')) . '">';
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('siirtymat.css')) . '">';   // sivujen väliset siirtymät
     $lines[] = '<link rel="stylesheet" href="/' . h(asset('tunnus.css')) . '">';      // Manalas Dungeon -tunnus (includes/tunnus.php)
+    // Favicon ja kuvakkeet tunnuksesta (favicon.svg, favicon.ico 16/32/48, apple-touch-icon.png, site.webmanifest)
+    $lines[] = '<link rel="icon" href="/favicon.ico" sizes="32x32">';
+    $lines[] = '<link rel="icon" href="/favicon.svg" type="image/svg+xml">';
+    $lines[] = '<link rel="apple-touch-icon" href="/apple-touch-icon.png">';
+    $lines[] = '<link rel="manifest" href="/site.webmanifest">';
     return implode("\n" . $indent, $lines) . "\n";
 }
 

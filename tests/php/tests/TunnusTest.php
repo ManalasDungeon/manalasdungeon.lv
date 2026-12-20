@@ -21,10 +21,13 @@ final class TunnusTest extends TestCase
         $this->assertStringContainsString('class="tunnus__auseklis"', $kortti);
         $this->assertStringContainsString('class="tunnus__m"', $kortti);
         $this->assertStringContainsString('class="tunnus__pisteet"', $kortti);
+        $this->assertStringContainsString('tunnus--piirtyy', $kortti);                // etusivulla piirtyy esiin
+        $this->assertSame(3, substr_count($kortti, 'pathLength="1"'));
         $ala = tunnus_svg();
         $this->assertStringContainsString('data-tunnus="ala"', $ala);
         $this->assertStringContainsString('aria-hidden="true"', $ala);               // alatunnisteessa koriste
         $this->assertStringNotContainsString('tunnus__pisteet', $ala);               // pieni versio ilman pisteitä
+        $this->assertStringNotContainsString('tunnus--piirtyy', $ala);
         $this->assertStringContainsString('data-tunnus="leikki"', tunnus_svg('leikki'));
     }
 
@@ -40,8 +43,27 @@ final class TunnusTest extends TestCase
 
     public function testAuseklisSamaKuinVitrupella(): void
     {
-        preg_match('/class="tunnus__auseklis" d="([^"]+)"/', tunnus_svg(), $m);
+        preg_match('/class="tunnus__auseklis"[^>]* d="([^"]+)"/', tunnus_svg(), $m);
+        $this->assertNotSame('', $m[1] ?? '');
         $vitrupe = (string) file_get_contents(dirname(__DIR__, 3) . '/vitrupe/index.php');
         $this->assertStringContainsString($m[1], $vitrupe);                          // yhtenäinen ilme: sama tähti
+    }
+
+    public function testFaviconJaKuvakkeet(): void
+    {
+        $juuri = dirname(__DIR__, 3);
+        preg_match('/class="tunnus__auseklis"[^>]* d="([^"]+)"/', tunnus_svg(), $m);
+        $this->assertStringContainsString($m[1], (string) file_get_contents($juuri . '/favicon.svg'));   // sama tähti
+        $ico = (string) file_get_contents($juuri . '/favicon.ico');
+        $this->assertSame("\x00\x00\x01\x00", substr($ico, 0, 4));                                   // ICO-otsake
+        $this->assertSame(3, unpack('v', substr($ico, 4, 2))[1]);                                     // 16, 32, 48
+        foreach (['apple-touch-icon.png' => 180, 'images/icon-192.png' => 192, 'images/icon-512.png' => 512] as $f => $koko) {
+            $info = getimagesize($juuri . '/' . $f);
+            $this->assertIsArray($info, $f);
+            $this->assertSame([$koko, $koko], [$info[0], $info[1]], $f);
+        }
+        $manifest = json_decode((string) file_get_contents($juuri . '/site.webmanifest'), true);
+        $this->assertIsArray($manifest);
+        foreach ($manifest['icons'] as $i) { $this->assertFileExists($juuri . $i['src']); }
     }
 }

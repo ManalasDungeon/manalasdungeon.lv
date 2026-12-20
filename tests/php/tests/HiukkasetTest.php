@@ -96,4 +96,15 @@ final class HiukkasetTest extends TestCase
         $this->assertStringContainsString('data-tx="1"', $h);
         $this->assertStringContainsString('data-voima="0.5"', $h);
     }
+
+    public function testRevontuletVoittavatTahdet(): void
+    {
+        $nyt = self::ts('2026-12-19 22:00');
+        $l = self::laiks('2026-12-19 22:00', 0, -6.0);
+        $l['aurora'] = ['kp_now' => 5.33];
+        $this->assertSame('revontulet', hiukkaset_asetus($l, $nyt)['tyyli']);
+        $this->assertSame('lumi', hiukkaset_asetus($l, $nyt, 'juhla')['tyyli']);    // teema ensin
+        $l['aurora'] = ['kp_now' => 3.0];
+        $this->assertSame('tahdet', hiukkaset_asetus($l, $nyt)['tyyli']);
+    }
 }

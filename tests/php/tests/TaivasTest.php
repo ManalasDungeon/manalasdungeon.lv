@@ -69,4 +69,37 @@ final class TaivasTest extends TestCase
         $this->assertStringContainsString('Vitrupe now: night · clear · −8 °C', $yo);
         $this->assertSame('', taivas_html([], 57.62, 24.38, 'fi', 'Vitrupe'));
     }
+
+    public function testRevontuletVainKunNiitaVoiNahda(): void
+    {
+        $this->assertSame(0, taivas_revontulet('yo', 'clear', 4.33));              // Kp 4+: liian heikko Vidzemessä
+        $this->assertSame(1, taivas_revontulet('yo', 'clear', 4.67));              // 5−
+        $this->assertSame(2, taivas_revontulet('yo', 'partly', 6.0));
+        $this->assertSame(3, taivas_revontulet('yo', 'clear', 7.33));
+        $this->assertSame(0, taivas_revontulet('ilta', 'clear', 8.0));             // hämärä
+        $this->assertSame(0, taivas_revontulet('yo', 'overcast', 8.0));            // pilvessä
+        $this->assertSame(0, taivas_revontulet('yo', 'clear', null));              // ei dataa
+        $yo = taivas_html(['code' => 0, 'temp' => -8, 'wind' => 2], 57.62, 24.38, 'fi', 'Vitrupe', self::ts('2026-12-19 22:00'), true, 6.0);
+        $this->assertStringContainsString('taivas__revontulet--2', $yo);
+        $this->assertStringContainsString('taivas--revontulet', $yo);
+        $this->assertStringContainsString('Vitrupe nyt: yö · selkeää · revontulia · −8 °C', $yo);
+        $paiva = taivas_html(['code' => 0, 'temp' => -8, 'wind' => 2], 57.62, 24.38, 'fi', 'Vitrupe', self::ts('2026-12-19 12:00'), true, 8.0);
+        $this->assertStringNotContainsString('taivas__revontulet', $paiva);
+    }
+
+    public function testRevontuletEsikatselu(): void
+    {
+        $_GET['revontulet'] = '1';
+        try {
+            $h = taivas_html(['code' => 3, 'temp' => 2, 'wind' => 2], 57.62, 24.38, 'en', 'Vitrupe', self::ts('2026-12-19 12:00'), true, null);
+            $this->assertStringContainsString('taivas--yo', $h);                   // esikatselu: selkeä yö
+            $this->assertStringContainsString('taivas__revontulet--1', $h);
+            $this->assertStringContainsString('northern lights', $h);
+            $_GET['revontulet'] = 'x';
+            $this->assertSame(3, taivas_esikatselu());
+        } finally {
+            unset($_GET['revontulet']);
+        }
+        $this->assertSame(0, taivas_esikatselu());
+    }
 }

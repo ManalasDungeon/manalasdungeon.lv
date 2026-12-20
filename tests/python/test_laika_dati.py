@@ -281,6 +281,11 @@ class RevontuletTest(unittest.TestCase):
         self.assertEqual((a["start"], a["end"]), ("2026-12-15 17:00", "2026-12-16 09:00"))
         self.assertEqual((a["kp"], a["level"], a["kp_time"]), (5.3, "possible", "2026-12-15 23:00"))
         self.assertEqual((a["clouds"], a["clouded"], a["bright"]), (40, False, False))
+        self.assertEqual(a["kp_now"], 3.0)                            # 10 UTC osuu jaksoon 09–12 (4. rivi)
+
+    def test_nykyhetken_kp_puuttuu(self):
+        a = ld.aurora_watch(kp(5, alku="2026-12-15T12:00") + kp(5, alku="2026-12-15T15:00"), yo_data(), self.NYT)
+        self.assertIsNone(a["kp_now"])                                # ei jaksoa, johon 10 UTC osuu
 
     def test_tasot(self):
         for arvo, taso in ((6.0, "good"), (5.0, "possible"), (4.33, "camera"), (3.67, "unlikely")):

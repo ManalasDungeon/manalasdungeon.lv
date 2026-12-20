@@ -493,6 +493,16 @@ def aurora_watch(kp_rows, hourly, now):
     if best is None:
         raise RuntimeError("Kp-arvoa ei löytynyt tulevalle yölle")
 
+    # Nykyhetken Kp (3 h jakso, johon nyt osuu): taivaspaneelin, kartan ja hiukkasten revontulet
+    kp_now = None
+    for row in kp_rows:
+        try:
+            t = _utc(str(row["time_tag"]))
+            if t <= now < t + timedelta(hours=3):
+                kp_now = round(float(row["kp"]), 2)
+        except (KeyError, TypeError, ValueError):
+            continue
+
     kp = round(best[0], 1)
     level = next((name for limit, name in AURORA_LEVELS if kp >= limit), "unlikely")
     local = _riga(start)
@@ -507,6 +517,7 @@ def aurora_watch(kp_rows, hourly, now):
         "start": local.strftime("%Y-%m-%d %H:%M"),
         "end": _riga(end).strftime("%Y-%m-%d %H:%M"),
         "bright": bright,
+        "kp_now": kp_now,
     }
 
 

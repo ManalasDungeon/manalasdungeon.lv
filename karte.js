@@ -83,6 +83,7 @@
     valittu = i;
     juuri.classList.remove('kt--yo', 'kt--aamu', 'kt--paiva', 'kt--ilta');
     juuri.classList.add('kt--' + (D.vaiheet[i] || 'paiva'));
+    juuri.classList.toggle('kt--rv-piilo', i !== NYT);                 /* revontulet vain nykyhetkellä */
     var teksti = ajanTeksti(i);
     tuloste.textContent = teksti;
     liukuri.setAttribute('aria-valuetext', teksti);

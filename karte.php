@@ -87,6 +87,9 @@ $nytVaihe = $D['vaiheet'][24];
 
             <div class="kt-lava">
                 <?= karte_svg($D, $T) ?>
+                <?php if ($D['revontulet'] > 0): /* revontulet kartan yötaivaalla (vain nyt-tunnilla) */ ?>
+                <div class="kt-revontulet kt-revontulet--<?= (int) $D['revontulet'] ?>" aria-hidden="true"><i></i><i></i><i></i></div>
+                <?php endif; ?>
                 <div class="kt-kortti" id="kt-kortti" role="region" aria-live="polite" aria-labelledby="kt-kortti-otsikko" hidden></div>
             </div>
 

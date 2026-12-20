@@ -5,7 +5,8 @@
  *
  * Tunnus hengittää sivuston rytmissä (11 s: sisään 5, pidätys 1, ulos 5 – sama kuin Flow-teema ja
  * joogasivun lootus) ja reagoi hienovaraisesti osoittimeen (tunnus.js): kallistuu kohti hiirtä ja sen
- * valo seuraa. 404-sivun leikkisä versio kääntyy katsomaan osoitinta kuin kompassi.
+ * valo seuraa. Etusivun kortissa tunnus piirtyy ensin esiin viiva kerrallaan. 404-sivun leikkisä versio
+ * kääntyy katsomaan osoitinta kuin kompassi.
  * Väri on currentColor, joten tunnus sopii jokaisen sivun omaan väritykseen (tunnus.css).
  */
 
@@ -25,9 +26,9 @@ function tunnus_svg(string $muoto = 'ala', string $nimi = ''): string
          . '<defs><radialGradient id="' . $id . '"><stop offset="0" stop-color="currentColor" stop-opacity=".55"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></radialGradient></defs>'
          . '<g class="tunnus__hengitys">'
          . '<circle class="tunnus__valo" r="22" fill="url(#' . $id . ')"/>'
-         . '<circle class="tunnus__rengas" r="36"/>' . $pisteet
-         . '<g class="tunnus__tahti"><path class="tunnus__auseklis" d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/></g>'
-         . '<path class="tunnus__m" d="M-7.5,7 L-7.5,-6 L0,2.5 L7.5,-6 L7.5,7"/>'
+         . '<circle class="tunnus__rengas" r="36" pathLength="1"/>' . $pisteet
+         . '<g class="tunnus__tahti"><path class="tunnus__auseklis" pathLength="1" d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/></g>'
+         . '<path class="tunnus__m" pathLength="1" d="M-7.5,7 L-7.5,-6 L0,2.5 L7.5,-6 L7.5,7"/>'
          . '</g></svg>';
     static $skripti = false;
     $js = '';
@@ -35,5 +36,7 @@ function tunnus_svg(string $muoto = 'ala', string $nimi = ''): string
         $skripti = true;
         $js = '<script src="/' . htmlspecialchars(asset('tunnus.js'), ENT_QUOTES, 'UTF-8') . '" defer></script>';
     }
-    return '<span class="tunnus tunnus--' . $muoto . '" data-tunnus="' . $muoto . '">' . $svg . '</span>' . $js;
+    // Etusivun kortissa tunnus piirtyy esiin: rengas, tähti, M, pisteet ja lopuksi hehku (tunnus.css)
+    $piirto = $muoto === 'kortti' ? ' tunnus--piirtyy' : '';
+    return '<span class="tunnus tunnus--' . $muoto . $piirto . '" data-tunnus="' . $muoto . '">' . $svg . '</span>' . $js;
 }

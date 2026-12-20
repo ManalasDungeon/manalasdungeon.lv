@@ -77,6 +77,24 @@
 .kt--ilta .kt-savy { opacity: .2; fill: #c4507a; }
 .kt--yo .kt-nimi--meri { fill: #cfe0ee; stroke: rgba(11, 22, 64, .4); }
 
+/* Revontulet kartan yötaivaalla (karte_data: yö, selkeää, Kp ≥ 5−; vain nyt-tunnilla) */
+.kt-revontulet { --rv-o: .45; --rv-k: .7; --rv-v: .12; position: absolute; left: 0; right: 0; top: 0; height: 46%; z-index: 1;
+  pointer-events: none; mix-blend-mode: screen; opacity: var(--rv-o); transition: opacity .8s;
+  -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); mask-image: linear-gradient(to bottom, #000 55%, transparent 100%); }
+.kt-revontulet--2 { --rv-o: .6; --rv-k: .85; --rv-v: .26; }
+.kt-revontulet--3 { --rv-o: .75; --rv-k: 1; --rv-v: .5; }
+.kt--rv-piilo .kt-revontulet { opacity: 0; }
+.kt-revontulet i { position: absolute; bottom: var(--b, 6%); display: block; height: calc(var(--h, 80%) * var(--rv-k));
+  background: repeating-linear-gradient(90deg, rgba(235, 255, 245, .3) 0 1px, transparent 1px 4px, rgba(235, 255, 245, .14) 4px 6px, transparent 6px 11px),
+    linear-gradient(to top, rgba(90, 255, 170, 0) 0%, rgba(120, 250, 185, .55) 14%, rgba(80, 245, 170, .6) 24%, rgba(60, 230, 160, .3) 50%,
+                    rgba(170, 90, 255, var(--rv-v)) 74%, rgba(255, 90, 160, 0) 100%);
+  -webkit-mask-image: radial-gradient(58% 105% at 50% 100%, #000 50%, transparent 74%); mask-image: radial-gradient(58% 105% at 50% 100%, #000 50%, transparent 74%);
+  filter: blur(.8px); transform-origin: 50% 100%; animation: kt-rv 12s ease-in-out infinite alternate; }
+.kt-revontulet i:nth-child(1) { left: -4%; width: 50%; --h: 90%; --b: 22%; }
+.kt-revontulet i:nth-child(2) { left: 30%; width: 42%; --h: 70%; --b: 30%; animation-duration: 9s; animation-delay: -4s; }
+.kt-revontulet i:nth-child(3) { left: 56%; width: 48%; --h: 100%; --b: 14%; animation-duration: 15s; animation-delay: -7s; }
+@keyframes kt-rv { 0% { transform: skewX(-22deg) scaleY(.88); } 50% { transform: skewX(8deg) scaleY(1.06) translateX(3%); } 100% { transform: skewX(18deg) scaleY(.94) translateX(-2%); } }
+
 /* ---------- Pisteet ---------- */
 .kt-p { cursor: pointer; outline: none; }
 .kt-p__alue { fill: transparent; }

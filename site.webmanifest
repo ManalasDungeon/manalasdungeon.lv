@@ -1,0 +1,13 @@
+{
+  "name": "Manalas Dungeon — Marko Nakari",
+  "short_name": "Manalas Dungeon",
+  "start_url": "/",
+  "display": "browser",
+  "background_color": "#3a0c16",
+  "theme_color": "#9E1B32",
+  "icons": [
+    { "src": "/favicon.svg", "type": "image/svg+xml", "sizes": "any" },
+    { "src": "/images/icon-192.png", "type": "image/png", "sizes": "192x192" },
+    { "src": "/images/icon-512.png", "type": "image/png", "sizes": "512x512", "purpose": "any maskable" }
+  ]
+}

@@ -2,7 +2,7 @@
  *
  * Palvelin (includes/hiukkaset.php) valitsee tyylin Vitrupen oikean sään ja vuorokaudenajan mukaan
  * ja kertoo sen canvasin data-attribuuteissa: tyyli, paletti (teema) ja tuuli (suunta + voima).
- *   lumi · sade · sumu · tahdet · tulikarpaset · kide · valo
+ *   lumi · sade · sumu · tahdet · revontulet · tulikarpaset · kide · valo
  * Hiukkaset ajelehtivat Vitrupen tuulen suuntaan. Hiiri pöyhii niitä: lähellä olevat väistävät
  * ja kiertyvät osoittimen ympäri, liike vetää niitä mukanaan. Tulikärpäset ovat uteliaita ja
  * seuraavat osoitinta. Napautus tai klikkaus lähettää renkaan, joka työntää hiukkasia.
@@ -21,7 +21,7 @@
   var ctx = canvas.getContext('2d');
   if (!ctx) return;
 
-  var TYYLIT = ['lumi', 'sade', 'sumu', 'tahdet', 'tulikarpaset', 'kide', 'valo'];
+  var TYYLIT = ['lumi', 'sade', 'sumu', 'tahdet', 'revontulet', 'tulikarpaset', 'kide', 'valo'];
   var D = canvas.dataset;
   var TYYLI = TYYLIT.indexOf(D.tyyli) >= 0 ? D.tyyli : 'valo';
   if (haku && haku[1] && TYYLIT.indexOf(haku[1]) >= 0) TYYLI = haku[1];
@@ -70,7 +70,7 @@
     if (PALETTI === 'fi')   return [[SIN, 0.3], [VALK, 0.7]];
     if (PALETTI === 'flow') return [[PUNA, 0.34], ['246,227,229', 0.26], [VALK, 0.4]];
     switch (TYYLI) {
-      case 'tahdet':       return [[VALK, 0.6], ['180,205,255', 0.25], [KULTA, 0.15]];
+      case 'tahdet': case 'revontulet': return [[VALK, 0.6], ['180,205,255', 0.25], [KULTA, 0.15]];
       case 'tulikarpaset': return [['215,255,120', 0.6], ['255,236,140', 0.4]];
       case 'kide':         return [[VALK, 0.6], ['190,225,255', 0.4]];
       case 'valo':         return [[KULTA, 0.45], ['255,244,214', 0.4], ['240,170,150', 0.15]];
@@ -89,7 +89,7 @@
   }
 
   /* ---- Tiheys: hiukkasia pinta-alaa kohden, ala- ja yläraja ---- */
-  var TIHEYS = { lumi: [8500, 45, 170], sade: [9000, 40, 140], sumu: [90000, 6, 16], tahdet: [6000, 60, 220],
+  var TIHEYS = { lumi: [8500, 45, 170], sade: [9000, 40, 140], sumu: [90000, 6, 16], tahdet: [6000, 60, 220], revontulet: [9000, 40, 140],
                  tulikarpaset: [30000, 14, 46], kide: [11000, 35, 120], valo: [12000, 30, 110] }[TYYLI];
   var REUNA = TYYLI === 'sumu' ? 200 : 40;          /* hiukkanen saa mennä näin kauas reunan yli */
 
@@ -107,7 +107,7 @@
       case 'lumi':  p.r = 1.3 + z * z * 6.5; p.alpha = 0.45 + z * 0.55; p.heilunta = 6 + Math.random() * 18; break;
       case 'sade':  p.r = 0.7 + z * 1.1; p.alpha = 0.28 + z * 0.4; p.pituus = 9 + z * 16; break;
       case 'sumu':  p.r = 90 + Math.random() * 140; p.alpha = 0.1 + Math.random() * 0.12; if (!alusta) p.x = -REUNA; break;
-      case 'tahdet': p.r = 0.6 + z * z * 2.6; p.alpha = 0.35 + z * 0.6; p.tahti = 0.02 + Math.random() * 0.05; break;
+      case 'tahdet': case 'revontulet': p.r = 0.6 + z * z * 2.6; p.alpha = 0.35 + z * 0.6; p.tahti = 0.02 + Math.random() * 0.05; break;
       case 'tulikarpaset': p.r = 1.6 + z * 2.4; p.alpha = 1; p.tahti = 0.0012 + Math.random() * 0.002; break;
       case 'kide':  p.r = 1.2 + z * z * 4.2; p.alpha = 0.3 + z * 0.4; p.tahti = 0.006 + Math.random() * 0.012; break;
       default:      p.r = 1.2 + z * z * 5; p.alpha = 0.3 + z * 0.5; p.heilunta = 8 + Math.random() * 20; if (!alusta) p.y = H + REUNA * 0.5;
@@ -173,7 +173,7 @@
         p.y += p.vyS * dt; p.x += p.vxS * dt; break;
       case 'sumu':
         p.x += (0.06 + p.z * 0.1 + tx * 0.5) * dt; p.y += ty * 0.08 * dt; break;
-      case 'tahdet':
+      case 'tahdet': case 'revontulet':
         p.x += tx * (0.06 + p.z * 0.22) * dt; p.y += (ty * (0.06 + p.z * 0.22) + 0.01) * dt; break;
       case 'tulikarpaset':
         p.suunta += (Math.random() - 0.5) * 0.12 * dt;
@@ -241,7 +241,7 @@
       case 'lumi': case 'valo':
         x += Math.sin(p.vaihe) * p.heilunta;
         a *= 0.75 + 0.25 * Math.sin(p.tuike); break;
-      case 'tahdet':
+      case 'tahdet': case 'revontulet':
         k = Math.sin(p.tuike * p.tahti * 30);
         a *= 0.45 + 0.55 * (k * k); break;
       case 'tulikarpaset':
@@ -257,8 +257,37 @@
     ctx.drawImage(p.vari.kuva, x - dk / 2, y - dk / 2, dk, dk);
   }
 
+  /* ---- Revontulet: kolme aaltoilevaa verhoa säteistä (valmis pystyliukuväri), osoitin taivuttaa niitä ---- */
+  var RV = null;
+  if (TYYLI === 'revontulet') {
+    RV = document.createElement('canvas'); RV.width = 1; RV.height = 128;
+    var rg = RV.getContext('2d'), gr = rg.createLinearGradient(0, 128, 0, 0);
+    gr.addColorStop(0, 'rgba(150,255,200,0)'); gr.addColorStop(0.06, 'rgba(160,255,205,.95)'); gr.addColorStop(0.2, 'rgba(80,245,170,.7)');
+    gr.addColorStop(0.55, 'rgba(60,230,160,.28)'); gr.addColorStop(0.82, 'rgba(170,90,255,.22)'); gr.addColorStop(1, 'rgba(255,90,160,0)');
+    rg.fillStyle = gr; rg.fillRect(0, 0, 1, 128);
+  }
+  function piirraRevontulet(t) {
+    if (!RV) return;
+    var vali = W < 700 ? 5 : 4, aktiivinen = t - osoitin.aika < 2500;
+    ctx.globalCompositeOperation = 'lighter';
+    for (var k = 0; k < 3; k++) {
+      var pohja = H * (0.2 + k * 0.09), A = H * 0.05, nopeus = 0.00018 * (k + 1);
+      for (var x = -10; x < W + 10; x += vali) {
+        var y = pohja + A * Math.sin(x * 0.0035 + t * nopeus + k * 2) + A * 0.45 * Math.sin(x * 0.011 - t * 0.0003 * (k + 1));
+        if (aktiivinen) { var e = (x - osoitin.x) / 160; y += 46 * Math.exp(-e * e) * (osoitin.y > y ? -1 : 1) * 0.6; }
+        var h = H * (0.14 + 0.09 * (0.5 + 0.5 * Math.sin(x * 0.018 + t * 0.0005 + k * 1.7)));
+        /* verho ei ole yhtenäinen: pitkä aalto häivyttää sen paloiksi, jotka liukuvat hitaasti */
+        var verho = Math.sin(x * 0.0021 + k * 1.9 + t * 0.00006);
+        if (verho <= 0) continue;
+        ctx.globalAlpha = Math.pow(verho, 1.4) * (0.13 + 0.07 * Math.sin(x * 0.045 + t * 0.0016 + k)) * (k === 1 ? 0.8 : 1);
+        ctx.drawImage(RV, x - vali, y - h, vali * 2.5, h);            /* leveämpi kuin väli: säteet sulautuvat, ei raitoja */
+      }
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
   function piirraLento(t) {
-    if (TYYLI !== 'tahdet') return;
+    if (TYYLI !== 'tahdet' && TYYLI !== 'revontulet') return;
     if (!lento && t > seuraavaLento) {
       var oikealle = TX !== 0 ? TX > 0 : Math.random() < 0.5;
       lento = { x: Math.random() * W * 0.8 + W * 0.1, y: Math.random() * H * 0.35, t0: t,
@@ -295,6 +324,7 @@
     if (dt > 1.9) { if (++hitaat > 60 && kerroin > 0.3) { kerroin *= 0.5; hitaat = 0; koko(); } } else if (hitaat > 0) hitaat--;
     var b = FLOW ? hengitys(t) : 0;
     ctx.clearRect(0, 0, W, H);
+    piirraRevontulet(t);
     if (TYYLI === 'sade') ctx.strokeStyle = 'rgba(' + VARIT[0].rgb + ',1)';
     for (var i = 0; i < hiukkaset.length; i++) {
       var p = hiukkaset[i];

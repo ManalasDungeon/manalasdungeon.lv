@@ -875,6 +875,16 @@ async function checkTunnus(browser) {
     await page.waitForTimeout(150);
     const tx = await page.$eval('[data-tunnus="kortti"]', (t) => parseFloat(t.style.getPropertyValue('--tx') || '0'));
     rec('tunnus', 'tunnus kallistuu kohti osoitinta', tx > 0.2, `--tx ${tx}`);
+    await page.waitForTimeout(2600);
+    const piirto = await page.evaluate(() => { const t = document.querySelector('[data-tunnus="kortti"]');
+      return { luokka: t.classList.contains('tunnus--piirtyy'), m: parseFloat(getComputedStyle(t.querySelector('.tunnus__m')).strokeDashoffset), tahti: parseFloat(getComputedStyle(t.querySelector('.tunnus__auseklis')).strokeDashoffset) }; });
+    rec('tunnus', 'etusivun tunnus piirtyy esiin (rengas, tähti, M) ja jää valmiiksi', piirto.luokka && piirto.m < 0.01 && piirto.tahti < 0.01, JSON.stringify(piirto));
+    const ikonit = await page.evaluate(() => [...document.querySelectorAll('link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')].map((l) => l.getAttribute('href')));
+    const tiedostot = [];
+    for (const u of ['/favicon.ico', '/favicon.svg', '/apple-touch-icon.png', '/site.webmanifest']) {
+      const r = await page.request.get(ORIGIN + u); tiedostot.push(r.status() + ' ' + (r.headers()['content-type'] || '').split(';')[0]);
+    }
+    rec('tunnus', 'favicon, SVG-kuvake, puhelimen kuvake ja manifest linkitetty ja saatavilla', ikonit.length === 4 && tiedostot.every((t) => t.startsWith('200 ')) && /image\/svg\+xml/.test(tiedostot[1]), JSON.stringify({ ikonit, tiedostot }));
     await page.click('[data-tunnus="kortti"]');
     rec('tunnus', 'klikkaus pyöräyttää tähden', await page.$eval('[data-tunnus="kortti"]', (t) => t.classList.contains('tunnus--pyorii')), '');
     const alat = [];
@@ -891,6 +901,38 @@ async function checkTunnus(browser) {
     rec('tunnus', 'tunnus ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
   } catch (e) {
     rec('tunnus', 'tunnus', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
+/* ---------- 7b6. Revontulet: taivaspaneeli (Vitrupe, Vidzeme), kartan yötaivas ja hiukkastyyli (?revontulet-esikatselu) ---------- */
+async function checkRevontulet(browser) {
+  const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => virheet.push(e.message));
+  try {
+    await page.goto(ORIGIN + '/vitrupe/?revontulet=2', { waitUntil: 'load' });
+    const v = await page.evaluate(() => { const t = document.querySelector('.taivas'); return t && { yo: t.classList.contains('taivas--yo'), rv: !!t.querySelector('.taivas__revontulet--2'), verhot: t.querySelectorAll('.taivas__revontulet i').length, teksti: t.textContent, anim: getComputedStyle(t.querySelector('.taivas__revontulet i')).animationName }; });
+    rec('revontulet', 'Vitrupen taivas: esikatselussa yö, kolme liikkuvaa verhoa ja maininta tekstissä', !!v && v.yo && v.rv && v.verhot === 3 && /ziemeļblāzma/.test(v.teksti) && /rv-verho/.test(v.anim), JSON.stringify(v));
+    await page.goto(ORIGIN + '/vidzeme?revontulet', { waitUntil: 'load' });
+    rec('revontulet', 'Vidzemen (Cēsis) taivaalla revontulet', !!(await page.$('.taivas .taivas__revontulet--3')), '');
+    await page.goto(ORIGIN + '/vitrupe/', { waitUntil: 'load' });
+    rec('revontulet', 'ilman esikatselua ja ilman Kp-dataa ei revontulia', !(await page.$('.taivas__revontulet')), '');
+    await page.goto(ORIGIN + '/karte?revontulet=2', { waitUntil: 'load' });
+    const k1 = await page.$eval('.kt-revontulet', (e) => getComputedStyle(e).opacity).catch(() => null);
+    await page.$eval('#kt-liukuri', (e) => { e.value = '5'; e.dispatchEvent(new Event('input', { bubbles: true })); });
+    await page.waitForTimeout(900);
+    const k2 = await page.$eval('.kt-revontulet', (e) => getComputedStyle(e).opacity).catch(() => null);
+    rec('revontulet', 'kartalla revontulet nykyhetkellä, liukurilla muuhun tuntiin ne häipyvät', k1 !== null && +k1 > 0.3 && k2 !== null && +k2 < 0.05, `${k1} → ${k2}`);
+    await page.goto(ORIGIN + '/?hiukkaset=revontulet', { waitUntil: 'load' });
+    await page.waitForFunction(() => document.querySelector('canvas.hiukkaset')?.dataset.kaynnissa === '1', null, { timeout: 5000 }).catch(() => {});
+    const h = await page.$eval('canvas.hiukkaset', (c) => c.dataset.nyt).catch(() => null);
+    rec('revontulet', 'etusivun hiukkastyyli revontulet piirtyy', h === 'revontulet', String(h));
+    rec('revontulet', 'revontulet ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
+  } catch (e) {
+    rec('revontulet', 'revontulet', false, e.message.split('\n')[0]);
   } finally {
     await ctx.close();
   }
@@ -1135,6 +1177,7 @@ if (PREPARE) {
     await checkHiukkaset(browser);
     await checkKartta(browser);
     await checkTunnus(browser);
+    await checkRevontulet(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);
