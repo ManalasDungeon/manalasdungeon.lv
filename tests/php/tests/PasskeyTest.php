@@ -43,7 +43,9 @@ final class PasskeyTest extends TestCase
     private static function cose(): array
     {
         $ec = openssl_pkey_get_details(self::$avain)['ec'];
-        return [1 => 2, 3 => -7, -1 => 1, -2 => new Bytes($ec['x']), -3 => new Bytes($ec['y'])];
+        // OpenSSL antaa koordinaatit ilman etunollia (noin joka 128. avaimella 31 tavua); COSE-avaimessa ne ovat aina 32 tavua
+        $koord = static fn(string $b): Bytes => new Bytes(str_pad($b, 32, "\0", STR_PAD_LEFT));
+        return [1 => 2, 3 => -7, -1 => 1, -2 => $koord($ec['x']), -3 => $koord($ec['y'])];
     }
 
     /** @param array<string, mixed> $muuta */
