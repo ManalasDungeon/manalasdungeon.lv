@@ -325,6 +325,30 @@
   /* näkyvä pikanäppäin kuuluu myös saavutettavaan nimeen (WCAG 2.5.3 Label in Name) */
   nappi.setAttribute('aria-label', { lv: 'Atvērt komandu centru', en: 'Open the command center', fi: 'Avaa komentokeskus' }[LANG] + ', ' + (MAC ? '⌘' : 'Ctrl') + ' K');
   nappi.addEventListener('click', avaa);
+  /* Kelluva nappi ei saa peittää sivun painikkeita: alas vieritettäessä se väistyy alareunan alle,
+     ylös vieritettäessä (tai fokuksen saadessaan) se palaa. Sivun lopussa se pysyy piilossa,
+     jotta viimeisetkin linkit jäävät vapaiksi. */
+  var viimeY = window.scrollY, piilossa = false, odottaa = false;
+  function piilota(p) { if (p !== piilossa) { piilossa = p; nappi.classList.toggle('kk-nappi--piilo', p); } }
+  window.addEventListener('scroll', function () {
+    if (odottaa) return;
+    odottaa = true;
+    requestAnimationFrame(function () {
+      odottaa = false;
+      var y = window.scrollY, d = y - viimeY;
+      if (Math.abs(d) < 8) return;
+      var lopussa = window.innerHeight + y >= document.documentElement.scrollHeight - 96;
+      if (document.activeElement === nappi) piilota(false);
+      else if (d > 0 && y > 60) piilota(true);
+      else if (d < 0 && !lopussa) piilota(false);
+      viimeY = y;
+    });
+  }, { passive: true });
+  nappi.addEventListener('focus', function () { piilota(false); });
+  /* Lomakkeeseen kirjoitettaessa nappi väistyy myös (puhelimella se osuisi kentän tai Lähetä-painikkeen päälle) */
+  document.addEventListener('focusin', function (e) {
+    if (e.target !== nappi && e.target.matches && e.target.matches('input, textarea, select, [contenteditable]') && !e.target.closest('.kk')) piilota(true);
+  });
   nappi.addEventListener('pointerenter', function () { hae().catch(function () {}); }, { once: true });   /* esilataus */
   document.body.appendChild(nappi);
   window.komentokeskus = { avaa: avaa, sulje: sulje };

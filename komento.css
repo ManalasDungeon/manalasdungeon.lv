@@ -8,8 +8,10 @@
   background: rgba(42, 10, 18, .82); color: #f3d98a;
   -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
   box-shadow: 0 6px 18px rgba(0, 0, 0, .3); font: 600 .8rem/1 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif;
-  transition: transform .2s, background-color .2s, border-color .2s;
+  transition: transform .25s ease, opacity .25s ease, background-color .2s, border-color .2s;
 }
+/* Alas vieritettäessä nappi väistyy (komento.js), jotta se ei peitä sivun painikkeita */
+.kk-nappi--piilo { transform: translateY(calc(100% + 28px)); opacity: 0; pointer-events: none; }
 .kk-nappi:hover { background: rgba(70, 16, 30, .92); border-color: #f3d98a; transform: translateY(-1px); }
 .kk-nappi:focus-visible { outline: 3px solid #f3d98a; outline-offset: 3px; }
 .kk-nappi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }

@@ -188,3 +188,6 @@ body::before{
   .cel-footer{ margin-top: 6.5rem; }
   body{ padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)); }
 }
+
+/* Sisään liukuvat kortit (.reveal, translateX) eivät saa leventää sivua puhelimella */
+html, body { overflow-x: clip; }

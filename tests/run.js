@@ -1041,6 +1041,36 @@ async function checkKomento(browser) {
       const m = await mp.evaluate(() => { const d = document.querySelector('.kk'); const r = d && d.querySelector('.kk__kehys').getBoundingClientRect();
         return { auki: !!(d && d.open), mahtuu: !!r && r.left >= 0 && r.right <= window.innerWidth, rivit: d ? d.querySelectorAll('[role="option"]').length : 0 }; });
       rec('komento', 'puhelin: hakunappi avaa komentokeskuksen, mahtuu näytölle', m.auki && m.mahtuu && m.rivit > 5, JSON.stringify(m));
+      /* Kelluva nappi väistyy alas vieritettäessä ja kirjoitettaessa, ettei se peitä sivun painikkeita */
+      await mp.goto(ORIGIN + '/viesu_gramata', { waitUntil: 'load' });
+      const nappiTila = () => mp.$eval('.kk-nappi', (b) => ({ piilo: b.classList.contains('kk-nappi--piilo'), osoitin: getComputedStyle(b).pointerEvents }));
+      await mp.evaluate(() => window.scrollTo(0, 600));
+      await mp.waitForTimeout(400);
+      const alas = await nappiTila();
+      await mp.evaluate(() => window.scrollTo(0, 250));
+      await mp.waitForTimeout(400);
+      const ylos = await nappiTila();
+      await mp.focus('textarea');
+      await mp.waitForTimeout(100);
+      const kirjoittaa = await nappiTila();
+      rec('komento', 'puhelin: hakunappi väistyy alas vieritettäessä ja kirjoitettaessa, palaa ylös vieritettäessä',
+          alas.piilo && alas.osoitin === 'none' && !ylos.piilo && kirjoittaa.piilo, JSON.stringify({ alas, ylos, kirjoittaa }));
+      /* Blogin yläosa puhelimella: ei vaakavieritystä (sisään liukuvat kortit), kielivalitsin kokonaan näkyvissä,
+         otsikko kiinteiden nappien alapuolella; yksittäisen uutisen sivulla ei aikajanan palloa päivämäärän päällä */
+      for (const polku of ['/blogi', '/blogi/1-marraskuinen-aamu', '/celojums']) {
+        await mp.goto(ORIGIN + polku, { waitUntil: 'load' });
+        await mp.waitForTimeout(300);
+        const b = await mp.evaluate(() => {
+          const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
+          const kieli = r('.zinas-lang a:last-child, .cel-lang a:last-child, [class*="lang"] a:last-child'), paluu = r('.zinas-back'), otsikko = r('.zinas-hero h1, .zinas-eyebrow');
+          const zina = document.querySelector('.zinas-wrap > .zina');
+          return { leveys: window.innerWidth, kieliOikea: kieli ? Math.round(kieli.right) : null, paluuAla: paluu ? Math.round(paluu.bottom) : null,
+                   otsikkoYla: otsikko ? Math.round(otsikko.top) : null, pallo: zina ? getComputedStyle(zina, '::before').content : 'none' };
+        });
+        rec('komento', `puhelin: ${polku} — ei vaakavieritystä, kielivalitsin näkyvissä, otsikko nappien alla`,
+            b.leveys === 390 && b.kieliOikea !== null && b.kieliOikea <= 390 && (b.otsikkoYla === null || b.paluuAla === null || b.otsikkoYla >= b.paluuAla) && b.pallo === 'none',
+            JSON.stringify(b));
+      }
       await mob.close();
     }
     rec('komento', 'komentokeskus ilman JavaScript-virheitä', virheet.length === 0, virheet.join(' | '));
