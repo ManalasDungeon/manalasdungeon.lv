@@ -30,7 +30,7 @@ $vidzemeUrl = page_url('vidzeme', $lang) . '#vz-weather-title';
 $kortit = [
     'T' => array_intersect_key($T, array_flip(['nyt', 'tuuli', 'aallot', 'meri', 'vesi', 'taso', 'muutos', 'ei_dataa', 'lisaa',
                                                'kiinni', 'codes', 'dirs', 'days', 'vaiheet', 'meri_huom', 'play', 'pause',
-                                               'cat_see', 'cat_nature', 'virallinen', 'galleria', 'kuvat_otsikko', 'lahella'])),
+                                               'cat_see', 'cat_nature', 'virallinen', 'galleria', 'kuvat_otsikko', 'lahella', 'kk'])),
     'linkit' => ['vitrupe' => $vitrupeUrl, 'meri' => $vitrupeUrl, 'muut' => $vidzemeUrl, 'galleria' => $galleriaUrl],
     'kuvat' => karte_kuvat($lang),
     'lang' => $lang,

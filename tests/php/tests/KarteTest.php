@@ -126,6 +126,10 @@ final class KarteTest extends TestCase
             $t = karte_tekstit($lg);
             $this->assertCount(4, $t['novadsit']);
             $this->assertArrayHasKey('snow', $t['codes']);
+            $this->assertSame(array_keys(karte_tekstit('lv')['kk']), array_keys($t['kk']));       // komentokeskuksen kartan toiminnot
+            foreach (['piilota', 'nayta', 'avaa'] as $k) {
+                $this->assertStringContainsString('%s', $t['kk'][$k]);
+            }
         }
     }
 

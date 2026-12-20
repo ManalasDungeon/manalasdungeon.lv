@@ -46,6 +46,38 @@
     });
   });
 
+  /* Komentokeskus (komento.js): suodattimet ja jokainen merkintä "Tällä sivulla" -ryhmään */
+  var ryhma = document.querySelector('.hr-suodatin');
+  var SANAT = { '': 'all kaikki visi', pamati: 'foundations perusta pamati', drosiba: 'security tietoturva drosiba passkey',
+                kvalitate: 'quality laatu tests testit kvalitate', dati: 'data weather saa laiks dati', dizains: 'design ilme muotoilu dizains' };
+  (window.komentokeskusSivu = window.komentokeskusSivu || []).push(function () {
+    var r = [], etu = ryhma ? ryhma.getAttribute('aria-label') : '';
+    napit.forEach(function (b) {
+      if (b.getAttribute('aria-pressed') === 'true') return;
+      var c = b.cloneNode(true), maara = c.querySelector('.hr-maara'), sin = c.querySelector('.hr-sinetti');
+      if (maara) maara.remove();
+      if (sin) sin.remove();
+      r.push({ otsikko: etu + ': ' + c.textContent.trim(), kuvaus: maara ? maara.textContent.trim() + ' ✶' : '', merkki: sin ? sin.textContent : '❦',
+               sanat: 'filter suodata radit ' + (SANAT[b.getAttribute('data-luokka')] || ''),
+               paino: 35,                                              /* suodatin ennen samannimistä merkintää */
+               suorita: function () { b.click(); b.focus({ preventScroll: true }); b.scrollIntoView({ behavior: 'smooth', block: 'start' }); } });
+    });
+    merkinnat.forEach(function (m) {
+      var h = m.querySelector('.hr-merkinta__otsikko'), pvm = m.querySelector('.hr-pvm'), sin = m.querySelector('.hr-sinetti');
+      if (!h) return;
+      r.push({ otsikko: h.textContent.trim(), kuvaus: pvm ? pvm.textContent.trim() : '', merkki: sin ? sin.textContent : '✶',
+               sanat: SANAT[m.getAttribute('data-luokka')] || '',
+               suorita: function () {
+                 if (m.hidden) napit[0].click();                         /* suodatin piilotti: näytä kaikki */
+                 m.classList.add('hr-nakyy');
+                 if (!h.hasAttribute('tabindex')) h.setAttribute('tabindex', '-1');
+                 h.focus({ preventScroll: true });
+                 m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+               } });
+    });
+    return r;
+  });
+
   /* Luvut laskevat esiin, kun ne tulevat näkyviin */
   var lang = document.documentElement.lang;
   function muoto(v, des) {

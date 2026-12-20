@@ -28,7 +28,7 @@
 .kk__kehys {
   background: linear-gradient(180deg, #2b0d16, #1d0910); border: 1px solid rgba(240, 207, 122, .35); border-radius: 18px;
   box-shadow: 0 30px 80px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .06); overflow: hidden;
-  font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif;
+  font: 400 1rem/1.4 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif;   /* sivun omasta tekstikoosta riippumaton */
 }
 .kk__otsikko { margin: 0; padding: .8rem 1.1rem 0; font: 700 .72rem/1.2 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: #e4c77a; }
 .kk__hakurivi { display: flex; align-items: center; gap: .6rem; padding: .55rem 1.1rem .8rem; border-bottom: 1px solid rgba(240, 207, 122, .18); }

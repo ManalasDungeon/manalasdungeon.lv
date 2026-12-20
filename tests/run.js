@@ -982,6 +982,52 @@ async function checkKomento(browser) {
     await page.keyboard.type('kronik');
     await Promise.all([page.waitForURL(/\/hronika/, { timeout: 5000 }), page.keyboard.press('Enter')]);
     rec('komento', 'sivuhaku vie kronikkaan (latviankielinen sivu, suomenkielinen hakusana)', /\/hronika/.test(page.url()), page.url());
+
+    /* Tällä sivulla: sivun omat toiminnot (kartta, kronikka) ja hypyt otsikoihin */
+    const avaaJaKirjoita = async (teksti) => {
+      await page.keyboard.press('Control+K');
+      await page.waitForSelector('.kk[open] [role="option"]');
+      if (teksti) { await page.keyboard.type(teksti); await page.waitForTimeout(120); }
+      return page.$eval('.kk [aria-selected="true"] .kk__nimi', (e) => e.textContent).catch(() => '');
+    };
+    const suljettu = () => page.waitForFunction(() => !document.querySelector('.kk').open, null, { timeout: 3000 }).then(() => true, () => false);
+    await page.goto(ORIGIN + '/karte?lang=fi', { waitUntil: 'load' });
+    await avaaJaKirjoita('');
+    const ryhmat = await page.$$eval('.kk__ryhma', (l) => l.map((e) => e.textContent));
+    rec('komento', 'kartalla "Tällä sivulla" -ryhmä ensimmäisenä (aika, toisto, tasot)', ryhmat[0] === 'Tällä sivulla'
+        && await page.$$eval('.kk__rivi--tama .kk__nimi', (l) => l.some((e) => e.textContent === 'Toista tulevat tunnit')), ryhmat.join(' | '));
+    await page.keyboard.press('Escape');
+    const huom = await avaaJaKirjoita('huomenna 12');
+    await page.keyboard.press('Enter');
+    const k1 = await suljettu();
+    const aika = await page.evaluate(() => ({ v: +document.querySelector('.kt-aika__liukuri').value, fokus: document.activeElement.classList.contains('kt-aika__liukuri'),
+      teksti: document.querySelector('.kt-aika__arvo').textContent }));
+    rec('komento', 'kartta: "huomenna 12" siirtää aikaliukurin huomiseen keskipäivään, fokus liukurissa', huom === 'Huomenna klo 12' && k1 && aika.v > 0 && aika.fokus && /12:00/.test(aika.teksti), `${huom} ${JSON.stringify(aika)}`);
+    const taso = await avaaJaKirjoita('piilota sää');
+    await page.keyboard.press('Enter');
+    await suljettu();
+    const piilossa = await page.evaluate(() => document.querySelector('.kt').classList.contains('kt--ei-saa'));
+    const takaisin = await avaaJaKirjoita('näytä sää');
+    await page.keyboard.press('Escape');
+    rec('komento', 'kartta: tason piilotus, jonka jälkeen tarjolla "Näytä taso"', taso === 'Piilota taso: Sää' && piilossa && takaisin === 'Näytä taso: Sää', `${taso} ${piilossa} ${takaisin}`);
+    const joki = await avaaJaKirjoita('avaa salaca');
+    await page.keyboard.press('Enter');
+    await suljettu();
+    const kortti = await page.evaluate(() => ({ auki: !document.getElementById('kt-kortti').hidden, fokus: document.activeElement.getAttribute('data-p') }));
+    rec('komento', 'kartta: pisteen kortin avaus nimellä', /^Avaa: Salaca/.test(joki) && kortti.auki && !!kortti.fokus, `${joki} ${JSON.stringify(kortti)}`);
+    await page.goto(ORIGIN + '/hronika?lang=fi', { waitUntil: 'load' });
+    const suod = await avaaJaKirjoita('tietoturva');
+    await page.keyboard.press('Enter');
+    await suljettu();
+    const luokka = await page.$eval('.hr-suodatin__nappi[aria-pressed="true"]', (e) => e.dataset.luokka);
+    rec('komento', 'kronikka: "tietoturva" valitsee luokkasuodattimen', suod === 'Näytä: Tietoturva' && luokka === 'drosiba', `${suod} ${luokka}`);
+    await page.goto(ORIGIN + '/arhitektura?lang=fi', { waitUntil: 'load' });
+    const osio = await avaaJaKirjoita('');
+    await page.keyboard.press('Enter');
+    await suljettu();
+    await page.waitForTimeout(900);
+    const hyppy = await page.evaluate(() => ({ y: Math.round(scrollY), tag: document.activeElement.tagName, teksti: document.activeElement.textContent.trim() }));
+    rec('komento', 'otsikkohyppy: Enter vierittää sivun ensimmäiseen h2-otsikkoon ja siirtää fokuksen siihen', hyppy.tag === 'H2' && hyppy.teksti === osio && hyppy.y > 100, `${osio} ${JSON.stringify(hyppy)}`);
     if (vps.length > 1) {
       const mob = await browser.newContext({ viewport: vps[vps.length - 1][1], isMobile: true, hasTouch: true });
       const mp = await mob.newPage();

@@ -323,5 +323,42 @@
     }, 650);
   });
 
+  /* ---- Komentokeskus: kartan omat toiminnot ("Tällä sivulla", komento.js) ---- */
+  var K = T.kk;
+  if (K) (window.komentokeskusSivu = window.komentokeskusSivu || []).push(function () {
+    var r = [], min = parseInt(liukuri.min, 10), max = parseInt(liukuri.max, 10), v = parseInt(liukuri.value, 10);
+    function aikaan(x) { return function () { seis(); liukuri.value = String(x); paivita(NYT + x); juuri.scrollIntoView({ block: 'nearest' }); liukuri.focus(); }; }
+    function aika(otsikko, x, sanat) {
+      if (x == null || x < min || x > max || x === v) return;
+      r.push({ otsikko: otsikko, kuvaus: ajanTeksti(NYT + x), merkki: '◷', sanat: sanat, suorita: aikaan(x) });
+    }
+    var huomenna = new Date(D.akseli[NYT].slice(0, 10) + 'T12:00:00Z');
+    huomenna.setUTCDate(huomenna.getUTCDate() + 1);
+    var keskipaiva = null, tavoite = huomenna.toISOString().slice(0, 10) + ' 12';
+    for (var i = NYT; i < D.akseli.length; i++) if (D.akseli[i].slice(0, 13) === tavoite) { keskipaiva = i - NYT; break; }
+    aika(K.rit12, keskipaiva, 'tomorrow noon huomenna rit pusdiena keskipaiva 12');
+    aika(K.rit, 24, 'tomorrow huomenna rit +24');
+    aika(K.nyt, 0, 'now nyt tagad');
+    aika(K.plus6, 6, 'later myohemmin velak +6');
+    aika(K.vakar, -24, 'yesterday eilen vakar -24');
+    r.push({ otsikko: ajastin ? K.seis : K.toista, kuvaus: T.aika, merkki: ajastin ? '❚❚' : '▶', sanat: 'play toista atskanot animation animaatio',
+             suorita: function () { toista.click(); toista.focus(); } });
+    juuri.querySelectorAll('.kt-taso').forEach(function (b) {
+      var paalla = b.getAttribute('aria-pressed') === 'true';
+      r.push({ otsikko: (paalla ? K.piilota : K.nayta).replace('%s', b.textContent.trim()), kuvaus: K.kartalla, merkki: paalla ? '◐' : '○',
+               sanat: 'layer taso slanis ' + (paalla ? 'hide piilota paslept' : 'show nayta radit') + ' ' + b.getAttribute('data-taso'),
+               suorita: function () { b.click(); b.focus(); } });
+    });
+    svg.querySelectorAll('.kt-p').forEach(function (g) {
+      var kerros = g.closest('[data-kerros]');
+      if (kerros && juuri.classList.contains('kt--ei-' + kerros.getAttribute('data-kerros'))) return;   /* piilotettu taso */
+      var nimi = (g.getAttribute('aria-label') || '').split(/: | — /)[0];
+      if (!nimi) return;
+      r.push({ otsikko: K.avaa.replace('%s', nimi), kuvaus: K.kartalla, merkki: '◉', sanat: 'open avaa atvert card kortti',
+               suorita: function () { var id = g.getAttribute('data-p'); if (avoin !== id) avaa(id); g.focus({ preventScroll: true }); } });
+    });
+    return r;
+  });
+
   paivita(NYT);
 })();

@@ -6,13 +6,20 @@
  * Saavutettavuus: natiivi <dialog> (modaali, Esc sulkee, tausta inertti), hakukenttä on combobox,
  * tulokset listbox; aria-activedescendant kertoo valitun rivin, fokus palaa avaajaan.
  * Haku vertaa otsikkoa, kuvausta ja kolmikielisiä avainsanoja ilman tarkkeita (cesis = Cēsis),
- * joten "weather", "laiks" ja "sää" löytävät saman toiminnon. */
+ * joten "weather", "laiks" ja "sää" löytävät saman toiminnon.
+ *
+ * Sivukohtaiset toiminnot ("Tällä sivulla"): sivun oma skripti voi lisätä funktion jonoon
+ *   (window.komentokeskusSivu = window.komentokeskusSivu || []).push(function () { return [{ otsikko, kuvaus, merkki, sanat, paino?, suorita }]; });
+ * Funktio kutsutaan aina, kun lista piirretään, joten toiminnot kuvaavat sivun senhetkistä tilaa
+ * (esim. "Piilota taso" / "Näytä taso"). Lisäksi jokainen näkyvä h2 on hyppy sivun kohtaan.
+ * suorita() ajetaan heti ikkunan sulkemisen jälkeen; se siirtää fokuksen itse (muuten fokus palaa avaajaan). */
 (function () {
   'use strict';
   var LANG = (document.documentElement.lang || 'lv').slice(0, 2);
   if (['lv', 'en', 'fi'].indexOf(LANG) < 0) LANG = 'lv';
   var data = null, lataus = null, dlg, kentta, lista, tila, otsikko, avaaja = null;
   var rivit = [], valittu = 0, nakyma = null;            /* nakyma: null = haku, muuten alinäkymän nimi */
+  var sivunToiminto = false;                              /* sivun toiminto hoitaa fokuksen itse */
   var MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
 
   function hae() {
@@ -50,7 +57,7 @@
       if (!p) return 0;                                          /* kaikkien sanojen pitää osua */
       yht += p;
     }
-    return yht + (k.laji === 'toiminto' ? 3 : 0);
+    return yht + (k.laji === 'toiminto' ? 3 : k.laji === 'tama' ? 5 : 0) + (k.paino || 0);    /* paino: sivu voi nostaa omia toimintojaan */
   }
   function alijono(s, t) { var j = 0; for (var i = 0; i < t.length && j < s.length; i++) if (t[i] === s[j]) j++; return j === s.length; }
 
@@ -79,7 +86,11 @@
     lista.addEventListener('click', function (e) { var li = e.target.closest('[role="option"]'); if (li) suorita(+li.dataset.i); });
     lista.addEventListener('mousemove', function (e) { var li = e.target.closest('[role="option"]'); if (li && +li.dataset.i !== valittu) valitse(+li.dataset.i, false); });
     dlg.addEventListener('click', function (e) { if (e.target === dlg) sulje(); });     /* klikkaus taustaan */
-    dlg.addEventListener('close', function () { document.documentElement.classList.remove('kk-auki'); if (avaaja && avaaja.focus) avaaja.focus(); });
+    dlg.addEventListener('close', function () {
+      document.documentElement.classList.remove('kk-auki');
+      var oma = sivunToiminto; sivunToiminto = false;
+      if ((!oma || document.activeElement === document.body) && avaaja && avaaja.focus && document.contains(avaaja)) avaaja.focus();
+    });
   }
 
   function avaa() {
@@ -98,18 +109,51 @@
   }
   function sulje() { if (dlg && dlg.open) dlg.close(); }
 
+  /* ---- Tällä sivulla: sivun rekisteröimät toiminnot + hypyt otsikoihin ---- */
+  function nakyvaTeksti(e) {
+    var c = e.cloneNode(true);
+    c.querySelectorAll('[aria-hidden="true"], .hr-maara, .visually-hidden, .sr-only').forEach(function (x) { x.remove(); });
+    return c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function hyppy(h) {
+    return function () {
+      if (!h.hasAttribute('tabindex') && !/^(A|BUTTON|INPUT)$/.test(h.tagName)) h.setAttribute('tabindex', '-1');
+      h.focus({ preventScroll: true });
+      h.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    };
+  }
+  function sivunKohteet() {
+    var t = [];
+    (window.komentokeskusSivu || []).forEach(function (f) {
+      try { var r = typeof f === 'function' ? f() : f; if (r && r.length) t = t.concat(r); } catch (e) { /* ohitetaan */ }
+    });
+    var juuri = document.querySelector('main') || document.body, nahty = {};
+    t.forEach(function (k) { nahty[norm(k.otsikko)] = 1; });
+    [].slice.call(juuri.querySelectorAll('h2')).forEach(function (h) {
+      if (t.length >= 60 || h.closest('.kk, dialog, [hidden]') || !h.getClientRects().length) return;
+      var nimi = nakyvaTeksti(h);
+      if (!nimi || nahty[norm(nimi)]) return;
+      nahty[norm(nimi)] = 1;
+      t.push({ otsikko: nimi, kuvaus: data.ui.osio, merkki: '§', suorita: hyppy(h), otsikkohyppy: true });
+    });
+    return t.map(function (k) { k.laji = 'tama'; return k; });
+  }
+
   /* ---- Näkymät ---- */
   function nayta() {
     if (!data) return;
-    var q = norm(kentta.value.trim()), U = data.ui;
+    var q = norm(kentta.value.trim()), U = data.ui, sivu = sivunKohteet();
     rivit = [];
     if (!q) {
+      /* sivun omat toiminnot ensin; otsikkohypyt vain, jos omia ei ole */
+      var omat = sivu.filter(function (k) { return !k.otsikkohyppy; });
+      ryhma(U.tama, (omat.length ? omat : sivu).slice(0, 6));
       ryhma(U.toiminnot, data.kohteet.filter(function (k) { return k.laji === 'toiminto'; }).slice(0, 6));
       ryhma(U.sivut, data.kohteet.filter(function (k) { return k.laji === 'sivu'; }));
       ryhma(U.tapaukset, data.kohteet.filter(function (k) { return k.laji === 'tapaus'; }));
     } else {
       var sanat = q.split(/\s+/);
-      var osumat = data.kohteet.map(function (k) { return [pisteet(k, sanat), k]; })
+      var osumat = sivu.concat(data.kohteet).map(function (k) { return [pisteet(k, sanat), k]; })
         .filter(function (x) { return x[0] > 0; }).sort(function (a, b) { return b[0] - a[0]; }).map(function (x) { return x[1]; });
       ryhma(U.tulokset, osumat.slice(0, 12));
     }
@@ -132,7 +176,7 @@
       t.appendChild(el('span', { 'class': 'kk__nimi' }, k.otsikko));
       if (k.kuvaus) t.appendChild(el('span', { 'class': 'kk__kuvaus' }, k.kuvaus));
       li.appendChild(t);
-      var lajinimi = { sivu: data.ui.t_sivu, toiminto: data.ui.t_toiminto, tapaus: data.ui.t_tapaus, uutinen: data.ui.t_uutinen }[k.laji];
+      var lajinimi = { sivu: data.ui.t_sivu, toiminto: data.ui.t_toiminto, tapaus: data.ui.t_tapaus, uutinen: data.ui.t_uutinen, tama: data.ui.t_tama }[k.laji];
       if (lajinimi) li.appendChild(el('span', { 'class': 'kk__laji' }, lajinimi));
       lista.appendChild(li);
       if (eka < 0) eka = i;
@@ -181,6 +225,11 @@
     if (!r || r.ryhma) return;
     var k = r.k;
     if (k.toiminto === 'takaisin') { nakyma = null; kentta.value = ''; nayta(); kentta.focus(); return; }
+    if (typeof k.suorita === 'function') {               /* ikkuna kiinni ensin, jotta toiminto voi siirtää fokuksen sivulle */
+      sivunToiminto = true; sulje();
+      try { k.suorita(); } catch (e) { /* sivun toiminnon virhe ei kaada komentokeskusta */ }
+      return;
+    }
     if (k.url) { mene(k.url); return; }
     switch (k.toiminto) {
       case 'kieli': vaihdaKieli(k.arvo); return;
