@@ -448,6 +448,7 @@ async function checkApi(api, haveDb) {
   rec('api', 'quality: testimäärät ja Lighthouse', r.status() === 200 && j?.tests?.total > 0 && typeof j?.lighthouse?.performance === 'number', `HTTP ${r.status()}`);
   ({ r, j } = await get('/api/v1/weather/vitrupe'));
   rec('api', 'weather/vitrupe: ennuste ja aurinko', r.status() === 200 && Array.isArray(j?.forecast) && j.forecast.length > 0 && !!j?.sun?.sunrise, `HTTP ${r.status()}`);
+  rec('api', 'weather/vitrupe: meriveden lämpö mitattu (LVĢMC Salacgrīva)', j?.sea?.water_source === 'lvgmc' && j?.sea?.water_station === 'Salacgrīva' && typeof j?.sea?.water_temp === 'number', JSON.stringify(j?.sea || null));
   ({ r, j } = await get('/api/v1/weather/vidzeme'));
   rec('api', 'weather/vidzeme: neljä kaupunkia ja joet', r.status() === 200 && j?.towns?.length === 4 && Array.isArray(j?.rivers), `HTTP ${r.status()}`);
   if (haveDb) {
@@ -923,6 +924,8 @@ async function checkRevontulet(browser) {
     rec('revontulet', 'Vidzemen (Cēsis) taivaalla revontulet', !!(await page.$('.taivas .taivas__revontulet--3')), '');
     await page.goto(ORIGIN + '/vitrupe/', { waitUntil: 'load' });
     rec('revontulet', 'ilman esikatselua ja ilman Kp-dataa ei revontulia', !(await page.$('.taivas__revontulet')), '');
+    const meri = await page.evaluate(() => [...document.querySelectorAll('.lv-weather__small')].map((e) => e.textContent.trim()).find((t) => /Salacgrīva/.test(t)) || null);
+    rec('sää', 'Vitrupe: meriveden lämpö kertoo mittausaseman (LVĢMC Salacgrīva)', meri === 'Ūdens mērījums: Salacgrīva 16:00', String(meri));
     await page.goto(ORIGIN + '/karte?revontulet=2', { waitUntil: 'load' });
     const k1 = await page.$eval('.kt-revontulet', (e) => getComputedStyle(e).opacity).catch(() => null);
     await page.$eval('#kt-liukuri', (e) => { e.value = '5'; e.dispatchEvent(new Event('input', { bubbles: true })); });

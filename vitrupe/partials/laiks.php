@@ -18,7 +18,7 @@ if (!in_array($wl, ['lv', 'en', 'fi'], true)) { $wl = 'lv'; }
 $WT = [
     'lv' => [
         'title' => 'Laikapstākļi Vitrupē', 'chart' => '48 stundas', 'chart_w' => 'Temperatūra un vējš', 'chart_s' => 'Jūras līmenis un viļņi', 'chart_note' => 'Jūras līmenis no modeļa (paisums, gaisa spiediens un vējš) — nav paredzēts navigācijai.', 'now' => 'Tagad', 'wind' => 'Vējš', 'gust' => 'brāzmās',
-        'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'waves' => 'Viļņi',
+        'humidity' => 'Mitrums', 'temp' => 'Temperatūra', 'sea' => 'Jūra', 'water' => 'Ūdens', 'water_meas' => 'Ūdens mērījums', 'waves' => 'Viļņi',
         'obs' => 'Novērojums', 'forecast' => 'Prognoze', 'today' => 'Šodien', 'tomorrow' => 'Rīt',
         'updated' => 'Atjaunināts', 'sources' => 'Dati',
         'aurora' => ['title' => 'Ziemeļblāzma šonakt',
@@ -36,7 +36,7 @@ $WT = [
     ],
     'en' => [
         'title' => 'Weather at Vitrupe', 'chart' => '48 hours', 'chart_w' => 'Temperature and wind', 'chart_s' => 'Sea level and waves', 'chart_note' => 'Sea level from a model (tides, air pressure and wind) — not for navigation.', 'now' => 'Now', 'wind' => 'Wind', 'gust' => 'gusts',
-        'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'waves' => 'Waves',
+        'humidity' => 'Humidity', 'temp' => 'Temperature', 'sea' => 'Sea', 'water' => 'Water', 'water_meas' => 'Water measured', 'waves' => 'Waves',
         'obs' => 'Observation', 'forecast' => 'Forecast', 'today' => 'Today', 'tomorrow' => 'Tomorrow',
         'updated' => 'Updated', 'sources' => 'Data',
         'aurora' => ['title' => 'Northern lights tonight',
@@ -54,7 +54,7 @@ $WT = [
     ],
     'fi' => [
         'title' => 'Sää Vitrupessa', 'chart' => '48 tuntia', 'chart_w' => 'Lämpötila ja tuuli', 'chart_s' => 'Merenpinta ja aallot', 'chart_note' => 'Merenpinta mallista (vuorovesi, ilmanpaine ja tuuli) — ei navigointiin.', 'now' => 'Nyt', 'wind' => 'Tuuli', 'gust' => 'puuskissa',
-        'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'waves' => 'Aallot',
+        'humidity' => 'Kosteus', 'temp' => 'Lämpötila', 'sea' => 'Meri', 'water' => 'Vesi', 'water_meas' => 'Veden mittaus', 'waves' => 'Aallot',
         'obs' => 'Havainto', 'forecast' => 'Ennuste', 'today' => 'Tänään', 'tomorrow' => 'Huomenna',
         'updated' => 'Päivitetty', 'sources' => 'Lähteet',
         'aurora' => ['title' => 'Revontulet tänä yönä',
@@ -189,6 +189,10 @@ if ($beach) {
         <strong><?= wx_num($sea['water_temp'] ?? null, 1, $wl) ?> °C</strong></div>
       <div class="lv-weather__row"><span><?= wx_h($t['waves']) ?></span>
         <strong><?= wx_num($sea['wave_height'] ?? null, 1, $wl) ?> m</strong></div>
+      <?php if (($sea['water_source'] ?? '') === 'lvgmc' && !empty($sea['water_station'])):   /* mitattu Salacgrīvan meriasemalla, ei malli */ ?>
+      <?php $sea_t = DateTime::createFromFormat('Y-m-d H:i', (string) ($sea['water_time'] ?? '')); ?>
+      <div class="lv-weather__small"><?= wx_h($t['water_meas']) ?>: <?= wx_h($sea['water_station']) ?><?= $sea_t ? ' ' . wx_h($sea_t->format('H:i')) : '' ?></div>
+      <?php endif; ?>
     </div>
     <?php endif; ?>
 

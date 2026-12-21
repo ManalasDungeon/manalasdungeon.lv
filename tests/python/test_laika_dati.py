@@ -78,6 +78,7 @@ class PaaohjelmaTest(unittest.TestCase):
         with mock.patch.object(ld, "get_observation", havainto), \
              mock.patch.object(ld, "get_forecast", ennuste), \
              mock.patch.object(ld, "get_sea", meri), \
+             mock.patch.object(ld, "get_sea_measured", getattr(self, "mitattu", lambda: None)), \
              mock.patch.object(ld, "update_vidzeme", lambda: []), \
              mock.patch.object(ld, "get_hourly", getattr(self, "tunnit", lambda: None)), \
              mock.patch.object(ld, "get_sea_hourly", lambda: None), \
@@ -161,11 +162,13 @@ class VidzemeTest(unittest.TestCase):
         self.patch = mock.patch.object(ld, "VIDZEME_OUT", self.out)
         self.patch.start()
         ld._lvgmc_cache.clear()
+        ld._hydro_cache.clear()
 
     def tearDown(self):
         self.patch.stop()
         self.kansio.cleanup()
         ld._lvgmc_cache.clear()
+        ld._hydro_cache.clear()
 
     def lue(self):
         return json.loads(Path(self.out).read_text(encoding="utf-8"))
@@ -206,6 +209,7 @@ class VidzemeTest(unittest.TestCase):
             ld.update_vidzeme()
         ennen = self.lue()
         ld._lvgmc_cache.clear()
+        ld._hydro_cache.clear()
 
         def kaatuu(*a, **k):
             raise OSError("ei yhteyttä")
@@ -214,6 +218,55 @@ class VidzemeTest(unittest.TestCase):
         self.assertEqual(len(virheet), 3)
         self.assertEqual(self.lue(), ennen)                            # tiedostoa ei kosketa
 
+
+
+MERI = "\ufeffSTATION_ID,ABBREVIATION,DATETIME,VALUE\n" + "\n".join([
+    '"SALACGRI","SEDUT","2026.12.21 07:00:00","2.9"',
+    '"SALACGRI","SEDUT","2026.12.21 08:00:00","3.1"',
+    '"SALACGRI","SEDUT","2026.12.21 09:00:00","99"',        # viallinen lukema ohitetaan
+    '"SALACGRI","SEHL","2026.12.21 09:00:00","489"',
+    '"HD073009","WTEMD","2026.12.21 09:00:00","1.8"',
+])
+
+
+class MerilampoTest(unittest.TestCase):
+    NYT = datetime(2026, 12, 21, 9, 30, tzinfo=timezone.utc)
+
+    def test_tuorein_mittaus(self):
+        m = ld.parse_sea_temp(MERI, now=self.NYT)
+        self.assertEqual(m, {"water_temp": 3.1, "time": "2026-12-21 10:00", "station": "Salacgrīva"})   # UTC -> Riika
+
+    def test_vanha_tai_puuttuva(self):
+        self.assertIsNone(ld.parse_sea_temp(MERI, now=self.NYT + timedelta(hours=7)))   # yli 6 h vanha
+        self.assertIsNone(ld.parse_sea_temp(CSV, now=self.NYT))                        # asemaa ei ole
+
+    def test_yhdistaminen(self):
+        mitattu = {"water_temp": 3.1, "time": "2026-12-21 10:00", "station": "Salacgrīva"}
+        s = ld.merge_sea({"water_temp": 4.6, "wave_height": 0.4}, mitattu)
+        self.assertEqual((s["water_temp"], s["water_source"], s["water_station"], s["water_temp_model"]),
+                         (3.1, "lvgmc", "Salacgrīva", 4.6))
+        self.assertEqual(s["wave_height"], 0.4)                        # aallot mallista
+        malli = ld.merge_sea({"water_temp": 4.6}, None)
+        self.assertEqual((malli["water_temp"], malli["water_source"]), (4.6, "model"))
+        self.assertNotIn("water_station", malli)
+        # mallihaku kaatui ja mittaus puuttuu: edellisen ajon mittausta ei näytetä mallina
+        vanha = ld.merge_sea(s, None)
+        self.assertEqual((vanha["water_temp"], vanha["water_source"]), (4.6, "model"))
+
+    def test_paaohjelma_kayttaa_mittausta(self):
+        with tempfile.TemporaryDirectory() as k, mock.patch.object(ld, "OUT", os.path.join(k, "laiks.json")):
+            with mock.patch.object(ld, "get_observation", lambda: {"temp": 1.0}), \
+                 mock.patch.object(ld, "get_forecast", lambda: ({"temp": 2.0}, [{"date": "x", "tmax": 2.0}])), \
+                 mock.patch.object(ld, "get_sea", lambda: {"water_temp": 4.6}), \
+                 mock.patch.object(ld, "get_sea_measured", lambda: {"water_temp": 3.1, "time": "t", "station": "Salacgrīva"}), \
+                 mock.patch.object(ld, "update_vidzeme", lambda: []), \
+                 mock.patch.object(ld, "get_hourly", lambda: None), \
+                 mock.patch.object(ld, "get_sea_hourly", lambda: None), \
+                 mock.patch.object(ld, "get_aurora", lambda: None):
+                self.assertEqual(ld.main(), 0)
+            data = json.loads(Path(k, "laiks.json").read_text(encoding="utf-8"))
+        self.assertEqual((data["sea"]["water_temp"], data["sea"]["water_source"]), (3.1, "lvgmc"))
+        self.assertEqual(data["beach"]["water_temp"], 3.1)            # rantaindeksi käyttää mittausta
 
 
 class JoetTest(unittest.TestCase):

@@ -4,7 +4,8 @@ Vitrupes Pludmale – laika dati
 Hakee kerran tunnissa:
   * LVĢMC:n havainnot Ainažin asemalta (data.gov.lv, CC0)
   * Open-Meteo: nykyinen sää + 3 päivän ennuste Vitrupeen
-  * Open-Meteo Marine: aallot ja meriveden lämpö
+  * Open-Meteo Marine: aallot ja meriveden lämpö (malli)
+  * LVĢMC:n Salacgrīvan meriasema: mitattu meriveden lämpö, joka korvaa malliarvon, kun se on tuore
   * Tuntisarjat kaavioihin (edelliset ja seuraavat 24 h): lämpötila, tuuli, merenpinta ja aallot
 ja kirjoittaa ne tiedostoon laiks.json, jonka PHP-sivu lukee.
 
@@ -108,6 +109,10 @@ RIVERS = [
     ("salaca",         "Salaca", "Mazsalaca", "HD073003"),
 ]
 RIVER_TREND_CM = 3          # yli ±3 cm vuorokaudessa = nousee / laskee
+# Meriveden lämpö mitataan Salacgrīvan meriasemalla (~15 km Vitrupesta, SEDUT = meriveden lämpö °C, tunnin keskiarvo).
+# Mittaus korvaa Open-Meteon mallin, kun se on tuore; muuten jää malliarvo.
+SEA_STATION = ("SALACGRI", "Salacgrīva")
+SEA_MAX_AGE_H = 6
 
 # Open-Meteo hyväksyy useita pisteitä pilkuilla erotettuina ja palauttaa listan samassa järjestyksessä
 TOWNS_URL = "https://api.open-meteo.com/v1/forecast?" + urllib.parse.urlencode({
@@ -392,8 +397,71 @@ def parse_rivers(text):
     return out
 
 
+_hydro_cache = {}
+
+
+def hydro_text():
+    """LVĢMC:n hydro-CSV (48 h kaikilta asemilta) haetaan vain kerran ajoa kohden."""
+    if "text" not in _hydro_cache:
+        _hydro_cache["text"] = fetch(HYDRO_URL, timeout=90).decode("utf-8-sig")
+    return _hydro_cache["text"]
+
+
 def get_rivers():
-    return parse_rivers(fetch(HYDRO_URL, timeout=90).decode("utf-8-sig"))
+    return parse_rivers(hydro_text())
+
+
+def parse_sea_temp(text, now=None, station=SEA_STATION, max_age_h=SEA_MAX_AGE_H):
+    """Meriaseman tuorein meriveden lämpö (SEDUT) -> {"water_temp", "time", "station"} tai None.
+
+    None, jos asemaa tai arvoa ei ole tai tuorein mittaus on yli max_age_h tuntia vanha
+    (LVĢMC:n ajat ovat UTC:tä). Selvästi vialliset lukemat (alle −2 tai yli 35 °C) ohitetaan.
+    """
+    now = now or datetime.now(timezone.utc)
+    sid, name = station
+    best = None
+    for row in csv.DictReader(io.StringIO(text.lstrip("\ufeff"))):
+        if row.get("STATION_ID") != sid or row.get("ABBREVIATION") != "SEDUT":
+            continue
+        t = row.get("DATETIME", "")
+        try:
+            v = float(row.get("VALUE", ""))
+        except ValueError:
+            continue
+        if -2 <= v <= 35 and (best is None or t > best[0]):
+            best = (t, v)
+    if best is None:
+        return None
+    try:
+        utc = datetime.strptime(best[0], "%Y.%m.%d %H:%M:%S").replace(tzinfo=timezone.utc)
+    except ValueError:
+        return None
+    if (now - utc).total_seconds() > max_age_h * 3600:
+        return None
+    return {"water_temp": best[1], "time": lv_time(best[0]), "station": name}
+
+
+def get_sea_measured():
+    return parse_sea_temp(hydro_text())
+
+
+def merge_sea(sea, measured):
+    """Mitattu meriveden lämpö malliarvon tilalle. water_source kertoo sivuille lähteen:
+    "lvgmc" (+ water_station, water_time) tai "model" (Open-Meteo)."""
+    sea = dict(sea or {})
+    if measured:
+        if sea.get("water_temp") is not None:
+            sea["water_temp_model"] = sea["water_temp"]
+        sea.update({"water_temp": measured["water_temp"], "water_source": "lvgmc",
+                    "water_station": measured["station"], "water_time": measured["time"]})
+    else:
+        if sea.get("water_source") == "lvgmc":     # edellisen ajon mittaus: palautetaan sen malliarvo
+            sea["water_temp"] = sea.get("water_temp_model")
+        for k in ("water_station", "water_time", "water_temp_model"):
+            sea.pop(k, None)
+        if sea.get("water_temp") is not None:
+            sea["water_source"] = "model"
+    return sea
 
 
 def beach_index(current, today, sea):
@@ -647,6 +715,14 @@ def main():
         result["sea"] = get_sea()
     except Exception as e:
         errors.append(f"Open-Meteo marine: {e}")
+
+    try:                                 # mitattu meriveden lämpö Salacgrīvasta (ei kriittinen)
+        measured = get_sea_measured()
+    except Exception as e:
+        measured = None
+        print(f"LVĢMC meriasema: {e}", file=sys.stderr)
+    if result.get("sea") or measured:
+        result["sea"] = merge_sea(result.get("sea"), measured)
 
     for key, getter in (("hourly", get_hourly), ("sea_hourly", get_sea_hourly)):
         try:                             # kaaviodata ei ole kriittinen: virhe vain lokiin

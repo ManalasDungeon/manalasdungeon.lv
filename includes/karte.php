@@ -54,7 +54,7 @@ function karte_tekstit(string $lang): array
                      'plus6' => 'Pēc 6 stundām', 'toista' => 'Atskaņot nākamās stundas', 'seis' => 'Apturēt atskaņošanu',
                      'piilota' => 'Paslēpt slāni: %s', 'nayta' => 'Rādīt slāni: %s', 'avaa' => 'Atvērt: %s', 'kartalla' => 'kartē'],
             'map_aria' => 'Vidzemes karte: laikapstākļi, jūra un upes',
-            'tuuli' => 'Vējš', 'aallot' => 'Viļņi', 'meri' => 'Jūras līmenis', 'vesi' => 'Ūdens', 'taso' => 'Līmenis',
+            'tuuli' => 'Vējš', 'aallot' => 'Viļņi', 'meri' => 'Jūras līmenis', 'vesi' => 'Ūdens', 'mitattu' => 'mērīts', 'taso' => 'Līmenis',
             'muutos' => 'diennaktī', 'ei_dataa' => 'Šai stundai datu nav', 'lisaa' => 'Vairāk',
             'kiinni' => 'Aizvērt', 'meri_nimi' => 'Rīgas jūras līcis', 'viro' => 'Igaunija', 'riika' => 'Rīga',
             'taulukko' => 'Visi punkti tagad', 'paikka' => 'Vieta', 'saa' => 'Laikapstākļi', 'lampo' => 'Temperatūra',
@@ -79,7 +79,7 @@ function karte_tekstit(string $lang): array
                      'plus6' => 'In 6 hours', 'toista' => 'Play the coming hours', 'seis' => 'Stop playback',
                      'piilota' => 'Hide layer: %s', 'nayta' => 'Show layer: %s', 'avaa' => 'Open: %s', 'kartalla' => 'on the map'],
             'map_aria' => 'Map of Vidzeme: weather, sea and rivers',
-            'tuuli' => 'Wind', 'aallot' => 'Waves', 'meri' => 'Sea level', 'vesi' => 'Water', 'taso' => 'Level',
+            'tuuli' => 'Wind', 'aallot' => 'Waves', 'meri' => 'Sea level', 'vesi' => 'Water', 'mitattu' => 'measured', 'taso' => 'Level',
             'muutos' => 'in 24 h', 'ei_dataa' => 'No data for this hour', 'lisaa' => 'More',
             'kiinni' => 'Close', 'meri_nimi' => 'Gulf of Riga', 'viro' => 'Estonia', 'riika' => 'Riga',
             'taulukko' => 'All places now', 'paikka' => 'Place', 'saa' => 'Weather', 'lampo' => 'Temperature',
@@ -104,7 +104,7 @@ function karte_tekstit(string $lang): array
                      'plus6' => '6 tunnin päästä', 'toista' => 'Toista tulevat tunnit', 'seis' => 'Pysäytä toisto',
                      'piilota' => 'Piilota taso: %s', 'nayta' => 'Näytä taso: %s', 'avaa' => 'Avaa: %s', 'kartalla' => 'kartalla'],
             'map_aria' => 'Vidzemen kartta: sää, meri ja joet',
-            'tuuli' => 'Tuuli', 'aallot' => 'Aallot', 'meri' => 'Merenpinta', 'vesi' => 'Vesi', 'taso' => 'Korkeus',
+            'tuuli' => 'Tuuli', 'aallot' => 'Aallot', 'meri' => 'Merenpinta', 'vesi' => 'Vesi', 'mitattu' => 'mitattu', 'taso' => 'Korkeus',
             'muutos' => 'vuorokaudessa', 'ei_dataa' => 'Tälle tunnille ei ole dataa', 'lisaa' => 'Lisää',
             'kiinni' => 'Sulje', 'meri_nimi' => 'Riianlahti', 'viro' => 'Viro', 'riika' => 'Riika',
             'taulukko' => 'Kaikki paikat nyt', 'paikka' => 'Paikka', 'saa' => 'Sää', 'lampo' => 'Lämpötila',
@@ -301,7 +301,9 @@ function karte_data(?array $laiks, ?array $vidzeme, int $nyt): array
         if ($aallot[24] !== null || $taso[24] !== null) {
             [$x, $y] = karte_xy(23.98, 57.50);
             $meri = ['x' => $x, 'y' => $y, 'taso' => $taso, 'aallot' => $aallot,
-                     'vesi' => is_numeric($sea['water_temp'] ?? null) ? (float) $sea['water_temp'] : null];
+                     'vesi' => is_numeric($sea['water_temp'] ?? null) ? (float) $sea['water_temp'] : null,
+                     // mitattu meriveden lämpö (Salacgrīvan meriasema) näyttää aseman nimen, malliarvo ei
+                     'vesiAsema' => ($sea['water_source'] ?? '') === 'lvgmc' && is_string($sea['water_station'] ?? null) ? $sea['water_station'] : null];
         }
     }
 

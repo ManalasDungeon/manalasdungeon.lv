@@ -179,7 +179,7 @@
       sis.push(el('p', { 'class': 'kt-kortti__aika' }, ajanTeksti(i)));
       sis.push(el('p', { 'class': 'kt-kortti__rivi' }, T.aallot + ': ' + (m.aallot[i] == null ? '–' : luku(m.aallot[i], 1) + ' m')));
       sis.push(el('p', { 'class': 'kt-kortti__rivi' }, T.meri + ': ' + (m.taso[i] == null ? '–' : etumerkki(m.taso[i]) + ' cm')));
-      if (m.vesi != null && i === NYT) sis.push(el('p', { 'class': 'kt-kortti__rivi' }, T.vesi + ': ' + luku(m.vesi, 1) + ' °C'));
+      if (m.vesi != null && i === NYT) sis.push(el('p', { 'class': 'kt-kortti__rivi' }, T.vesi + ': ' + luku(m.vesi, 1) + ' °C' + (m.vesiAsema ? ' (' + T.mitattu + ', ' + m.vesiAsema + ')' : '')));
       var k2 = kayra(m.taso, '#2f6d97');
       if (k2) sis.push(k2);
       sis.push(el('p', { 'class': 'kt-kortti__huom' }, T.meri_huom));

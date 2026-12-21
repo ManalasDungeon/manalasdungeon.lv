@@ -46,7 +46,7 @@ function api_spec(): array
             '/weather/vitrupe' => ['get' => [
                 'operationId' => 'getWeatherVitrupe', 'tags' => ['weather'],
                 'summary' => 'Weather, sea and beach-day index at Vitrupe beach',
-                'description' => 'Open-Meteo forecast and marine data, nearest LVĢMC observation, beach-day index, northern-lights watch and sunrise/sunset.',
+                'description' => 'Open-Meteo forecast and waves, sea temperature from the LVĢMC Salacgrīva station (model as fallback; sea.water_source), nearest LVĢMC observation, beach-day index, northern-lights watch and sunrise/sunset.',
                 'responses' => ['200' => ['description' => 'Vitrupe', 'content' => ['application/json' => ['schema' => ['$ref' => '#/components/schemas/Vitrupe']]]],
                                 '304' => ['description' => 'Not modified (ETag)'], '503' => $problem],
             ]],

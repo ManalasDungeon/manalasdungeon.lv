@@ -29,7 +29,7 @@ $T = [
               'listNews' => 'Jaunākās publicētās ziņas'],
     'dsc' => ['getStatus' => 'Kopējais stāvoklis, atbildes laiks, konta CPU un atmiņas daļa, fona uzdevumi un drošības pārbaudes. Atjaunojas ik pēc 5 minūtēm.',
               'getVitals' => 'LCP, INP, CLS un TTFB, izmērīti apmeklētāju pārlūkos (bez sīkdatnēm): 75. procentile pēdējās 28 dienās, labi / jāuzlabo / slikti daļas, telefons un dators atsevišķi un apmeklētākās lapas.',
-              'getWeatherVitrupe' => 'Open-Meteo prognoze un jūras dati, tuvākais LVĢMC novērojums, pludmales indekss, ziemeļblāzmas sargs un saullēkts/saulriets.'],
+              'getWeatherVitrupe' => 'Open-Meteo prognoze un viļņi, jūras ūdens temperatūra no LVĢMC Salacgrīvas stacijas (ja nav, modelis), tuvākais LVĢMC novērojums, pludmales indekss, ziemeļblāzmas sargs un saullēkts/saulriets.'],
     'pd'  => ['limit' => 'Cik ierakstu (1–20).', 'lang' => 'Fragmenta un adreses valoda.'],
   ],
   'en' => [
@@ -62,7 +62,7 @@ $T = [
               'listNews' => 'Uusimmat julkaistut päivitykset'],
     'dsc' => ['getStatus' => 'Kokonaistila, vasteaika, tilin oma CPU- ja muistiosuus, taustatyöt ja tietoturvatarkistukset. Päivittyy 5 minuutin välein.',
               'getVitals' => 'LCP, INP, CLS ja TTFB kävijöiden selaimissa mitattuna (ilman evästeitä): 75. persentiili viimeisiltä 28 päivältä, hyvä / kohtalainen / huono -osuudet, puhelin ja tietokone erikseen sekä katsotuimmat sivut.',
-              'getWeatherVitrupe' => 'Open-Meteon ennuste ja meridata, lähin LVĢMC-havainto, rantapäivän indeksi, revontulivahti sekä auringonnousu ja -lasku.'],
+              'getWeatherVitrupe' => 'Open-Meteon ennuste ja aallot, meriveden lämpö LVĢMC:n Salacgrīvan asemalta (puuttuessa malli), lähin LVĢMC-havainto, rantapäivän indeksi, revontulivahti sekä auringonnousu ja -lasku.'],
     'pd'  => ['limit' => 'Montako päivitystä (1–20).', 'lang' => 'Otteen ja osoitteen kieli.'],
   ],
 ][$lang];
