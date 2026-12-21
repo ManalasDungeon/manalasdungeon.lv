@@ -32,7 +32,7 @@ $C = [
       ['Mediju instruktors', 'Heinolas pilsētas bibliotēka, Somija', '2025 – pašlaik', [
         'Konsultēju un apmācu apmeklētājus datoru, viedierīču un digitālo pakalpojumu lietošanā.',
         'Veidoju digitālo prasmju mācību materiālus un tīmekļa lapas, piemēram, par interneta krāpniecību un skolēniem par mākslīgo intelektu.',
-        'Izstrādāju putnu atpazīšanas spēli bibliotēkas autobusam „Sula” (PHP/JS, trīs valodas).',
+        'Izstrādāju putnu atpazīšanas spēli Heinolas bibliotēkas autobusam „Sulka” (PHP/JS, trīs valodas).',
       ]],
       ['Bibliotēkas darbinieks', 'Heinolas pilsētas bibliotēka, Somija', '2006 – 2025', [
         'Klientu apkalpošana, informācijas meklēšana un bibliotēkas krājuma uzturēšana.',
@@ -97,7 +97,7 @@ $C = [
       ['Media instructor', 'Heinola City Library, Finland', '2025 – present', [
         'Advising and training visitors in using computers, smart devices and digital services.',
         'Creating digital skills learning materials and web pages, e.g. on online scams and on artificial intelligence for school pupils.',
-        'Developed a bird identification game for the library bus “Sula” (PHP/JS, three languages).',
+        'Developed a bird identification game for the Heinola library bus “Sulka” (PHP/JS, three languages).',
       ]],
       ['Library clerk', 'Heinola City Library, Finland', '2006 – 2025', [
         'Customer service, information search and maintaining the library collection.',
@@ -162,7 +162,7 @@ $C = [
       ['Mediaohjaaja', 'Heinolan kaupunginkirjasto', '2025 – nyt', [
         'Neuvon ja opastan asiakkaita tietokoneiden, älylaitteiden ja digitaalisten palvelujen käytössä.',
         'Teen digitaitojen opetusmateriaaleja ja verkkosivuja, esimerkiksi verkkohuijauksista ja tekoälystä koululaisille.',
-        'Tein lintujen tunnistuspelin kirjastoauto Sulaan (PHP/JS, kolme kieltä).',
+        'Tein lintujen tunnistuspelin Heinolan kirjastoauto Sulkaan (PHP/JS, kolme kieltä).',
       ]],
       ['Kirjastovirkailija', 'Heinolan kaupunginkirjasto', '2006 – 2025', [
         'Asiakaspalvelu, tiedonhaku ja kirjaston kokoelman ylläpito.',
