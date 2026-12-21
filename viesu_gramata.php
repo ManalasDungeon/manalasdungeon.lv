@@ -279,11 +279,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
         <h1 class="gb-sr"><?= h(explode(' — ', $T['title'])[0]) ?></h1>
         <a class="gb-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['home']) ?></a>
         <!-- Kielivalitsin -->
-        <div class="gb-lang">
-            <?php foreach ($supported as $lg): ?>
-            <a href="<?= h(gb_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= strtoupper($lg) ?></a>
-            <?php endforeach; ?>
-        </div>
+        <?= kielivalitsin($lang, 'gb_url', 'tumma', 'gb-lang') ?>
     </header>
 
     <main id="sisalto" tabindex="-1" class="gb-layout">

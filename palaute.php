@@ -200,6 +200,7 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
 <?php $bg = hero_bg(); ?>
 <body style="--hero-bg:url(<?= h(asset($bg['iso'])) ?>); --hero-bg-m:url(<?= h(asset($bg['m'])) ?>)">
 <?= ohituslinkki($lang) ?>
+<?= kielivalitsin($lang, static fn(string $lg): string => page_url('palaute', $lg), 'tumma', 'kv--kiintea') ?>
     <main id="sisalto" tabindex="-1" class="wrap">
         <section class="card fb-page">
             <?php if ($sent): ?>

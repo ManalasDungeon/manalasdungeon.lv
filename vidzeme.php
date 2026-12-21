@@ -372,11 +372,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas- ja Ceļojums-sivuilla -->
     <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
-    <div class="vz-lang">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= h(vz_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </div>
+    <?= kielivalitsin($lang, 'vz_url', 'tumma', 'vz-lang') ?>
 
     <header class="vz-hero">
         <img class="vz-hero__img" src="<?= h(asset('images/vidzeme_banner.webp')) ?>"

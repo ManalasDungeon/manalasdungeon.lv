@@ -19,7 +19,6 @@ $U      = tapaus_ui($lang);
 $q      = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
 $pfUrl  = page_url('portfolio', $lang);
 $repo   = 'https://github.com/ManalasDungeon/manalasdungeon.lv/blob/main/';
-$flag   = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 $locale = ['lv' => 'lv_LV', 'en' => 'en_GB', 'fi' => 'fi_FI'];
 $title  = $C['title'] . ' — ' . $U['case'] . ' · Marko Nakari';
 $liveUrl = $C['live'] ? page_url((string) $C['live'], $lang) : null;
@@ -68,11 +67,7 @@ $ld = [
 <header class="pf-hero tp-hero">
   <div class="pf-top">
     <a class="pf-brand" href="<?= h(SITE_URL . $q) ?>">manalasdungeon.lv</a>
-    <nav class="pf-lang" aria-label="<?= h(['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang]) ?>">
-      <?php foreach (SITE_LANGS as $lg): ?>
-      <a href="<?= h(tapaus_url($slug, $lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"<?= $lg === $lang ? ' aria-current="page"' : '' ?>><span class="pf-lang__flag"><?= $flag[$lg] ?></span> <?= strtoupper($lg) ?></a>
-      <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, static fn(string $lg): string => tapaus_url($slug, $lg), 'tumma', 'pf-lang') ?>
   </div>
   <div class="pf-hero__inner tp-hero__inner">
     <p class="pf-eyebrow"><a class="tp-crumb" href="<?= h($pfUrl) ?>">Portfolio</a> · <?= h($U['case']) ?></p>

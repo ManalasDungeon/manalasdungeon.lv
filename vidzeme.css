@@ -67,16 +67,7 @@
   transition: background .2s;
 }
 .vz-back:hover { background: var(--lv-red); }
-.vz-lang {
-  right: 16px; display: flex; gap: .15rem; background: rgba(20, 10, 10, .8);
-  border: 1px solid rgba(255, 255, 255, .25); border-radius: 30px; padding: .2rem; backdrop-filter: blur(4px);
-}
-.vz-lang a {
-  color: var(--lv-cream); text-decoration: none; font-weight: 700; font-size: .78rem;
-  letter-spacing: .04em; padding: .3rem .6rem; border-radius: 20px; opacity: .88; transition: .2s;
-}
-.vz-lang a:hover { opacity: 1; }
-.vz-lang a.active { background: var(--lv-red); opacity: 1; color: #fff; }
+.vz-lang { right: 16px; }   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 /* Kullattu, kohokuvioitu otsikko (referenssin tyyli) */
 .vz-hero__title {

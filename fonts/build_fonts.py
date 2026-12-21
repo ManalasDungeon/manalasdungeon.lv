@@ -41,9 +41,17 @@ head = """/* =========================================================
    Lähde: Fontsource-paketit, lisenssi SIL Open Font License 1.1 (fonts/licenses/).
    Vain latin + latin-ext (latvian ā ē ī ū č ģ ķ ļ ņ š ž); selain lataa
    tiedoston vasta, kun sivulla on sen merkkejä (unicode-range).
+   latin-ext on rajattu sivuston kielten merkkeihin (fonts/rajaus.py).
    Muuttuvapainoiset fontit: yksi tiedosto kattaa kaikki painot.
    Päivitys: build_fonts.py (Fontsource) → tämä tiedosto ja fonts/-kansio.
    ========================================================= */
 """
 open(os.path.join(os.path.dirname(HERE),'fonts.css'),'w').write(head+'\n'+'\n\n'.join(blocks)+'\n')
-print(len(blocks),'@font-face', len(files),'tiedostoa', round(total/1024),'kt')
+# latin-ext rajataan sivuston kielten merkkeihin (fonts/rajaus.py): ~450 kt → ~115 kt
+import sys; sys.path.insert(0, HERE)
+from rajaus import rajaa, paivita_css
+for fn in files:
+    if '-latin-ext-' in fn:
+        rajaa(f'{OUT}/{fn}')
+paivita_css(os.path.join(os.path.dirname(HERE),'fonts.css'))
+print(len(blocks),'@font-face', len(files),'tiedostoa', round(sum(os.path.getsize(f'{OUT}/{f}') for f in files)/1024),'kt')

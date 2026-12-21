@@ -47,18 +47,7 @@
 }
 .pf-brand:hover { opacity: 1; text-decoration: underline; }
 
-.pf-lang {
-  display: flex; gap: .2rem; padding: .22rem;
-  background: rgba(20, 10, 8, .35); border: 1px solid rgba(255, 255, 255, .25); border-radius: 30px;
-}
-.pf-lang a {
-  display: inline-flex; align-items: center; gap: .4rem;
-  color: #fff; text-decoration: none; font-weight: 700; font-size: .84rem; letter-spacing: .03em;
-  padding: .38rem .8rem; border-radius: 22px; opacity: .8; transition: background .2s, opacity .2s;
-}
-.pf-lang a:hover { opacity: 1; }
-.pf-lang a.active { background: #fff; color: var(--lv-red); opacity: 1; }
-.pf-lang__flag { font-size: 1.05rem; line-height: 1; }
+/* .pf-lang: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 .pf-hero__inner { width: min(1100px, 100%); margin: clamp(2.6rem, 7vw, 4.5rem) auto 0; }
 .pf-eyebrow {
@@ -215,7 +204,6 @@
   .pf-features, .pf-quality { grid-template-columns: 1fr; }
   .pf-card--hl { grid-template-columns: 1fr; }
   .pf-card--hl .pf-card__icon { grid-row: auto; margin-bottom: .9rem; }
-  .pf-lang a { padding: .32rem .6rem; font-size: .78rem; }
   .pf-btn { padding: .7rem 1.3rem; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }

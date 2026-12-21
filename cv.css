@@ -17,10 +17,7 @@ a:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius
 .cv-top{max-width:980px; margin:0 auto; padding:16px 0; display:flex; justify-content:space-between; align-items:center; gap:12px}
 .cv-back{color:var(--red); font-weight:700; text-decoration:none}
 .cv-back:hover{text-decoration:underline; text-underline-offset:3px}
-.cv-lang{display:flex; gap:6px}
-.cv-lang a{padding:4px 10px; border-radius:999px; border:1px solid var(--line); color:var(--ink);
-  text-decoration:none; font-size:.85rem; font-weight:700; background:var(--paper)}
-.cv-lang a.active{background:var(--red); border-color:var(--red); color:#fff}
+/* .cv-lang: yhteinen kielivalitsin .kv--vaalea (yhteinen.css) */
 
 /* Arkki */
 .cv-paper{max-width:980px; margin:0 auto; background:var(--paper); border-radius:14px; overflow:hidden;

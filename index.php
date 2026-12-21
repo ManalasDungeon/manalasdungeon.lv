@@ -33,7 +33,6 @@ $age = (new DateTime($SYNTYMAAIKA, new DateTimeZone('Europe/Helsinki')))
 $base    = 'https://manalasdungeon.lv/';
 $locales = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
 $autonym = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
-$flag    = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 
 $T = [
   'lv' => [
@@ -268,11 +267,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
 <?php if ($__lv18): ?>    <div class="lv18-stripe" aria-hidden="true"></div>
 <?php endif; ?>
     <!-- Kielivalitsin -->
-    <nav class="lang" aria-label="<?= e($L['lang_nav']) ?>">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= e(purl($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><span class="lang__flag"><?= $flag[$lg] ?></span> <?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, 'purl', 'tumma', 'kv--kiintea') ?>
 
     <!-- Joogasivu — nappi vasemmassa yläkulmassa (pari kielivalitsimelle) -->
     <a class="yoga-btn" href="<?= e($jogaUrl) ?>" title="<?= e($L['l_yoga_title']) ?>">

@@ -6,7 +6,6 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
  */
 
 $lang = site_lang();
-$flag = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
 const PR_UPDATED = '2026-12-19';
@@ -161,11 +160,7 @@ $home = page_url('', $lang);
 
   <nav class="pr-top" aria-label="<?= h($T['h1']) ?>">
     <a class="pr-back" href="<?= h($home) ?>"><?= h($T['back']) ?></a>
-    <span class="pr-lang">
-      <?php foreach (SITE_LANGS as $lg): ?>
-      <a href="<?= h(pr_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= $flag[$lg] ?> <?= strtoupper($lg) ?></a>
-      <?php endforeach; ?>
-    </span>
+    <?= kielivalitsin($lang, 'pr_url', 'vaalea', 'pr-lang', 'div') ?>
   </nav>
 
   <main id="sisalto" tabindex="-1" class="pr-main">

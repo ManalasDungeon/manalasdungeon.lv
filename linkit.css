@@ -43,17 +43,8 @@ html { -webkit-text-size-adjust: 100%; }
 /* ---------- Kielivalitsin (sama pilleri kuin muilla sivuilla) ---------- */
 .lk-lang {
   position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 20;
-  display: flex; gap: .15rem; background: rgba(20, 10, 10, .55);
-  border: 1px solid rgba(255, 255, 255, .25); border-radius: 30px; padding: .2rem;
-  backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px);
   transform: translateZ(0);
-}
-.lk-lang a {
-  color: var(--lv-cream); text-decoration: none; font-weight: 700; font-size: .78rem;
-  letter-spacing: .04em; padding: .3rem .6rem; border-radius: 20px; opacity: .72; transition: .2s;
-}
-.lk-lang a:hover { opacity: 1; }
-.lk-lang a.active { background: var(--lv-red); opacity: 1; color: #fff; }
+}   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 /* ---------- Kortti ---------- */
 .lk-card {

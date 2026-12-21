@@ -166,11 +166,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
 <body class="lk-body" style="--lk-bg:url(<?= h(asset('images/linkit_bg.webp')) ?>)">
 <?= ohituslinkki($lang) ?>
 
-    <nav class="lk-lang" aria-label="Language">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= h(lk_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, 'lk_url', 'tumma', 'lk-lang') ?>
 
     <main id="sisalto" tabindex="-1" class="lk-card">
         <header class="lk-head">

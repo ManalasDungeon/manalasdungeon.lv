@@ -51,22 +51,7 @@
 .gb-back:hover { background: var(--lv-red); }
 
 /* ---------- Kielivalitsin (oikea ylänurkka) ---------- */
-.gb-lang {
-  position: absolute; top: 18px; right: 18px; z-index: 5;
-  display: flex; gap: .15rem;
-  background: rgba(43, 20, 16, .55);
-  border: 1px solid rgba(255, 255, 255, .3);
-  border-radius: 30px; padding: .2rem;
-  backdrop-filter: blur(4px);
-}
-.gb-lang a {
-  color: #fff; text-decoration: none; font-weight: 700;
-  font-size: .78rem; letter-spacing: .04em;
-  padding: .3rem .6rem; border-radius: 20px; opacity: .72;
-  transition: background .2s, opacity .2s;
-}
-.gb-lang a:hover { opacity: 1; }
-.gb-lang a.active { background: var(--lv-red); opacity: 1; }
+.gb-lang { position: absolute; top: 18px; right: 18px; z-index: 5; }   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 /* ---------- Layout ---------- */
 .gb-layout {

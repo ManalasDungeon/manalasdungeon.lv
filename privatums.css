@@ -16,12 +16,7 @@ body{
 }
 .pr-back{color:var(--pr-red); font-weight:700; text-decoration:none}
 .pr-back:hover{text-decoration:underline; text-underline-offset:3px}
-.pr-lang{display:flex; gap:6px}
-.pr-lang a{
-  padding:4px 10px; border-radius:999px; border:1px solid var(--pr-line);
-  color:var(--pr-ink); text-decoration:none; font-size:.85rem; font-weight:700;
-}
-.pr-lang a.active{background:var(--pr-red); border-color:var(--pr-red); color:#fff}
+/* .pr-lang: yhteinen kielivalitsin .kv--vaalea (yhteinen.css) */
 .pr-main{max-width:760px; margin:0 auto; padding:28px 20px 72px}
 .pr-eyebrow{margin:0; color:var(--pr-gold); text-transform:uppercase; letter-spacing:.2em; font-size:.75rem; font-weight:700}
 h1,h2{font-family:'Playfair Display', 'Playfair Display Fallback', Georgia, 'Times New Roman', serif; line-height:1.2; color:var(--pr-ink)}

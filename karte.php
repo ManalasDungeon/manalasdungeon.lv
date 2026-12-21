@@ -64,11 +64,7 @@ $nytVaihe = $D['vaiheet'][24];
 <?= ohituslinkki($lang) ?>
 
     <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
-    <div class="vz-lang">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= h(kt_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </div>
+    <?= kielivalitsin($lang, 'kt_url', 'tumma', 'vz-lang') ?>
 
     <header class="kt-hero">
         <p class="kt-hero__eyebrow"><?= h($T['eyebrow']) ?></p>

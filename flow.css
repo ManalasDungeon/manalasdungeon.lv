@@ -106,9 +106,8 @@ body.flow .detail__close:hover{color:var(--red)}
 body.flow .detail__btn{background:var(--red); border-color:var(--red)}
 
 /* ---- Kielivalitsin ja joogapainike ---- */
-body.flow .lang a, body.flow .yoga-btn{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.35); color:#fff}
-body.flow .lang a.active{background:#fff; border-color:#fff; color:var(--red)}
-body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border-color:#fff}
+body.flow .yoga-btn{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.35); color:#fff}
+body.flow .yoga-btn:hover{background:var(--red); border-color:#fff}
 
 /* ---- Hengitysohjain vapaassa tilassa (vain leveällä näytöllä) ---- */
 .flow-elpa{display:none}

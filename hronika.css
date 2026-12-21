@@ -24,13 +24,12 @@ a { color: var(--rubriikki); text-decoration-thickness: 1px; text-underline-offs
 a:hover { color: #5e0f1c; }
 a:focus-visible, button:focus-visible { outline: 3px solid var(--kulta); outline-offset: 3px; border-radius: 4px; }
 
-.hr-back, .hr-lang a {
+.hr-back {
   font: 600 .82rem/1 'Cinzel', 'EB Garamond', Georgia, serif; letter-spacing: .08em; text-decoration: none;
   color: var(--muste); background: rgba(255, 248, 226, .7); border: 1px solid var(--viiva); border-radius: 999px; padding: .5rem .9rem;
 }
 .hr-back { position: absolute; top: 16px; left: 16px; }
-.hr-lang { position: absolute; top: 16px; right: 16px; display: flex; gap: .4rem; }
-.hr-lang a[aria-current] { background: var(--rubriikki); color: #fff6e2; border-color: var(--rubriikki); }
+.hr-lang { position: absolute; top: 16px; right: 16px; }   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 /* Pergamenttiarkki: poltettu rosoinen reuna on 9-viipaleinen border-image (scripts/hronika_pergamentti.py),
    jonka sisäosa on täsmälleen --pergamentti-väriä; läikät, kuidut, pilkut ja tahrat ovat ::before-kerroksessa

@@ -175,11 +175,7 @@ if (isset($_GET['osa'])) {
 
 <header class="st-top">
   <a class="st-brand" href="<?= h(SITE_URL . $q) ?>">manalasdungeon.lv</a>
-  <nav class="st-lang" aria-label="<?= h(['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang]) ?>">
-    <?php foreach (SITE_LANGS as $lg): ?>
-    <a href="<?= h(st_url($lg)) ?>" hreflang="<?= $lg ?>"<?= $lg === $lang ? ' aria-current="page"' : '' ?>><?= strtoupper($lg) ?></a>
-    <?php endforeach; ?>
-  </nav>
+  <?= kielivalitsin($lang, 'st_url', 'paate', 'st-lang') ?>
 </header>
 
 <main id="sisalto" tabindex="-1" class="st-main">

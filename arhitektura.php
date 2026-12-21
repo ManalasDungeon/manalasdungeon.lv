@@ -560,11 +560,7 @@ $navIds = array_keys($T['nav']);
   <div class="ar-grid" aria-hidden="true"></div>
   <div class="pf-top">
     <a class="pf-brand" href="<?= h($homeUrl) ?>">manalasdungeon.lv</a>
-    <nav class="pf-lang" aria-label="Language">
-      <?php foreach ($supported as $lg): ?>
-      <a href="<?= h(ar_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><span class="pf-lang__flag"><?= $flag[$lg] ?></span> <?= strtoupper($lg) ?></a>
-      <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, 'ar_url', 'tumma', 'pf-lang') ?>
   </div>
 
   <div class="ar-hero__inner">

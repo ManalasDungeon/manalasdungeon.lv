@@ -57,23 +57,7 @@ body::after{
 .hiukkaset{position:fixed; inset:0; width:100%; height:100%; z-index:0; pointer-events:none}
 .hiukkaset ~ main.wrap{position:relative; z-index:1}
 
-/* ---- Kielivalitsin (pilleri-rivi ylhäällä oikealla) ---- */
-.lang{
-  position:fixed; top:18px; right:18px; z-index:30;
-  display:flex; gap:6px;
-}
-.lang a{
-  display:inline-flex; align-items:center; gap:6px;
-  padding:7px 12px; border-radius:999px; text-decoration:none;
-  font-size:.82rem; font-weight:600; letter-spacing:.05em; color:#fff;
-  background:rgba(var(--pill-rgb),.4); border:1px solid rgba(255,255,255,.18);
-  backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
-  transform:translateZ(0);
-  transition:background .2s, border-color .2s;
-}
-.lang a.active{background:rgba(var(--red-rgb),.65); border-color:rgba(var(--gold-rgb),.6); color:var(--gold-bright)}
-.lang a:hover{background:rgba(var(--red-rgb),.55); border-color:rgba(var(--gold-rgb),.5)}
-.lang__flag{font-size:1rem; line-height:1}
+/* ---- Kielivalitsin: yhteinen .kv (yhteinen.css), sijoitus .kv--kiintea ---- */
 
 /* ---- Joogasivun nappi (ylhäällä vasemmalla, sama pilleri-tyyli kuin kielivalitsin) ---- */
 .yoga-btn{

@@ -28,3 +28,39 @@
 #sisalto { scroll-margin-top: 72px; }
 #sisalto:focus { outline: none; }      /* fokus siirtyy säiliöön vain ohituslinkistä; ei kehystä koko sisällön ympärille */
 @media print { .ohitus { display: none; } }
+
+/* Kielivalitsin (kielivalitsin() bootstrap.php:ssä): sama pilleriryhmä joka sivulla, väri ilmeen mukaan.
+   Sijoitus tulee sivun omasta luokasta (esim. .zinas-lang: kiinteä oikea yläkulma). */
+.kv {
+  display: flex; gap: .15rem; padding: .2rem; border-radius: 30px;
+  font: 700 .78rem/1.2 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing: .04em;
+}
+.kv__k {
+  display: inline-flex; align-items: center; gap: .38rem;
+  padding: .3rem .62rem; border-radius: 20px; text-decoration: none;
+  transition: background-color .2s, color .2s, opacity .2s;
+}
+.kv__lippu { width: 18px; height: 12px; border-radius: 2px; flex: none; box-shadow: 0 0 0 1px rgba(0, 0, 0, .18); }
+.kv__k[aria-current] { opacity: 1; }
+.kv--tumma .kv__k[aria-current] .kv__lippu, .kv--vaalea .kv__k[aria-current] .kv__lippu { box-shadow: 0 0 0 1px rgba(255, 255, 255, .6); }
+/* tumma: valokuva- ja viinitaustojen päällä (myös vaalean sisällön päälle vieritettäessä) */
+.kv--tumma {
+  background: rgba(20, 10, 10, .72); border: 1px solid rgba(255, 255, 255, .25);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.kv--tumma .kv__k { color: #f5ece0; opacity: .85; }
+.kv--tumma .kv__k:hover { opacity: 1; background: rgba(255, 255, 255, .1); }
+.kv--tumma .kv__k[aria-current] { background: var(--md-viini); color: #fff; }
+/* vaalea: paperisivut (CV, tietosuoja) */
+.kv--vaalea { background: rgba(255, 255, 255, .75); border: 1px solid rgba(110, 24, 30, .2); }
+.kv--vaalea .kv__k { color: var(--md-viini-syva); }
+.kv--vaalea .kv__k:hover { background: rgba(158, 27, 50, .08); }
+.kv--vaalea .kv__k[aria-current] { background: var(--md-viini); color: #fff; }
+/* pääte: API- ja tilasivun komentorivi-ilme (sivun omat --line, --mut, --ok, --bg) */
+.kv--paate { border-radius: 6px; border: 1px solid var(--line, #30363d); font-family: inherit; letter-spacing: 0; }
+.kv--paate .kv__k { border-radius: 4px; color: var(--mut, #8b949e); }
+.kv--paate .kv__k:hover { color: var(--text, #d4dbe3); }
+.kv--paate .kv__k[aria-current] { background: var(--ok, #3fb950); color: var(--bg, #0d1117); }
+.kv--kiintea { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 30; }
+@media (max-width: 480px) { .kv__k { padding: .3rem .5rem; gap: .3rem; } }
+@media print { .kv { display: none; } }

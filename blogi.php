@@ -97,11 +97,7 @@ $latestTs = (int) db()->query(
   <a class="zinas-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
   <!-- Kielivalitsin -->
-  <div class="zinas-lang">
-    <?php foreach ($supported as $lg): ?>
-      <a href="<?= e(blog_kk_url($lg, $kk)) ?>" class="<?= $lg===$lang?'active':'' ?>"><?= strtoupper($lg) ?></a>
-    <?php endforeach; ?>
-  </div>
+  <?= kielivalitsin($lang, static fn(string $lg): string => blog_kk_url($lg, $kk), 'tumma', 'zinas-lang') ?>
 
   <?php if (count($kuukaudet) > 1 || $kk !== null): ?>
   <nav class="zinas-arch" id="zinas-arch" aria-label="<?= e($T['arch']) ?>">

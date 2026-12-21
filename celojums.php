@@ -79,11 +79,7 @@ $rows = db()->query(
   <a class="cel-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
   <!-- Kielivalitsin -->
-  <div class="cel-lang">
-    <?php foreach ($supported as $lg): ?>
-      <a href="<?= e(trip_url($lg)) ?>" class="<?= $lg===$lang?'active':'' ?>"><?= strtoupper($lg) ?></a>
-    <?php endforeach; ?>
-  </div>
+  <?= kielivalitsin($lang, 'trip_url', 'tumma', 'cel-lang') ?>
 
   <header class="cel-hero">
     <p class="cel-eyebrow"><?= e($DATES) ?></p>

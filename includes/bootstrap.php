@@ -81,6 +81,40 @@ function ohituslinkki(string $lang): string
     return '<a class="ohitus" href="#sisalto">' . h($t) . '</a>';
 }
 
+/** Pieni lippu kielivalitsimeen (SVG, 18 × 12): emoji-liput näkyvät Windowsissa pelkkinä kirjaimina. */
+function kielilippu(string $lang): string
+{
+    $kuva = [
+        'lv' => '<rect width="18" height="12" fill="#9e3039"/><rect y="4.8" width="18" height="2.4" fill="#fff"/>',
+        'en' => '<rect width="18" height="12" fill="#012169"/><path d="M0 0l18 12M18 0L0 12" stroke="#fff" stroke-width="2.4"/>'
+              . '<path d="M0 0l18 12M18 0L0 12" stroke="#c8102e" stroke-width=".9"/><path d="M9 0v12M0 6h18" stroke="#fff" stroke-width="3.6"/>'
+              . '<path d="M9 0v12M0 6h18" stroke="#c8102e" stroke-width="2"/>',
+        'fi' => '<rect width="18" height="12" fill="#fff"/><path d="M0 6h18M6.5 0v12" stroke="#002f6c" stroke-width="3.2"/>',
+    ][$lang] ?? '';
+    return '<svg class="kv__lippu" viewBox="0 0 18 12" width="18" height="12" aria-hidden="true" focusable="false">' . $kuva . '</svg>';
+}
+
+/**
+ * Kielivalitsin, yksi ja sama koko pääsivustolla (yhteinen.css .kv). Ulkoasu ilmeen mukaan:
+ * 'tumma' (valokuva- ja viinitaustat), 'vaalea' (paperisivut: CV, tietosuoja), 'paate' (API, tila).
+ * $luokka = sivun oma sijoitusluokka (esim. kiinteä yläkulma), $elementti = 'div', jos valitsin on jo <nav>:in sisällä.
+ * Vitrupella on oma valitsimensa (erillinen ilme).
+ * @param callable(string): string $url kieliversion osoite
+ */
+function kielivalitsin(string $lang, callable $url, string $muunnelma = 'tumma', string $luokka = '', string $elementti = 'nav'): string
+{
+    $nimi = ['lv' => 'Valoda', 'en' => 'Language', 'fi' => 'Kieli'][$lang] ?? 'Valoda';
+    $el = $elementti === 'div' ? 'div' : 'nav';
+    $out = '<' . $el . ' class="kv kv--' . h($muunnelma) . ($luokka !== '' ? ' ' . h($luokka) : '') . '"'
+         . ($el === 'nav' ? ' aria-label="' . h($nimi) . '"' : '') . '>';
+    foreach (SITE_LANGS as $lg) {
+        $out .= '<a class="kv__k" href="' . h($url($lg)) . '" hreflang="' . $lg . '" lang="' . $lg . '"'
+              . ($lg === $lang ? ' aria-current="page"' : '') . '>'
+              . ($muunnelma === 'paate' ? '' : kielilippu($lg)) . strtoupper($lg) . '</a>';
+    }
+    return $out . '</' . $el . '>';
+}
+
 /** Omat fontit: preload otsikkofontille (näkyy heti) + kaikki @font-face-määrittelyt. */
 /** @param string|list<string> $preload esiladattavat fonttitiedostot (latviankielinen sivu: myös latin-ext, jottei teksti hyppää kahdesti) */
 function head_fonts(string|array $preload = 'playfair-display-latin-wght-normal.woff2', string $indent = '    '): string

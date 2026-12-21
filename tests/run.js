@@ -1064,7 +1064,7 @@ async function checkKomento(browser) {
         await mp.waitForTimeout(300);
         const b = await mp.evaluate(() => {
           const r = (s) => { const e = document.querySelector(s); return e ? e.getBoundingClientRect() : null; };
-          const kieli = r('.zinas-lang a:last-child, .cel-lang a:last-child, [class*="lang"] a:last-child'), paluu = r('.zinas-back'), otsikko = r('.zinas-hero h1, .zinas-eyebrow');
+          const kieli = r('.kv a:last-child'), paluu = r('.zinas-back'), otsikko = r('.zinas-hero h1, .zinas-eyebrow');
           const zina = document.querySelector('.zinas-wrap > .zina');
           return { leveys: window.innerWidth, kieliOikea: kieli ? Math.round(kieli.right) : null, paluuAla: paluu ? Math.round(paluu.bottom) : null,
                    otsikkoYla: otsikko ? Math.round(otsikko.top) : null, pallo: zina ? getComputedStyle(zina, '::before').content : 'none' };
@@ -1141,6 +1141,47 @@ async function checkOhitus(browser) {
   } finally {
     await ctx.close();
   }
+}
+
+/* ---------- 7c1b. Kielivalitsin: sama .kv-komponentti joka pääsivulla, kolme kieltä, nykyinen merkitty,
+   linkit vievät saman sivun kieliversioon ja valitsin näkyy ruudulla (puhelimessakin) ---------- */
+async function checkKielivalitsin(browser) {
+  const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+  const viat = [];
+  for (const [nimi, vp] of [['tietokone', { width: 1366, height: 900 }], ['puhelin', { width: 390, height: 844 }]]) {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
+    const page = await ctx.newPage();
+    try {
+      for (const polku of SIVUT) {
+        await page.goto(ORIGIN + polku + (polku.includes('?') ? '&' : '?') + 'lang=en', { waitUntil: 'load' });
+        const t = await page.evaluate(() => {
+          const kv = document.querySelectorAll('.kv'), v = kv[0];
+          if (kv.length !== 1) return { maara: kv.length };
+          const a = [...v.querySelectorAll('a.kv__k')], b = v.getBoundingClientRect();
+          const nyt = a.filter((x) => x.getAttribute('aria-current') === 'page').map((x) => x.hreflang);
+          const kielet = a.map((x) => x.hreflang).join(',');
+          return { maara: 1, kielet, nyt: nyt.join(','),
+            nakyy: b.width > 60 && b.left >= 0 && b.right <= innerWidth + 1 && b.top >= 0 && b.top < innerHeight,
+            vanhat: document.querySelectorAll('.lang__flag, .pf-lang__flag').length };
+        });
+        if (t.maara !== 1 || t.kielet !== 'lv,en,fi' || t.nyt !== 'en' || !t.nakyy || t.vanhat) viat.push(`${nimi} ${polku}: ${JSON.stringify(t)}`);
+      }
+      if (nimi === 'tietokone') {
+        // valitsin vie saman sivun toiseen kieliversioon
+        await page.goto(ORIGIN + '/palaute?lang=en', { waitUntil: 'load' });
+        const kohde = new URL(await page.$eval('.kv a[hreflang="fi"]', (x) => x.href));   // osoitteet ovat absoluuttisia (SITE_URL)
+        await page.goto(ORIGIN + kohde.pathname + kohde.search, { waitUntil: 'load' });
+        const fi = await page.evaluate(() => ({ lang: document.documentElement.lang, nyt: document.querySelector('.kv [aria-current]')?.hreflang }));
+        if (fi.lang !== 'fi' || fi.nyt !== 'fi') viat.push('palaute en → fi: ' + JSON.stringify(fi));
+      }
+    } catch (e) {
+      viat.push(nimi + ': ' + e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+  rec('kielivalitsin', `yhteinen kielivalitsin: yksi .kv, LV/EN/FI, nykyinen kieli merkitty, näkyy tietokoneella ja puhelimessa (${SIVUT.length} sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
 }
 
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
@@ -1386,6 +1427,7 @@ if (PREPARE) {
     await checkKomento(browser);
     await checkHronika(browser);
     await checkOhitus(browser);
+    await checkKielivalitsin(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

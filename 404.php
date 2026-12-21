@@ -48,11 +48,7 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
       <a href="/vidzeme<?= h($q) ?>"><?= h($T['vidz']) ?></a>
       <a href="/viesu_gramata<?= h($q) ?>"><?= h($T['guest']) ?></a>
     </nav>
-    <p class="nf-langs">
-      <?php foreach (SITE_LANGS as $lg): if ($lg === $lang) { continue; } ?>
-      <a href="?lang=<?= $lg ?>" hreflang="<?= $lg ?>"><?= h($TT[$lg]['title']) ?></a>
-      <?php endforeach; ?>
-    </p>
+    <?= kielivalitsin($lang, static fn(string $lg): string => '?lang=' . $lg, 'tumma', 'nf-langs') ?>
   </main>
 </body>
 </html>

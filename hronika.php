@@ -60,11 +60,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
 <?= ohituslinkki($lang) ?>
 
     <a class="hr-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
-    <nav class="hr-lang" aria-label="Language">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= h(hr_url($lg)) ?>" hreflang="<?= $lg ?>" lang="<?= $lg ?>"<?= $lg === $lang ? ' aria-current="page"' : '' ?>><?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, 'hr_url', 'tumma', 'hr-lang') ?>
 
     <main id="sisalto" tabindex="-1" class="hr-kirja">
         <header class="hr-kansi">

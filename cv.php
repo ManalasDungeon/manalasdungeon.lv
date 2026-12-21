@@ -239,11 +239,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <?= ohituslinkki($lang) ?>
   <nav class="cv-top" aria-label="<?= h($T['back']) ?>">
     <a class="cv-back" href="<?= h(page_url('', $lang)) ?>">&larr; <?= h($T['back']) ?></a>
-    <div class="cv-lang">
-      <?php foreach (SITE_LANGS as $lg): ?>
-        <a href="<?= h($cvUrl($lg)) ?>" lang="<?= $lg ?>" hreflang="<?= $lg ?>"<?= $lg === $lang ? ' aria-current="page" class="active"' : '' ?>><?= strtoupper($lg) ?></a>
-      <?php endforeach; ?>
-    </div>
+    <?= kielivalitsin($lang, $cvUrl, 'vaalea', 'cv-lang', 'div') ?>
   </nav>
 
   <main id="sisalto" tabindex="-1" class="cv-paper">

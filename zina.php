@@ -99,11 +99,7 @@ $jsonld = [
 
   <a class="zinas-back" href="<?= e($blogUrl($lang)) ?>">&larr; <?= e($T['back']) ?></a>
 
-  <div class="zinas-lang">
-    <?php foreach (SITE_LANGS as $lg): ?>
-      <a href="<?= e(zina_url($r, $lg)) ?>" class="<?= $lg === $lang ? 'active' : '' ?>" lang="<?= $lg ?>"><?= strtoupper($lg) ?></a>
-    <?php endforeach; ?>
-  </div>
+  <?= kielivalitsin($lang, static fn(string $lg): string => zina_url($r, $lg), 'tumma', 'zinas-lang') ?>
 
   <header class="zinas-hero zinas-hero--zina">
     <p class="zinas-eyebrow"><a href="<?= e($blogUrl($lang)) ?>"><?= e($T['blog']) ?></a></p>

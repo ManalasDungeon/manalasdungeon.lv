@@ -18,7 +18,6 @@ $default   = 'lv';
 $lang = $_GET['lang'] ?? $default;
 if (!in_array($lang, $supported, true)) { $lang = $default; }
 $base = 'https://manalasdungeon.lv/';
-$flag = ['lv' => '🇱🇻', 'en' => '🇬🇧', 'fi' => '🇫🇮'];
 $locale = ['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'];
 
 /* Tekniikat (samat kaikilla kielillä) */
@@ -338,11 +337,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 <header class="pf-hero">
   <div class="pf-top">
     <a class="pf-brand" href="<?= h($homeUrl) ?>">manalasdungeon.lv</a>
-    <nav class="pf-lang" aria-label="Language">
-      <?php foreach ($supported as $lg): ?>
-      <a href="<?= h(pf_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><span class="pf-lang__flag"><?= $flag[$lg] ?></span> <?= strtoupper($lg) ?></a>
-      <?php endforeach; ?>
-    </nav>
+    <?= kielivalitsin($lang, 'pf_url', 'tumma', 'pf-lang') ?>
   </div>
 
   <div class="pf-hero__inner">

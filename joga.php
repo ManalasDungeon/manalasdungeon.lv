@@ -419,11 +419,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas-, Ceļojums- ja Vidzeme-sivuilla -->
     <a class="jg-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
-    <div class="jg-lang">
-        <?php foreach ($supported as $lg): ?>
-        <a href="<?= h(jg_url($lg)) ?>" hreflang="<?= $lg ?>" class="<?= $lg === $lang ? 'active' : '' ?>"><?= strtoupper($lg) ?></a>
-        <?php endforeach; ?>
-    </div>
+    <?= kielivalitsin($lang, 'jg_url', 'tumma', 'jg-lang') ?>
 
     <!-- ===== Hero ===== -->
     <!-- Tyylitelty taustakuva (ilmajooga, kultainen duotone) — teksti alareunassa -->
