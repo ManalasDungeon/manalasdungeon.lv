@@ -7,10 +7,10 @@
 /* Fontit: fonts.css (oma palvelin), linkitetty sivun <head>-osassa */
 
 :root {
-  --lv-red:         #9E1B32;
+  --lv-red:         var(--md-viini);
   --lv-red-dark:    #6E1223;
   --lv-amber:       #C08A2E;
-  --lv-amber-light: #E4C77A;
+  --lv-amber-light: var(--md-kulta);
   --lv-ink:         #2B211C;
   --lv-linen:       #F5EEE2;
   --lv-cream:       #FBF7F0;
@@ -104,7 +104,7 @@ html { scroll-behavior: smooth; }
      ja käsialan J kaartuu alas ja vasemmalle. Negatiiviset marginaalit pitävät asettelun ennallaan. */
   padding: .18em .4em .42em; margin: -.06em -.36em -.36em;
   overflow: visible;
-  background: linear-gradient(180deg, #FBEFC4 0%, #EACE82 30%, #C9962F 62%, #9A6A1C 88%, #8a5d16 100%);
+  background: linear-gradient(180deg, #FBEFC4 0%, var(--md-kulta) 30%, #C9962F 62%, #9A6A1C 88%, #8a5d16 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: #C9962F;
   filter: drop-shadow(0 2px 0 rgba(0,0,0,.45)) drop-shadow(0 8px 18px rgba(0,0,0,.5));
@@ -376,7 +376,7 @@ html { scroll-behavior: smooth; }
 .jg-ny--flame { background: linear-gradient(160deg, rgba(232,140,48,.18) 0%, rgba(255,255,255,.04) 60%); }
 .jg-ny__icon {
   width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center;
-  color: #2a060d; background: linear-gradient(180deg, #FBEFC4 0%, #E4C77A 45%, #C08A2E 100%);
+  color: #2a060d; background: linear-gradient(180deg, #FBEFC4 0%, var(--md-kulta) 45%, #C08A2E 100%);
   box-shadow: 0 0 0 6px rgba(228,199,122,.12), 0 0 24px rgba(232,140,48,.45);
   margin-bottom: .9rem;
 }
@@ -409,7 +409,7 @@ html { scroll-behavior: smooth; }
 }
 .jg-kriya__part span { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.12rem; color: #fff; }
 .jg-kriya__part small { font-size: .85rem; color: rgba(251,247,240,.75); }
-.jg-kriya__part--sum { background: linear-gradient(180deg, #FBEFC4 0%, #E4C77A 50%, #C08A2E 100%); border-color: transparent; }
+.jg-kriya__part--sum { background: linear-gradient(180deg, #FBEFC4 0%, var(--md-kulta) 50%, #C08A2E 100%); border-color: transparent; }
 .jg-kriya__part--sum span { color: #3a0913; font-size: 1.2rem; }
 .jg-kriya__op { flex: 0 0 auto; align-self: center; font-size: 1.5rem; font-weight: 300; color: var(--lv-amber-light); }
 .jg-kriya__sutra { margin: .8rem 0 0; font-size: .85rem; color: rgba(251,247,240,.65); }

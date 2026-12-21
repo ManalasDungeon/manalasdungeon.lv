@@ -7,10 +7,10 @@
 /* Fontit: fonts.css (oma palvelin), linkitetty sivun <head>-osassa */
 
 :root {
-  --lv-red:         #9E1B32;
+  --lv-red:         var(--md-viini, #9e1b32);
   --lv-red-dark:    #6E1223;
   --lv-amber:       #C08A2E;
-  --lv-amber-light: #E4C77A;
+  --lv-amber-light: var(--md-kulta, #e4c77a);
   --lv-ink:         #2B211C;
   --lv-linen:       #F5EEE2;
   --lv-cream:       #FBF7F0;

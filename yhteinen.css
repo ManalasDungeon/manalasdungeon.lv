@@ -1,11 +1,25 @@
 /* Kaikille sivuille yhteiset osat (head_fonts() lataa). */
 
+/* Sivuston värit: jokainen viini- ja kultasävy tulee näistä muuttujista (TyylitTest valvoo).
+   Vitrupe ja ylläpitosivut eivät lataa tätä tiedostoa; niiden kanssa jaetuissa tyyleissä
+   (saakaavio.css, viesu_gramata.css) käytetään muotoa var(--md-x, #arvo). */
+:root {
+  --md-viini: #9e1b32;         /* pääviini: portfolio, kartta, Vidzeme, vieraskirja, linkit */
+  --md-viini-syva: #8d2027;    /* syvä viini: valokuvasivut (etusivu, blogi, matkablogi), kronikan musteet */
+  --md-viini-tumma: #6f181e;   /* tumma viini: hover- ja varjosävyt */
+  --md-lippu: #9e3039;         /* Latvian lipun karmiini: Flow-teema, CV, tietosuoja, 404 */
+  --md-kulta: #e4c77a;         /* kulta: tunnus, otsikoiden korostukset, reunat */
+  --md-kulta-vaalea: #f3d98a;  /* vaalea kulta: tummalla pohjalla, hover */
+  --md-kulta-tumma: #c9973a;   /* tumma kulta: vaalealla pohjalla luettava kulta */
+  --md-meripihka: #e3b341;     /* meripihka: tilavalot ja huomiokorostukset */
+}
+
 /* "Siirry sisältöön" -ohituslinkki (ohituslinkki() bootstrap.php:ssä): piilossa, kunnes se saa
    näppäimistöfokuksen; vie sivun pääsisältöön (<main id="sisalto" tabindex="-1">). */
 .ohitus {
   position: fixed; top: 12px; left: 12px; z-index: 10000;
   padding: .7rem 1.15rem; border-radius: 999px;
-  background: #1a0d0d; color: #f0cf7a; border: 2px solid #f0cf7a;
+  background: #1a0d0d; color: var(--md-kulta-vaalea); border: 2px solid var(--md-kulta-vaalea);
   font: 700 1rem/1.2 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; text-decoration: none;
   box-shadow: 0 8px 24px rgba(0, 0, 0, .45);
   transform: translateY(calc(-100% - 24px));

@@ -37,9 +37,9 @@
 .tunnus--kortti {
   position: absolute; top: clamp(18px, 2.6vw, 28px); right: clamp(18px, 2.6vw, 28px);
   width: clamp(52px, 7vw, 68px); height: clamp(52px, 7vw, 68px);
-  color: var(--gold-bright, #f3d98a); filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .35));
+  color: var(--gold-bright, var(--md-kulta-vaalea)); filter: drop-shadow(0 3px 10px rgba(0, 0, 0, .35));
 }
-body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
+body.flow .tunnus--kortti { color: var(--red, var(--md-lippu)); filter: none; }
 
 /* Etusivu: tunnus piirtyy esiin (pathLength="1"): rengas → tähti → M → pisteet → hehku, sitten hengittää */
 .tunnus--piirtyy .tunnus__rengas, .tunnus--piirtyy .tunnus__auseklis, .tunnus--piirtyy .tunnus__m { stroke-dasharray: 1; stroke-dashoffset: 1; }
@@ -57,7 +57,7 @@ body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
 @keyframes tunnus-hehku { 40% { filter: drop-shadow(0 0 10px currentColor); } }
 
 /* Kronikan kansi */
-.tunnus--hronika { width: 92px; height: 92px; color: #8b1a2b; }
+.tunnus--hronika { width: 92px; height: 92px; color: var(--md-viini-syva); }
 
 /* Napautus (kosketus) tai klikkaus: yksi kierros */
 .tunnus.tunnus--pyorii .tunnus__tahti { animation: tunnus-kierros .9s cubic-bezier(.3, .1, .2, 1); }
@@ -65,7 +65,7 @@ body.flow .tunnus--kortti { color: var(--red, #9e3039); filter: none; }
 @keyframes tunnus-kierros { to { transform: rotate(360deg); } }
 
 /* 404: tunnus on nolla "4 ✶ 4" -koodissa ja katsoo osoitinta kuin kompassi */
-.tunnus--leikki { width: .86em; height: .86em; margin: 0 .06em; vertical-align: -.32em; color: #e4c77a; }
+.tunnus--leikki { width: .86em; height: .86em; margin: 0 .06em; vertical-align: -.32em; color: var(--md-kulta); }
 .tunnus--leikki .tunnus__tahti { transform: rotate(var(--kulma, 0deg)); transition: transform .9s cubic-bezier(.3, 1.5, .4, 1); }
 .tunnus--leikki.tunnus--etsii .tunnus__tahti { animation: tunnus-etsii 7s ease-in-out infinite; }
 @keyframes tunnus-etsii { 0%, 100% { transform: rotate(-14deg); } 50% { transform: rotate(14deg); } }

@@ -1000,12 +1000,14 @@ async function checkKomento(browser) {
     rec('komento', 'kartalla "Tällä sivulla" -ryhmä ensimmäisenä (aika, toisto, tasot)', ryhmat[0] === 'Tällä sivulla'
         && await page.$$eval('.kk__rivi--tama .kk__nimi', (l) => l.some((e) => e.textContent === 'Toista tulevat tunnit')), ryhmat.join(' | '));
     await page.keyboard.press('Escape');
-    const huom = await avaaJaKirjoita('huomenna 12');
+    /* "Huomenna tähän aikaan" (+24 h) on aina liukurin alueella; "Huomenna klo 12" vain iltapäivisin (alue ±24 h) */
+    const huom = await avaaJaKirjoita('huomenna tähän');
     await page.keyboard.press('Enter');
     const k1 = await suljettu();
     const aika = await page.evaluate(() => ({ v: +document.querySelector('.kt-aika__liukuri').value, fokus: document.activeElement.classList.contains('kt-aika__liukuri'),
       teksti: document.querySelector('.kt-aika__arvo').textContent }));
-    rec('komento', 'kartta: "huomenna 12" siirtää aikaliukurin huomiseen keskipäivään, fokus liukurissa', huom === 'Huomenna klo 12' && k1 && aika.v > 0 && aika.fokus && /12:00/.test(aika.teksti), `${huom} ${JSON.stringify(aika)}`);
+    rec('komento', 'kartta: "huomenna tähän" siirtää aikaliukurin +24 h, fokus liukurissa', huom === 'Huomenna tähän aikaan' && k1 && aika.v === 24 && aika.fokus, `${huom} ${JSON.stringify(aika)}`);
+    if (await page.evaluate(() => document.querySelector('.kk').open)) await page.keyboard.press('Escape');
     const taso = await avaaJaKirjoita('piilota sää');
     await page.keyboard.press('Enter');
     await suljettu();

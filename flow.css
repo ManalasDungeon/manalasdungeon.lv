@@ -1,13 +1,13 @@
 /* =========================================================
    Flow — etusivu joulukauden jälkeen (27.12.2026 →)
-   Latvian värit: karmiininpunainen #9E3039 ja valkoinen.
+   Latvian värit: karmiininpunainen var(--md-lippu) ja valkoinen.
    Koko sivu liikkuu yhdessä hengityksen rytmissä:
    --elpa = yksi hengityskierros: sisään 5 s, pieni pidätys 1 s, tasainen uloshengitys 5 s (ujjayi).
    Liikkeen käyrä --virta: pehmeä alku, voimakas keskiosa, rauhallinen loppu.
    ========================================================= */
 
 body.flow{
-  --red:#9e3039; --red-dark:#6e1f27; --red-rgb:158,48,57;
+  --red:var(--md-lippu); --red-dark:#6e1f27; --red-rgb:158,48,57;
   --gold:#f6e3e5; --gold-bright:#ffffff; --gold-rgb:255,255,255;
   --shade-rgb:46,7,14; --glass-rgb:46,7,14; --pill-rgb:46,7,14;
   --cream-rgb:255,255,255; --bg:#2a0a10; --badge-ink:#6e1f27;
@@ -38,7 +38,7 @@ body.flow .card{
 }
 body.flow .card::before{                        /* Latvian lippu pystyraitana kortin vieressä */
   content:""; position:absolute; top:0; bottom:0; left:-18px; width:12px; border-radius:3px;
-  background:linear-gradient(90deg, #9e3039 0 40%, #fff 40% 60%, #9e3039 60%);
+  background:linear-gradient(90deg, var(--md-lippu) 0 40%, #fff 40% 60%, var(--md-lippu) 60%);
   box-shadow:0 10px 30px rgba(0,0,0,.35);
   transform-origin:50% 0; animation:flow-raita 1.2s var(--virta) .25s backwards;
 }
@@ -58,7 +58,7 @@ body.flow .divider{background:linear-gradient(90deg, rgba(158,48,57,.55), rgba(1
 /* Hengitysviiva nimen alla: venyy sisäänhengityksellä, lyhenee uloshengityksellä */
 .flow-viiva{
   display:block; height:3px; width:100%; margin:14px 0 2px; border-radius:2px;
-  background:linear-gradient(90deg, #9e3039, #c4505a 60%, rgba(158,48,57,0));
+  background:linear-gradient(90deg, var(--md-lippu), #c4505a 60%, rgba(158,48,57,0));
   transform-origin:0 50%; animation:flow-viiva var(--elpa) linear infinite;
 }
 @keyframes flow-viiva{0%{transform:scaleX(.28); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scaleX(1); animation-timing-function:linear}54.55%{transform:scaleX(1); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scaleX(.28)}}
@@ -68,11 +68,11 @@ body.flow .links__group{color:var(--red)}
 body.flow .links__group::after{background:linear-gradient(90deg, rgba(158,48,57,.4), rgba(158,48,57,0))}
 body.flow .link{
   color:var(--muste); border:0;
-  background:linear-gradient(90deg, #9e3039, #7c2630) 0 0 / 0% 100% no-repeat;
+  background:linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 0% 100% no-repeat;
   transition:background-size .75s var(--virta), color .35s, transform .6s var(--virta);
 }
 body.flow .link:hover, body.flow .link:focus-visible, body.flow .link.is-active{
-  background:linear-gradient(90deg, #9e3039, #7c2630) 0 0 / 100% 100% no-repeat;
+  background:linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 100% 100% no-repeat;
   color:#fff; transform:translateX(8px); border:0;
 }
 body.flow .link:focus-visible{outline:2px solid var(--red); outline-offset:3px}
@@ -127,7 +127,7 @@ body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border
 .flow-elpa > *{grid-area:1 / 1; border-radius:50%}
 .flow-elpa__rengas{width:100%; height:100%; border:3px solid rgba(255,255,255,.9);
   animation:flow-rengas var(--elpa) linear infinite}
-.flow-elpa__rengas:nth-child(2){border-color:#9e3039; border-width:5px; animation-delay:-.25s}
+.flow-elpa__rengas:nth-child(2){border-color:var(--md-lippu); border-width:5px; animation-delay:-.25s}
 .flow-elpa__rengas:nth-child(3){border-color:rgba(255,255,255,.55); animation-delay:-.5s}
 @keyframes flow-rengas{0%{transform:scale(.62); opacity:.55; animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scale(1); opacity:1; animation-timing-function:linear}54.55%{transform:scale(1); opacity:1; animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scale(.62); opacity:.55}}
 .flow-elpa__rengas:nth-child(2){animation-name:flow-rengas2}
@@ -150,7 +150,7 @@ body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border
    ja sulkeutuvat tasaisesti uloshengityksellä (samat vaiheet kuin muilla) */
 .flow-elpa__lootus{width:46%; height:46%; border-radius:0; overflow:visible; z-index:1;
   filter:drop-shadow(0 2px 6px rgba(46,7,14,.45))}
-.flow-elpa__lootus path{fill:rgba(255,255,255,.96); stroke:#9e3039; stroke-width:1.8; stroke-linejoin:round}
+.flow-elpa__lootus path{fill:rgba(255,255,255,.96); stroke:var(--md-lippu); stroke-width:1.8; stroke-linejoin:round}
 .flow-elpa__lootus .l-sisa path{fill:#fdeef0}
 .flow-elpa__lootus .l-keski path:first-child{fill:#fff}
 .flow-elpa__lootus .l-suoni{fill:none; stroke-width:1.1; opacity:.55}
@@ -171,7 +171,7 @@ body.flow .lang a:hover, body.flow .yoga-btn:hover{background:var(--red); border
 @media (max-width:560px){
   body.flow .card{border-radius:6px 6px 22px 22px}
   body.flow .card::before{left:0; right:0; top:-14px; bottom:auto; width:auto; height:10px;
-    background:linear-gradient(#9e3039 0 40%, #fff 40% 60%, #9e3039 60%); transform-origin:0 50%; animation-name:flow-raita-x}
+    background:linear-gradient(var(--md-lippu) 0 40%, #fff 40% 60%, var(--md-lippu) 60%); transform-origin:0 50%; animation-name:flow-raita-x}
   @keyframes flow-raita-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }
 /* Hengitysviiva: esiintulo ja sen jälkeen jatkuva hengitys (ohittaa yleisen esiintulosäännön) */

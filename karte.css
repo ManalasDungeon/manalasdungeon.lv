@@ -33,7 +33,7 @@
 .kt-taso__merkki { width: 12px; height: 12px; border-radius: 50%; border: 2px solid; }
 .kt-taso__merkki--saa { border-color: #c0602e; background: #ee8a3a; }
 .kt-taso__merkki--udens { border-color: #2f6d97; background: #4a90c0; }
-.kt-taso__merkki--vietas { border-color: #9e1b32; background: #fff; }
+.kt-taso__merkki--vietas { border-color: var(--md-viini); background: #fff; }
 .kt-taso__merkki--foto { border-color: #2b211c; background: #2b211c; }
 
 /* ---------- Kartta ---------- */
@@ -61,7 +61,7 @@
 
 .kt-yleis__tausta { fill: rgba(255, 255, 255, .78); stroke: rgba(43, 33, 28, .15); }
 .kt-yleis__maa { fill: var(--maa); stroke: #8b8571; stroke-width: .8; }
-.kt-yleis__rajaus { fill: rgba(158, 27, 50, .14); stroke: #9e1b32; stroke-width: 1.4; }
+.kt-yleis__rajaus { fill: rgba(158, 27, 50, .14); stroke: var(--md-viini); stroke-width: 1.4; }
 
 .kt-nimi { font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; fill: #5a4d40; paint-order: stroke; stroke: rgba(255, 255, 255, .7); stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
 .kt-nimi--novads { font-size: calc(15px * var(--kt-fs)); font-style: italic; letter-spacing: .04em; fill: rgba(110, 18, 35, .78); text-anchor: middle; }
@@ -99,7 +99,7 @@
 .kt-p { cursor: pointer; outline: none; }
 .kt-p__alue { fill: transparent; }
 .kt-p__pallo { stroke: #fff; stroke-width: 3; filter: drop-shadow(0 3px 5px rgba(20, 12, 8, .35)); transition: fill .4s; }
-.kt-p--vitrupe .kt-p__pallo { stroke: var(--lv-amber-light, #e4c77a); stroke-width: 4; }
+.kt-p--vitrupe .kt-p__pallo { stroke: var(--lv-amber-light, var(--md-kulta)); stroke-width: 4; }
 .kt-p__lampo { font: 800 15px 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; fill: #fff; text-anchor: middle; pointer-events: none;
   paint-order: stroke; stroke: rgba(0, 0, 0, .28); stroke-width: 2px; }
 .kt-p__ikoni { font-size: 17px; text-anchor: middle; pointer-events: none; }
@@ -120,17 +120,17 @@
 @keyframes kt-aalto { 50% { transform: translateX(3px); } }
 
 .kt-p:hover .kt-p__pallo, .kt-p:focus-visible .kt-p__pallo,
-.kt-p[aria-expanded="true"] .kt-p__pallo { stroke: var(--lv-red, #9e1b32); stroke-width: 4; }
+.kt-p[aria-expanded="true"] .kt-p__pallo { stroke: var(--lv-red, var(--md-viini)); stroke-width: 4; }
 .kt-p:hover .kt-pisara, .kt-p:focus-visible .kt-pisara, .kt-p[aria-expanded="true"] .kt-pisara,
-.kt-p:hover .kt-p__alue, .kt-p:focus-visible .kt-p__alue { stroke: var(--lv-red, #9e1b32); }
-.kt-p:focus-visible .kt-p__alue { stroke-width: 3; stroke: var(--lv-red, #9e1b32); fill: rgba(255, 255, 255, .35); r: 34px; }
+.kt-p:hover .kt-p__alue, .kt-p:focus-visible .kt-p__alue { stroke: var(--lv-red, var(--md-viini)); }
+.kt-p:focus-visible .kt-p__alue { stroke-width: 3; stroke: var(--lv-red, var(--md-viini)); fill: rgba(255, 255, 255, .35); r: 34px; }
 .kt-pt { pointer-events: none; }
 .kt--yo .kt-p__nimi, .kt--yo .kt-p__arvo { fill: #fff; stroke: rgba(11, 22, 64, .7); }
 .kt--yo .kt-tuuli path { fill: #fff; stroke: #0b1640; }
 
 /* Nähtävyydet ja kuvat */
-.kt-vieta { fill: #fff; stroke: var(--lv-red, #9e1b32); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .3)); }
-.kt-vieta__kuvake { fill: var(--lv-red, #9e1b32); pointer-events: none; }
+.kt-vieta { fill: #fff; stroke: var(--lv-red, var(--md-viini)); stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .3)); }
+.kt-vieta__kuvake { fill: var(--lv-red, var(--md-viini)); pointer-events: none; }
 .kt-p--nature .kt-vieta { stroke: #3d7a4f; }
 .kt-p--nature .kt-vieta__kuvake { fill: #3d7a4f; }
 .kt-foto { fill: #2b211c; stroke: #fff; stroke-width: 2.5; filter: drop-shadow(0 2px 4px rgba(20, 12, 8, .35)); }

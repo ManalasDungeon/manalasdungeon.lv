@@ -4,8 +4,8 @@
    ========================================================= */
 :root {
   --pergamentti: #f0e2bf; --pergamentti-2: #e6d3a8; --muste: #3b2416; --muste-2: #6b4b33;
-  --rubriikki: #8b1a2b; --kulta: #a87a22; --viiva: rgba(59, 36, 22, .28);
-  --pamati: #6b4b33; --drosiba: #8b1a2b; --kvalitate: #2f6b4f; --dati: #2b5f86; --dizains: #8a5a12;
+  --rubriikki: var(--md-viini-syva); --kulta: #a87a22; --viiva: rgba(59, 36, 22, .28);
+  --pamati: #6b4b33; --drosiba: var(--md-viini-syva); --kvalitate: #2f6b4f; --dati: #2b5f86; --dizains: #8a5a12;
 }
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
@@ -142,7 +142,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--kulta); outline
 .hr-lahde { margin: 1.4rem 0 0; font-size: .9rem; font-style: italic; color: var(--muste-2); text-align: center; }
 
 .hr-footer { text-align: center; padding: 1.5rem 1rem 4.5rem; color: #dcc59b; font-size: .95rem; }
-.hr-footer a { color: #f0cf7a; }
+.hr-footer a { color: var(--md-kulta-vaalea); }
 .hr-footer a:hover { color: #fff1c8; }
 .hr-footer p { margin: .3rem 0 0; }
 

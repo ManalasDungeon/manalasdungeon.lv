@@ -5,11 +5,11 @@
    ============================================================ */
 
 :root {
-  --lv-red:         #9E1B32;
+  --lv-red:         var(--md-viini);
   --lv-red-dark:    #6E1223;
   --lv-wine:        #3a0913;
   --lv-amber:       #C08A2E;
-  --lv-amber-light: #E4C77A;
+  --lv-amber-light: var(--md-kulta);
   --lv-cream:       #FBF7F0;
   --lk-card:        rgba(26, 6, 11, .72);
   --lk-line:        rgba(228, 199, 122, .32);
@@ -76,14 +76,14 @@ html { -webkit-text-size-adjust: 100%; }
 .lk-avatar {
   width: 104px; height: 104px; margin: -54px auto 0; position: relative; z-index: 1;
   border-radius: 50%; display: grid; place-items: center;
-  background: radial-gradient(circle at 35% 30%, #8a1a2e 0%, var(--lv-red-dark) 55%, #2a060d 100%);
+  background: radial-gradient(circle at 35% 30%, var(--md-viini-syva) 0%, var(--lv-red-dark) 55%, #2a060d 100%);
   border: 3px solid var(--lv-amber-light);
   box-shadow: 0 0 0 6px rgba(228,199,122,.16), 0 12px 28px rgba(0,0,0,.5);
 }
 .lk-avatar span {
   font-family: 'Great Vibes', 'Playfair Display', 'Playfair Display Fallback', Georgia, cursive; font-size: 4.2rem; line-height: 1;
   padding: .08em .2em .22em; margin: -.04em 0 -.12em;   /* tilaa käsialan kaarille (background-clip) */
-  background: linear-gradient(180deg, #FBEFC4 0%, #EACE82 35%, #C9962F 70%, #9A6A1C 100%);
+  background: linear-gradient(180deg, #FBEFC4 0%, var(--md-kulta) 35%, #C9962F 70%, #9A6A1C 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: #C9962F;
 }
@@ -132,7 +132,7 @@ html { -webkit-text-size-adjust: 100%; }
 
 /* Pääkohde (portfolio): kultainen */
 .lk-link--main {
-  background: linear-gradient(135deg, #f6e3a8 0%, #E4C77A 40%, #C08A2E 100%);
+  background: linear-gradient(135deg, #f6e3a8 0%, var(--md-kulta) 40%, #C08A2E 100%);
   border-color: transparent; color: var(--lv-wine);
   box-shadow: 0 10px 26px rgba(192,138,46,.28);
 }
@@ -140,7 +140,7 @@ html { -webkit-text-size-adjust: 100%; }
 .lk-link--main .lk-link__icon { color: var(--lv-wine); background: rgba(255,255,255,.35); border-color: rgba(58,9,19,.18); }
 .lk-link--main .lk-link__arrow { color: var(--lv-wine); }
 .lk-link--main:hover, .lk-link--main:focus-visible {
-  background: linear-gradient(135deg, #fbefc4 0%, #EACE82 40%, #C9962F 100%);
+  background: linear-gradient(135deg, #fbefc4 0%, var(--md-kulta) 40%, #C9962F 100%);
   box-shadow: 0 14px 32px rgba(192,138,46,.4);
 }
 

@@ -7,10 +7,10 @@
 /* Fontit: fonts.css (oma palvelin), linkitetty sivun <head>-osassa */
 
 :root {
-  --lv-red:         #9E1B32;
+  --lv-red:         var(--md-viini);
   --lv-red-dark:    #6E1223;
   --lv-amber:       #C08A2E;
-  --lv-amber-light: #E4C77A;
+  --lv-amber-light: var(--md-kulta);
   --lv-ink:         #2B211C;
   --lv-linen:       #F5EEE2;
   --lv-cream:       #FBF7F0;
@@ -83,7 +83,7 @@
   font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   text-transform: uppercase; letter-spacing: .015em; line-height: 1.02;
   font-size: clamp(1.7rem, 3.8vw, 3.2rem); margin: 0;
-  background: linear-gradient(180deg, #FBEFC4 0%, #EACE82 36%, #C9962F 70%, #9A6A1C 100%);
+  background: linear-gradient(180deg, #FBEFC4 0%, var(--md-kulta) 36%, #C9962F 70%, #9A6A1C 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: #C9962F;
   filter: drop-shadow(0 1px 0 rgba(0,0,0,.5)) drop-shadow(0 3px 9px rgba(0,0,0,.55));
@@ -259,14 +259,14 @@ html { scroll-behavior: smooth; }
 /* Keskimmäinen (Vidzeme) korostettuna ja hieman ylempänä */
 .vz-star--on { transform: translateY(-14px); }
 .vz-star--on svg {
-  width: clamp(58px, 12vw, 80px); fill: #F3D98A;
+  width: clamp(58px, 12vw, 80px); fill: var(--md-kulta-vaalea);
   filter: drop-shadow(0 0 10px rgba(243,217,138,.65)) drop-shadow(0 2px 3px rgba(0,0,0,.35));
 }
 .vz-star__name {
   font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   color: var(--lv-cream); font-size: clamp(.92rem, 2vw, 1.08rem); line-height: 1.2;
 }
-.vz-star--on .vz-star__name { color: #F3D98A; font-size: clamp(1.02rem, 2.3vw, 1.22rem); }
+.vz-star--on .vz-star__name { color: var(--md-kulta-vaalea); font-size: clamp(1.02rem, 2.3vw, 1.22rem); }
 .vz-star__note {
   margin-top: .2rem; font-size: .74rem; line-height: 1.3; color: rgba(251,247,240,.72);
   font-style: italic;
@@ -302,7 +302,7 @@ html { scroll-behavior: smooth; }
 .vz-insc__plate p {
   margin: 0; font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700;
   font-size: clamp(1.25rem, 4.6vw, 2.6rem); letter-spacing: .16em; line-height: 1.25;
-  background: linear-gradient(180deg, #E9C96E 0%, #C08A2E 55%, #8A5E17 100%);
+  background: linear-gradient(180deg, var(--md-kulta) 0%, #C08A2E 55%, #8A5E17 100%);
   -webkit-background-clip: text; background-clip: text;
   -webkit-text-fill-color: transparent; color: #A9761F;
   filter: drop-shadow(0 1px 0 rgba(255,255,255,.7)) drop-shadow(0 -1px 0 rgba(70,48,15,.35));

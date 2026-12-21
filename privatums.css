@@ -1,6 +1,6 @@
 /* Tietosuojaseloste — luettava paperisivu sivuston väreillä */
 :root{
-  --pr-red:#9E3039; --pr-red-dark:#6E1223; --pr-gold:#C08A2E; --pr-gold-light:#E4C77A;
+  --pr-red:var(--md-lippu); --pr-red-dark:#6E1223; --pr-gold:#C08A2E; --pr-gold-light:var(--md-kulta);
   --pr-ink:#2B211C; --pr-quiet:#6B5D53; --pr-paper:#FBF7F0; --pr-line:#E6DCCB;
 }
 *{box-sizing:border-box}

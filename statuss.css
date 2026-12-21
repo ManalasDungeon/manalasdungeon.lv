@@ -1,7 +1,7 @@
 /* Tilapaneeli (/statuss) — terminaalin henkeen: tumma tausta, tasalevyinen fontti, Glancesin värit */
 :root {
   --bg: #0b0f14; --panel: #11171f; --line: #222c38; --text: #d4dbe3; --mut: #8d98a5;
-  --ok: #3fb950; --warn: #e3b341; --crit: #ff6b61; --info: #58a6ff; --bot: #d2a8ff; --none: #6e7a87;
+  --ok: #3fb950; --warn: var(--md-meripihka); --crit: #ff6b61; --info: #58a6ff; --bot: #d2a8ff; --none: #6e7a87;
   --mono: ui-monospace, 'SFMono-Regular', 'JetBrains Mono', Menlo, Consolas, 'Liberation Mono', monospace;
 }
 * { box-sizing: border-box; }

@@ -1,6 +1,6 @@
 /* CV — ansioluettelo. Paperiarkki sivuston väreillä; tulostuu A4:lle (myös PDF:t tehdään tästä). */
 :root{
-  --red:#8d2027; --red-dark:#6e1223; --gold:#c08a2e; --gold-text:#8a5e14; --gold-light:#e4c77a;
+  --red:var(--md-viini-syva); --red-dark:#6e1223; --gold:#c08a2e; --gold-text:#8a5e14; --gold-light:var(--md-kulta);
   --ink:#2b211c; --quiet:#5f5148; --paper:#fffdf9; --bg:#f3ece2; --line:#e6dccb;
 }
 *{box-sizing:border-box}
@@ -27,7 +27,7 @@ a:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius
   box-shadow:0 18px 50px rgba(60,30,20,.14); border:1px solid var(--line)}
 .cv-head{display:flex; justify-content:space-between; align-items:flex-end; gap:20px; flex-wrap:wrap;
   padding:34px 40px 28px; color:#fff;
-  background:linear-gradient(120deg, var(--red-dark), var(--red) 60%, #9e3039);
+  background:linear-gradient(120deg, var(--red-dark), var(--red) 60%, var(--md-lippu));
   border-bottom:4px solid var(--gold-light)}
 .cv-head h1{font-family:'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-size:clamp(2.1rem, 6vw, 3rem); line-height:1.05; margin:0}
 .cv-role{margin:.4rem 0 0; color:var(--gold-light); font-weight:600; letter-spacing:.02em}

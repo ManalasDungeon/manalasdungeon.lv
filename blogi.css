@@ -5,8 +5,8 @@
    molemmissa latvian erikoismerkit. Luettavuus edellä.
    ============================================================ */
 :root{
-  --red:#8d2027; --red-dark:#6f181e;
-  --gold:#e4c56a; --gold-soft:#ffd87a;
+  --red:var(--md-viini-syva); --red-dark:var(--md-viini-tumma);
+  --gold:var(--md-kulta); --gold-soft:#ffd87a;
   --cream:#f5ece0; --ink:#2a2626;
   --card:rgba(26,14,12,0.62);
   --line:rgba(228,197,106,0.45);

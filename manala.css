@@ -5,9 +5,9 @@
    ========================================================= */
 
 :root{
-  --red:#8d2027;
-  --red-dark:#6f181e;
-  --gold:#e4c56a;
+  --red:var(--md-viini-syva);
+  --red-dark:var(--md-viini-tumma);
+  --gold:var(--md-kulta);
   --gold-bright:#ffd87a;
   --cream:#f5ece0;
   --ink:#1c1413;
@@ -261,7 +261,7 @@ body::after{
 .pagefoot__status{display:inline-flex; align-items:center; gap:6px}
 .pagefoot__valo{width:8px; height:8px; border-radius:50%; background:#8d98a5; flex:none}
 .pagefoot__status--ok .pagefoot__valo{background:#3fb950; animation:pf-valo 2.6s ease-out infinite; --vc:63,185,80}
-.pagefoot__status--warn .pagefoot__valo{background:#e3b341; animation:pf-valo 1.6s ease-out infinite; --vc:227,179,65}
+.pagefoot__status--warn .pagefoot__valo{background:var(--md-meripihka); animation:pf-valo 1.6s ease-out infinite; --vc:227,179,65}
 .pagefoot__status--crit .pagefoot__valo{background:#ff6b61; animation:pf-valo 1s ease-out infinite; --vc:255,107,97}
 @keyframes pf-valo{0%{box-shadow:0 0 0 0 rgba(var(--vc),.7)} 70%,100%{box-shadow:0 0 0 7px rgba(var(--vc),0)}}
 .sr-only{position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap}

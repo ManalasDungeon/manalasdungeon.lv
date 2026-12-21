@@ -13,7 +13,7 @@
 .kartite.on{opacity:1; transform:none}
 .kartite.pois{opacity:0; transform:translateY(14px) scale(.88); transition-duration:.45s}
 .kartite:focus-visible{outline:none}
-.kartite:focus-visible .kartite__kehys{box-shadow:0 0 0 3px #E4C56A, 0 24px 60px rgba(0,0,0,.55)}
+.kartite:focus-visible .kartite__kehys{box-shadow:0 0 0 3px var(--md-kulta), 0 24px 60px rgba(0,0,0,.55)}
 
 .kartite__kehys{
   display:block; position:relative; container-type:inline-size;

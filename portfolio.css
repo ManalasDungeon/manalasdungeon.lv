@@ -3,10 +3,10 @@
    Sama latvialainen teema kuin muulla sivustolla.
    ============================================================ */
 :root {
-  --lv-red: #9E1B32;
+  --lv-red: var(--md-viini);
   --lv-red-dark: #6E1223;
   --lv-amber: #C08A2E;
-  --lv-amber-light: #E4C77A;
+  --lv-amber-light: var(--md-kulta);
   --lv-ink: #2B211C;
   --lv-linen: #F5EEE2;
   --lv-cream: #FBF7F0;
@@ -246,7 +246,7 @@
 .pf-gh__cal .l1, .pf-gh__legend .l1 { background: #E9B9C1; }
 .pf-gh__cal .l2, .pf-gh__legend .l2 { background: #D4778A; }
 .pf-gh__cal .l3, .pf-gh__legend .l3 { background: #B23A52; }
-.pf-gh__cal .l4, .pf-gh__legend .l4 { background: #7E1528; }
+.pf-gh__cal .l4, .pf-gh__legend .l4 { background: var(--md-viini-tumma); }
 .pf-gh__legend {
   display: flex; align-items: center; justify-content: flex-end; gap: 3px;
   margin: .6rem 0 0; font-size: .72rem; color: #6b5b4b;
@@ -314,7 +314,7 @@
 .pf-lq__strip { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 3px; height: 34px; }
 .pf-lq__strip i { border-radius: 3px; background: #E3DACB; }
 .pf-lq__strip i.ok { background: #2E9E5B; }
-.pf-lq__strip i.warn { background: #D9A23A; }
+.pf-lq__strip i.warn { background: var(--md-kulta-tumma); }
 .pf-lq__strip i.fail { background: var(--lv-red); }
 .pf-lq__src { margin: .5rem 0 0; font-size: .78rem; color: #6b5b4b; }
 
@@ -336,7 +336,7 @@
 .pf-lq__gauge circle { fill: none; stroke-width: 3.2; }
 .pf-lq__gauge .bg { stroke: #EFE7DA; }
 .pf-lq__gauge .fg { stroke-linecap: round; animation: pf-lq-fill 1.4s ease-out both; }
-.pf-lq__gauge--good .fg { stroke: #2E9E5B; } .pf-lq__gauge--mid .fg { stroke: #D9A23A; } .pf-lq__gauge--bad .fg { stroke: var(--lv-red); }
+.pf-lq__gauge--good .fg { stroke: #2E9E5B; } .pf-lq__gauge--mid .fg { stroke: var(--md-kulta-tumma); } .pf-lq__gauge--bad .fg { stroke: var(--lv-red); }
 @keyframes pf-lq-fill { from { stroke-dasharray: 0 100; } }
 .pf-lq__gv {
   position: absolute; left: 0; right: 0; top: 0; aspect-ratio: 1; max-width: 86px; margin: 0 auto;
@@ -350,7 +350,7 @@
   font-family: 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; font-weight: 700; font-size: 2.6rem; color: #fff;
   background: linear-gradient(140deg, #2E9E5B, #1C6B3A); box-shadow: 0 8px 18px rgba(28, 107, 58, .25);
 }
-.pf-lq__grade--b, .pf-lq__grade--c { background: linear-gradient(140deg, #D9A23A, #A8741C); }
+.pf-lq__grade--b, .pf-lq__grade--c { background: linear-gradient(140deg, var(--md-kulta-tumma), #A8741C); }
 .pf-lq__grade--d, .pf-lq__grade--e, .pf-lq__grade--f { background: linear-gradient(140deg, #C0394F, var(--lv-red)); }
 
 @media (max-width: 960px) {
@@ -366,7 +366,7 @@
 .pf-btn--status { display: inline-flex; align-items: center; gap: .5rem; }
 .pf-valo { width: .55rem; height: .55rem; border-radius: 50%; background: #c9d1d9; flex: none; }
 .pf-btn--ok .pf-valo   { background: #3fb950; --vc: 63, 185, 80;  animation: pf-valo 2.6s ease-out infinite; }
-.pf-btn--warn .pf-valo { background: #e3b341; --vc: 227, 179, 65; animation: pf-valo 1.6s ease-out infinite; }
+.pf-btn--warn .pf-valo { background: var(--md-meripihka); --vc: 227, 179, 65; animation: pf-valo 1.6s ease-out infinite; }
 .pf-btn--crit .pf-valo { background: #ff6b61; --vc: 255, 107, 97; animation: pf-valo 1s ease-out infinite; }
 @keyframes pf-valo { 0% { box-shadow: 0 0 0 0 rgba(var(--vc), .7); } 70%, 100% { box-shadow: 0 0 0 .45rem rgba(var(--vc), 0); } }
 

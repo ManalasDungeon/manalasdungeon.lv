@@ -1,7 +1,7 @@
 /* Sää-, meri- ja jokikaaviot (includes/saakaavio.php, saakaavio.js) — Vidzeme ja Vitrupe */
 .sk {
   --sk-ink: #2B211C; --sk-mut: #6b5b4b; --sk-grid: #E6DCCB; --sk-future: rgba(192, 138, 46, .08);
-  --sk-accent: #9E1B32; --sk-sea: #2b7bb9;
+  --sk-accent: var(--md-viini, #9e1b32); --sk-sea: #2b7bb9;
   position: relative; margin: 0; outline: none; border-radius: 12px;
 }
 .sk:focus-visible { box-shadow: 0 0 0 3px rgba(158, 27, 50, .35); }
@@ -51,7 +51,7 @@
   border: 1px solid #E6DCCB; background: #fff; color: #2B211C; border-radius: 999px; padding: .35rem .9rem;
   font: inherit; font-size: .9rem; font-weight: 700; cursor: pointer;
 }
-.sk-tabs__tab[aria-selected="true"] { background: #9E1B32; border-color: #9E1B32; color: #fff; }
+.sk-tabs__tab[aria-selected="true"] { background: var(--md-viini, #9e1b32); border-color: var(--md-viini, #9e1b32); color: #fff; }
 .sk-tabs__tab:focus-visible { outline: 3px solid rgba(158, 27, 50, .4); outline-offset: 2px; }
 .sk-tabs.is-ready .sk-tabs__panel > h4 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
 .sk-tabs__panel > h4 { margin: 1rem 0 .4rem; font-size: 1rem; }
