@@ -53,13 +53,50 @@
       else if ((' ' + av).indexOf(' ' + s) >= 0) p = 40;
       else if (av.indexOf(s) >= 0) p = 22;
       else if ((' ' + kv).indexOf(' ' + s) >= 0) p = 14;
-      else if (s.length >= 4 && alijono(s, o)) p = 6;            /* sumea (kirjoitusvirheet): kirjaimet järjestyksessä otsikossa */
+      else if (s.length >= 4 && lahella(s, o)) p = 30;           /* yksi kirjoitusvirhe otsikon sanassa ("kornikka", "wheather") */
+      else if (s.length >= 4 && lahella(s, av)) p = 18;          /* … tai hakusanoissa */
+      else if (s.length >= 4 && alijono(s, o)) p = 6;            /* sumea: kirjaimet järjestyksessä otsikossa */
       if (!p) return 0;                                          /* kaikkien sanojen pitää osua */
       yht += p;
     }
     return yht + (k.laji === 'toiminto' ? 3 : k.laji === 'tama' ? 5 : 0) + (k.paino || 0);    /* paino: sivu voi nostaa omia toimintojaan */
   }
   function alijono(s, t) { var j = 0; for (var i = 0; i < t.length && j < s.length; i++) if (t[i] === s[j]) j++; return j === s.length; }
+  /* Enintään yksi muokkaus: vaihto, puuttuva tai ylimääräinen kirjain tai kahden vierekkäisen kirjaimen vaihto. */
+  function yksiVirhe(a, b) {
+    if (a === b) return true;
+    var la = a.length, lb = b.length, i = 0;
+    if (Math.abs(la - lb) > 1) return false;
+    while (i < la && i < lb && a[i] === b[i]) i++;
+    if (la === lb) return a.slice(i + 1) === b.slice(i + 1) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+    return la > lb ? a.slice(i + 1) === b.slice(i) : a.slice(i) === b.slice(i + 1);
+  }
+  /* Onko tekstissä sana, joka on hakusanasta (tai jonka alku on) yhden kirjoitusvirheen päässä? */
+  function lahella(s, teksti) {
+    var w = teksti.split(/[^a-z0-9]+/);
+    for (var i = 0; i < w.length; i++) {
+      if (w[i].length < 3) continue;
+      if (yksiVirhe(s, w[i]) || (w[i].length > s.length && yksiVirhe(s, w[i].slice(0, s.length)))) return true;
+    }
+    return false;
+  }
+
+  /* ---- Viimeksi valitut: tunnisteet vain kävijän omaan selaimeen (localStorage), ei palvelimelle ---- */
+  var VIIM = 'md-kk-viimeiset';
+  function viimeiset() {
+    try { var v = JSON.parse(localStorage.getItem(VIIM) || '[]'); return Array.isArray(v) ? v.filter(function (x) { return typeof x === 'string'; }) : []; }
+    catch (e) { return []; }
+  }
+  function muista(k) {
+    if (!k || !k.id || k.laji === 'tama') return;
+    try { localStorage.setItem(VIIM, JSON.stringify([k.id].concat(viimeiset().filter(function (x) { return x !== k.id; })).slice(0, 8))); }
+    catch (e) { /* yksityinen selaus tai tallennus estetty: ei muistia */ }
+  }
+  function nykyinen(k) {                 /* nykyistä sivua tai nykyistä kieltä ei tarjota viimeisimpinä */
+    if (k.toiminto === 'kieli') return k.arvo === LANG;
+    if (!k.url) return false;
+    try { return new URL(k.url, location.href).pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, ''); } catch (e) { return false; }
+  }
 
   /* ---- Rakentaminen ---- */
   function el(n, a, t) { var e = document.createElement(n); for (var k in a) if (a.hasOwnProperty(k)) e.setAttribute(k, a[k]); if (t != null) e.textContent = t; return e; }
@@ -147,7 +184,11 @@
     if (!q) {
       /* sivun omat toiminnot ensin; otsikkohypyt vain, jos omia ei ole */
       var omat = sivu.filter(function (k) { return !k.otsikkohyppy; });
-      ryhma(U.tama, (omat.length ? omat : sivu).slice(0, 6));
+      var tunnisteet = {};
+      data.kohteet.forEach(function (k) { if (k.id) tunnisteet[k.id] = k; });
+      ryhma(U.tama, (omat.length ? omat : sivu).slice(0, 6));          /* sivun omat ensin: osuvimmat juuri tässä */
+      ryhma(U.viimeiset, viimeiset().map(function (id) { return tunnisteet[id]; })
+        .filter(function (k) { return k && !nykyinen(k); }).slice(0, 4));
       ryhma(U.toiminnot, data.kohteet.filter(function (k) { return k.laji === 'toiminto'; }).slice(0, 6));
       ryhma(U.sivut, data.kohteet.filter(function (k) { return k.laji === 'sivu'; }));
       ryhma(U.tapaukset, data.kohteet.filter(function (k) { return k.laji === 'tapaus'; }));
@@ -225,6 +266,7 @@
     if (!r || r.ryhma) return;
     var k = r.k;
     if (k.toiminto === 'takaisin') { nakyma = null; kentta.value = ''; nayta(); kentta.focus(); return; }
+    muista(k);
     if (typeof k.suorita === 'function') {               /* ikkuna kiinni ensin, jotta toiminto voi siirtää fokuksen sivulle */
       sivunToiminto = true; sulje();
       try { k.suorita(); } catch (e) { /* sivun toiminnon virhe ei kaada komentokeskusta */ }

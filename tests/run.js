@@ -1242,6 +1242,55 @@ async function checkVitrupeValikko(browser) {
   rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat (rajattu Bootstrap)', viat.length === 0, viat.join(' | '));
 }
 
+/* ---------- 7c1e. Komentokeskuksen älykkyys: kirjoitusvirheen sieto ja viimeksi käytetyt (vain kävijän selaimessa) ---------- */
+async function checkKomentoAly(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const avaa = async () => {
+    await page.keyboard.press('Control+K');
+    await page.waitForFunction(() => document.querySelectorAll('.kk[open] [role="option"]').length > 3, null, { timeout: 5000 });
+  };
+  const eka = () => page.$eval('.kk [aria-selected="true"] .kk__nimi', (e) => e.textContent).catch(() => '');
+  try {
+    await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
+    await avaa();
+    const tyhja = await page.$$eval('.kk__ryhma, .kk [role="presentation"]', (l) => l.map((e) => e.textContent.trim()));
+    await page.keyboard.type('kornikka');
+    const k1 = await eka();
+    await page.fill('.kk__kentta', 'wheather');
+    const k2 = await eka();
+    await page.fill('.kk__kentta', 'xyzzyq');
+    const ei = await page.$$eval('.kk [role="option"]', (l) => l.length);
+    rec('komento', 'yksi kirjoitusvirhe sallitaan ("kornikka" → Kronikka, "wheather" → Sää nyt), roskahaku ei osu', k1 === 'Kronikka' && k2 === 'Sää nyt' && ei === 0, `${k1} | ${k2} | ${ei}`);
+    rec('komento', 'ensimmäisellä käynnillä ei "Viimeksi käytetyt" -ryhmää', !tyhja.some((t) => /Viimeksi/.test(t)), tyhja.join(' | '));
+    await page.fill('.kk__kentta', 'kronikka');
+    await Promise.all([page.waitForURL(/\/hronika/, { timeout: 5000 }), page.keyboard.press('Enter')]);
+    await page.goto(ORIGIN + '/vidzeme?lang=fi', { waitUntil: 'load' });
+    await avaa();
+    await page.fill('.kk__kentta', 'portfolio');
+    await Promise.all([page.waitForURL(/\/portfolio/, { timeout: 5000 }), page.keyboard.press('Enter')]);
+    await page.goto(ORIGIN + '/cv?lang=fi', { waitUntil: 'load' });
+    await avaa();
+    const rivit = await page.evaluate(() => { const r = [...document.querySelectorAll('.kk__lista > *')].map((e) => e.getAttribute('role') === 'option'
+      ? 'o:' + (e.querySelector('.kk__nimi')?.textContent || '') : 'r:' + e.textContent.trim());
+      const i = r.indexOf('r:Viimeksi käytetyt'); const ed = r.slice(0, Math.max(i, 0)).filter((x) => x.startsWith('r:'));
+      return i < 0 ? r.slice(0, 3) : [ed.length <= 1 && (ed[0] || 'r:Tällä sivulla') === 'r:Tällä sivulla' ? 'r:Viimeksi käytetyt' : 'väärä paikka: ' + ed.join(','), r[i + 1], r[i + 2]]; });
+    const tallessa = await page.evaluate(() => localStorage.getItem('md-kk-viimeiset'));
+    rec('komento', 'viimeksi käytetyt heti sivun omien jälkeen, uusin ylimpänä (Portfolio, Kronikka), tallessa vain tunnisteet selaimessa',
+      rivit[0] === 'r:Viimeksi käytetyt' && rivit[1] === 'o:Portfolio' && rivit[2] === 'o:Kronikka' && tallessa === '["sivu-portfolio","sivu-hronika"]',
+      rivit.join(' | ') + ' · ' + tallessa);
+    await page.goto(ORIGIN + '/portfolio?lang=fi', { waitUntil: 'load' });
+    await avaa();
+    const omaPois = await page.evaluate(() => { const r = [...document.querySelectorAll('.kk__lista > *')]; const i = r.findIndex((e) => /Viimeksi/.test(e.textContent) && e.getAttribute('role') !== 'option');
+      return i < 0 ? 'ei ryhmää' : r[i + 1]?.querySelector('.kk__nimi')?.textContent; });
+    rec('komento', 'viimeisimmissä ei tarjota sivua, jolla ollaan', omaPois === 'Kronikka', omaPois);
+  } catch (e) {
+    rec('komento', 'komentokeskuksen älykkyys', false, e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1488,6 +1537,7 @@ if (PREPARE) {
     await checkKielivalitsin(browser);
     await checkKronikanKieli(browser);
     await checkVitrupeValikko(browser);
+    await checkKomentoAly(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

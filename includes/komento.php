@@ -17,7 +17,7 @@ function komento_ui(string $lang): array
     $T = [
         'lv' => [
             'nimi' => 'Dungeon komandu centrs', 'haku' => 'Meklē lapas un darbības…', 'nappi' => 'Atvērt komandu centru',
-            'toiminnot' => 'Darbības', 'sivut' => 'Lapas', 'tapaukset' => 'Case stāsti', 'tulokset' => 'Rezultāti',
+            'viimeiset' => 'Nesen izmantotie', 'toiminnot' => 'Darbības', 'sivut' => 'Lapas', 'tapaukset' => 'Case stāsti', 'tulokset' => 'Rezultāti',
             'ei' => 'Nekas netika atrasts', 'ohje' => '↑↓ izvēlēties · Enter atvērt · Esc aizvērt', 'takaisin' => '← Atpakaļ',
             'lataa' => 'Ielādē…', 'virhe' => 'Datus neizdevās ielādēt', 'kopioitu' => 'Saite nokopēta',
             't_sivu' => 'Lapa', 't_toiminto' => 'Darbība', 't_tapaus' => 'Case stāsts', 't_uutinen' => 'Ziņa', 't_tama' => 'Šeit', 'tama' => 'Šajā lapā', 'osio' => 'Pāriet uz sadaļu',
@@ -26,7 +26,7 @@ function komento_ui(string $lang): array
         ],
         'en' => [
             'nimi' => 'Dungeon Command Center', 'haku' => 'Search pages and actions…', 'nappi' => 'Open the command center',
-            'toiminnot' => 'Actions', 'sivut' => 'Pages', 'tapaukset' => 'Case studies', 'tulokset' => 'Results',
+            'viimeiset' => 'Recently used', 'toiminnot' => 'Actions', 'sivut' => 'Pages', 'tapaukset' => 'Case studies', 'tulokset' => 'Results',
             'ei' => 'Nothing found', 'ohje' => '↑↓ select · Enter open · Esc close', 'takaisin' => '← Back',
             'lataa' => 'Loading…', 'virhe' => 'Could not load the data', 'kopioitu' => 'Link copied',
             't_sivu' => 'Page', 't_toiminto' => 'Action', 't_tapaus' => 'Case study', 't_uutinen' => 'News', 't_tama' => 'Here', 'tama' => 'On this page', 'osio' => 'Jump to section',
@@ -35,7 +35,7 @@ function komento_ui(string $lang): array
         ],
         'fi' => [
             'nimi' => 'Dungeon-komentokeskus', 'haku' => 'Hae sivuja ja toimintoja…', 'nappi' => 'Avaa komentokeskus',
-            'toiminnot' => 'Toiminnot', 'sivut' => 'Sivut', 'tapaukset' => 'Case-tarinat', 'tulokset' => 'Tulokset',
+            'viimeiset' => 'Viimeksi käytetyt', 'toiminnot' => 'Toiminnot', 'sivut' => 'Sivut', 'tapaukset' => 'Case-tarinat', 'tulokset' => 'Tulokset',
             'ei' => 'Mitään ei löytynyt', 'ohje' => '↑↓ valitse · Enter avaa · Esc sulje', 'takaisin' => '← Takaisin',
             'lataa' => 'Ladataan…', 'virhe' => 'Tietoja ei saatu ladattua', 'kopioitu' => 'Linkki kopioitu',
             't_sivu' => 'Sivu', 't_toiminto' => 'Toiminto', 't_tapaus' => 'Case-tarina', 't_uutinen' => 'Uutinen', 't_tama' => 'Täällä', 'tama' => 'Tällä sivulla', 'osio' => 'Siirry kohtaan',
