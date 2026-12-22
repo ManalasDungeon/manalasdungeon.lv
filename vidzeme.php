@@ -19,7 +19,7 @@ $homeUrl = $base . ($lang === $default ? '' : '?lang=' . $lang);   // paluu etus
 /* ---- Käännökset (vain UI; kohteiden ja novadsien nimet pysyvät latviaksi) ---- */
 $TT = [
   'lv' => [
-    'title'   => 'Piedzīvo Vidzemi — Manalas Dungeon',
+    'title'   => 'Piedzīvo Vidzemi: ceļvedis piekrastei un Cēsīm — Manalas Dungeon',
     'eyebrow' => 'Vidzemes piekraste · Cēsu puse',
     'h1'      => 'Piedzīvo Vidzemi',
     'lead'    => 'Ieteikumi apkārtnei — kur paēst, ko apskatīt, kur pastaigāt un palikt pa nakti Vidzemes piekrastē un Cēsu pusē. Saites ved uz oficiālajām tūrisma lapām un uzņēmumiem.',
@@ -35,7 +35,7 @@ $TT = [
     'loc'     => 'lv_LV',
   ],
   'en' => [
-    'title'   => 'Experience Vidzeme — Manalas Dungeon',
+    'title'   => 'Experience Vidzeme: coast and Cēsis guide — Manalas Dungeon',
     'eyebrow' => 'Vidzeme coast · Cēsis area',
     'h1'      => 'Experience Vidzeme',
     'lead'    => 'Tips for the area — where to eat, what to see, where to walk and stay overnight on the Vidzeme coast and around Cēsis. Links lead to official tourism pages and businesses.',
@@ -51,7 +51,7 @@ $TT = [
     'loc'     => 'en_US',
   ],
   'fi' => [
-    'title'   => 'Koe Vidzeme — Manalas Dungeon',
+    'title'   => 'Koe Vidzeme: opas rannikolle ja Cēsisiin — Manalas Dungeon',
     'eyebrow' => 'Vidzemen rannikko · Cēsisin seutu',
     'h1'      => 'Koe Vidzeme',
     'lead'    => 'Vinkkejä lähialueelle — missä syödä, mitä nähdä, missä kävellä ja yöpyä Vidzemen rannikolla ja Cēsisin seudulla. Linkit vievät virallisille matkailusivuille ja yrityksiin.',
@@ -359,6 +359,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <meta property="og:url" content="<?= h(vz_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <?= jakokuva_tagit(jakokuva_url('vidzeme', $lang), $T['title']) ?>
+    <?= sivu_ld('WebPage', $T['h1'], $T['lead'], vz_url($lang), $lang, [], ['about' => ['@type' => 'TouristDestination', 'name' => 'Vidzeme', 'containedInPlace' => ['@type' => 'Country', 'name' => $lang === 'lv' ? 'Latvija' : 'Latvia']]]) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts(['playfair-display-latin-wght-normal.woff2', 'nunito-sans-latin-wght-normal.woff2', 'nunito-sans-latin-ext-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('vidzeme.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('saakaavio.css')) ?>">

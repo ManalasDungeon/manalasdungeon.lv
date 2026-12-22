@@ -141,4 +141,23 @@ final class SivustoTest extends TestCase
         self::assertArrayNotHasKey('telephone', henkilo_ld('lv'));
         self::assertArrayNotHasKey('email', henkilo_ld('lv'));
     }
+
+    public function testSivunRakenteinenData(): void
+    {
+        $html = sivu_ld('CollectionPage', 'Kronikka', 'Kuvaus', SITE_URL . 'hronika?lang=fi', 'fi', [['Portfolio', SITE_URL . 'portfolio?lang=fi']]);
+        self::assertSame(1, preg_match('~<script type="application/ld\+json">(.*)</script>~s', $html, $m));
+        $ld = json_decode($m[1], true);
+        self::assertSame('https://schema.org', $ld['@context']);
+        self::assertSame(['CollectionPage', 'BreadcrumbList', 'WebSite', 'Person'], array_column($ld['@graph'], '@type'));
+        [$sivu, $murut, $sivusto] = $ld['@graph'];
+        self::assertSame(['@id' => SITE_URL . '#sivusto'], $sivu['isPartOf']);
+        self::assertSame(SITE_URL . '#marko-nakari', $sivu['author']['@id']);
+        self::assertSame($murut['@id'], $sivu['breadcrumb']['@id']);
+        self::assertSame(['Etusivu', 'Portfolio', 'Kronikka'], array_column($murut['itemListElement'], 'name'));
+        self::assertSame([1, 2, 3], array_column($murut['itemListElement'], 'position'));
+        self::assertSame(SITE_URL . '?lang=fi', $murut['itemListElement'][0]['item']);
+        self::assertSame('Manalas Dungeon', $sivusto['name']);
+        self::assertStringNotContainsString('</script', json_encode($ld) ?: '', 'JSON_HEX_TAG');
+        self::assertStringContainsString('"@type":"BreadcrumbList"', murupolku_script('CV', SITE_URL . 'cv', 'lv'));
+    }
 }

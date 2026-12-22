@@ -56,6 +56,7 @@ $nytVaihe = $D['vaiheet'][24];
     <meta property="og:url" content="<?= h(kt_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <?= jakokuva_tagit(jakokuva_url('karte', $lang), $T['title']) ?>
+    <?= sivu_ld('WebPage', $T['h1'], $T['lead'], kt_url($lang), $lang, [], ['about' => ['@type' => 'TouristDestination', 'name' => 'Vidzeme', 'containedInPlace' => ['@type' => 'Country', 'name' => $lang === 'lv' ? 'Latvija' : 'Latvia']]]) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
     <?= head_fonts(['playfair-display-latin-wght-normal.woff2', 'nunito-sans-latin-wght-normal.woff2', 'nunito-sans-latin-ext-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('vidzeme.css')) ?>">
     <link rel="stylesheet" href="<?= h(asset('karte.css')) ?>">

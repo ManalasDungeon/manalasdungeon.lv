@@ -144,7 +144,7 @@ function hronika_tekstit(): array
 function hronika_ui(string $lang): array
 {
     $T = [
-        'lv' => ['title' => 'Hronika — Manalas Dungeon', 'h1' => 'Manalas Dungeon hronika',
+        'lv' => ['title' => 'Hronika: kā tapa šī vietne — Manalas Dungeon', 'h1' => 'Manalas Dungeon hronika',
                  'lead' => 'Vietnes vēsture, ko tā pieraksta pati: katrs jauns pagrieziena punkts parādās šeit, tiklīdz tas tiek publicēts.',
                  'back' => koti_teksti('lv'), 'sodien' => 'Šodien', 'filtrs' => 'Rādīt', 'kaikki' => 'Visi',
                  'luvut' => ['paivat' => 'dienas kopš sākuma', 'testit' => 'automātiskie testi', 'commitit' => 'izmaiņas (commit)', 'rivit' => 'koda rindas', 'kaynnissa' => 'darbspējas laiks 30 d'],
@@ -152,7 +152,7 @@ function hronika_ui(string $lang): array
                  'kk' => 'mēnesis', 'lahde' => 'Avoti: git vēsture (scripts/kasvu.py), CI rezultāti, uzraudzība. Atjaunojas ar katru publicēšanu.',
                  'kuut' => ['janvāris', 'februāris', 'marts', 'aprīlis', 'maijs', 'jūnijs', 'jūlijs', 'augusts', 'septembris', 'oktobris', 'novembris', 'decembris'],
                  'loc' => 'lv_LV', 'eyebrow' => 'Anno MMXXVI', 'loppu' => 'Hronika turpinās…'],
-        'en' => ['title' => 'Chronicle — Manalas Dungeon', 'h1' => 'The Manalas Dungeon Chronicle',
+        'en' => ['title' => 'Chronicle: how this site was built — Manalas Dungeon', 'h1' => 'The Manalas Dungeon Chronicle',
                  'lead' => 'The site’s history, written by the site itself: every new milestone appears here as soon as it is deployed.',
                  'back' => koti_teksti('en'), 'sodien' => 'Today', 'filtrs' => 'Show', 'kaikki' => 'All',
                  'luvut' => ['paivat' => 'days since the start', 'testit' => 'automated tests', 'commitit' => 'commits', 'rivit' => 'lines of code', 'kaynnissa' => 'uptime, 30 d'],
@@ -160,7 +160,7 @@ function hronika_ui(string $lang): array
                  'kk' => 'month', 'lahde' => 'Sources: the git history (scripts/kasvu.py), CI results, monitoring. Refreshed on every deploy.',
                  'kuut' => ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'],
                  'loc' => 'en_GB', 'eyebrow' => 'Anno MMXXVI', 'loppu' => 'The chronicle continues…'],
-        'fi' => ['title' => 'Kronikka — Manalas Dungeon', 'h1' => 'Manalas Dungeonin kronikka',
+        'fi' => ['title' => 'Kronikka: näin tämä sivusto syntyi — Manalas Dungeon', 'h1' => 'Manalas Dungeonin kronikka',
                  'lead' => 'Sivuston historia, jonka sivusto kirjoittaa itse: jokainen uusi virstanpylväs ilmestyy tänne heti, kun se julkaistaan.',
                  'back' => koti_teksti('fi'), 'sodien' => 'Tänään', 'filtrs' => 'Näytä', 'kaikki' => 'Kaikki',
                  'luvut' => ['paivat' => 'päivää alusta', 'testit' => 'automaattista testiä', 'commitit' => 'muutosta (commit)', 'rivit' => 'koodiriviä', 'kaynnissa' => 'käytettävyys 30 pv'],

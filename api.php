@@ -82,8 +82,10 @@ $example = $base . '/status';
 <meta name="robots" content="index, follow">
 <?= teemavari('paate') ?>
 <?= head_alternates('api_doc_url', $lang, '') ?>
+<?= sivu_ld('WebPage', explode(' — ', $T['title'])[0], $T['desc'], api_doc_url($lang), $lang, [], ['about' => ['@type' => 'WebAPI', 'name' => 'manalasdungeon.lv API', 'url' => SITE_URL . 'api/v1/', 'documentation' => SITE_URL . 'api/v1/openapi.json', 'provider' => ['@id' => SITE_URL . '#marko-nakari']]]) ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
+<meta property="og:locale" content="<?= h(['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang]) ?>">
 <meta property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h(api_doc_url($lang)) ?>">

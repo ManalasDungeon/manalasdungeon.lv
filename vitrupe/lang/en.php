@@ -31,6 +31,7 @@ return [
     'rec_kicker'=>'Recommendation & guestbook','rec_title'=>'Before you set off',
   ],
   'gallery' => [
+    'seo1'=>'Vitrupe beach in photos','seo2'=>'The Vitrupe coast in every season','seo3'=>'An autumn week on the Vidzeme coast',   // hakutuloksen otsikot (kuvat*.php)
     'title'=>'Gallery','lead'=>'Mornings, stones and sea — photos from the Vidzeme coast. Click to view closer.',
     'title2'=>'Gallery II','lead2'=>'The coast in every season — storm, ice, pines and silence. Click to view closer.',
     'title3'=>'Journey moments','lead3'=>'An autumn week on the Vidzeme coast — sea, forests and dogs. Click to view closer.',

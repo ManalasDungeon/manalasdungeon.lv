@@ -1,7 +1,7 @@
 <?php require __DIR__ . '/lang.php';
 $canonical_path = 'kuvat.php'; $active = 'gallery';
 $photos = ['ranta1','ranta2','ranta3','ranta4','ranta5','ranta6','ranta7','ranta8','ranta9','ranta10'];
-$page_title = t('gallery.title') . ' — Vitrupes Pludmale';
+$page_title = t('gallery.seo1') . ' — Vitrupes Pludmale';
 $page_desc  = t('gallery.lead');
 $og_image   = $BASE . 'images/ranta5.jpg';
 ?>

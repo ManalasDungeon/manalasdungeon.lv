@@ -157,6 +157,7 @@ $home = page_url('', $lang);
 <meta property="og:url" content="<?= h(pr_url($lang)) ?>">
 <meta property="og:locale" content="<?= h(['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang]) ?>">
 <?= jakokuva_tagit(jakokuva_url('koti', $lang), $T['title']) ?>
+<?= sivu_ld('WebPage', $T['h1'], $T['desc'], pr_url($lang), $lang) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?>
 <link rel="stylesheet" href="/<?= h(asset('privatums.css')) ?>">
 </head>

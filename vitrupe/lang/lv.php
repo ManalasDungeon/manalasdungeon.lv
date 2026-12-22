@@ -31,6 +31,7 @@ return [
     'rec_kicker'=>'Ieteikums un viesu grāmata','rec_title'=>'Pirms dodies ceļā',
   ],
   'gallery' => [
+    'seo1'=>'Vitrupes pludmale fotogrāfijās','seo2'=>'Vitrupes krasts visos gadalaikos','seo3'=>'Rudens nedēļa Vidzemes krastā',   // hakutuloksen otsikot (kuvat*.php)
     'title'=>'Galerija','lead'=>'Rīti, akmeņi un jūra — attēli no Vidzemes krasta. Noklikšķini uz attēla, lai to apskatītu tuvāk.',
     'title2'=>'Galerija II','lead2'=>'Krasts visos gadalaikos — vētra, ledus, priedes un klusums. Noklikšķini uz attēla, lai to apskatītu tuvāk.',
     'title3'=>'Ceļojuma mirkļi','lead3'=>'Rudens nedēļa Vidzemes krastā — jūra, meži un suņi. Noklikšķini uz attēla, lai to apskatītu tuvāk.',

@@ -31,6 +31,7 @@ return [
     'rec_kicker'=>'Suositus ja vieraskirja','rec_title'=>'Ennen matkaan lähtöä',
   ],
   'gallery' => [
+    'seo1'=>'Vitrupen ranta kuvina','seo2'=>'Vitrupen rannikko kaikkina vuodenaikoina','seo3'=>'Syysviikko Vidzemen rannikolla',   // hakutuloksen otsikot (kuvat*.php)
     'title'=>'Galleria','lead'=>'Aamut, kivet ja meri — kuvia Vidzemen rannikolta. Klikkaa nähdäksesi tarkemmin.',
     'title2'=>'Galleria II','lead2'=>'Rannikko kaikkina vuodenaikoina — myrsky, jää, männyt ja hiljaisuus. Klikkaa nähdäksesi tarkemmin.',
     'title3'=>'Matkan hetkiä','lead3'=>'Syysviikko Vidzemen rannikolla — meri, metsät ja koirat. Klikkaa nähdäksesi tarkemmin.',

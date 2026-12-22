@@ -54,6 +54,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
     <meta property="og:url" content="<?= h(hr_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <?= jakokuva_tagit(jakokuva_url('hronika', $lang), $T['title']) ?>
+    <?= sivu_ld('CollectionPage', $T['h1'], $T['lead'], hr_url($lang), $lang) ?>
     <?= head_fonts(['cinzel-decorative-latin-700-normal.woff2', 'eb-garamond-latin-wght-normal.woff2'], '    ') ?>    <link rel="stylesheet" href="<?= h(asset('hronika.css')) ?>">
 </head>
 <body class="hr-body">

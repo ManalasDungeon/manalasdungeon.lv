@@ -73,6 +73,8 @@ $rows = db()->query(
 <meta property="og:url" content="<?= e(trip_url($lang)) ?>">
 <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/celojums_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<?= sivu_ld('Blog', $T['title'], $T['title'] . ' — ' . $REGION . ', ' . $DATES, trip_url($lang), $lang) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('celojums.css')) ?>">
 </head>
 <body>

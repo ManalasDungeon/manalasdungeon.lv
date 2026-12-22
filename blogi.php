@@ -12,13 +12,13 @@ if (!in_array($lang, $supported, true)) { $lang = $default; }
 $base = 'https://manalasdungeon.lv/';
 
 $TT = [
-  'lv' => ['desc'=>'Marko Nakari jaunumi un pieraksti, mēnešu arhīvs un ceļojums pa Latviju.',
+  'lv' => ['seo'=>'Manas ziņas: Marko Nakari blogs','desc'=>'Marko Nakari jaunumi un pieraksti, mēnešu arhīvs un ceļojums pa Latviju.',
            'title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>koti_teksti('lv'),'empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
            'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.','more'=>'Lasīt tālāk','less'=>'Sakļaut'],
-  'en' => ['desc'=>'Updates and notes from Marko Nakari, a monthly archive and a journey through Latvia.',
+  'en' => ['seo'=>'My news: Marko Nakari’s blog','desc'=>'Updates and notes from Marko Nakari, a monthly archive and a journey through Latvia.',
            'title'=>'My news','lead'=>'Updates and notes','back'=>koti_teksti('en'),'empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
            'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.','more'=>'Read more','less'=>'Show less'],
-  'fi' => ['desc'=>'Marko Nakarin päivitykset ja merkinnät, kuukausiarkisto ja Matka Latviassa -matkablogi.',
+  'fi' => ['seo'=>'Omat uutiset: Marko Nakarin blogi','desc'=>'Marko Nakarin päivitykset ja merkinnät, kuukausiarkisto ja Matka Latviassa -matkablogi.',
            'title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>koti_teksti('fi'),'empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
            'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.','more'=>'Lue lisää','less'=>'Näytä vähemmän'],
 ];
@@ -80,7 +80,7 @@ $latestTs = (int) db()->query(
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <?= head_analytics('') ?>
-<title><?= e($T['title']) ?> — Manalas Dungeon</title>
+<title><?= e($T['seo']) ?> — Manalas Dungeon</title>
 <meta name="description" content="<?= e($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="<?= $kk === null ? 'index, follow' : 'noindex, follow' ?>">
@@ -92,6 +92,8 @@ $latestTs = (int) db()->query(
 <meta property="og:url" content="<?= e(blog_url($lang)) ?>">
 <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/blogi_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
+<meta name="twitter:card" content="summary_large_image">
+<?= sivu_ld('Blog', $T['seo'], $T['desc'], blog_url($lang), $lang) ?>
 <link rel="alternate" type="application/rss+xml" title="Manas ziņas — RSS" href="<?= e($base) ?>rss">
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('blogi.css')) ?>">
 </head>

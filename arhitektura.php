@@ -551,6 +551,7 @@ $navIds = array_keys($T['nav']);
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= h(asset('portfolio.css')) ?>">
 <link rel="stylesheet" href="<?= h(asset('arhitektura.css')) ?>">
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<?= murupolku_script($T['h1'], ar_url($lang), $lang, [['Portfolio', page_url('portfolio', $lang)]]) ?>
 </head>
 <body class="pf-body ar-body">
 <?= ohituslinkki($lang) ?>

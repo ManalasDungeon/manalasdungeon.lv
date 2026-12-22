@@ -20,7 +20,8 @@ $q      = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
 $pfUrl  = page_url('portfolio', $lang);
 $repo   = 'https://github.com/ManalasDungeon/manalasdungeon.lv/blob/main/';
 $locale = ['lv' => 'lv_LV', 'en' => 'en_GB', 'fi' => 'fi_FI'];
-$title  = $C['title'] . ' — ' . $U['case'] . ' · Marko Nakari';
+$title  = $C['title'] . (mb_strlen($C['title']) <= 40 ? ' — ' . $U['case'] : '');
+if (mb_strlen($title) <= 46) $title .= ' · Marko Nakari';   // hakutulos näyttää noin 60 merkkiä
 $liveUrl = $C['live'] ? page_url((string) $C['live'], $lang) : null;
 $muut   = array_values(array_filter(tapaus_slugit(), static fn($s) => $s !== $slug));
 
@@ -60,6 +61,7 @@ $ld = [
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= h(asset('portfolio.css')) ?>">
 <link rel="stylesheet" href="/<?= h(asset('tapaus.css')) ?>">
 <script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?></script>
+<?= murupolku_script($C['title'], tapaus_url($slug, $lang), $lang, [['Portfolio', $pfUrl]]) ?>
 </head>
 <body class="pf-body tp-body" style="--tp-accent: <?= h($C['accent']) ?>">
 <?= ohituslinkki($lang) ?>

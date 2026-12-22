@@ -36,7 +36,7 @@ $autonym = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
 
 $T = [
   'lv' => [
-    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
+    'title' => 'Marko Nakari (Mana) — programmatūras izstrādātājs',
     'desc'  => 'Mana no Heinolas — programmatūras izstrādātājs un mediju instruktors. Projekti, portfolio un Vitrupes pludmale.',
     'loc'   => 'Heinola, Somija',
     'jobtitle' => 'Mediju instruktors',
@@ -59,7 +59,7 @@ $T = [
     'lang_nav' => 'Valoda',
   ],
   'en' => [
-    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
+    'title' => 'Marko Nakari (Mana) — software developer',
     'desc'  => 'Mana from Heinola — software developer and media instructor. Projects, portfolio and Vitrupe beach.',
     'loc'   => 'Heinola, Finland',
     'jobtitle' => 'Media instructor',
@@ -82,7 +82,7 @@ $T = [
     'lang_nav' => 'Language',
   ],
   'fi' => [
-    'title' => 'Marko Nakari (Mana) — Manalas Dungeon',
+    'title' => 'Marko Nakari (Mana) — ohjelmistokehittäjä',
     'desc'  => 'Mana Heinolasta — ohjelmistokehittäjä ja mediaohjaaja. Projektit, portfolio ja Vitrupen ranta.',
     'loc'   => 'Heinola, Suomi',
     'jobtitle' => 'Mediaohjaaja',
@@ -233,7 +233,8 @@ $linkGroups = [
 require_once __DIR__ . '/includes/henkilo.php';
 require_once __DIR__ . '/includes/laatu.php';     // tilavalo: saatavuus (data/laatu.json)
 require_once __DIR__ . '/includes/statuss.php';   // tilavalo: data/tila.json
-$ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
+$ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
+    array_diff_key(henkilo_ld($lang), ['@context' => 1]) + ['image' => $base . 'images/self.jpg']]];   // includes/henkilo.php
 ?>
     <script type="application/ld+json">
     <?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_PRETTY_PRINT) ?>

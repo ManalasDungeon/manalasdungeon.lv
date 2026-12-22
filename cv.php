@@ -13,7 +13,7 @@ $EMAIL = 'marko.nakari@inbox.lv';
 
 $C = [
   'lv' => [
-    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
+    'title'   => 'Marko Nakari · CV — programmatūras izstrādātājs',
     'desc'    => 'Marko Nakari: programmatūras izstrādātājs (PHP / Kotlin / C#). Pieredze, projekti, prasmes un izglītība.',
     'role'    => 'Programmatūras izstrādātājs · PHP / Kotlin / C#',
     'back'    => koti_teksti('lv'),
@@ -78,7 +78,7 @@ $C = [
   ],
 
   'en' => [
-    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
+    'title'   => 'Marko Nakari · CV — software developer',
     'desc'    => 'Marko Nakari: software developer (PHP / Kotlin / C#). Experience, projects, skills and education.',
     'role'    => 'Software developer · PHP / Kotlin / C#',
     'back'    => koti_teksti('en'),
@@ -143,7 +143,7 @@ $C = [
   ],
 
   'fi' => [
-    'title'   => 'Marko Nakari · CV — Manalas Dungeon',
+    'title'   => 'Marko Nakari · CV — ohjelmistokehittäjä',
     'desc'    => 'Marko Nakari: ohjelmistokehittäjä (PHP / Kotlin / C#). Kokemus, projektit, osaaminen ja koulutus.',
     'role'    => 'Ohjelmistokehittäjä · PHP / Kotlin / C#',
     'back'    => koti_teksti('fi'),
@@ -232,7 +232,9 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <meta property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h($cvUrl($lang)) ?>">
+<meta property="og:locale" content="<?= h(['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang]) ?>">
 <?= jakokuva_tagit(jakokuva_url('cv', $lang), $T['title']) ?><script type="application/ld+json"><?= json_encode($ld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<?= murupolku_script('CV', $cvUrl($lang), $lang) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= h(asset('cv.css')) ?>">
 </head>
 <body>

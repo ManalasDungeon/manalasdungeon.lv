@@ -92,6 +92,7 @@ $jsonld = [
 <meta name="twitter:card" content="summary_large_image">
 <link rel="alternate" type="application/rss+xml" title="Manas ziņas — RSS" href="/rss">
 <script type="application/ld+json"><?= json_encode($jsonld, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG) ?></script>
+<?= murupolku_script((string) $r['virsraksts'], $kanoninen, $lang, [[$T['blog'], $blogUrl($lang)]]) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="/<?= e(asset('blogi.css')) ?>">
 </head>
 <body class="zina-sivu" style="--blogi-bg:url(/<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(/<?= asset('images/blogi_bg_m.webp') ?>)">

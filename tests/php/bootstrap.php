@@ -11,6 +11,6 @@ define('PK_CONFIG_FILE', $juuri . '/passkey/config.example.php');
 require $juuri . '/includes/bootstrap.php';
 require $juuri . '/includes/zinas.php';
 require $juuri . '/includes/tilasto.php';
-require $juuri . '/includes/henkilo.php';
+require_once $juuri . '/includes/henkilo.php';   // bootstrap.php lataa jo (rakenteinen data)
 require $juuri . '/passkey/lib.php';
 require __DIR__ . '/tests/Cbor.php';

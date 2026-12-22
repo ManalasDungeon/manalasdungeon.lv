@@ -1255,7 +1255,7 @@ async function checkNapautus(browser) {
 async function checkMetat(browser) {
   const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
     '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/privatums'];
-  const viat = [];
+  const viat = [], otsikot = new Map();
   const ctx = await browser.newContext();
   try {
     for (const polku of SIVUT) {
@@ -1269,6 +1269,15 @@ async function checkMetat(browser) {
         if (desc === title || title.startsWith(desc)) vika.push('kuvaus = otsikko');
         if (!ogd) vika.push('og:description puuttuu');
         if (!/^https:\/\//.test(ogi)) vika.push('og:image puuttuu');
+        if (title.length > 70) vika.push('otsikko ' + title.length + ' merkkiä');
+        if (otsikot.has(title)) vika.push('sama otsikko kuin ' + otsikot.get(title)); else otsikot.set(title, polku + ' ' + lang);
+        // rakenteinen data: jokainen JSON-LD-lohko jäsentyy, ja muilla kuin etusivulla on murupolku
+        const tyypit = [];
+        for (const m of html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) {
+          try { const j = JSON.parse(m[1]); (j['@graph'] || [j]).forEach((o) => tyypit.push(o['@type'])); } catch { vika.push('JSON-LD ei jäsenny'); }
+        }
+        if (!tyypit.length) vika.push('ei rakenteista dataa');
+        if (polku !== '/' && !tyypit.includes('BreadcrumbList')) vika.push('ei murupolkua');
         if (vika.length) viat.push(`${polku} ${lang}: ${vika.join(', ')}`);
       }
     }
@@ -1277,7 +1286,7 @@ async function checkMetat(browser) {
   } finally {
     await ctx.close();
   }
-  rec('metat', `oma kuvaus, og:description ja og:image jokaisella indeksoitavalla sivulla (${SIVUT.length} sivua × 3 kieltä)`, viat.length === 0, viat.slice(0, 4).join(' | '));
+  rec('metat', `oma kuvaus, og:description, og:image, yksilöllinen otsikko ≤ 70 merkkiä ja rakenteinen data murupolkuineen jokaisella indeksoitavalla sivulla (${SIVUT.length} sivua × 3 kieltä)`, viat.length === 0, viat.slice(0, 4).join(' | '));
 }
 
 /* ---------- 7c1c. Kronikan uusimmat muutokset: commit-otsikot (suomeksi) vain suomenkielisellä sivulla ---------- */

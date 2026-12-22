@@ -159,6 +159,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
     <meta property="profile:first_name" content="Marko">
     <meta property="profile:last_name" content="Nakari">
     <meta name="twitter:card" content="summary_large_image">
+    <?= sivu_ld('ProfilePage', explode(' — ', $T['title'])[0], $T['desc'], lk_url($lang), $lang, [], ['mainEntity' => ['@id' => SITE_URL . '#marko-nakari']]) ?>
     <meta name="twitter:image" content="<?= h($ogImage) ?>">
 
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('linkit.css')) ?>">

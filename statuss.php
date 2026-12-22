@@ -162,8 +162,10 @@ if (isset($_GET['osa'])) {
 <meta name="robots" content="<?= $admin ? 'noindex, nofollow' : 'index, follow' ?>">
 <?= teemavari('paate') ?>
 <?= head_alternates('st_url', $lang, '') ?>
+<?= sivu_ld('WebPage', explode(' — ', $T['title'])[0], $T['desc'], st_url($lang), $lang) ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
+<meta property="og:locale" content="<?= h(['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang]) ?>">
 <meta property="og:title" content="<?= h($T['title']) ?>">
 <meta property="og:description" content="<?= h($T['desc']) ?>">
 <meta property="og:url" content="<?= h(st_url($lang)) ?>">

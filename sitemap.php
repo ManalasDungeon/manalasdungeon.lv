@@ -47,10 +47,16 @@ function sivukartta_rivit(callable $url, string $lastmod, callable $x): string
     return $out;
 }
 
-$zinat = db()->query(
-    "SELECT id, virsraksts, izveidots FROM zinas
-     WHERE publicets = 1 AND kategorija = 'zina' ORDER BY izveidots DESC, id DESC"
-)->fetchAll();
+// Tietokannan katko ei saa kaataa sivukarttaa (hakukone saisi 500-virheen): sivut ja case-tarinat tulevat silti
+try {
+    $zinat = db()->query(
+        "SELECT id, virsraksts, izveidots FROM zinas
+         WHERE publicets = 1 AND kategorija = 'zina' ORDER BY izveidots DESC, id DESC"
+    )->fetchAll();
+} catch (Throwable $e) {
+    error_log('sitemap: ' . $e->getMessage());
+    $zinat = [];
+}
 $uusinZina = $zinat ? substr($zinat[0]['izveidots'], 0, 10) : null;
 
 header('Content-Type: application/xml; charset=utf-8');
