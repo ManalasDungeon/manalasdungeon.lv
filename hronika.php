@@ -46,7 +46,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
     <meta name="description" content="<?= h($T['lead']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#6e1223">
+    <?= teemavari('tumma') ?>
     <?= head_alternates('hr_url', $lang, '    ') ?>    <meta property="og:type" content="website">
     <meta property="og:site_name" content="Manalas Dungeon">
     <meta property="og:title" content="<?= h($T['title']) ?>">
@@ -59,7 +59,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
 <body class="hr-body">
 <?= ohituslinkki($lang) ?>
 
-    <a class="hr-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
+    <?= takaisin_linkki($homeUrl, $T['back'], 'tumma', 'hr-back') ?>
     <?= kielivalitsin($lang, 'hr_url', 'tumma', 'hr-lang') ?>
 
     <main id="sisalto" tabindex="-1" class="hr-kirja">
@@ -126,6 +126,11 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
         <?php if ($tuoreet): ?>
         <section class="hr-tuoreet" aria-labelledby="hr-tuoreet-otsikko">
             <h2 class="hr-tuoreet__otsikko" id="hr-tuoreet-otsikko"><?= h($T['tuoreet']) ?></h2>
+            <?php if ($lang !== 'fi'):   /* commit-otsikot ovat suomeksi: lv/en-sivuilla vain päivä ja linkki lokiin */
+                $uusin = $tuoreet[0] ?? []; $uusinPv = is_array($uusin) ? (string) ($uusin['date'] ?? '') : ''; ?>
+            <p class="hr-tuoreet__yhteenveto"><?php if ($uusinPv !== ''): ?><?= h(sprintf($T['tuoreet_viim'], date('j.n.Y', (int) strtotime($uusinPv)))) ?> <?php endif; ?>
+                <a href="https://github.com/ManalasDungeon/manalasdungeon.lv/commits/main" rel="noopener"><?= h($T['tuoreet_gh']) ?> &rarr;</a></p>
+            <?php else: ?>
             <p class="hr-tuoreet__huom"><?= h($T['tuoreet_huom']) ?></p>
             <ul class="hr-tuoreet__lista">
                 <?php foreach ($tuoreet as $r): if (!is_array($r) || !is_string($r['subject'] ?? null)) { continue; }
@@ -135,6 +140,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
                     <?php if ($sha !== ''): ?><a href="https://github.com/ManalasDungeon/manalasdungeon.lv/commit/<?= h($sha) ?>" rel="noopener"><code><?= h($sha) ?></code></a><?php endif; ?></li>
                 <?php endforeach; ?>
             </ul>
+            <?php endif; ?>
         </section>
         <?php endif; ?>
         <p class="hr-lahde"><?= h($T['lahde']) ?></p>

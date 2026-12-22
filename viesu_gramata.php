@@ -39,8 +39,8 @@ $vitrupeUrl  = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 $TT = [
   'lv' => [
     'title'    => 'Viesu grāmata — Manalas Dungeon',
-    'home'     => 'Sākums',
-    'back_home' => 'Atpakaļ uz sākumlapu',
+    'home'     => koti_teksti('lv'),
+    'back_home' => koti_teksti('lv', true),
     'h_form'   => 'Atstāj ziņu',
     'invite'   => 'Vai vēlies, lai tavs pakalpojums, apskates vieta vai tūrisma objekts būtu redzams šajā vietnē? Atstāj ziņu un pievieno saiti — labprāt to pieminēšu.',
     'l_name'   => 'Vārds',
@@ -66,8 +66,8 @@ $TT = [
   ],
   'en' => [
     'title'    => 'Guestbook — Manalas Dungeon',
-    'home'     => 'Home',
-    'back_home' => 'Back to the home page',
+    'home'     => koti_teksti('en'),
+    'back_home' => koti_teksti('en', true),
     'h_form'   => 'Leave a message',
     'invite'   => 'Would you like your service, sight or tourist attraction to appear on our site? Leave a message and include a link — we’ll gladly mention it.',
     'l_name'   => 'Name',
@@ -93,8 +93,8 @@ $TT = [
   ],
   'fi' => [
     'title'    => 'Vieraskirja — Manalas Dungeon',
-    'home'     => 'Etusivu',
-    'back_home' => 'Takaisin etusivulle',
+    'home'     => koti_teksti('fi'),
+    'back_home' => koti_teksti('fi', true),
     'h_form'   => 'Jätä viesti',
     'invite'   => 'Haluaisitko palvelusi, nähtävyytesi tai matkailukohteesi näkyvän sivustollamme? Jätä viesti ja liitä linkki — mainitsemme sen mielellämme.',
     'l_name'   => 'Nimi',
@@ -257,6 +257,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?= teemavari() ?>
 
     <?= head_analytics('    ') ?>
     <title><?= h($T['title']) ?></title>
@@ -277,7 +278,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
     <header class="gb-hero">
         <!-- Otsikko on kuvassa; h1 ruudunlukijoille ja hakukoneille -->
         <h1 class="gb-sr"><?= h(explode(' — ', $T['title'])[0]) ?></h1>
-        <a class="gb-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['home']) ?></a>
+        <?= takaisin_linkki($homeUrl, $T['home'], 'tumma', 'gb-back') ?>
         <!-- Kielivalitsin -->
         <?= kielivalitsin($lang, 'gb_url', 'tumma', 'gb-lang') ?>
     </header>

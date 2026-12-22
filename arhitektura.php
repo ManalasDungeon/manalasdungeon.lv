@@ -541,7 +541,7 @@ $navIds = array_keys($T['nav']);
 <title><?= h($T['title']) ?></title>
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
-<meta name="theme-color" content="#6E1223">
+<?= teemavari() ?>
 <?= head_alternates('ar_url', $lang, '') ?><meta property="og:type" content="article">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta name="title" property="og:title" content="<?= h($T['title']) ?>">

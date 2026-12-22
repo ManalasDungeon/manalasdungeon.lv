@@ -48,7 +48,7 @@ $ld = [
 <meta name="description" content="<?= h($C['summary']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#9E1B32">
+<?= teemavari() ?>
 <?= head_alternates(static fn(string $lg): string => tapaus_url($slug, $lg), $lang, '') ?>
 <meta property="og:type" content="article">
 <meta property="og:site_name" content="Manalas Dungeon">

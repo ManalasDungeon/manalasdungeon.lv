@@ -54,7 +54,7 @@ $T = [
     'wv_dist' => ['labi', 'jāuzlabo', 'slikti'], 'mobile' => 'telefons', 'desktop' => 'dators',
     'wv_page' => 'Lapa', 'wv_n' => 'mērījumi',
     'wv_limits' => 'Labi (Google): LCP ≤ 2,5 s · INP ≤ 200 ms · CLS ≤ 0,1 · TTFB ≤ 0,8 s',
-    'arch' => 'Arhitektūra', 'portfolio' => 'Portfolio', 'home' => 'Sākumlapa',
+    'arch' => 'Arhitektūra', 'portfolio' => 'Portfolio', 'home' => koti_teksti('lv'),
     'ago' => ['now' => 'tikko', 'm' => 'pirms %d min', 'h' => 'pirms %d h', 'd' => 'pirms %d d.'],
   ],
   'en' => [
@@ -94,7 +94,7 @@ $T = [
     'wv_dist' => ['good', 'needs work', 'poor'], 'mobile' => 'phone', 'desktop' => 'desktop',
     'wv_page' => 'Page', 'wv_n' => 'measurements',
     'wv_limits' => 'Good (Google): LCP ≤ 2.5 s · INP ≤ 200 ms · CLS ≤ 0.1 · TTFB ≤ 0.8 s',
-    'arch' => 'Architecture', 'portfolio' => 'Portfolio', 'home' => 'Home page',
+    'arch' => 'Architecture', 'portfolio' => 'Portfolio', 'home' => koti_teksti('en'),
     'ago' => ['now' => 'just now', 'm' => '%d min ago', 'h' => '%d h ago', 'd' => '%d d ago'],
   ],
   'fi' => [
@@ -134,7 +134,7 @@ $T = [
     'wv_dist' => ['hyvä', 'kohtalainen', 'huono'], 'mobile' => 'puhelin', 'desktop' => 'tietokone',
     'wv_page' => 'Sivu', 'wv_n' => 'mittausta',
     'wv_limits' => 'Hyvä (Google): LCP ≤ 2,5 s · INP ≤ 200 ms · CLS ≤ 0,1 · TTFB ≤ 0,8 s',
-    'arch' => 'Arkkitehtuuri', 'portfolio' => 'Portfolio', 'home' => 'Etusivu',
+    'arch' => 'Arkkitehtuuri', 'portfolio' => 'Portfolio', 'home' => koti_teksti('fi'),
     'ago' => ['now' => 'juuri nyt', 'm' => '%d min sitten', 'h' => '%d h sitten', 'd' => '%d pv sitten'],
   ],
 ][$lang];
@@ -160,7 +160,7 @@ if (isset($_GET['osa'])) {
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="<?= $admin ? 'noindex, nofollow' : 'index, follow' ?>">
-<meta name="theme-color" content="#0d1117">
+<?= teemavari('paate') ?>
 <?= head_alternates('st_url', $lang, '') ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">

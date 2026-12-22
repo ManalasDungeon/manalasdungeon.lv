@@ -17,9 +17,9 @@ $DATES  = '17.–24.10.2026';
 $REGION = 'Limbažu novads · Cēsu novads';
 
 $TT = [
-  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un fotoattēli','back'=>'Sākums','guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
-  'en' => ['title'=>'A journey through Latvia','lead'=>'Travel notes and photos','back'=>'Home','guest'=>'Leave your comment here','empty'=>'The trip is still ahead — first entries coming soon.','loc'=>'en_US','fmt'=>'M j, Y'],
-  'fi' => ['title'=>'Matka halki Latvian','lead'=>'Matkamerkinnät ja kuvat','back'=>'Etusivu','guest'=>'Jätä tänne kommenttisi','empty'=>'Matka on vielä edessä — ensimmäiset merkinnät pian.','loc'=>'fi_FI','fmt'=>'d.m.Y'],
+  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un fotoattēli','back'=>koti_teksti('lv'),'guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
+  'en' => ['title'=>'A journey through Latvia','lead'=>'Travel notes and photos','back'=>koti_teksti('en'),'guest'=>'Leave your comment here','empty'=>'The trip is still ahead — first entries coming soon.','loc'=>'en_US','fmt'=>'M j, Y'],
+  'fi' => ['title'=>'Matka halki Latvian','lead'=>'Matkamerkinnät ja kuvat','back'=>koti_teksti('fi'),'guest'=>'Jätä tänne kommenttisi','empty'=>'Matka on vielä edessä — ensimmäiset merkinnät pian.','loc'=>'fi_FI','fmt'=>'d.m.Y'],
 ];
 $T = $TT[$lang];
 
@@ -64,7 +64,7 @@ $rows = db()->query(
 <meta name="description" content="<?= e($T['title']) ?> — <?= e($REGION) ?>, <?= e($DATES) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#8d2027">
+<?= teemavari() ?>
 <?= head_alternates('trip_url', $lang, '') ?><meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
@@ -76,7 +76,7 @@ $rows = db()->query(
 <body>
 <?= ohituslinkki($lang) ?>
 
-  <a class="cel-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
+  <?= takaisin_linkki(home_url($lang), $T['back'], 'tumma', 'cel-back') ?>
 
   <!-- Kielivalitsin -->
   <?= kielivalitsin($lang, 'trip_url', 'tumma', 'cel-lang') ?>

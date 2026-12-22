@@ -1187,6 +1187,32 @@ async function checkKielivalitsin(browser) {
   rec('kielivalitsin', `yhteinen kielivalitsin: yksi .kv, LV/EN/FI, nykyinen kieli merkitty, näkyy tietokoneella ja puhelimessa (${SIVUT.length} sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
 }
 
+/* ---------- 7c1c. Kronikan uusimmat muutokset: commit-otsikot (suomeksi) vain suomenkielisellä sivulla ---------- */
+async function checkKronikanKieli(browser) {
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const viat = [];
+  try {
+    for (const lg of ['lv', 'en', 'fi']) {
+      await page.goto(ORIGIN + '/hronika?lang=' + lg, { waitUntil: 'load' });
+      const t = await page.evaluate(() => ({
+        lista: !!document.querySelector('.hr-tuoreet__lista'),
+        suomi: document.querySelectorAll('main [lang="fi"]').length,
+        gh: !!document.querySelector('.hr-tuoreet__yhteenveto a[href*="github.com"]'),
+        varit: [...document.querySelectorAll('meta[name="theme-color"]')].map((m) => m.content).join(','),
+        paluu: document.querySelector('.paluu.hr-back')?.textContent.trim() || '' }));
+      const odotus = lg === 'fi' ? t.lista && !t.gh : !t.lista && t.suomi === 0 && t.gh;
+      const paluu = { lv: '← Sākumlapa', en: '← Home', fi: '← Etusivu' }[lg];
+      if (!odotus || t.varit !== '#3a0913' || t.paluu !== paluu) viat.push(lg + ': ' + JSON.stringify(t));
+    }
+  } catch (e) {
+    viat.push(e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+  rec('hronika', 'kronikka: commit-lista vain suomeksi, lv/en-sivuilla päivä ja linkki lokiin; yläpalkin väri ja paluupainike', viat.length === 0, viat.join(' | '));
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1431,6 +1457,7 @@ if (PREPARE) {
     await checkHronika(browser);
     await checkOhitus(browser);
     await checkKielivalitsin(browser);
+    await checkKronikanKieli(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

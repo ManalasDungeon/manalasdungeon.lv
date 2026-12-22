@@ -15,8 +15,7 @@ a:focus-visible{outline:2px solid var(--gold); outline-offset:2px; border-radius
 
 /* Yläpalkki: paluu + kielet */
 .cv-top{max-width:980px; margin:0 auto; padding:16px 0; display:flex; justify-content:space-between; align-items:center; gap:12px}
-.cv-back{color:var(--red); font-weight:700; text-decoration:none}
-.cv-back:hover{text-decoration:underline; text-underline-offset:3px}
+/* .cv-back: yhteinen paluupainike .paluu--vaalea (yhteinen.css) */
 /* .cv-lang: yhteinen kielivalitsin .kv--vaalea (yhteinen.css) */
 
 /* Arkki */

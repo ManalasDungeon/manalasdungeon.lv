@@ -29,9 +29,9 @@ if ($pyydetty !== parse_url($kanoninen, PHP_URL_PATH)) {
 }
 
 $TT = [
-  'lv' => ['blog'=>'Manas ziņas','back'=>'Visas ziņas','home'=>'Sākums','newer'=>'Jaunāka ziņa','older'=>'Vecāka ziņa','loc'=>'lv_LV','fmt'=>'d.m.Y'],
-  'en' => ['blog'=>'My news','back'=>'All news','home'=>'Home','newer'=>'Newer post','older'=>'Older post','loc'=>'en_US','fmt'=>'M j, Y'],
-  'fi' => ['blog'=>'Omat uutiset','back'=>'Kaikki uutiset','home'=>'Etusivu','newer'=>'Uudempi päivitys','older'=>'Vanhempi päivitys','loc'=>'fi_FI','fmt'=>'d.m.Y'],
+  'lv' => ['blog'=>'Manas ziņas','back'=>'Visas ziņas','home'=>koti_teksti('lv'),'newer'=>'Jaunāka ziņa','older'=>'Vecāka ziņa','loc'=>'lv_LV','fmt'=>'d.m.Y'],
+  'en' => ['blog'=>'My news','back'=>'All news','home'=>koti_teksti('en'),'newer'=>'Newer post','older'=>'Older post','loc'=>'en_US','fmt'=>'M j, Y'],
+  'fi' => ['blog'=>'Omat uutiset','back'=>'Kaikki uutiset','home'=>koti_teksti('fi'),'newer'=>'Uudempi päivitys','older'=>'Vanhempi päivitys','loc'=>'fi_FI','fmt'=>'d.m.Y'],
 ];
 $T = $TT[$lang];
 
@@ -80,7 +80,7 @@ $jsonld = [
 <meta name="description" content="<?= e($kuvaus) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#8d2027">
+<?= teemavari() ?>
 <?= head_alternates(static fn(string $lg): string => zina_url($r, $lg), $lang, '') ?><meta property="og:type" content="article">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($r['virsraksts']) ?>">
@@ -97,7 +97,7 @@ $jsonld = [
 <body class="zina-sivu" style="--blogi-bg:url(/<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(/<?= asset('images/blogi_bg_m.webp') ?>)">
 <?= ohituslinkki($lang) ?>
 
-  <a class="zinas-back" href="<?= e($blogUrl($lang)) ?>">&larr; <?= e($T['back']) ?></a>
+  <?= takaisin_linkki($blogUrl($lang), $T['back'], 'tumma', 'zinas-back') ?>
 
   <?= kielivalitsin($lang, static fn(string $lg): string => zina_url($r, $lg), 'tumma', 'zinas-lang') ?>
 

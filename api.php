@@ -22,7 +22,7 @@ $T = [
     'p_name' => 'Nosaukums', 'p_type' => 'Tips', 'p_desc' => 'Apraksts', 'resp' => 'Atbilde', 'loading' => 'Ielādē…',
     'errors_h' => 'Kļūdas (RFC 9457)', 'errors_p' => 'Kļūdas tiek atgrieztas kā application/problem+json ar HTTP statusu, virsrakstu un skaidrojumu.',
     'js_h' => 'Piemērs JavaScript', 'how' => 'Kā tas veidots', 'how_p' => 'Viens PHP fails (api_v1.php) nolasa gatavos JSON failus, ko veido cron uzdevumi, un ziņas no datubāzes. OpenAPI apraksts ir viens avots: no tā veidojas gan /api/v1/openapi.json, gan šī lapa. Testi pārbauda katru galapunktu, kļūdas un ETag.',
-    'home' => 'Sākumlapa', 'case' => 'Gadījuma izpētes',
+    'home' => koti_teksti('lv'), 'case' => 'Gadījuma izpētes',
     'sum' => ['getStatus' => 'Vietnes un hostinga konta statuss reāllaikā', 'getQuality' => 'Testi, Lighthouse, Observatory un pieejamība',
               'getVitals' => 'Core Web Vitals no īstiem apmeklētājiem',
               'getWeatherVitrupe' => 'Laikapstākļi, jūra un pludmales indekss Vitrupē', 'getWeatherVidzeme' => 'Četras Vidzemes pilsētas un upju ūdens līmenis',
@@ -42,7 +42,7 @@ $T = [
     'p_name' => 'Name', 'p_type' => 'Type', 'p_desc' => 'Description', 'resp' => 'Response', 'loading' => 'Loading…',
     'errors_h' => 'Errors (RFC 9457)', 'errors_p' => 'Errors are returned as application/problem+json with the HTTP status, a title and an explanation.',
     'js_h' => 'Example in JavaScript', 'how' => 'How it is built', 'how_p' => 'One PHP file (api_v1.php) reads the finished JSON files written by the cron jobs, and the news from the database. The OpenAPI description is the single source: both /api/v1/openapi.json and this page are generated from it. Tests check every endpoint, the errors and the ETag.',
-    'home' => 'Home page', 'case' => 'Case studies',
+    'home' => koti_teksti('en'), 'case' => 'Case studies',
     'sum' => [], 'dsc' => [], 'pd' => [],
   ],
   'fi' => [
@@ -55,7 +55,7 @@ $T = [
     'p_name' => 'Nimi', 'p_type' => 'Tyyppi', 'p_desc' => 'Kuvaus', 'resp' => 'Vastaus', 'loading' => 'Ladataan…',
     'errors_h' => 'Virheet (RFC 9457)', 'errors_p' => 'Virheet palautetaan application/problem+json-muodossa: HTTP-tila, otsikko ja selitys.',
     'js_h' => 'Esimerkki JavaScriptillä', 'how' => 'Miten tämä on tehty', 'how_p' => 'Yksi PHP-tiedosto (api_v1.php) lukee cron-töiden kirjoittamat valmiit JSON-tiedostot ja päivitykset tietokannasta. OpenAPI-kuvaus on ainoa lähde: siitä syntyvät sekä /api/v1/openapi.json että tämä sivu. Testit tarkistavat jokaisen päätepisteen, virheet ja ETagin.',
-    'home' => 'Etusivu', 'case' => 'Case-tarinat',
+    'home' => koti_teksti('fi'), 'case' => 'Case-tarinat',
     'sum' => ['getStatus' => 'Sivuston ja palvelintilin tila reaaliajassa', 'getQuality' => 'Testit, Lighthouse, Observatory ja saatavuus',
               'getVitals' => 'Core Web Vitals oikeilta kävijöiltä',
               'getWeatherVitrupe' => 'Sää, meri ja rantapäivän indeksi Vitrupella', 'getWeatherVidzeme' => 'Neljä Vidzemen kaupunkia ja jokien vedenkorkeus',
@@ -80,7 +80,7 @@ $example = $base . '/status';
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#0d1117">
+<?= teemavari('paate') ?>
 <?= head_alternates('api_doc_url', $lang, '') ?>
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">

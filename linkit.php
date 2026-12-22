@@ -27,7 +27,7 @@ $TT = [
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Projekts, tehnoloģijas un drošība',
     'cv' => 'CV', 'cv_sub' => 'Pieredze, prasmes un izglītība · PDF',
     'linkedin_sub' => 'Profesionālais profils', 'github_sub' => 'Kods un projekti',
-    'home' => 'Sākums', 'home_sub' => 'manalasdungeon.lv',
+    'home' => koti_teksti('lv'), 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'Ziņas', 'blog_sub' => 'Jaunumi un pieraksti',
     'vidzeme' => 'Piedzīvo Vidzemi', 'vidzeme_sub' => 'Cēsis, Salacgrīva un apkārtne',
     'karte' => 'Dzīvā karte', 'karte_sub' => 'Vidzemes laikapstākļi, jūra un upes',
@@ -50,7 +50,7 @@ $TT = [
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Project, tech stack and security',
     'cv' => 'CV', 'cv_sub' => 'Experience, skills and education · PDF',
     'linkedin_sub' => 'Professional profile', 'github_sub' => 'Code and projects',
-    'home' => 'Home', 'home_sub' => 'manalasdungeon.lv',
+    'home' => koti_teksti('en'), 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'News', 'blog_sub' => 'Updates and travel notes',
     'vidzeme' => 'Experience Vidzeme', 'vidzeme_sub' => 'Cēsis, Salacgrīva & the coast',
     'karte' => 'Living map', 'karte_sub' => 'Weather, sea and rivers of Vidzeme',
@@ -73,7 +73,7 @@ $TT = [
     'portfolio' => 'Portfolio', 'portfolio_sub' => 'Projekti, tekniikat ja tietoturva',
     'cv' => 'CV', 'cv_sub' => 'Kokemus, osaaminen ja koulutus · PDF',
     'linkedin_sub' => 'Ammatillinen profiili', 'github_sub' => 'Koodi ja projektit',
-    'home' => 'Etusivu', 'home_sub' => 'manalasdungeon.lv',
+    'home' => koti_teksti('fi'), 'home_sub' => 'manalasdungeon.lv',
     'blog' => 'Uutiset', 'blog_sub' => 'Päivitykset ja matkamerkinnät',
     'vidzeme' => 'Koe Vidzeme', 'vidzeme_sub' => 'Cēsis, Salacgrīva ja muu Vidzeme',
     'karte' => 'Elävä kartta', 'karte_sub' => 'Vidzemen sää, meri ja joet',
@@ -144,7 +144,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
     <meta name="description" content="<?= h($T['desc']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#3a0913">
+    <?= teemavari('tumma') ?>
     <?= head_alternates('lk_url', $lang, '    ') ?>
     <!-- Open Graph (name= myös LinkedInille) -->
     <meta property="og:type" content="profile">

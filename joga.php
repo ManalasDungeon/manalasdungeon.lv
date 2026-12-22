@@ -29,7 +29,7 @@ $TT = [
     'loc'     => 'lv_LV',
     'title'   => 'Joga: vēsture, filozofija, Core joga un vinyasa — Manalas Dungeon',
     'desc'    => 'Jogas vēsture un filozofija — un galvenokārt Core joga, mana pašreizējā mīļākā, kā arī dinamiskā vinyasa, ko praktizēju Heinolas jogas studijā Asana-asema.',
-    'back'    => 'Sākums',
+    'back'    => koti_teksti('lv'),
     'eyebrow' => 'Elpa · kustība · klātbūtne',
     'h1'      => 'Joga',
     'lead'    => 'Jogas vēsture un filozofija — un galvenokārt Core joga, mana pašreizējā mīļākā, kā arī dinamiskā vinyasa, ko praktizēju Heinolas jogas studijā Asana-asema.',
@@ -141,14 +141,14 @@ $TT = [
     'btn_classes' => 'Nodarbību apraksti',
 
     'note' => 'Vēstures datējumi ir aptuveni un balstīti uz pētnieku vērtējumiem.',
-    'home_btn' => 'Atpakaļ uz sākumu',
+    'home_btn' => koti_teksti('lv', true),
   ],
 
   'en' => [
     'loc'     => 'en_US',
     'title'   => 'Yoga: history, philosophy, Core yoga and Vinyasa — Manalas Dungeon',
     'desc'    => 'The history and philosophy of yoga — and above all Core yoga, my current favourite, along with dynamic Vinyasa, both of which I practice at the Asana-asema studio in Heinola.',
-    'back'    => 'Home',
+    'back'    => koti_teksti('en'),
     'eyebrow' => 'Breath · movement · presence',
     'h1'      => 'Yoga',
     'lead'    => 'The history and philosophy of yoga — and above all Core yoga, my current favourite, along with dynamic Vinyasa, both of which I practice at the Asana-asema studio in Heinola.',
@@ -260,14 +260,14 @@ $TT = [
     'btn_classes' => 'Class descriptions',
 
     'note' => 'Historical dates are approximate and based on scholarly estimates.',
-    'home_btn' => 'Back to home',
+    'home_btn' => koti_teksti('en', true),
   ],
 
   'fi' => [
     'loc'     => 'fi_FI',
     'title'   => 'Jooga: historia, filosofia, Core-jooga ja vinyasa — Manalas Dungeon',
     'desc'    => 'Joogan historia ja filosofia – ja ennen kaikkea Core-jooga, tämänhetkinen suosikkini, sekä dynaaminen vinyasa, joita harrastan heinolalaisella Asana-asemalla.',
-    'back'    => 'Etusivu',
+    'back'    => koti_teksti('fi'),
     'eyebrow' => 'Hengitys · liike · läsnäolo',
     'h1'      => 'Jooga',
     'lead'    => 'Joogan historiaa ja filosofiaa – ja ennen kaikkea Core-jooga, tämänhetkinen suosikkini, sekä dynaaminen vinyasa, joita harrastan heinolalaisella Asana-asemalla.',
@@ -379,7 +379,7 @@ $TT = [
     'btn_classes' => 'Tuntikuvaukset',
 
     'note' => 'Historian ajoitukset ovat likimääräisiä ja perustuvat tutkijoiden arvioihin.',
-    'home_btn' => 'Takaisin etusivulle',
+    'home_btn' => koti_teksti('fi', true),
   ],
 ];
 $T = $TT[$lang];
@@ -396,7 +396,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
     <meta name="description" content="<?= h($T['desc']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#9E1B32">
+    <?= teemavari() ?>
     <?= head_alternates('jg_url', $lang, '    ') ?>
     <!-- Open Graph -->
     <meta property="og:type" content="article">
@@ -418,7 +418,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
 <?= ohituslinkki($lang) ?>
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas-, Ceļojums- ja Vidzeme-sivuilla -->
-    <a class="jg-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
+    <?= takaisin_linkki($homeUrl, $T['back'], 'tumma', 'jg-back') ?>
     <?= kielivalitsin($lang, 'jg_url', 'tumma', 'jg-lang') ?>
 
     <!-- ===== Hero ===== -->

@@ -39,16 +39,7 @@
   background: url('images/gb_banner.jpg') center / cover no-repeat;
   border-bottom: 4px solid var(--lv-amber);
 }
-.gb-back {
-  position: absolute; top: 18px; left: 18px;
-  display: inline-flex; align-items: center; gap: .4rem;
-  background: rgba(43, 20, 16, .55); color: #fff; text-decoration: none;
-  font-weight: 700; font-size: .9rem; letter-spacing: .01em;
-  padding: .5rem 1.1rem; border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, .35);
-  backdrop-filter: blur(4px); transition: background .2s;
-}
-.gb-back:hover { background: var(--lv-red); }
+.gb-back { position: absolute; top: 18px; left: 18px; }   /* ulkoasu: yhteinen paluupainike .paluu (yhteinen.css) */
 
 /* ---------- Kielivalitsin (oikea ylänurkka) ---------- */
 .gb-lang { position: absolute; top: 18px; right: 18px; z-index: 5; }   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */

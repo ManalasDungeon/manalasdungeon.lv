@@ -192,6 +192,7 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?= teemavari() ?>
     <meta name="robots" content="noindex, nofollow">
     <title><?= h($P['title']) ?> — Manalas Dungeon</title>
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">

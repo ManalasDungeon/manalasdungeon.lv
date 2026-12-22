@@ -16,11 +16,11 @@ if (!is_string($lang) || !in_array($lang, SITE_LANGS, true)) {
 
 $TT = [
   'lv' => ['title' => 'Lapa nav atrasta', 'lead' => 'Šķiet, ka šī taka pazudusi kāpās. Varbūt saite ir novecojusi vai adresē ir drukas kļūda.',
-           'home' => 'Uz sākumlapu', 'news' => 'Ziņas', 'vidz' => 'Piedzīvo Vidzemi', 'guest' => 'Viesu grāmata'],
+           'home' => koti_teksti('lv', true), 'news' => 'Ziņas', 'vidz' => 'Piedzīvo Vidzemi', 'guest' => 'Viesu grāmata'],
   'en' => ['title' => 'Page not found', 'lead' => 'This path seems to have vanished into the dunes. The link may be out of date, or there may be a typo in the address.',
-           'home' => 'Go to the home page', 'news' => 'News', 'vidz' => 'Explore Vidzeme', 'guest' => 'Guestbook'],
+           'home' => koti_teksti('en', true), 'news' => 'News', 'vidz' => 'Explore Vidzeme', 'guest' => 'Guestbook'],
   'fi' => ['title' => 'Sivua ei löytynyt', 'lead' => 'Tämä polku näyttää kadonneen dyyneihin. Linkki voi olla vanhentunut tai osoitteessa on kirjoitusvirhe.',
-           'home' => 'Etusivulle', 'news' => 'Uutiset', 'vidz' => 'Koe Vidzeme', 'guest' => 'Vieraskirja'],
+           'home' => koti_teksti('fi', true), 'news' => 'Uutiset', 'vidz' => 'Koe Vidzeme', 'guest' => 'Vieraskirja'],
 ];
 $T = $TT[$lang];
 $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
@@ -32,7 +32,7 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title><?= h($T['title']) ?> — Manalas Dungeon</title>
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#9E1B32">
+<?= teemavari() ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?>
 <link rel="stylesheet" href="/<?= h(asset('404.css')) ?>">
 </head>

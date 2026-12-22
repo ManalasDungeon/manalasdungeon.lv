@@ -30,7 +30,7 @@ $TT = [
     'cat_stay'   => 'Naktsmītnes',
     'cat_shop'   => 'Iepirkšanās un vietējie produkti',
     'hub'     => 'Vairāk',
-    'back'    => 'Sākums',
+    'back'    => koti_teksti('lv'),
     'note'    => 'Ārējās saites atveras jaunā cilnē. Pirms ceļojuma ieteicams pārbaudīt darba laikus tieši uzņēmumu lapās.',
     'role'    => 'Programmatūras izstrādātājs 2026',
     'loc'     => 'lv_LV',
@@ -47,7 +47,7 @@ $TT = [
     'cat_stay'   => 'Accommodation',
     'cat_shop'   => 'Shopping & local products',
     'hub'     => 'More',
-    'back'    => 'Home',
+    'back'    => koti_teksti('en'),
     'note'    => 'External links open in a new tab. Before travelling, it is worth checking opening hours on the businesses’ own pages.',
     'role'    => 'Software developer 2026',
     'loc'     => 'en_US',
@@ -64,7 +64,7 @@ $TT = [
     'cat_stay'   => 'Majoitus',
     'cat_shop'   => 'Ostokset ja paikallistuotteet',
     'hub'     => 'Lisää',
-    'back'    => 'Etusivu',
+    'back'    => koti_teksti('fi'),
     'note'    => 'Ulkoiset linkit avautuvat uuteen välilehteen. Tarkista aukioloajat yritysten omilta sivuilta ennen matkaa.',
     'role'    => 'Ohjelmistokehittäjä 2026',
     'loc'     => 'fi_FI',
@@ -354,7 +354,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     <meta name="description" content="<?= h($T['lead']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#9E1B32">
+    <?= teemavari() ?>
     <?= head_alternates('vz_url', $lang, '    ') ?>    <meta property="og:type" content="website">
     <meta property="og:site_name" content="Manalas Dungeon">
     <meta property="og:title" content="<?= h($T['title']) ?>">
@@ -371,7 +371,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
 <?= ohituslinkki($lang) ?>
 
     <!-- Paluu ja kielivalitsin — sama tyyli kuin Ziņas- ja Ceļojums-sivuilla -->
-    <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
+    <?= takaisin_linkki($homeUrl, $T['back'], 'tumma', 'vz-back') ?>
     <?= kielivalitsin($lang, 'vz_url', 'tumma', 'vz-lang') ?>
 
     <header class="vz-hero">

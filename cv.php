@@ -16,7 +16,7 @@ $C = [
     'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: programmatūras izstrādātājs (PHP / Kotlin / C#). Pieredze, projekti, prasmes un izglītība.',
     'role'    => 'Programmatūras izstrādātājs · PHP / Kotlin / C#',
-    'back'    => 'Sākums',
+    'back'    => koti_teksti('lv'),
     'pdf'     => 'Lejupielādēt PDF',
     'h_contact' => 'Kontakti',
     'loc'     => 'Heinola, Somija',
@@ -81,7 +81,7 @@ $C = [
     'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: software developer (PHP / Kotlin / C#). Experience, projects, skills and education.',
     'role'    => 'Software developer · PHP / Kotlin / C#',
-    'back'    => 'Home',
+    'back'    => koti_teksti('en'),
     'pdf'     => 'Download PDF',
     'h_contact' => 'Contact',
     'loc'     => 'Heinola, Finland',
@@ -146,7 +146,7 @@ $C = [
     'title'   => 'Marko Nakari · CV — Manalas Dungeon',
     'desc'    => 'Marko Nakari: ohjelmistokehittäjä (PHP / Kotlin / C#). Kokemus, projektit, osaaminen ja koulutus.',
     'role'    => 'Ohjelmistokehittäjä · PHP / Kotlin / C#',
-    'back'    => 'Etusivu',
+    'back'    => koti_teksti('fi'),
     'pdf'     => 'Lataa PDF',
     'h_contact' => 'Yhteystiedot',
     'loc'     => 'Heinola, Suomi',
@@ -226,7 +226,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#8d2027">
+<?= teemavari() ?>
 <?= head_alternates($cvUrl, $lang, '') ?><meta property="og:type" content="profile">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= h($T['title']) ?>">
@@ -238,7 +238,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <body>
 <?= ohituslinkki($lang) ?>
   <nav class="cv-top" aria-label="<?= h($T['back']) ?>">
-    <a class="cv-back" href="<?= h(page_url('', $lang)) ?>">&larr; <?= h($T['back']) ?></a>
+    <?= takaisin_linkki(page_url('', $lang), $T['back'], 'vaalea', 'cv-back') ?>
     <?= kielivalitsin($lang, $cvUrl, 'vaalea', 'cv-lang', 'div') ?>
   </nav>
 

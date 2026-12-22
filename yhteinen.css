@@ -64,3 +64,21 @@
 .kv--kiintea { position: fixed; top: calc(16px + env(safe-area-inset-top, 0px)); right: max(16px, env(safe-area-inset-right, 0px)); z-index: 30; }
 @media (max-width: 480px) { .kv__k { padding: .3rem .5rem; gap: .3rem; } }
 @media print { .kv { display: none; } }
+
+/* Paluupainike (takaisin_linkki() bootstrap.php:ssä): sama pilleri kuin kielivalitsimessa, jotta
+   yläkulmat ovat pari. Sijoitus tulee sivun omasta luokasta (.zinas-back, .vz-back…). */
+.paluu {
+  display: inline-flex; align-items: center; gap: .4rem; padding: .5rem 1rem; border-radius: 30px;
+  font: 700 .8rem/1.2 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; letter-spacing: .02em;
+  text-decoration: none; transition: background-color .2s, color .2s;
+}
+.paluu__nuoli { transition: transform .2s; }
+.paluu:hover .paluu__nuoli, .paluu:focus-visible .paluu__nuoli { transform: translateX(-3px); }
+.paluu--tumma {
+  color: #f5ece0; background: rgba(20, 10, 10, .72); border: 1px solid rgba(255, 255, 255, .25);
+  backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+}
+.paluu--tumma:hover { background: var(--md-viini); color: #fff; }
+.paluu--vaalea { color: var(--md-viini-syva); background: rgba(255, 255, 255, .75); border: 1px solid rgba(110, 24, 30, .2); }
+.paluu--vaalea:hover { background: var(--md-viini); color: #fff; }
+@media print { .paluu { display: none; } }

@@ -19,7 +19,7 @@ $TT = [
     'h1'      => 'Privātuma politika',
     'lead'    => 'Šī ir personīga vietne. Es vācu pēc iespējas mazāk datu un nekad tos nepārdodu. Vietne neizmanto izsekošanas sīkdatnes un ārējus analītikas pakalpojumus.',
     'updated' => 'Atjaunināts',
-    'back'    => '← Uz sākumlapu',
+    'back'    => koti_teksti('lv'),
     'sections' => [
       ['Pārzinis', [
         'Personas datu pārzinis ir Marko Nakari, Heinola, Somija. Saziņa: ' . $CONTACT . '.',
@@ -60,7 +60,7 @@ $TT = [
     'h1'      => 'Privacy policy',
     'lead'    => 'This is a personal website. I collect as little data as possible and never sell it. The site uses no tracking cookies and no external analytics services.',
     'updated' => 'Updated',
-    'back'    => '← Back to the home page',
+    'back'    => koti_teksti('en'),
     'sections' => [
       ['Controller', [
         'The data controller is Marko Nakari, Heinola, Finland. Contact: ' . $CONTACT . '.',
@@ -101,7 +101,7 @@ $TT = [
     'h1'      => 'Tietosuojaseloste',
     'lead'    => 'Tämä on henkilökohtainen sivusto. Kerään mahdollisimman vähän tietoja enkä koskaan myy niitä. Sivusto ei käytä seurantaevästeitä eikä ulkoisia analytiikkapalveluja.',
     'updated' => 'Päivitetty',
-    'back'    => '← Etusivulle',
+    'back'    => koti_teksti('fi'),
     'sections' => [
       ['Rekisterinpitäjä', [
         'Rekisterinpitäjä on Marko Nakari, Heinola. Yhteys: ' . $CONTACT . '.',
@@ -149,7 +149,7 @@ $home = page_url('', $lang);
 <title><?= h($T['title']) ?></title>
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#9E1B32">
+<?= teemavari() ?>
 <?= head_alternates('pr_url', $lang, '') ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?>
 <link rel="stylesheet" href="/<?= h(asset('privatums.css')) ?>">
@@ -159,7 +159,7 @@ $home = page_url('', $lang);
   <div class="pr-band" aria-hidden="true"></div>
 
   <nav class="pr-top" aria-label="<?= h($T['h1']) ?>">
-    <a class="pr-back" href="<?= h($home) ?>"><?= h($T['back']) ?></a>
+    <?= takaisin_linkki($home, $T['back'], 'vaalea', 'pr-back') ?>
     <?= kielivalitsin($lang, 'pr_url', 'vaalea', 'pr-lang', 'div') ?>
   </nav>
 

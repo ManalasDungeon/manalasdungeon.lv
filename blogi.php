@@ -12,11 +12,11 @@ if (!in_array($lang, $supported, true)) { $lang = $default; }
 $base = 'https://manalasdungeon.lv/';
 
 $TT = [
-  'lv' => ['title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>'Sākums','empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
+  'lv' => ['title'=>'Manas ziņas','lead'=>'Jaunumi un pieraksti','back'=>koti_teksti('lv'),'empty'=>'Pagaidām nav ziņu.','loc'=>'lv_LV','fmt'=>'d.m.Y','celojums'=>'Ceļojums pa Latviju',
            'arch'=>'Arhīvs','all'=>'Visas ziņas','month_empty'=>'Šajā mēnesī ziņu nav.','more'=>'Lasīt tālāk','less'=>'Sakļaut'],
-  'en' => ['title'=>'My news','lead'=>'Updates and notes','back'=>'Home','empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
+  'en' => ['title'=>'My news','lead'=>'Updates and notes','back'=>koti_teksti('en'),'empty'=>'No news yet.','loc'=>'en_US','fmt'=>'M j, Y','celojums'=>'Journey through Latvia',
            'arch'=>'Archive','all'=>'All news','month_empty'=>'No news in this month.','more'=>'Read more','less'=>'Show less'],
-  'fi' => ['title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>'Etusivu','empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
+  'fi' => ['title'=>'Omat uutiset','lead'=>'Päivitykset ja merkinnät','back'=>koti_teksti('fi'),'empty'=>'Ei vielä uutisia.','loc'=>'fi_FI','fmt'=>'d.m.Y','celojums'=>'Matka Latviassa',
            'arch'=>'Arkisto','all'=>'Kaikki uutiset','month_empty'=>'Tältä kuukaudelta ei ole uutisia.','more'=>'Lue lisää','less'=>'Näytä vähemmän'],
 ];
 $T = $TT[$lang];
@@ -81,7 +81,7 @@ $latestTs = (int) db()->query(
 <meta name="description" content="<?= e($T['title']) ?> — Manalas Dungeon">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="<?= $kk === null ? 'index, follow' : 'noindex, follow' ?>">
-<meta name="theme-color" content="#8d2027">
+<?= teemavari() ?>
 <?= head_alternates('blog_url', $lang, '') ?><meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
@@ -94,7 +94,7 @@ $latestTs = (int) db()->query(
 <body data-zina-ts="<?= (int)$latestTs ?>" style="--blogi-bg:url(<?= asset('images/blogi_bg.webp') ?>); --blogi-bg-m:url(<?= asset('images/blogi_bg_m.webp') ?>)">
 <?= ohituslinkki($lang) ?>
 
-  <a class="zinas-back" href="<?= e(home_url($lang)) ?>">&larr; <?= e($T['back']) ?></a>
+  <?= takaisin_linkki(home_url($lang), $T['back'], 'tumma', 'zinas-back') ?>
 
   <!-- Kielivalitsin -->
   <?= kielivalitsin($lang, static fn(string $lg): string => blog_kk_url($lg, $kk), 'tumma', 'zinas-lang') ?>

@@ -40,14 +40,7 @@ html { scroll-behavior: smooth; }
   will-change: transform;
   -webkit-backface-visibility: hidden; backface-visibility: hidden;
 }
-.jg-back {
-  left: 16px; display: inline-flex; align-items: center; gap: .4rem;
-  background: rgba(20, 10, 10, .55); color: var(--lv-cream); text-decoration: none;
-  font-weight: 600; font-size: .92rem; padding: .45rem 1.05rem; border-radius: 30px;
-  border: 1px solid rgba(255, 255, 255, .3); backdrop-filter: blur(4px);
-  transition: background .2s;
-}
-.jg-back:hover { background: var(--lv-red); }
+.jg-back { left: 16px; }   /* ulkoasu: yhteinen paluupainike .paluu (yhteinen.css) */
 .jg-lang { right: 16px; }   /* ulkoasu: yhteinen kielivalitsin .kv (yhteinen.css) */
 
 /* ---------- Hero ----------

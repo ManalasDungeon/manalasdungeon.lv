@@ -48,7 +48,7 @@ $nytVaihe = $D['vaiheet'][24];
     <meta name="description" content="<?= h($T['lead']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#9E1B32">
+    <?= teemavari() ?>
     <?= head_alternates('kt_url', $lang, '    ') ?>    <meta property="og:type" content="website">
     <meta property="og:site_name" content="Manalas Dungeon">
     <meta property="og:title" content="<?= h($T['title']) ?>">
@@ -63,7 +63,7 @@ $nytVaihe = $D['vaiheet'][24];
 <body class="vz-body">
 <?= ohituslinkki($lang) ?>
 
-    <a class="vz-back" href="<?= h($homeUrl) ?>">&larr; <?= h($T['back']) ?></a>
+    <?= takaisin_linkki($homeUrl, $T['back'], 'tumma', 'vz-back') ?>
     <?= kielivalitsin($lang, 'kt_url', 'tumma', 'vz-lang') ?>
 
     <header class="kt-hero">

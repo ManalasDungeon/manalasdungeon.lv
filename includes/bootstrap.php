@@ -81,6 +81,38 @@ function ohituslinkki(string $lang): string
     return '<a class="ohitus" href="#sisalto">' . h($t) . '</a>';
 }
 
+/**
+ * Selaimen yläpalkin väri (theme-color), yksi arvo kullekin ilmeelle:
+ * 'viini' (pääsivuston viini- ja valokuvasivut), 'tumma' (kronikka, linkit), 'paate' (API, tila),
+ * 'lippu' (etusivun Flow-teema). Juhlateemasivuilla (samhain, latvija18) ja Vitrupella on omansa.
+ */
+function teemavari(string $ilme = 'viini'): string
+{
+    $vari = ['viini' => '#8d2027', 'tumma' => '#3a0913', 'paate' => '#0d1117', 'lippu' => '#9e3039'][$ilme] ?? '#8d2027';
+    return '<meta name="theme-color" content="' . $vari . '">';
+}
+
+/**
+ * Etusivulle vievän linkin teksti, sama koko pääsivustolla: lyhyt (yläkulman painike, linkkikortti)
+ * tai pitkä (sivun lopun painikkeet, palaute- ja 404-sivu).
+ */
+function koti_teksti(string $lang, bool $pitka = false): string
+{
+    $t = ['lv' => ['Sākumlapa', 'Atpakaļ uz sākumlapu'], 'en' => ['Home', 'Back to the home page'],
+          'fi' => ['Etusivu', 'Takaisin etusivulle']];
+    return ($t[$lang] ?? $t['lv'])[$pitka ? 1 : 0];
+}
+
+/**
+ * Paluupainike (yhteinen.css .paluu), sama pilleri kuin kielivalitsimessa: 'tumma' kuvan tai tumman
+ * taustan päällä, 'vaalea' paperisivuilla. $luokka = sivun oma sijoitusluokka (esim. .zinas-back).
+ */
+function takaisin_linkki(string $url, string $teksti, string $muunnelma = 'tumma', string $luokka = ''): string
+{
+    return '<a class="paluu paluu--' . h($muunnelma) . ($luokka !== '' ? ' ' . h($luokka) : '') . '" href="' . h($url) . '">'
+         . '<span class="paluu__nuoli" aria-hidden="true">&larr;</span> ' . h($teksti) . '</a>';
+}
+
 /** Pieni lippu kielivalitsimeen (SVG, 18 × 12): emoji-liput näkyvät Windowsissa pelkkinä kirjaimina. */
 function kielilippu(string $lang): string
 {

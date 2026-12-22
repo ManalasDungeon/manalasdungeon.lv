@@ -96,7 +96,7 @@ $C = [
     ],
     's_live'    => 'Apskati darbībā',
     'live_lead' => 'Vietne ir publiski pieejama — visas lapas trīs valodās.',
-    'l_home'    => 'Sākumlapa',
+    'l_home'    => koti_teksti('lv'),
     'l_vitrupe' => 'Vitrupes Pludmale',
     'l_vidzeme' => 'Vidzemes ceļvedis',
     'l_joga'    => 'Jogas lapa',
@@ -176,7 +176,7 @@ $C = [
     ],
     's_live'    => 'See it live',
     'live_lead' => 'The site is publicly available — every page in three languages.',
-    'l_home'    => 'Home page',
+    'l_home'    => koti_teksti('en'),
     'l_vitrupe' => 'Vitrupe Beach',
     'l_vidzeme' => 'Vidzeme guide',
     'l_joga'    => 'Yoga page',
@@ -256,7 +256,7 @@ $C = [
     ],
     's_live'    => 'Katso toiminnassa',
     'live_lead' => 'Sivusto on julkisesti saatavilla — kaikki sivut kolmella kielellä.',
-    'l_home'    => 'Etusivu',
+    'l_home'    => koti_teksti('fi'),
     'l_vitrupe' => 'Vitrupen ranta',
     'l_vidzeme' => 'Vidzeme-opas',
     'l_joga'    => 'Joogasivu',
@@ -305,7 +305,7 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
-<meta name="theme-color" content="#9E1B32">
+<?= teemavari() ?>
 <?= head_alternates('pf_url', $lang, '') ?>
 <!-- Open Graph (LinkedIn, Facebook) -->
 <meta property="og:type" content="article">

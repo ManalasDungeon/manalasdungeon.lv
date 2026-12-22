@@ -182,7 +182,7 @@ $linkGroups = [
     <meta name="description" content="<?= e($L['desc']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <meta name="theme-color" content="#8d2027">
+    <?= teemavari(flow_teema() || isset($_GET['flowpreview']) ? 'lippu' : 'viini') ?>
     <?= head_alternates('purl', $lang, '    ') ?>
     <!-- Open Graph -->
     <meta property="og:type" content="website">
