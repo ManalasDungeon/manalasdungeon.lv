@@ -148,9 +148,6 @@
 }
 .gb-footer-link .gb-arrow { font-size: 1.3em; line-height: 1; transition: transform .2s; }
 .gb-footer-link:hover .gb-arrow { transform: translateX(-5px); }
-.gb-footer-copy { margin: 1.3rem 0 0; font-size: .85rem; color: rgba(255,255,255,.85); padding: 0 1rem; text-shadow: 0 1px 6px rgba(0,0,0,.4); }
-.gb-footer-copy a { color: var(--lv-amber-light); text-decoration: none; font-weight: 600; }
-.gb-footer-copy a:hover { text-decoration: underline; }
 
 /* ---------- Responsiivisuus ---------- */
 @media (max-width: 820px) {

@@ -139,9 +139,6 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--kulta); outline
 .hr-lahde { margin: 1.4rem 0 0; font-size: .9rem; font-style: italic; color: var(--muste-2); text-align: center; }
 
 .hr-footer { text-align: center; padding: 1.5rem 1rem 4.5rem; color: #dcc59b; font-size: .95rem; }
-.hr-footer a { color: var(--md-kulta-vaalea); }
-.hr-footer a:hover { color: #fff1c8; }
-.hr-footer p { margin: .3rem 0 0; }
 
 @media (max-width: 600px) {
   .hr-body { font-size: 1.08rem; }

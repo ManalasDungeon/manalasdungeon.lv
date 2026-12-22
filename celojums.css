@@ -124,8 +124,6 @@ body::before{
 /* Footer */
 .cel-footer{ text-align:center; margin-top:2.5rem; color:rgba(245,236,224,.75); font-size:.9rem;
   text-shadow:0 1px 4px rgba(0,0,0,.6); }
-.cel-footer a{ color:var(--gold-soft); text-decoration:none; }
-.cel-footer a:hover{ text-decoration:underline; }
 
 /* Esiintulo oikealta vasemmalle */
 .reveal{ opacity:0; transform:translateX(55px); transition:opacity .7s ease, transform .7s ease; }
@@ -156,8 +154,6 @@ body::before{
 .cel-btn__arrow{ font-size:1.2em; line-height:1; transition:transform .2s; }
 .cel-btn:hover .cel-btn__arrow{ transform:scale(1.15) rotate(-8deg); }
 
-/* Saavutettavuus: alatunnisteen linkki erottuu muustakin kuin väristä */
-.cel-footer a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Pystysuuntainen näyttö: keskeltä rajattu pystyversio taustasta (sama ulkoasu, pienempi tiedosto) */
 @media (max-aspect-ratio: 3/4){

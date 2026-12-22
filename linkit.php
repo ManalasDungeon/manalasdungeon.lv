@@ -168,7 +168,8 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
 
     <?= kielivalitsin($lang, 'lk_url', 'tumma', 'lk-lang') ?>
 
-    <main id="sisalto" tabindex="-1" class="lk-card">
+    <div class="lk-card">
+    <main id="sisalto" tabindex="-1">
         <header class="lk-head">
             <img class="lk-cover" src="<?= h(asset('images/linkit_cover.webp')) ?>" alt="Latvija — Cēsu pils saulrietā" width="1200" height="360">
             <div class="lk-avatar" aria-hidden="true"><span>M</span></div>
@@ -214,9 +215,9 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
             <img src="<?= h(asset('images/linkit_qr.png')) ?>" alt="QR: manalasdungeon.lv/linkit" width="152" height="152" loading="lazy">
             <figcaption><?= h($T['qr']) ?></figcaption>
         </figure>
-
-        <footer class="lk-foot"><?= tunnus_svg() ?>&copy; <?= date('Y') ?> Marko Nakari · <a href="<?= h($base . $q) ?>">manalasdungeon.lv</a></footer>
     </main>
+    <?= alatunniste($lang, 'tumma', 'lk-foot') ?>
+    </div>
 
     <script nonce="<?= csp_nonce() ?>">
     // Oma laskuri (analytics.js): mitä linkkejä klikataan — vain linkin tunnus, ei kävijän tietoja

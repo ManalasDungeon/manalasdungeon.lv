@@ -92,3 +92,7 @@ h2 + .cv-item{border-top:0; padding-top:.1rem}
   .cv-item{padding:.4rem 0; break-inside:avoid}
   a{color:inherit; text-decoration:none}
 }
+
+/* Alatunniste (alatunniste(), yhteinen.css .mdf--vaalea) arkin alla; ei tulosteeseen */
+.cv-foot{max-width:980px; margin:0 auto; padding:24px 0 0; text-align:center}
+@media print{ .cv-foot{display:none} }

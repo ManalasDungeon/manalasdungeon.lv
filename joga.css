@@ -533,9 +533,6 @@ html { scroll-behavior: smooth; }
 .jg-footer-link:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(158, 27, 50, .42); border-color: var(--lv-amber-light); }
 .jg-footer-link .jg-arrow { font-size: 1.25em; line-height: 1; transition: transform .2s; }
 .jg-footer-link:hover .jg-arrow { transform: translateX(-4px); }
-.jg-footer__copy { margin: 1.4rem 0 0; font-size: .84rem; color: rgba(245,238,226,.6); }
-.jg-footer__copy a { color: var(--lv-amber-light); text-decoration: none; font-weight: 600; }
-.jg-footer__copy a:hover { text-decoration: underline; }
 
 /* ---------- Responsiivisuus ---------- */
 @media (max-width: 960px) {

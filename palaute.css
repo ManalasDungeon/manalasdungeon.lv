@@ -152,3 +152,6 @@
 @media (prefers-reduced-motion:reduce){
   .fb-dialog[open],.fb-dialog[open]::backdrop{animation:none}
 }
+
+/* Alatunniste (alatunniste(), yhteinen.css .mdf--tumma): kortin linjassa, hiukkaskerroksen päällä */
+.fb-foot{position:relative; z-index:1; padding:0 clamp(24px,6vw,80px) calc(28px + env(safe-area-inset-bottom, 0px))}

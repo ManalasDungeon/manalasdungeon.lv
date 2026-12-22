@@ -50,5 +50,6 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
     </nav>
     <?= kielivalitsin($lang, static fn(string $lg): string => '?lang=' . $lg, 'tumma', 'nf-langs') ?>
   </main>
+  <?= alatunniste($lang, 'tumma', 'nf-foot') ?>
 </body>
 </html>

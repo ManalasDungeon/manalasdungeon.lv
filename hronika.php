@@ -146,9 +146,7 @@ $ikonit = ['pamati' => '⌂', 'drosiba' => '⚿', 'kvalitate' => '✓', 'dati' =
         <p class="hr-lahde"><?= h($T['lahde']) ?></p>
     </main>
 
-    <footer class="hr-footer"><?= tunnus_svg() ?>
-        <p>&copy; <a href="<?= h($homeUrl) ?>">Marko Nakari</a> · Manalas Dungeon</p>
-    </footer>
+    <?= alatunniste($lang, 'tumma', 'hr-footer') ?>
 
 <script src="<?= h(asset('hronika.js')) ?>" defer></script>
 </body>

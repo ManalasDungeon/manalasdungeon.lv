@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * Pääsivuston yhteiset palat: selaimen yläpalkin väri (teemavari), etusivulle vievän linkin
- * teksti (koti_teksti) ja paluupainike (takaisin_linkki). Vitrupe ja juhlateemasivut eivät mukana.
+ * teksti (koti_teksti), paluupainike (takaisin_linkki) ja alatunniste (alatunniste). Vitrupe ja juhlateemasivut eivät mukana.
  */
 final class YhtenaisyysTest extends TestCase
 {
@@ -21,6 +21,12 @@ final class YhtenaisyysTest extends TestCase
     private const PALUU = ['blogi.php' => 'tumma', 'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma',
         'karte.php' => 'tumma', 'joga.php' => 'tumma', 'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma',
         'cv.php' => 'vaalea', 'privatums.php' => 'vaalea'];
+
+    /** sivu => alatunnisteen muunnelma (etusivulla oma tilapalkki) */
+    private const ALA = ['portfolio.php' => 'tumma', 'tapaus.php' => 'tumma', 'arhitektura.php' => 'tumma', 'blogi.php' => 'tumma',
+        'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma', 'karte.php' => 'tumma', 'joga.php' => 'tumma',
+        'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'palaute.php' => 'tumma', '404.php' => 'tumma',
+        'cv.php' => 'vaalea', 'privatums.php' => 'vaalea', 'api.php' => 'paate', 'statuss.php' => 'paate'];
 
     private static function juuri(): string
     {
@@ -75,6 +81,27 @@ final class YhtenaisyysTest extends TestCase
         foreach (glob(self::juuri() . '/*.css') ?: [] as $css) {
             $this->assertDoesNotMatchRegularExpression('~\.(zinas|cel|vz|jg|gb|hr|cv|pr)-back\s*(:hover)?\s*\{[^}]*(background|color)\s*:~',
                 (string) file_get_contents($css), basename($css) . ': paluupainikkeen ulkoasu kuuluu yhteinen.css:n .paluu:un');
+        }
+    }
+
+    public function testAlatunniste(): void
+    {
+        $f = alatunniste('en', 'vaalea', 'cv-foot', '<p>x</p>', [['/rss', 'RSS']]);
+        $this->assertStringStartsWith('<footer class="mdf mdf--vaalea cv-foot"><p>x</p><p class="mdf__copy">', $f);
+        $this->assertStringContainsString('data-tunnus="ala"', $f);
+        $this->assertStringContainsString('&copy; 2026', $f);
+        $this->assertStringContainsString('<a href="' . SITE_URL . '?lang=en">Marko Nakari</a> · Manalas Dungeon · <a href="/rss">RSS</a></p></footer>', $f);
+        $this->assertStringContainsString('<a href="' . SITE_URL . '">Marko Nakari</a>', alatunniste('lv'));
+        foreach (self::ALA as $sivu => $m) {
+            $php = (string) file_get_contents(self::juuri() . '/' . $sivu);
+            $this->assertSame(1, substr_count($php, 'alatunniste('), $sivu . ': alatunniste() kerran');
+            $this->assertStringContainsString("alatunniste(\$lang, '$m'", $php, $sivu . ': muunnelma ' . $m);
+            $this->assertStringNotContainsString('<footer', $php, $sivu . ': ei omaa footer-elementtiä');
+            $this->assertStringNotContainsString('&copy;', $php, $sivu . ': tekijänrivi tulee alatunniste():sta');
+        }
+        foreach (glob(self::juuri() . '/*.css') ?: [] as $css) {
+            $this->assertDoesNotMatchRegularExpression('~\.[a-z]+-foot(er)?(__copy|-copy)\b~',
+                (string) file_get_contents($css), basename($css) . ': tekijänrivin ulkoasu kuuluu yhteinen.css:n .mdf__copy:lle');
         }
     }
 }

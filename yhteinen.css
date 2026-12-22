@@ -86,3 +86,20 @@
 
 /* Vieritettävät alueet (koodi, kaaviot, taulukot) ovat näppäimistöllä vieritettävissä: tabindex="0" + role="region" */
 [role="region"][tabindex="0"]:focus-visible { outline: 2px solid var(--md-kulta-tumma); outline-offset: 3px; }
+
+/* Alatunniste (alatunniste() bootstrap.php:ssä): sivun oma sisältö ja sen alla tekijänrivi, joka on joka sivulla
+   samoin sanoin ja samannäköinen. Sivun oma luokka (.pf-footer, .vz-footer…) hoitaa vain taustan, välit ja oman sisältönsä.
+   .mdf-etuliite nostaa tarkkuuden sivujen "footer p" / "footer a" -sääntöjen yli. */
+.mdf .mdf__copy { margin: 1.2rem 0 0; font-size: .84rem; line-height: 1.6; }
+.mdf .mdf__copy:first-child { margin-top: 0; }
+.mdf .mdf__copy a { font-weight: 600; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; }
+.mdf .mdf__copy a:hover { text-decoration-thickness: 2px; }
+.mdf--tumma .mdf__copy { color: rgba(245, 238, 226, .78); text-shadow: 0 1px 6px rgba(0, 0, 0, .45); }
+.mdf--tumma .mdf__copy a { color: var(--md-kulta-vaalea); }
+.mdf--vaalea .mdf__copy { color: #5f5148; }
+.mdf--vaalea .mdf__copy a { color: var(--md-viini-syva); }
+.mdf--paate .mdf__copy { margin: 0; color: var(--mut, #8b949e); }
+.mdf--paate .mdf__copy a { color: inherit; font-weight: inherit; }
+@media print {
+  .mdf .mdf__copy, .mdf .mdf__copy a { color: #444; text-shadow: none; }
+}

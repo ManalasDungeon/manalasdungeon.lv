@@ -54,7 +54,6 @@ $TT = [
     'empty'    => 'Vēl nav neviena ieraksta. Esi pirmais!',
     'visit'    => 'Apmeklēt vietni',
     'back'     => 'Atpakaļ uz Vitrupes Pludmali',
-    'role'     => 'Programmatūras izstrādātājs 2026',
     'ok'       => 'Paldies! Tava ziņa ir saņemta un tiks parādīta pēc apstiprināšanas.',
     'e_sess'   => 'Sesijas kļūda. Lūdzu, mēģini vēlreiz.',
     'e_name'   => 'Vārds ir obligāts (maks. 60 rakstzīmes).',
@@ -81,7 +80,6 @@ $TT = [
     'empty'    => 'No entries yet. Be the first!',
     'visit'    => 'Visit the site',
     'back'     => 'Back to Vitrupes Pludmale',
-    'role'     => 'Software developer 2026',
     'ok'       => 'Thank you! Your message has been received and will appear after approval.',
     'e_sess'   => 'Session error. Please try again.',
     'e_name'   => 'Name is required (max 60 characters).',
@@ -108,7 +106,6 @@ $TT = [
     'empty'    => 'Ei vielä yhtään viestiä. Ole ensimmäinen!',
     'visit'    => 'Käy sivustolla',
     'back'     => 'Takaisin Vitrupes Pludmaleen',
-    'role'     => 'Ohjelmistokehittäjä 2026',
     'ok'       => 'Kiitos! Viestisi on vastaanotettu ja näkyy hyväksynnän jälkeen.',
     'e_sess'   => 'Istuntovirhe. Yritä uudelleen.',
     'e_name'   => 'Nimi on pakollinen (enintään 60 merkkiä).',
@@ -368,14 +365,9 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 
     </main>
 
-    <footer class="gb-footer"><?= tunnus_svg() ?>
-        <?php if ($fromVitrupe): ?>
-        <a class="gb-footer-link" href="<?= h($vitrupeUrl) ?>"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back']) ?></a>
-        <?php else: ?>
-        <a class="gb-footer-link" href="<?= h($homeUrl) ?>"><span class="gb-arrow" aria-hidden="true">&larr;</span> <?= h($T['back_home']) ?></a>
-        <?php endif; ?>
-        <p class="gb-footer-copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; <?= h($T['role']) ?></p>
-    </footer>
+    <?= alatunniste($lang, 'tumma', 'gb-footer',
+        '<a class="gb-footer-link" href="' . h($fromVitrupe ? $vitrupeUrl : $homeUrl) . '"><span class="gb-arrow" aria-hidden="true">&larr;</span> '
+      . h($fromVitrupe ? $T['back'] : $T['back_home']) . '</a>') ?>
 
 </body>
 </html>

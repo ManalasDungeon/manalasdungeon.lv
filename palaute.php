@@ -242,5 +242,6 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
             <?php endif; ?>
         </section>
     </main>
+    <?= alatunniste($lang, 'tumma', 'fb-foot') ?>
 </body>
 </html>

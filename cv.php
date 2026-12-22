@@ -330,5 +330,6 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
       </div>
     </div>
   </main>
+  <?= alatunniste($lang, 'vaalea', 'cv-foot') ?>
 </body>
 </html>

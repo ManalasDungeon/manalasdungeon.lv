@@ -116,6 +116,26 @@ function takaisin_linkki(string $url, string $teksti, string $muunnelma = 'tumma
     return $nav ? '<nav class="paluu-nav" aria-label="' . h($teksti) . '">' . $a . '</nav>' : $a;
 }
 
+/**
+ * Alatunniste, sama koko pääsivustolla (yhteinen.css .mdf): ensin sivun oma sisältö ($sisalto: huomautus,
+ * painikkeet, yhteystiedot), lopuksi tekijänrivi aina samoin sanoin ja pienellä tunnuksella.
+ * $muunnelma: 'tumma' (tummat ja valokuvataustat), 'vaalea' (paperisivut: CV, tietosuoja), 'paate' (API, tila).
+ * $luokka = sivun oma asettelu- ja taustaluokka, $lisa = tekijänrivin perään tulevat linkit [osoite, teksti] (esim. RSS).
+ * Etusivulla on oma tilapalkkinsa, Vitrupella oma alatunnisteensa (erillinen ilme).
+ * @param list<array{0: string, 1: string}> $lisa
+ */
+function alatunniste(string $lang, string $muunnelma = 'tumma', string $luokka = '', string $sisalto = '', array $lisa = []): string
+{
+    $vuosi = (int) date('Y');
+    $rivi = tunnus_svg() . '&copy; 2026' . ($vuosi > 2026 ? '–' . $vuosi : '')
+          . ' <a href="' . h(page_url('', $lang)) . '">Marko Nakari</a> · Manalas Dungeon';
+    foreach ($lisa as [$url, $teksti]) {
+        $rivi .= ' · <a href="' . h($url) . '">' . h($teksti) . '</a>';
+    }
+    return '<footer class="mdf mdf--' . h($muunnelma) . ($luokka !== '' ? ' ' . h($luokka) : '') . '">'
+         . $sisalto . '<p class="mdf__copy">' . $rivi . '</p></footer>';
+}
+
 /** Pieni lippu kielivalitsimeen (SVG, 18 × 12): emoji-liput näkyvät Windowsissa pelkkinä kirjaimina. */
 function kielilippu(string $lang): string
 {

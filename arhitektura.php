@@ -923,12 +923,10 @@ $navIds = array_keys($T['nav']);
   </div>
 </section>
 
-<footer class="pf-footer"><?= tunnus_svg() ?>
-  <p><span class="pf-footer__label"><?= h($T['contact']) ?>:</span> marko.nakari(at)inbox.lv ·
-     <a href="https://www.linkedin.com/in/manalainen" target="_blank" rel="noopener">LinkedIn</a> ·
-     <a href="https://github.com/ManalasDungeon" target="_blank" rel="noopener">GitHub</a></p>
-  <p class="pf-footer__copy">&copy; 2026 <a href="<?= h($homeUrl) ?>">Marko Nakari</a> · <?= h($T['role']) ?></p>
-</footer>
+<?= alatunniste($lang, 'tumma', 'pf-footer',
+    '<p><span class="pf-footer__label">' . h($T['contact']) . ':</span> marko.nakari(at)inbox.lv · '
+  . '<a href="https://www.linkedin.com/in/manalainen" target="_blank" rel="noopener">LinkedIn</a> · '
+  . '<a href="https://github.com/ManalasDungeon" target="_blank" rel="noopener">GitHub</a></p>') ?>
 
 <script src="<?= h(asset('arhitektura.js')) ?>" defer></script>
 </body>

@@ -114,9 +114,7 @@ $rows = db()->query(
     <a class="cel-btn" href="<?= e($base) ?>viesu_gramata"><span class="cel-btn__arrow" aria-hidden="true">&#9998;</span> <?= e($T['guest']) ?></a>
   </nav>
 
-  <footer class="cel-footer"><?= tunnus_svg() ?>
-    &copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; Manalas Dungeon
-  </footer>
+  <?= alatunniste($lang, 'tumma', 'cel-footer') ?>
 
   <script nonce="<?= csp_nonce() ?>">
   /* Ceļojums — reveal-animaatio + kuvan suurennus (lightbox).

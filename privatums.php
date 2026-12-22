@@ -196,5 +196,6 @@ $home = page_url('', $lang);
     </section>
 
   </main>
+  <?= alatunniste($lang, 'vaalea', 'pr-foot') ?>
 </body>
 </html>

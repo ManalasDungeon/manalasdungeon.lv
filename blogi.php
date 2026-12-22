@@ -172,9 +172,7 @@ $latestTs = (int) db()->query(
     <a class="zinas-btn" href="<?= e(celojums_url($lang)) ?>"><?= e($T['celojums']) ?> <span class="zinas-btn__arrow zinas-btn__arrow--next" aria-hidden="true">&rarr;</span></a>
   </nav>
 
-  <footer class="zinas-footer"><?= tunnus_svg() ?>
-    &copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; Manalas Dungeon &middot; <a href="<?= e($base) ?>rss">RSS</a>
-  </footer>
+  <?= alatunniste($lang, 'tumma', 'zinas-footer', '', [[$base . 'rss', 'RSS']]) ?>
 
   <script src="<?= e(asset('blogi.js')) ?>" defer></script>
 </body>

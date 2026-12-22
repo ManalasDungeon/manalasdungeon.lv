@@ -30,3 +30,6 @@ h1{font:700 clamp(1.7rem, 6vw, 2.4rem)/1.2 'Playfair Display', 'Playfair Display
 .nf-links a:hover{color:#fff}
 .nf-langs{width:max-content; margin:2em auto 0}   /* yhteinen kielivalitsin .kv (yhteinen.css) */
 a:focus-visible{outline:2px solid var(--md-kulta); outline-offset:3px}
+/* Alatunniste (alatunniste(), yhteinen.css .mdf) sivun alareunaan, sisältö pysyy keskellä */
+body{grid-template-rows:1fr auto}
+.nf-foot{padding-top:1.5rem}

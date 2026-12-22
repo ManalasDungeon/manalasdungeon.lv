@@ -32,7 +32,6 @@ $TT = [
     'hub'     => 'Vairāk',
     'back'    => koti_teksti('lv'),
     'note'    => 'Ārējās saites atveras jaunā cilnē. Pirms ceļojuma ieteicams pārbaudīt darba laikus tieši uzņēmumu lapās.',
-    'role'    => 'Programmatūras izstrādātājs 2026',
     'loc'     => 'lv_LV',
   ],
   'en' => [
@@ -49,7 +48,6 @@ $TT = [
     'hub'     => 'More',
     'back'    => koti_teksti('en'),
     'note'    => 'External links open in a new tab. Before travelling, it is worth checking opening hours on the businesses’ own pages.',
-    'role'    => 'Software developer 2026',
     'loc'     => 'en_US',
   ],
   'fi' => [
@@ -66,7 +64,6 @@ $TT = [
     'hub'     => 'Lisää',
     'back'    => koti_teksti('fi'),
     'note'    => 'Ulkoiset linkit avautuvat uuteen välilehteen. Tarkista aukioloajat yritysten omilta sivuilta ennen matkaa.',
-    'role'    => 'Ohjelmistokehittäjä 2026',
     'loc'     => 'fi_FI',
   ],
 ];
@@ -512,14 +509,11 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
         </div>
     </section>
 
-    <footer class="vz-footer"><?= tunnus_svg() ?>
-        <p class="vz-footer__note"><?= h($T['note']) ?></p>
-        <?php $gb = ['lv' => 'Viesu grāmata', 'en' => 'Guestbook', 'fi' => 'Vieraskirja']; ?>
-        <a class="vz-footer-link" href="viesu_gramata<?= $lang === $default ? '' : '?lang=' . $lang ?>">
-            <?= h($gb[$lang]) ?> <span class="vz-arrow" aria-hidden="true">&rarr;</span>
-        </a>
-        <p class="vz-footer__copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; <?= h($T['role']) ?></p>
-    </footer>
+    <?php $gb = ['lv' => 'Viesu grāmata', 'en' => 'Guestbook', 'fi' => 'Vieraskirja']; ?>
+    <?= alatunniste($lang, 'tumma', 'vz-footer',
+        '<p class="vz-footer__note">' . h($T['note']) . '</p>'
+      . '<a class="vz-footer-link" href="viesu_gramata' . ($lang === $default ? '' : '?lang=' . $lang) . '">'
+      . h($gb[$lang]) . ' <span class="vz-arrow" aria-hidden="true">&rarr;</span></a>') ?>
 
 <script src="<?= h(asset('saakaavio.js')) ?>" defer></script>
 </body>

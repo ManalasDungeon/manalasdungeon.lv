@@ -81,8 +81,6 @@ body::before{
 /* Footer */
 .zinas-footer{ text-align:center; margin-top:2.5rem; color:rgba(245,236,224,.75); font-size:.9rem;
   text-shadow:0 1px 4px rgba(0,0,0,.6); }
-.zinas-footer a{ color:var(--gold-soft); text-decoration:none; }
-.zinas-footer a:hover{ text-decoration:underline; }
 
 /* Esiintulo oikealta vasemmalle */
 .reveal{ opacity:0; transform:translateX(55px); transition:opacity .7s ease, transform .7s ease; }
@@ -121,8 +119,8 @@ body::before{
   cursor:zoom-in; transition:filter .2s; }
 .zina-fig img:hover{ filter:brightness(1.05); }
 
-/* Saavutettavuus: tumma pohjaväri kuvan alla (teksti luettava myös ennen kuvan latautumista)
-   ja alatunnisteen linkki alleviivattu, jotta sen erottaa muusta tekstistä muutenkin kuin värin perusteella */
+/* Saavutettavuus: tumma pohjaväri kuvan alla (teksti luettava myös ennen kuvan latautumista);
+   alatunnisteen linkit alleviivataan yhteisessä .mdf-tyylissä (yhteinen.css) */
 html { background-color: #1a0d0d; }
 /* Sisään liukuvat kortit (.reveal, translateX) eivät saa leventää sivua puhelimella:
    muuten selain laajentaa näkymää ja kiinteä kielivalitsin valuu oikean reunan yli */
@@ -130,7 +128,6 @@ html, body { overflow-x: clip; }
 /* Aikajanan pallo ja yhdysviiva kuuluvat vain listan korteille, ei yksittäisen uutisen sivulle */
 .zina:not(.zina--vasen):not(.zina--oikea)::before,
 .zina:not(.zina--vasen):not(.zina--oikea)::after { content: none; }   /* vain html: body:n tausta peittäisi ::before-kuvan */
-.zinas-footer a { text-decoration: underline; text-underline-offset: 3px; }
 
 /* Pystysuuntainen näyttö: keskeltä rajattu pystyversio taustasta (sama ulkoasu, pienempi tiedosto) */
 @media (max-aspect-ratio: 3/4){

@@ -189,9 +189,6 @@
 .vz-footer-link:hover { transform: translateY(-3px); box-shadow: 0 14px 32px rgba(158, 27, 50, .42); border-color: var(--lv-amber-light); }
 .vz-footer-link .vz-arrow { font-size: 1.25em; line-height: 1; transition: transform .2s; }
 .vz-footer-link:hover .vz-arrow { transform: translateX(4px); }
-.vz-footer__copy { margin: 1.4rem 0 0; font-size: .84rem; color: rgba(245,238,226,.6); }
-.vz-footer__copy a { color: var(--lv-amber-light); text-decoration: none; font-weight: 600; }
-.vz-footer__copy a:hover { text-decoration: underline; }
 
 /* ---------- Historia: kolme tähteä + aikajana ---------- */
 html { scroll-behavior: smooth; }
@@ -380,7 +377,7 @@ html { scroll-behavior: smooth; }
    n. 50 px — seuraava napautus osui silloin napin alla olevaan etusivulinkkiin.
    Väliä kasvatetaan niin, ettei nousu tuo linkkiä sormen alle. */
 @media (max-width: 760px){
-  .vz-footer__copy{ margin-top: 5.5rem; }
+  .vz-footer .mdf__copy{ margin-top: 5.5rem; }
   .vz-footer{ padding-bottom: calc(4.5rem + env(safe-area-inset-bottom, 0px)); }
 }
 

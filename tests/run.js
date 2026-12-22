@@ -1190,6 +1190,39 @@ async function checkKielivalitsin(browser) {
   rec('kielivalitsin', `yhteinen kielivalitsin: yksi .kv, LV/EN/FI, nykyinen kieli merkitty, näkyy tietokoneella ja puhelimessa (${SIVUT.length} sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
 }
 
+/* ---------- 7c1b2. Yhteinen alatunniste: sama tekijänrivi joka sivulla (etusivulla oma tilapalkki) ---------- */
+async function checkAlatunniste(browser) {
+  const SIVUT = ['/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+  const viat = [];
+  for (const [nimi, vp] of [['tietokone', { width: 1366, height: 900 }], ['puhelin', { width: 390, height: 844 }]]) {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
+    const page = await ctx.newPage();
+    try {
+      for (const polku of SIVUT) {
+        await page.goto(ORIGIN + polku + '?lang=en', { waitUntil: 'load' });
+        const t = await page.evaluate(() => {
+          const f = document.querySelectorAll('footer'), m = document.querySelectorAll('footer.mdf');
+          if (f.length !== 1 || m.length !== 1) return { footer: f.length, mdf: m.length };
+          const r = m[0].querySelector('.mdf__copy'), a = r && r.querySelector('a');
+          r.scrollIntoView({ block: 'center' });
+          const b = r.getBoundingClientRect();
+          return { teksti: r.textContent.replace(/\s+/g, ' ').trim(), koti: a ? new URL(a.href).search : null,
+            sisalla: !!m[0].closest('main, article, section, nav, aside'), tunnus: !!r.querySelector('[data-tunnus="ala"]'),
+            nakyy: b.width > 100 && b.left >= 0 && b.right <= innerWidth + 1 && getComputedStyle(r).visibility !== 'hidden' };
+        });
+        const ok = /^© 2026(–\d{4})? Marko Nakari · Manalas Dungeon( · RSS)?$/.test(t.teksti || '') && t.koti === '?lang=en' && !t.sisalla && t.tunnus && t.nakyy;
+        if (!ok) viat.push(`${nimi} ${polku}: ${JSON.stringify(t)}`);
+      }
+    } catch (e) {
+      viat.push(nimi + ': ' + e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+  rec('alatunniste', `yhteinen alatunniste: yksi footer, sama tekijänrivi ja tunnus, etusivulinkki kielen mukaan, näkyy tietokoneella ja puhelimessa (18 sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
+}
+
 /* ---------- 7c1c. Kronikan uusimmat muutokset: commit-otsikot (suomeksi) vain suomenkielisellä sivulla ---------- */
 async function checkKronikanKieli(browser) {
   const ctx = await browser.newContext();
@@ -1558,6 +1591,7 @@ if (PREPARE) {
     await checkHronika(browser);
     await checkOhitus(browser);
     await checkKielivalitsin(browser);
+    await checkAlatunniste(browser);
     await checkKronikanKieli(browser);
     await checkVitrupeValikko(browser);
     await checkKomentoAly(browser);

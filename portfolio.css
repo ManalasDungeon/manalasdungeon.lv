@@ -189,7 +189,6 @@
 .pf-footer a { color: var(--lv-amber-light); text-decoration: none; font-weight: 700; }
 .pf-footer a:hover { text-decoration: underline; }
 .pf-footer__label { font-weight: 800; color: #fff; }
-.pf-footer__copy { opacity: .7; font-size: .84rem; }
 
 /* ---------- Responsiivisuus ---------- */
 @media (max-width: 960px) {

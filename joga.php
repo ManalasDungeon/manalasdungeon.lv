@@ -617,11 +617,9 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
 
     </main>
 
-    <footer class="jg-footer"><?= tunnus_svg() ?>
-        <p class="jg-footer__note"><?= h($T['note']) ?></p>
-        <a class="jg-footer-link" href="<?= h($homeUrl) ?>"><span class="jg-arrow" aria-hidden="true">&larr;</span> <?= h($T['home_btn']) ?></a>
-        <p class="jg-footer__copy">&copy; <a href="https://manalasdungeon.lv">Marko Nakari</a></p>
-    </footer>
+    <?= alatunniste($lang, 'tumma', 'jg-footer',
+        '<p class="jg-footer__note">' . h($T['note']) . '</p>'
+      . '<a class="jg-footer-link" href="' . h($homeUrl) . '"><span class="jg-arrow" aria-hidden="true">&larr;</span> ' . h($T['home_btn']) . '</a>') ?>
 
 </body>
 </html>

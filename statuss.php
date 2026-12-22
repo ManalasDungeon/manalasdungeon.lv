@@ -199,10 +199,7 @@ if (isset($_GET['osa'])) {
   </section>
 </main>
 
-<footer class="st-foot"><?= tunnus_svg() ?>
-  <a href="<?= h(SITE_URL . $q) ?>">&larr; <?= h($T['home']) ?></a>
-  <span>&copy; 2026 Marko Nakari</span>
-</footer>
+<?= alatunniste($lang, 'paate', 'st-foot', '<a href="' . h(SITE_URL . $q) . '">&larr; ' . h($T['home']) . '</a>') ?>
 
 </body>
 </html>

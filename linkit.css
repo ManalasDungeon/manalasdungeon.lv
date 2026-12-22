@@ -156,8 +156,6 @@ html { -webkit-text-size-adjust: 100%; }
 .lk-qr img { width: 132px; height: 132px; border-radius: 10px; display: block; margin: 0 auto; }
 .lk-qr figcaption { margin-top: .5rem; font-size: .8rem; color: rgba(251,247,240,.65); }
 .lk-foot { margin-top: 1.2rem; text-align: center; font-size: .8rem; color: rgba(251,247,240,.55); }
-.lk-foot a { color: var(--lv-amber-light); text-decoration: none; }
-.lk-foot a:hover { text-decoration: underline; }
 
 @media (max-width: 560px) {
   .lk-cover { aspect-ratio: 12 / 5; object-position: 50% 50%; }   /* puhelimessa korkeampi kansikuva */
@@ -171,5 +169,3 @@ html { -webkit-text-size-adjust: 100%; }
 }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
 
-/* Saavutettavuus: alatunnisteen linkki erottuu muustakin kuin väristä */
-.lk-foot a { text-decoration: underline; text-underline-offset: 3px; }
