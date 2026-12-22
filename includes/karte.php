@@ -430,13 +430,13 @@ function karte_svg(array $d, array $T): string
             : '<path class="kt-vieta__kuvake" d="M0 -8l6 9h-3.5l3.5 5h-12l3.5-5h-3.5z"/>';
         $o .= '<g aria-hidden="true">' . $viiva($v) . '</g>'
             . '<g class="kt-p kt-p--vieta kt-p--' . $v['tyyppi'] . '" data-p="' . $h($v['id']) . '" transform="translate(' . $v['x'] . ' ' . $v['y'] . ')" tabindex="0" role="button" aria-label="' . $h($v['nimi'] . ' (' . $v['kaupunki'] . ') — ' . $T['cat_' . $v['tyyppi']]) . '">'
-            . '<g class="kt-p__sisus"><circle class="kt-vieta" r="13"/>' . $kuvake . '</g></g>';
+            . '<g class="kt-p__sisus"><circle class="kt-p__osuma" r="18"/><circle class="kt-vieta" r="13"/>' . $kuvake . '</g></g>';
     }
     $o .= '</g><g class="kt-kerros" data-kerros="foto">';
     $kv = $d['kuvat'];
     $o .= '<g aria-hidden="true">' . $viiva($kv) . '</g>'
         . '<g class="kt-p kt-p--foto" data-p="kuvat" transform="translate(' . $kv['x'] . ' ' . $kv['y'] . ')" tabindex="0" role="button" aria-label="' . $h((string) $T['kuvat_otsikko']) . '">'
-        . '<g class="kt-p__sisus"><circle class="kt-foto" r="15"/><path class="kt-foto__kuvake" d="M-7.5 -3.5h3l1.5-2.5h6l1.5 2.5h3v9h-15z"/><circle class="kt-foto__linssi" cy="1" r="2.8"/></g></g>';
+        . '<g class="kt-p__sisus"><circle class="kt-p__osuma" r="18"/><circle class="kt-foto" r="15"/><path class="kt-foto__kuvake" d="M-7.5 -3.5h3l1.5-2.5h6l1.5 2.5h3v9h-15z"/><circle class="kt-foto__linssi" cy="1" r="2.8"/></g></g>';
     $o .= '</g>';
 
     // Sääpisteet (taso "saa")

@@ -37,4 +37,26 @@ final class SuorituskykyTest extends TestCase
         $this->assertStringNotContainsString('JetBrains', (string) file_get_contents(self::juuri() . '/hronika.css'),
             'kronikka käyttää järjestelmän monospacea');
     }
+
+    public function testVitrupenGalleriassaKeskikokoisetKuvat(): void
+    {
+        $kuvat = self::juuri() . '/vitrupe/images';
+        $maara = 0;
+        foreach (glob($kuvat . '/t/*.webp') ?: [] as $pieni) {
+            $nimi = basename($pieni);
+            $alkup = @getimagesize($kuvat . '/' . $nimi);
+            if (!$alkup || $alkup[0] <= 1200) {
+                continue;
+            }
+            $k = @getimagesize($kuvat . '/k/' . $nimi);
+            $this->assertNotFalse($k, $nimi . ': 1200w-versio puuttuu (python3 scripts/vitrupe_kuvat.py)');
+            $this->assertSame(1200, $k[0], $nimi . ': 1200 px leveä');
+            $this->assertLessThan((int) filesize($kuvat . '/' . $nimi), (int) filesize($kuvat . '/k/' . $nimi), $nimi . ': kevyempi kuin alkuperäinen');
+            $maara++;
+        }
+        $this->assertGreaterThanOrEqual(25, $maara);
+        foreach (['kuvat.php', 'kuvat2.php', 'kuvat3.php'] as $sivu) {
+            $this->assertStringContainsString('srcset="<?= kuva_srcset($img) ?>"', (string) file_get_contents(self::juuri() . '/vitrupe/' . $sivu), $sivu);
+        }
+    }
 }

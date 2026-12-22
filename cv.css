@@ -96,3 +96,6 @@ h2 + .cv-item{border-top:0; padding-top:.1rem}
 /* Alatunniste (alatunniste(), yhteinen.css .mdf--vaalea) arkin alla; ei tulosteeseen */
 .cv-foot{max-width:980px; margin:0 auto; padding:24px 0 0; text-align:center}
 @media print{ .cv-foot{display:none} }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta */
+.cv-side li a, .cv-main h3 a, .cv-more a{padding-block:2px}

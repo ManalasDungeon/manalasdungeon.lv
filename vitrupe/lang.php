@@ -69,6 +69,16 @@ function asset(string $path): string {
     return $path . '?v=' . $v;
 }
 
+/** Gallerian kuvan srcset: images/t (800w), images/k (1200w, scripts/vitrupe_kuvat.py) ja alkuperäinen (1800w).
+ *  1200w-versio riittää puhelimen täyteen leveyteen, joten puhelin ei lataa 1800 px:n kuvaa. */
+function kuva_srcset(string $img): string {
+    $out = 'images/t/' . $img . '.webp 800w';
+    if (is_file(__DIR__ . '/images/k/' . $img . '.webp')) {
+        $out .= ', images/k/' . $img . '.webp 1200w';
+    }
+    return $out . ', images/' . $img . '.webp 1800w';
+}
+
 /** Turvaotsakkeet ja Content-Security-Policy — sama linja kuin pääsivuston includes/bootstrap.php:ssä.
  *  Lisäksi sallitaan Google Maps -upotus (frame-src). Sivuilla ei ole inline-skriptejä
  *  (JSON-LD ei ole suoritettava skripti), joten nonce ei ole tarpeen. */

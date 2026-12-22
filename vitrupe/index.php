@@ -80,7 +80,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
           <a href="https://www.latvia.travel/en/vidzeme-shoreline" class="lv-textlink"><?= t('index.intro_link') ?> &rarr;</a>
         </div>
         <figure class="lv-intro__media reveal">
-          <img src="images/t/ranta6.webp" srcset="images/t/ranta6.webp 800w, images/ranta6.webp 1800w" sizes="(max-width: 900px) 100vw, 50vw" alt="<?= e(t('gallery.cap.ranta6')) ?>" loading="lazy" decoding="async">
+          <img src="images/t/ranta6.webp" srcset="<?= kuva_srcset('ranta6') ?>" sizes="(max-width: 900px) 100vw, 50vw" alt="<?= e(t('gallery.cap.ranta6')) ?>" loading="lazy" decoding="async">
         </figure>
       </div>
     </section>

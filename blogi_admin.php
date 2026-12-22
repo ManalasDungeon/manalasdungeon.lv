@@ -5,6 +5,7 @@
 
 require __DIR__ . '/passkey/guard.php';
 require __DIR__ . '/db_config.php';
+require_once __DIR__ . '/includes/zinas.php';   // blogikuva_tee_webp(), blogikuva_webp()
 if (session_status() === PHP_SESSION_NONE) { session_start(); }
 
 if (empty($_SESSION['bcsrf'])) { $_SESSION['bcsrf'] = bin2hex(random_bytes(32)); }
@@ -55,6 +56,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST'
                     $pohja = substr($pohja, 0, 40);
                     $nimi = $pohja.'-'.bin2hex(random_bytes(3)).'.'.$ext;
                     if (move_uploaded_file($_FILES['kuva']['tmp_name'], $KUVADIR.'/'.$nimi)) {
+                        blogikuva_tee_webp($KUVADIR.'/'.$nimi);   // kevyet WebP-versiot sivuille (alkuperäinen jää jakokuvaksi)
                         $msg = 'Kuva ladattu. Lisää tekstiin: [kuva:'.$nimi.']';
                     } else { $msg='Tallennus epäonnistui (tarkista kansion oikeudet).'; $err=true; }
                 }
@@ -63,6 +65,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST'
             $fn = basename((string)($_POST['fn']??''));
             if ($fn!=='' && preg_match('/^[A-Za-z0-9_\-.]+$/',$fn) && is_file($KUVADIR.'/'.$fn)) {
                 @unlink($KUVADIR.'/'.$fn); $msg='Kuva poistettu.';
+                foreach (blogikuva_webp($fn) as $w) { if ($w !== null) @unlink($KUVADIR.'/'.$w); }
             }
         }
         if ($act==='add' || $act==='update') {
@@ -170,8 +173,11 @@ $nowval = $edit ? date('Y-m-d\TH:i', strtotime($edit['izveidots'])) : date('Y-m-
     <?php
       // Vain turvallisesti nimetyt kuvat (sama merkistö kuin latauksessa) — estää XSS:n onclick-koodissa
       $kuvat = is_dir($KUVADIR)
-        ? array_values(array_filter(scandir($KUVADIR), function($f){
-              return preg_match('/^[A-Za-z0-9_\-.]+\.(jpe?g|png|webp|gif)$/i', $f);
+        ? array_values(array_filter(scandir($KUVADIR), function($f) use ($KUVADIR){
+              if (!preg_match('/^[A-Za-z0-9_\-.]+\.(jpe?g|png|webp|gif)$/i', $f)) return false;
+              // blogikuva_tee_webp():n tekemät versiot eivät ole omia kuviaan
+              $p = preg_replace('/(-900)?\.webp$/i', '', $f, 1, $n);
+              return !($n && (is_file("$KUVADIR/$p.jpg") || is_file("$KUVADIR/$p.jpeg") || is_file("$KUVADIR/$p.png")));
           }))
         : [];
       rsort($kuvat);

@@ -37,6 +37,75 @@ function zina_url(array $r, string $lang = SITE_DEFAULT_LANG): string
          . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
 }
 
+/**
+ * Blogikuvan kevyet rinnakkaisversiot: <nimi>.webp (täysi koko) ja <nimi>-900.webp (900 px leveä).
+ * blogi_admin.php tekee ne latauksen yhteydessä (blogikuva_tee_webp), repon kuville ne on tehty valmiiksi.
+ * Palauttaa [täysi, pieni] tiedostoniminä tai null, jos versiota ei ole.
+ * @return array{0: ?string, 1: ?string}
+ */
+function blogikuva_webp(string $f): array
+{
+    $kansio = dirname(__DIR__) . '/blogi_kuvat/';
+    $pohja = pathinfo($f, PATHINFO_FILENAME);
+    if (strtolower(pathinfo($f, PATHINFO_EXTENSION)) === 'webp' || !is_file($kansio . $pohja . '.webp')) {
+        return [null, null];
+    }
+    return [$pohja . '.webp', is_file($kansio . $pohja . '-900.webp') ? $pohja . '-900.webp' : null];
+}
+
+/**
+ * Kuva päivityksen tekstiin: <picture>, jossa WebP-versiot (pieni ja täysi) ja alkuperäinen varalla.
+ * Leveys ja korkeus tiedostosta: selain varaa kuvalle tilan jo ennen latautumista (ei CLS-hyppyä).
+ */
+function blogikuva(string $f, string $luokka, string $url = '/blogi_kuvat/'): string
+{
+    $koko = @getimagesize(dirname(__DIR__) . '/blogi_kuvat/' . $f);
+    $wh = is_array($koko) && $koko[0] > 0 && $koko[1] > 0 ? ' width="' . (int)$koko[0] . '" height="' . (int)$koko[1] . '"' : '';
+    $img = '<img src="' . $url . rawurlencode($f) . '"' . $wh . ' alt="" loading="lazy">';
+    [$iso, $pieni] = blogikuva_webp($f);
+    if ($iso !== null && is_array($koko)) {
+        $srcset = ($pieni !== null && $koko[0] > 900 ? $url . rawurlencode($pieni) . ' 900w, ' : '') . $url . rawurlencode($iso) . ' ' . (int)$koko[0] . 'w';
+        $img = '<picture><source type="image/webp" srcset="' . $srcset . '" sizes="(max-width: 760px) 92vw, 700px">' . $img . '</picture>';
+    }
+    return '<figure class="' . $luokka . '">' . $img . '</figure>';
+}
+
+/**
+ * Tekee ladatusta JPG- tai PNG-kuvasta WebP-versiot (täysi koko ja 900 px) GD:llä. Hiljaa ohi, jos palvelimen
+ * PHP:ssä ei ole WebP-tukea: sivut näyttävät silloin alkuperäisen kuvan.
+ */
+function blogikuva_tee_webp(string $polku): void
+{
+    if (!function_exists('imagewebp')) {
+        return;
+    }
+    $koko = @getimagesize($polku);
+    $tyyppi = is_array($koko) ? $koko[2] : 0;
+    $kuva = match ($tyyppi) {
+        IMAGETYPE_JPEG => @imagecreatefromjpeg($polku),
+        IMAGETYPE_PNG  => @imagecreatefrompng($polku),
+        default        => false,
+    };
+    if (!$kuva) {
+        return;
+    }
+    imagepalettetotruecolor($kuva);
+    imagealphablending($kuva, false);
+    imagesavealpha($kuva, true);
+    $pohja = dirname($polku) . '/' . pathinfo($polku, PATHINFO_FILENAME);
+    @imagewebp($kuva, $pohja . '.webp', 76);
+    if (imagesx($kuva) > 900) {
+        $pieni = imagescale($kuva, 900);
+        if ($pieni) {
+            imagealphablending($pieni, false);
+            imagesavealpha($pieni, true);
+            @imagewebp($pieni, $pohja . '-900.webp', 76);
+            imagedestroy($pieni);
+        }
+    }
+    imagedestroy($kuva);
+}
+
 /** Renderöi päivityksen tekstin: suojaa HTML:n, rivinvaihdot, [kuva:tiedosto.jpg] → kuva (absoluuttinen polku). */
 function zina_html(string $t): string
 {
@@ -44,9 +113,7 @@ function zina_html(string $t): string
     $s = preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', static function ($m) {
         if (strpos($m[1], '..') !== false) return '';
         // leveys ja korkeus kuvatiedostosta: selain varaa kuvalle tilan jo ennen latautumista (ei CLS-hyppyä)
-        $koko = @getimagesize(dirname(__DIR__) . '/blogi_kuvat/' . $m[1]);
-        $wh = is_array($koko) && $koko[0] > 0 && $koko[1] > 0 ? ' width="' . (int)$koko[0] . '" height="' . (int)$koko[1] . '"' : '';
-        return '<figure class="zina-fig"><img src="/blogi_kuvat/' . rawurlencode($m[1]) . '"' . $wh . ' alt="" loading="lazy"></figure>';
+        return blogikuva($m[1], 'zina-fig');
     }, $s) ?? $s;
     // siistitään ylimääräiset rivinvaihdot kuvien ympäriltä
     $s = preg_replace('#(<br\s*/?>\s*)+<figure#', '<figure', $s) ?? $s;

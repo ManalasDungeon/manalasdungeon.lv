@@ -35,3 +35,6 @@
 .ap-two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
 @media (max-width: 900px) { .ap-two { grid-template-columns: 1fr; } .ap-facts { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 520px) { .ap-facts { grid-template-columns: 1fr; } }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta */
+.ap-facts dd a { padding-block: 3px; }

@@ -233,3 +233,6 @@
   .kt-aika__label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .kt-aika__arvo { grid-column: 1 / -1; text-align: center; }
 }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): nähtävyys- ja kuvamerkeillä näkymätön osuma-alue (includes/karte.php) */
+.kt-p__osuma { fill: transparent; }

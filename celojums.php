@@ -1,5 +1,6 @@
 <?php
-require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/zinas.php';      // blogikuva(): WebP-versiot   // yhteiset apufunktiot, kieli, <head>-palat
 /* Ceļojums pa Latviju — matkablogi (17.–24.10.2026, Limbažu + Cēsu novads).
    Sama tietokanta ja sama zinas-taulu kuin uutisilla, suodatettu
    kategorialla 'celojums'. Kuvatuki [kuva:tiedosto.jpg] kuten blogissa.
@@ -39,7 +40,7 @@ function render_teksts(string $t): string {
     $s = preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', function ($m) {
         $f = $m[1];
         if (strpos($f, '..') !== false) return '';
-        return '<figure class="cel-fig"><img src="blogi_kuvat/' . rawurlencode($f) . '" alt="" loading="lazy"></figure>';
+        return blogikuva($f, 'cel-fig', 'blogi_kuvat/');
     }, $s);
     $s = preg_replace('#(<br\s*/?>\s*)+<figure#', '<figure', $s);
     $s = preg_replace('#</figure>(\s*<br\s*/?>)+#', '</figure>', $s);
@@ -68,6 +69,7 @@ $rows = db()->query(
 <?= head_alternates('trip_url', $lang, '') ?><meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
+<meta property="og:description" content="<?= e($T['title']) ?> — <?= e($REGION) ?>, <?= e($DATES) ?>">
 <meta property="og:url" content="<?= e(trip_url($lang)) ?>">
 <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/celojums_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
@@ -157,9 +159,14 @@ $rows = db()->query(
     function openImg(src) { big.src = src; ov.style.display = 'flex'; }
     function closeImg() { ov.style.display = 'none'; big.src = ''; }
 
+    // suurennukseen täysikokoinen kuva: WebP-versioista suurin (blogikuva()), muuten alkuperäinen
+    function taysi(im) {
+      var l = im.parentNode && im.parentNode.tagName === 'PICTURE' ? im.parentNode.querySelector('source') : null;
+      return l ? l.srcset.split(',').pop().trim().split(' ')[0] : im.src;
+    }
     document.addEventListener('click', function (e) {
       var im = e.target.closest ? e.target.closest('.cel-fig img') : null;
-      if (im) { openImg(im.currentSrc || im.src); return; }
+      if (im) { openImg(taysi(im)); return; }
       if (e.target === ov || e.target === big || e.target === btn) { closeImg(); }
     });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeImg(); } });

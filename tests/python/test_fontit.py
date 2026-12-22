@@ -40,6 +40,24 @@ class TestFontit(unittest.TestCase):
             koko = os.path.getsize(os.path.join(JUURI, "fonts", nimi))
             self.assertLess(koko, 20 * 1024, f"{nimi}: {koko} tavua — aja python3 fonts/rajaus.py")
 
+    def test_koristefontit_on_rajattu(self):
+        # Great Vibes (joogasivu, linkit) 42 kt → ~25 kt, Cinzel Decorative (kronikka) 15 kt → ~13 kt
+        css = open(os.path.join(JUURI, "fonts.css"), encoding="utf-8").read()
+        for nimi, raja in zip(rajaus.KORISTEFONTIT, (30 * 1024, 14 * 1024)):
+            self.assertLess(os.path.getsize(os.path.join(JUURI, "fonts", nimi)), raja, f"{nimi} — aja python3 fonts/rajaus.py")
+            m = re.search(r"src: url\('fonts/" + re.escape(nimi) + r"'\)[^\n]*\n\s*unicode-range: ([^;]+);", css)
+            self.assertIsNotNone(m, nimi)
+            self.assertEqual(m.group(1), rajaus.unicode_range(rajaus.KORISTE), nimi)
+
+    @unittest.skipIf(TTFont is None, "fontTools puuttuu")
+    def test_koristefonttien_kirjaimet_ja_kasialan_muodot_sailyvat(self):
+        for nimi in rajaus.KORISTEFONTIT:
+            fontti = TTFont(os.path.join(JUURI, "fonts", nimi))
+            cmap = fontti.getBestCmap()
+            self.assertEqual([m for m in "AZaz09äöåéÄÖ&·–’" if ord(m) not in cmap], [], nimi)
+        piirteet = {r.FeatureTag for r in TTFont(os.path.join(JUURI, "fonts", rajaus.KORISTEFONTIT[0]))["GSUB"].table.FeatureList.FeatureRecord}
+        self.assertTrue({"init", "fina", "calt"} <= piirteet, piirteet)
+
     @unittest.skipIf(TTFont is None, "fontTools puuttuu")
     def test_latvian_merkit_ja_muuttuva_paino_sailyvat(self):
         for nimi in latin_ext_tiedostot():

@@ -41,7 +41,7 @@ $og_image   = $BASE . 'images/ranta5.jpg';
         <div class="gallery-grid reveal">
           <?php foreach ($photos as $img): $c = t('gallery.cap.' . $img); ?>
           <div class="gallery">
-            <div class="gallery__media"><img src="images/t/<?= $img ?>.webp" srcset="images/t/<?= $img ?>.webp 800w, images/<?= $img ?>.webp 1800w" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" data-full="images/<?= $img ?>.webp" alt="<?= e($c) ?>" loading="lazy" decoding="async" tabindex="0" role="button"></div>
+            <div class="gallery__media"><img src="images/t/<?= $img ?>.webp" srcset="<?= kuva_srcset($img) ?>" sizes="(max-width: 560px) 100vw, (max-width: 900px) 50vw, 33vw" data-full="images/<?= $img ?>.webp" alt="<?= e($c) ?>" loading="lazy" decoding="async" tabindex="0" role="button"></div>
             <div class="desc"><?= $c ?></div>
           </div>
           <?php endforeach; ?>

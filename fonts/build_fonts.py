@@ -49,9 +49,11 @@ head = """/* =========================================================
 open(os.path.join(os.path.dirname(HERE),'fonts.css'),'w').write(head+'\n'+'\n\n'.join(blocks)+'\n')
 # latin-ext rajataan sivuston kielten merkkeihin (fonts/rajaus.py): ~450 kt → ~115 kt
 import sys; sys.path.insert(0, HERE)
-from rajaus import rajaa, paivita_css
+from rajaus import rajaa, paivita_css, KORISTE, KORISTEFONTIT
 for fn in files:
     if '-latin-ext-' in fn:
         rajaa(f'{OUT}/{fn}')
+    elif fn in KORISTEFONTIT:
+        rajaa(f'{OUT}/{fn}', KORISTE, vihjeet=False)
 paivita_css(os.path.join(os.path.dirname(HERE),'fonts.css'))
 print(len(blocks),'@font-face', len(files),'tiedostoa', round(sum(os.path.getsize(f'{OUT}/{f}') for f in files)/1024),'kt')

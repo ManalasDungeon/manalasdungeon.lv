@@ -208,3 +208,6 @@ code { font-family: var(--mono); font-size: .86em; color: var(--mut); }
   .st-wv__lbl span { display: block; }
   .st-wv__table th:first-child { width: auto; font-size: inherit; }
 }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta, negatiivinen marginaali pitää asettelun ennallaan */
+.st-brand, .st-foot > a { padding-block: 2px; margin-block: -2px; }

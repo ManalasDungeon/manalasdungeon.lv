@@ -461,3 +461,6 @@ html { scroll-behavior: smooth; }
 
 /* 48 tunnin kaaviot (includes/saakaavio.php) */
 .vz-charts { background: #fff; border: 1px solid var(--lv-line, #E6DCCB); border-radius: 16px; padding: 1rem 1rem .8rem; margin-bottom: 1.5rem; }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta, negatiivinen marginaali pitää asettelun ennallaan */
+.vz-city__hub { padding-block: 2px; margin-block: -2px; }

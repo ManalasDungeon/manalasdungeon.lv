@@ -150,7 +150,13 @@ $home = page_url('', $lang);
 <meta name="description" content="<?= h($T['desc']) ?>">
 <meta name="robots" content="index, follow">
 <?= teemavari() ?>
-<?= head_alternates('pr_url', $lang, '') ?>
+<?= head_alternates('pr_url', $lang, '') ?><meta property="og:type" content="website">
+<meta property="og:site_name" content="Manalas Dungeon">
+<meta property="og:title" content="<?= h($T['title']) ?>">
+<meta property="og:description" content="<?= h($T['desc']) ?>">
+<meta property="og:url" content="<?= h(pr_url($lang)) ?>">
+<meta property="og:locale" content="<?= h(['lv' => 'lv_LV', 'en' => 'en_US', 'fi' => 'fi_FI'][$lang]) ?>">
+<?= jakokuva_tagit(jakokuva_url('koti', $lang), $T['title']) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?>
 <link rel="stylesheet" href="/<?= h(asset('privatums.css')) ?>">
 </head>

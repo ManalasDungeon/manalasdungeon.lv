@@ -39,6 +39,7 @@ $vitrupeUrl  = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 $TT = [
   'lv' => [
     'title'    => 'Viesu grāmata — Manalas Dungeon',
+    'desc'     => 'Atstāj sveicienu Vitrupes Pludmales un manalasdungeon.lv viesu grāmatā vai iesaki pakalpojumu, apskates vietu vai tūrisma objektu Vidzemē.',
     'home'     => koti_teksti('lv'),
     'back_home' => koti_teksti('lv', true),
     'h_form'   => 'Atstāj ziņu',
@@ -65,6 +66,7 @@ $TT = [
   ],
   'en' => [
     'title'    => 'Guestbook — Manalas Dungeon',
+    'desc'     => 'Leave a greeting in the Vitrupe beach and manalasdungeon.lv guestbook, or suggest a service, sight or tourist attraction in Vidzeme.',
     'home'     => koti_teksti('en'),
     'back_home' => koti_teksti('en', true),
     'h_form'   => 'Leave a message',
@@ -91,6 +93,7 @@ $TT = [
   ],
   'fi' => [
     'title'    => 'Vieraskirja — Manalas Dungeon',
+    'desc'     => 'Jätä terveiset Vitrupen rannan ja manalasdungeon.lv:n vieraskirjaan tai ehdota palvelua, nähtävyyttä tai matkailukohdetta Vidzemessä.',
     'home'     => koti_teksti('fi'),
     'back_home' => koti_teksti('fi', true),
     'h_form'   => 'Jätä viesti',
@@ -258,11 +261,12 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 
     <?= head_analytics('    ') ?>
     <title><?= h($T['title']) ?></title>
-    <meta name="description" content="<?= h($T['title']) ?>">
+    <meta name="description" content="<?= h($T['desc']) ?>">
     <meta name="robots" content="index, follow">
     <?= head_alternates('gb_url', $lang, '    ') ?>    <meta property="og:type" content="website">
     <meta property="og:site_name" content="Manalas Dungeon">
     <meta property="og:title" content="<?= h($T['title']) ?>">
+    <meta property="og:description" content="<?= h($T['desc']) ?>">
     <meta property="og:url" content="<?= h(gb_url($lang)) ?>">
     <meta property="og:locale" content="<?= h($T['loc']) ?>">
     <?= jakokuva_tagit(jakokuva_url('viesu_gramata', $lang), $T['title']) ?>

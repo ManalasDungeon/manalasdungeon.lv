@@ -1223,6 +1223,63 @@ async function checkAlatunniste(browser) {
   rec('alatunniste', `yhteinen alatunniste: yksi footer, sama tekijänrivi ja tunnus, etusivulinkki kielen mukaan, näkyy tietokoneella ja puhelimessa (18 sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
 }
 
+/* ---------- 7c1b3. Napautuskohteet puhelimessa vähintään 24 × 24 px (WCAG 2.5.8; tekstin sisäiset linkit poikkeus) ---------- */
+async function checkNapautus(browser) {
+  const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php', '/vitrupe/', '/vitrupe/kuvat.php'];
+  const viat = [];
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  try {
+    for (const polku of SIVUT) {
+      await page.goto(ORIGIN + polku, { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const pienet = await page.evaluate(() => [...document.querySelectorAll('a,button,[role=button],input,select,summary,[tabindex="0"]')].filter((e) => {
+        const b = e.getBoundingClientRect();
+        if (!(b.width > 0 && b.height > 0) || getComputedStyle(e).visibility === 'hidden' || e.closest('[hidden],[aria-hidden="true"]')) return false;
+        if (b.height >= 24 && b.width >= 24) return false;
+        const isa = e.closest('p,li,td,figcaption,dd,.ohitus');   // linkki tekstin seassa: poikkeus
+        return !(isa && isa.textContent.trim().length > e.textContent.trim().length + 3);
+      }).map((e) => { const b = e.getBoundingClientRect(); return `${e.tagName.toLowerCase()}.${[...e.classList].join('.')} "${e.textContent.trim().slice(0, 20)}" ${Math.round(b.width)}×${Math.round(b.height)}`; }));
+      if (pienet.length) viat.push(polku + ': ' + pienet.slice(0, 3).join(', '));
+    }
+  } catch (e) {
+    viat.push(e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+  rec('napautus', `napautuskohteet puhelimessa vähintään 24 × 24 px (${SIVUT.length} sivua)`, viat.length === 0, viat.slice(0, 3).join(' | '));
+}
+
+/* ---------- 7c1b4. Hakukone- ja jakotiedot: oma kuvaus (ei pelkkä otsikko), og:description ja og:image jokaisella indeksoitavalla sivulla ---------- */
+async function checkMetat(browser) {
+  const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/privatums'];
+  const viat = [];
+  const ctx = await browser.newContext();
+  try {
+    for (const polku of SIVUT) {
+      for (const lang of ['lv', 'en', 'fi']) {
+        const html = await (await ctx.request.get(ORIGIN + polku + '?lang=' + lang)).text();
+        const ota = (re) => { const m = html.match(re); return m ? m[1].replace(/&amp;/g, '&').trim() : ''; };
+        const title = ota(/<title>([^<]*)<\/title>/), desc = ota(/<meta name="description" content="([^"]*)"/);
+        const ogd = ota(/property="og:description" content="([^"]*)"/), ogi = ota(/property="og:image" content="([^"]*)"/);
+        const vika = [];
+        if (desc.length < 50 || desc.length > 200) vika.push('kuvaus ' + desc.length + ' merkkiä');
+        if (desc === title || title.startsWith(desc)) vika.push('kuvaus = otsikko');
+        if (!ogd) vika.push('og:description puuttuu');
+        if (!/^https:\/\//.test(ogi)) vika.push('og:image puuttuu');
+        if (vika.length) viat.push(`${polku} ${lang}: ${vika.join(', ')}`);
+      }
+    }
+  } catch (e) {
+    viat.push(e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+  rec('metat', `oma kuvaus, og:description ja og:image jokaisella indeksoitavalla sivulla (${SIVUT.length} sivua × 3 kieltä)`, viat.length === 0, viat.slice(0, 4).join(' | '));
+}
+
 /* ---------- 7c1c. Kronikan uusimmat muutokset: commit-otsikot (suomeksi) vain suomenkielisellä sivulla ---------- */
 async function checkKronikanKieli(browser) {
   const ctx = await browser.newContext();
@@ -1592,6 +1649,8 @@ if (PREPARE) {
     await checkOhitus(browser);
     await checkKielivalitsin(browser);
     await checkAlatunniste(browser);
+    await checkNapautus(browser);
+    await checkMetat(browser);
     await checkKronikanKieli(browser);
     await checkVitrupeValikko(browser);
     await checkKomentoAly(browser);

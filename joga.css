@@ -569,3 +569,6 @@ html { scroll-behavior: smooth; }
 /* Saavutettavuus (WCAG AA 4.5:1): kultainen pieni teksti vaalealla taustalla tummemmalla sävyllä */
 .jg-h3, .jg-quote__src, .jg-sp__breath { color: #8A5E14; }
 .jg-core .jg-h3 { color: var(--lv-amber-light); }   /* tummalla taustalla pysyy vaaleana */
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta */
+.jg-scroll { padding: 0 4px; }

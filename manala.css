@@ -268,3 +268,6 @@ body::after{
 @media (max-aspect-ratio: 3/4){
   body::before{ background-image:var(--hero-bg-m, var(--hero-bg, url('images/info_bg_m.webp'))); }
 }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta, negatiivinen marginaali pitää asettelun ennallaan */
+.pagefoot__links a{padding-top:6px; margin-top:-6px}

@@ -81,3 +81,6 @@
 @media (max-width: 760px) {
   .tp-two, .tp-decisions, .tp-cards { grid-template-columns: 1fr; }
 }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta */
+.tp-back a { padding-block: 2px; }

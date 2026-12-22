@@ -557,3 +557,6 @@ a.lv-zimogs:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: 
 .lv-charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; text-align: left; }
 .lv-chart { min-width: 0; background: #fff; border: 1px solid var(--lv-line); border-radius: 16px; padding: 1rem 1rem .8rem; box-shadow: 0 10px 26px rgba(43, 33, 28, .06); }
 .lv-chart__title { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; color: var(--lv-ink); font-size: 1.05rem; margin: 0 0 .5rem; }
+
+/* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta */
+.lv-footer__bottom a { padding-block: 3px; }

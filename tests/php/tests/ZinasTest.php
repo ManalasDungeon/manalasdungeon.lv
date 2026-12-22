@@ -63,6 +63,35 @@ final class ZinasTest extends TestCase
         self::assertStringContainsString('<img src="/blogi_kuvat/marraskuun_aamu.jpg" width="1600" height="497" alt="" loading="lazy">', $html);
     }
 
+    public function testHtmlKuvallaWebpVersiot(): void
+    {
+        // kevyet WebP-versiot (900 px ja täysi), alkuperäinen JPG varalla ja jakokuvaksi
+        $html = zina_html('[kuva:marraskuun_aamu.jpg]');
+        self::assertStringContainsString('<picture><source type="image/webp" srcset="/blogi_kuvat/marraskuun_aamu-900.webp 900w, /blogi_kuvat/marraskuun_aamu.webp 1600w"', $html);
+        self::assertSame([null, null], blogikuva_webp('jura_2026.jpg'));
+        self::assertSame(['marraskuun_aamu.webp', 'marraskuun_aamu-900.webp'], blogikuva_webp('marraskuun_aamu.jpg'));
+        foreach (glob(dirname(__DIR__, 3) . '/blogi_kuvat/*.{jpg,jpeg,png}', GLOB_BRACE) ?: [] as $kuva) {
+            [$iso] = blogikuva_webp(basename($kuva));
+            self::assertNotNull($iso, basename($kuva) . ': WebP-versio puuttuu');
+            self::assertLessThan((int) filesize($kuva), (int) filesize(dirname($kuva) . '/' . $iso), basename($kuva));
+        }
+    }
+
+    public function testLadatustaKuvastaTehdaanWebp(): void
+    {
+        if (!function_exists('imagewebp')) {
+            self::markTestSkipped('GD ilman WebP-tukea');
+        }
+        $kansio = sys_get_temp_dir() . '/blogikuva_' . bin2hex(random_bytes(3));
+        mkdir($kansio);
+        copy(dirname(__DIR__, 3) . '/blogi_kuvat/marraskuun_aamu.jpg', $kansio . '/x.jpg');
+        blogikuva_tee_webp($kansio . '/x.jpg');
+        self::assertSame(1600, getimagesize($kansio . '/x.webp')[0] ?? 0);
+        self::assertSame(900, getimagesize($kansio . '/x-900.webp')[0] ?? 0);
+        array_map('unlink', glob($kansio . '/*') ?: []);
+        rmdir($kansio);
+    }
+
     public function testHtmlKuvaEiPaaseKansionUlkopuolelle(): void
     {
         self::assertStringNotContainsString('<img', zina_html('[kuva:../db_config.php]'));

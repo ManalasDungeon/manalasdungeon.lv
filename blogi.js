@@ -80,9 +80,14 @@
   function openImg(src) { big.src = src; ov.style.display = 'flex'; }
   function closeImg() { ov.style.display = 'none'; big.src = ''; }
 
+  // suurennukseen täysikokoinen kuva: WebP-versioista suurin (blogikuva()), muuten alkuperäinen
+  function taysi(im) {
+    var l = im.parentNode && im.parentNode.tagName === 'PICTURE' ? im.parentNode.querySelector('source') : null;
+    return l ? l.srcset.split(',').pop().trim().split(' ')[0] : im.src;
+  }
   document.addEventListener('click', function (e) {
     var im = e.target.closest ? e.target.closest('.zina-fig img') : null;
-    if (im) { openImg(im.currentSrc || im.src); return; }
+    if (im) { openImg(taysi(im)); return; }
     if (e.target === ov || e.target === big || e.target === btn) { closeImg(); }
   });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeImg(); } });

@@ -183,16 +183,17 @@ $k_tick = max(1, (int) ceil($k_n / 6));            // päivämäärät x-akselil
               foreach ($k_stones as $date => $items) {
                   $x = $kx($k_index[$date]); $lbl = implode('·', array_column($items, 'no'));
                   $w = 8 + 7 * mb_strlen($lbl);
+                  $hw = max($w + 6, 30);   // osuma-alue vähintään 24 px myös puhelimessa (WCAG 2.5.8), ei päällekkäin naapurin kanssa
                   $rivi = 0;
-                  while (isset($k_rivit[$rivi]) && $k_rivit[$rivi] > $x - $w / 2 - 2) { $rivi++; }
-                  $k_rivit[$rivi] = $x + $w / 2;
-                  $k_paikat[$date] = [$x, $lbl, $w, $YT - 20 + $rivi * 19];
+                  while (isset($k_rivit[$rivi]) && $k_rivit[$rivi] > $x - $hw / 2) { $rivi++; }
+                  $k_rivit[$rivi] = $x + $hw / 2;
+                  $k_paikat[$date] = [$x, $lbl, $w, $YT - 20 + $rivi * 19, $hw];
               } ?>
-          <?php foreach ($k_stones as $date => $items): [$x, $lbl, $w, $py] = $k_paikat[$date];
+          <?php foreach ($k_stones as $date => $items): [$x, $lbl, $w, $py, $hw] = $k_paikat[$date];
               $nos = implode(', ', array_column($items, 'no')); ?>
           <g class="ar-growth__stone" tabindex="0" role="button" aria-expanded="false" aria-controls="ar-stone-<?= h($date) ?>"
              data-stone="<?= h($date) ?>" aria-label="<?= h(sprintf($kt['stone_aria'], $nos, implode(' · ', array_column($items, 'label')))) ?>">
-            <rect class="ar-growth__hit" x="<?= $x - $w / 2 - 3 ?>" y="<?= $py - 3 ?>" width="<?= $w + 6 ?>" height="22"/>
+            <rect class="ar-growth__hit" x="<?= $x - $hw / 2 ?>" y="<?= $py - 3 ?>" width="<?= $hw ?>" height="22"/>
             <line x1="<?= $x ?>" x2="<?= $x ?>" y1="<?= $py + 16 ?>" y2="<?= $CB ?>"/>
             <rect x="<?= $x - $w / 2 ?>" y="<?= $py ?>" width="<?= $w ?>" height="16" rx="8"/>
             <text x="<?= $x ?>" y="<?= $py + 11.5 ?>"><?= h($lbl) ?></text>
