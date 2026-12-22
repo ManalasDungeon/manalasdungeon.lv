@@ -210,7 +210,7 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
           <h2 class="st-h2" id="st-p-jobs"><?= h($T['s_jobs']) ?></h2>
           <div class="st-scroll">
           <table class="st-table">
-            <thead><tr><th scope="col"><?= h($T['j_state']) ?></th><th scope="col"><?= h($T['j_job']) ?></th><th scope="col" class="st-hide-s"><?= h($T['j_sched']) ?></th><th scope="col"><?= h($T['j_last']) ?></th></tr></thead>
+            <thead><tr><th scope="col"><?= h($T['j_state']) ?></th><th scope="col"><?= h($T['j_job']) ?></th><th scope="col" class="st-hide-s"><?= h($T['j_sched']) ?></th><th scope="col"><?= h($T['j_last']) ?></th><th scope="col" class="st-num"><abbr title="<?= h($T['j_pct_t']) ?>"><?= h($T['j_pct']) ?></abbr></th></tr></thead>
             <tbody>
             <?php foreach ($jobs as $j):
                 if (!is_array($j) || !isset($j['id'])) { continue; }
@@ -218,16 +218,22 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
                 $lvl = ['ok' => 'ok', 'late' => 'warn', 'missing' => 'none'][$s]; ?>
             <tr>
               <td><span class="st-state st-c-<?= $lvl ?>"><span class="st-sq" aria-hidden="true"></span><span class="st-state__t"><?= h($T['st'][$s]) ?></span></span></td>
-              <td><?= h($T['jobs'][$j['id']] ?? (string) $j['id']) ?> <code class="st-hide-s"><?= h((string) $j['id']) ?></code></td>
+              <td class="st-wrap-s"><?= h($T['jobs'][$j['id']] ?? (string) $j['id']) ?> <code class="st-hide-s"><?= h((string) $j['id']) ?></code></td>
               <td class="st-hide-s"><?= h($T['every'][(string) ($j['every'] ?? '')] ?? '') ?></td>
               <td><?= !empty($j['last']) ? $time($j['last']) : '—' ?></td>
+              <?php $pct = isset($j['ok_pct']) && is_numeric($j['ok_pct']) ? (float) $j['ok_pct'] : null; ?>
+              <td class="st-num<?= $pct === null ? '' : ($pct >= 99 ? ' st-c-ok' : ($pct >= 95 ? ' st-c-warn' : ' st-c-crit')) ?>"><?= $pct === null ? '—' : h(st_num($pct, $pct >= 99.95 ? 0 : 1, $lang) . "\u{202F}%") ?></td>
             </tr>
             <?php endforeach; ?>
             </tbody>
           </table>
           </div>
           <?php $bk = is_array($d['backup'] ?? null) ? $d['backup'] : null; if ($bk && !empty($bk['last'])): ?>
-          <p class="st-note"><?= h($T['backup']) ?>: <?= $time($bk['last']) ?> · <?= (int) ($bk['count'] ?? 0) ?> <?= h($T['copies']) ?></p>
+          <p class="st-note"><?= h($T['backup']) ?>: <?= $time($bk['last']) ?> · <?= (int) ($bk['count'] ?? 0) ?> <?= h($T['copies']) ?>
+            <?php $rs = is_array($bk['restore'] ?? null) ? $bk['restore'] : null; if ($rs && !empty($rs['time'])): ?>
+            · <?= h($T['restore']) ?> <span class="st-c-<?= !empty($rs['ok']) ? 'ok' : 'crit' ?>"><?= h($T[!empty($rs['ok']) ? 'restore_ok' : 'restore_fail']) ?></span> <?= $time((string) $rs['time']) ?>
+            (<?= (int) ($rs['tables'] ?? 0) ?> <?= h($T['tables']) ?>, <?= h(st_num((float) ($rs['rows'] ?? 0), 0, $lang)) ?> <?= h($T['rows']) ?>)
+            <?php endif; ?></p>
           <?php endif; ?>
         </section>
         <?php endif; ?>

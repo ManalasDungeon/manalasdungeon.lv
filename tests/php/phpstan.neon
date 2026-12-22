@@ -17,6 +17,8 @@ parameters:
         - ../../palaute.php
         - ../../csp-raportti.php
         - ../../passkey/api.php
+        - ../../varmuuskopio/palautus_lib.php
+        - ../../varmuuskopio/palautustesti.php
         - tests
     scanFiles:
         - ../../db_config.example.php     # db() määritellään palvelimen db_config.php:ssä (ei repossa)

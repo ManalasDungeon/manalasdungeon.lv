@@ -161,10 +161,11 @@ code { font-family: var(--mono); font-size: .86em; color: var(--mut); }
   .st-meters { grid-template-columns: 1fr 1fr; }
   .st-meter { padding: .7rem .75rem; }
   .st-meter__val { font-size: 1.2rem; }
-  .st-table th, .st-table td { padding: .3rem .4rem; }
+  .st-table th, .st-table td { padding: .3rem .32rem; }
   .st-hide-s, .st-meter__lbl small { display: none; }
   .st-state__t { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .st-table th:first-child { width: 2rem; font-size: 0; }
+  .st-table td.st-wrap-s { white-space: normal; }          /* työn nimi saa rivittyä: 30 pv -sarake mahtuu */
   .st-row--wide { grid-template-columns: 1fr 5.5rem; }
   .st-row--wide .st-bar { display: none; }
 }

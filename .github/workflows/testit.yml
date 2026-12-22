@@ -28,7 +28,7 @@ jobs:
           MARIADB_DATABASE: manalas_test
           MARIADB_USER: manalas_test
           MARIADB_PASSWORD: manalas_test
-          MARIADB_RANDOM_ROOT_PASSWORD: '1'
+          MARIADB_ROOT_PASSWORD: ci-vain-testikontti    # kertakäyttöinen CI-kontti: root tarvitaan toisen testikannan luontiin
         ports:
           - 3306:3306
         options: >-
@@ -38,6 +38,12 @@ jobs:
     steps:
       - name: Hae koodi
         uses: actions/checkout@v7
+
+      # Varmuuskopion palautustesti palauttaa ERILLISEEN kantaan (nimessä "palautus"), ei koskaan manalas_test-kantaan
+      - name: Palautustestin testikanta
+        run: |
+          mysql -h 127.0.0.1 -u root -pci-vain-testikontti -e "CREATE DATABASE manalas_palautus_test CHARACTER SET utf8mb4;
+            GRANT ALL ON manalas_palautus_test.* TO 'manalas_test'@'%'; FLUSH PRIVILEGES;"
 
       - name: PHP 8.4
         uses: shivammathur/setup-php@v2

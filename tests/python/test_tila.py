@@ -113,6 +113,78 @@ class Tyot(unittest.TestCase):
         self.assertEqual(b[0]["bytes"], 2)
 
 
+class Onnistuminen(unittest.TestCase):
+    def test_historia_karttuu_ja_rajautuu(self):
+        jobs = [{"id": "laatu", "state": "ok"}, {"id": "laika_dati", "state": "late"}, {"id": "tila", "state": "ok"},
+                {"id": "kasvu", "state": "ok"}]
+        h = tila.job_history(None, jobs, NOW)
+        paiva = NOW.astimezone(tila.RIGA).date().isoformat()
+        self.assertEqual(h, {"laatu": {paiva: [1, 1]}, "laika_dati": {paiva: [0, 1]}})   # tila ja kasvu eivät mukana
+        h = tila.job_history(h, [{"id": "laatu", "state": "late"}], NOW + timedelta(minutes=5))
+        self.assertEqual(h["laatu"][paiva], [1, 2])
+        self.assertNotIn("laika_dati", h)                                    # työ poistui listasta → historia pois
+        vanha = {"laatu": {"2026-01-01": [5, 5], "2026-11-18": [10, 10], "2026-11-17": [1, 1], "rikki": 3}}
+        h = tila.job_history(vanha, [{"id": "laatu", "state": "ok"}], NOW)
+        self.assertEqual(sorted(h["laatu"]), ["2026-11-18", paiva])           # 30 päivää: 18.11.–17.12.
+
+    def test_prosentti(self):
+        h = {"laatu": {"2026-12-16": [288, 288], "2026-12-17": [140, 144]}}
+        self.assertEqual(tila.on_time_pct(h, "laatu"), (99.1, 2))
+        self.assertEqual(tila.on_time_pct(h, "puuttuu"), (None, 0))
+        self.assertEqual(tila.on_time_pct({"x": {"2026-12-17": [0, 0]}}, "x"), (None, 1))
+
+    def test_collect_lisaa_prosentin(self):
+        tyot = [{"id": "laatu", "every": 60, "last": None, "age": 10, "state": "ok"},
+                {"id": "tila", "every": 5, "last": None, "age": 0, "state": "ok"}]
+        with mock.patch.object(tila, "backups", return_value=[]), \
+             mock.patch.object(tila, "jobs_status", side_effect=lambda *a, **k: [dict(t) for t in tyot]), \
+             mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}):
+            kw = dict(measure_fn=lambda: None, uapi_fn=lambda: None, logs=[], lines=[], cert_fn=lambda: None,
+                      php_fn=lambda: {}, sectxt_fn=lambda now=None: None)
+            pub, priv = tila.collect(NOW, {}, {"job_history": {"laatu": {"2026-12-16": [3, 4]}}}, **kw)
+        laatu = next(j for j in pub["jobs"] if j["id"] == "laatu")
+        self.assertEqual((laatu["ok_pct"], laatu["ok_days"]), (80.0, 2))     # 3/4 eilen + 1/1 tänään
+        self.assertNotIn("ok_pct", next(j for j in pub["jobs"] if j["id"] == "tila"))
+        self.assertNotIn("job_history", pub)                                  # historia vain yksityiseen
+        self.assertIn("job_history", priv)
+
+
+class Palautustesti(unittest.TestCase):
+    def test_tulos_ja_tila(self):
+        d = tempfile.mkdtemp()
+        f = Path(d, "palautustesti.json")
+        self.assertIsNone(tila.restore_result(str(f)))
+        f.write_text(json.dumps({"time": "2026-12-21T02:30:00+00:00", "ok": True, "tables": 6, "rows": 1234,
+                                 "errors": [], "backup": "manalas-2026-12-21.sql.gz"}), encoding="utf-8")
+        r = tila.restore_result(str(f))
+        self.assertEqual(r, {"time": "2026-12-21T02:30:00+00:00", "ok": True, "tables": 6, "rows": 1234})   # ei tiedostonimiä julkiseen
+        jobs = [{"id": "palautustesti", "state": "ok"}, {"id": "laatu", "state": "ok"}]
+        tila.apply_restore(jobs, r, [])
+        self.assertEqual(jobs[0]["state"], "ok")
+        tila.apply_restore(jobs, dict(r, ok=False), ["zinas: 5 riviä odotettu, 4 palautui"])
+        self.assertEqual((jobs[0]["state"], jobs[0]["virhe"]), ("late", "zinas: 5 riviä odotettu, 4 palautui"))
+        self.assertEqual(jobs[1]["state"], "ok")
+        aihe, teksti = tila.alert_message([jobs[0]], [])
+        self.assertIn("Epäonnistui: palautustesti", aihe)
+        self.assertNotIn("myöhässä", aihe)
+        self.assertIn("zinas: 5 riviä odotettu", teksti)
+
+    def test_valinnainen_tyo_vasta_ensimmaisen_ajon_jalkeen(self):
+        d = tempfile.mkdtemp()
+        polku = f"{d}/palautustesti.json"
+        tyot = [("palautustesti", 10080, polku), ("laatu", 60, f"{d}/laatu.json")]
+        ids = [j["id"] for j in tila.jobs_status(NOW, tyot)]
+        self.assertEqual(ids, ["laatu"])                                      # testikantaa ei vielä luotu → ei hälytystä
+        Path(polku).write_text("{}", encoding="utf-8")
+        self.assertEqual([j["id"] for j in tila.jobs_status(NOW, tyot)], ["palautustesti", "laatu"])
+
+    def test_varmuuskopiolista_vain_sql_gz(self):
+        d = tempfile.mkdtemp()
+        for n in ("manalas-2026-12-14.sql.gz", "manalas-2026-12-14.json", "palautustesti.json"):
+            Path(d, n).write_text("x", encoding="utf-8")
+        self.assertEqual([b["name"] for b in tila.backups(f"{d}/manalas-*.sql.gz")], ["manalas-2026-12-14.sql.gz"])
+
+
 class Lahteet(unittest.TestCase):
     """Sisällön vanheneminen ja hälytykset (kartoituksen kohta 11 + kehityslistan kohta 4)."""
 

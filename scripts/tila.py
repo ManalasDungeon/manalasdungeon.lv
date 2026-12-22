@@ -76,7 +76,8 @@ JOBS = [
     ("laatu", 60, f"{WEB}/data/laatu.json"),
     ("virhevahti", 60, f"{HOME}/scripts/.virhevahti_tila.json"),
     ("github_aktiivisuus", 1440, f"{WEB}/data/github.json"),
-    ("varmuuskopio", 10080, f"{HOME}/varmuuskopiot/*"),
+    ("varmuuskopio", 10080, f"{HOME}/varmuuskopiot/manalas-*.sql.gz"),
+    ("palautustesti", 10080, f"{HOME}/varmuuskopiot/palautustesti.json"),
     ("kasvu", None, f"{WEB}/data/kasvu.json"),
 ]
 
@@ -306,6 +307,8 @@ def jobs_status(now: datetime, jobs: list = JOBS, sources: list[dict] | None = N
     out = []
     for jid, period, path in jobs:
         t = now.timestamp() if path is None else newest_mtime(path)
+        if t is None and jid in VALINNAISET_TYOT:
+            continue
         age = None if t is None else max(0.0, now.timestamp() - t)
         j = {"id": jid, "every": period, "last": None if t is None else iso(t),
              "age": None if age is None else int(age), "state": job_state(period, age)}
@@ -317,6 +320,40 @@ def jobs_status(now: datetime, jobs: list = JOBS, sources: list[dict] | None = N
             j["data"] = min(ajat) if ajat else None
         out.append(j)
     return out
+
+
+HISTORIA_PAIVAT = 30
+ILMAN_PROSENTTIA = {"tila", "kasvu"}           # tila mittaa itseään, kasvu ajetaan vain julkaisussa
+
+
+def job_history(prev: object, jobs: list[dict], now: datetime, days: int = HISTORIA_PAIVAT) -> dict:
+    """Taustatöiden onnistumishistoria: {työ: {"YYYY-MM-DD": [ajallaan, mittauksia]}} Riian päivinä.
+    Jokainen tila.py-ajo (5 min välein) on yksi mittaus; päivät, jotka ovat yli `days` vanhoja, poistuvat."""
+    prev = prev if isinstance(prev, dict) else {}
+    paiva = now.astimezone(RIGA).date()
+    raja = (paiva - timedelta(days=days - 1)).isoformat()
+    tanaan = paiva.isoformat()
+    out: dict = {}
+    for j in jobs:
+        jid = j.get("id")
+        if not isinstance(jid, str) or jid in ILMAN_PROSENTTIA:
+            continue
+        vanha = prev.get(jid) if isinstance(prev.get(jid), dict) else {}
+        h = {d: v for d, v in vanha.items() if isinstance(d, str) and d >= raja and isinstance(v, list) and len(v) == 2}
+        ok, n = h.get(tanaan, [0, 0])
+        h[tanaan] = [ok + (1 if j.get("state") == "ok" else 0), n + 1]
+        out[jid] = dict(sorted(h.items()))
+    return out
+
+
+def on_time_pct(history: dict, jid: str) -> tuple[float | None, int]:
+    """(ajallaan-prosentti, päivien määrä) historiasta; (None, 0), jos mittauksia ei ole."""
+    h = history.get(jid) if isinstance(history, dict) else None
+    if not isinstance(h, dict) or not h:
+        return None, 0
+    ok = sum(v[0] for v in h.values())
+    n = sum(v[1] for v in h.values())
+    return (round(ok / n * 100, 1) if n else None), len(h)
 
 
 def parse_time(s: object) -> datetime | None:
@@ -401,8 +438,10 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
         otsakkeet = [j for j in huonot if j.get("id") == OTSAKE_ID]
         tyot = [j for j in huonot if j.get("id") != OTSAKE_ID]
         osat = []
-        if tyot:
-            osat.append("Taustatyö myöhässä: " + ", ".join(j["id"] for j in tyot))
+        if [j for j in tyot if not j.get("virhe")]:
+            osat.append("Taustatyö myöhässä: " + ", ".join(j["id"] for j in tyot if not j.get("virhe")))
+        if [j for j in tyot if j.get("virhe")]:
+            osat.append("Epäonnistui: " + ", ".join(j["id"] for j in tyot if j.get("virhe")))
         if otsakkeet:
             osat.append("Tietoturvaotsake puuttuu: " + ", ".join(otsakkeet[0].get("missing") or []))
         subject = f"[{host}] " + " · ".join(osat)
@@ -412,7 +451,10 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
             rivit.append("• tietoturvaotsakkeet: etusivun vastauksesta puuttuu " + ", ".join(j.get("missing") or []))
             rivit.append("  tarkista .htaccess (Header set …) ja PHP:n CSP-otsake (includes/bootstrap.php)")
         for j in tyot:
-            if j.get("stale"):
+            if j.get("virhe"):
+                rivit.append(f"• {j['id']}: {j['virhe']}")
+                rivit.append(f"  viimeisin ajo {j.get('last') or '—'}")
+            elif j.get("stale"):
                 rivit.append(f"• {j['id']}: ajo kulkee, mutta tiedot ovat vanhentuneet ({', '.join(j['stale'])})")
                 rivit.append(f"  uusin sisältö {j.get('data') or 'puuttuu'}, viimeisin ajo {j.get('last') or '—'}")
             else:
@@ -427,7 +469,28 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
     return subject, "\n".join(rivit)
 
 
-def backups(pattern: str = f"{HOME}/varmuuskopiot/*") -> list[dict]:
+RESTORE_FILE = f"{HOME}/varmuuskopiot/palautustesti.json"
+VALINNAISET_TYOT = {"palautustesti"}          # näytetään vasta, kun työ on ajettu kerran (testikanta luotu)
+
+
+def restore_result(path: str = RESTORE_FILE) -> dict | None:
+    """Palautustestin tulos (varmuuskopio/palautustesti.php): julkinen yhteenveto ilman virhetekstejä."""
+    d = load(path)
+    if not d or "ok" not in d:
+        return None
+    return {"time": d.get("time"), "ok": bool(d.get("ok")), "tables": int(d.get("tables") or 0),
+            "rows": int(d.get("rows") or 0)}
+
+
+def apply_restore(jobs: list[dict], result: dict | None, errors: list | None = None) -> None:
+    """Epäonnistunut palautustesti merkitään työn tilaan (late + virhe), jotta job_alerts hälyttää siitä."""
+    for j in jobs:
+        if j.get("id") == "palautustesti" and result is not None and not result["ok"] and j.get("state") == "ok":
+            j["state"] = "late"
+            j["virhe"] = "; ".join(str(e) for e in (errors or [])[:3]) or "palautus epäonnistui"
+
+
+def backups(pattern: str = f"{HOME}/varmuuskopiot/manalas-*.sql.gz") -> list[dict]:
     files = [f for f in glob.glob(pattern) if os.path.isfile(f)]
     files.sort(key=os.path.getmtime, reverse=True)
     return [{"name": os.path.basename(f), "bytes": os.path.getsize(f), "time": iso(os.path.getmtime(f))} for f in files]
@@ -689,9 +752,9 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
                                   load1, cpu], now),
         "traffic": tr_pub if has_traffic else None,
         "errors24": errs["total"],
-        "jobs": jobs_status(now, sources=srcs),
+        "jobs": (jobs := jobs_status(now, sources=srcs)),
         "sources": srcs,
-        "backup": {"count": len(bk), "last": bk[0]["time"] if bk else None},
+        "backup": {"count": len(bk), "last": bk[0]["time"] if bk else None, "restore": (palautus := restore_result())},
         "security": {
             "cert": cert_fn(),
             "headers": (resp or {}).get("headers") or (prev_pub.get("security") or {}).get("headers"),
@@ -700,6 +763,13 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     }
     if resp:
         resp.pop("headers", None)
+    apply_restore(jobs, palautus, (load(RESTORE_FILE) or {}).get("errors"))
+    # Onnistumisprosentti 30 päivältä: historia yksityiseen tiedostoon, prosentti julkiseen
+    priv["job_history"] = job_history(prev_priv.get("job_history"), jobs, now)
+    for j in jobs:
+        pct, paivat = on_time_pct(priv["job_history"], j["id"])
+        if pct is not None:
+            j["ok_pct"], j["ok_days"] = pct, paivat
     otsakkeet = header_issue(pub["security"]["headers"] if resp else None)
     valvottavat = pub["jobs"] + ([otsakkeet] if otsakkeet else [])
     priv["alerts"], priv["_huonot"], priv["_korjautuneet"] = job_alerts(valvottavat, prev_priv.get("alerts"), now)
@@ -739,8 +809,11 @@ def main(argv: list[str] | None = None) -> int:
         print("php.net:", fetch_php_latest())
         print("Virhelokit:", len(vv.find_logs(vv.PATTERNS)), "| varmuuskopioita:", len(backups()))
         srcs = sources_status(now)
+        hist = load(PRIVATE_OUT).get("job_history") or {}
         for j in jobs_status(now, sources=srcs):
-            print(f"  {j['id']:<20} {j['state']:<8} {j['last']}" + (f"  vanhentunut: {', '.join(j['stale'])}" if j.get("stale") else ""))
+            pct, paivat = on_time_pct(hist, j["id"])
+            print(f"  {j['id']:<20} {j['state']:<8} {j['last']}" + (f"  vanhentunut: {', '.join(j['stale'])}" if j.get("stale") else "")
+                  + (f"  ajallaan {pct} % ({paivat} pv)" if pct is not None else ""))
         for s in srcs:
             print(f"    lähde {s['job']}/{s['id']:<10} {s['state']:<8} {s['time']}")
         print("Hälytysten vastaanottaja: " + ("tiedostosta" if vv.read_rcpt() else "ei asetettu -> cronin Cron Email"))

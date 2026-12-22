@@ -434,6 +434,100 @@ async function checkJakokuvat(api, haveDb) {
   rec('jakokuvat', 'väärä tunniste -> 404 (ei tiedostoja levylle)', v.status() === 404, `HTTP ${v.status()}`);
 }
 
+/* ---------- 7f-k. API:n kuormatesti — VAIN tämän ajon paikallista testikopiota (ORIGIN) vastaan, ei koskaan tuotantoa ---------- */
+async function checkApiKuorma(api, haveDb) {
+  if (!/^http:\/\/127\.0\.0\.1:/.test(ORIGIN)) throw new Error('Kuormatesti sallittu vain paikallista testikopiota vastaan');
+  const polut = ['/api/v1', '/api/v1/status', '/api/v1/quality', '/api/v1/weather/vitrupe', '/api/v1/weather/vidzeme',
+                 ...(haveDb ? ['/api/v1/news?lang=fi&limit=5', '/api/v1/vitals'] : [])];
+  const RINNAKKAIN = 8, KIERROKSET = 5;
+  // Lämmittely (opcache, tiedostovälimuisti) ennen mittausta
+  for (const p of polut) await api.get(ORIGIN + p);
+  const ajat = [], virheet = [], etagit = {};
+  const t0 = Date.now();
+  for (let k = 0; k < KIERROKSET; k++) {
+    await Promise.all(polut.flatMap((p) => Array.from({ length: RINNAKKAIN }, async () => {
+      const a = Date.now();
+      try {
+        const r = await api.get(ORIGIN + p, { timeout: 15000 });
+        const body = await r.text();
+        ajat.push(Date.now() - a);
+        let j = null; try { j = JSON.parse(body); } catch (e) { /* - */ }
+        if (r.status() !== 200 || j === null) virheet.push(`${p} HTTP ${r.status()}`);
+        else if (/Fatal error|Warning:|Notice:|Deprecated:/.test(body)) virheet.push(`${p}: PHP-varoitus vastauksessa`);
+        const e = r.headers()['etag'] || '';
+        (etagit[p] = etagit[p] || new Set()).add(e);
+      } catch (e) { virheet.push(`${p}: ${e.message.split('\n')[0]}`); }
+    })));
+  }
+  const kesto = Date.now() - t0;
+  ajat.sort((x, y) => x - y);
+  const p95 = ajat[Math.min(ajat.length - 1, Math.floor(ajat.length * 0.95))] ?? Infinity;
+  const n = polut.length * RINNAKKAIN * KIERROKSET;
+  rec('api-kuorma', `${n} pyyntöä (${RINNAKKAIN} rinnakkain × ${polut.length} päätepistettä × ${KIERROKSET}): kaikki 200 + JSON`,
+      virheet.length === 0 && ajat.length === n, virheet.slice(0, 3).join('; ') || `${ajat.length}/${n}`);
+  // Yksisäikeinen php -S jonouttaa rinnakkaiset pyynnöt, joten raja on väljä: mittaa regressiota, ei palvelimen nopeutta
+  rec('api-kuorma', 'p95-vasteaika jonossa alle 3 s', p95 < 3000, `p95 ${p95} ms, mediaani ${ajat[Math.floor(ajat.length / 2)]} ms, ${Math.round(n / (kesto / 1000))} pyyntöä/s`);
+  const vaihtelevat = Object.entries(etagit).filter(([, v]) => v.size !== 1).map(([p]) => p);
+  rec('api-kuorma', 'ETag pysyy samana kuorman alla (sama data → sama tunniste)', vaihtelevat.length === 0, vaihtelevat.join(', ') || 'ok');
+  // Ehdollinen pyyntö toimii yhä kuorman jälkeen
+  const st = await api.get(ORIGIN + '/api/v1/status');
+  const c = await api.get(ORIGIN + '/api/v1/status', { headers: { 'If-None-Match': st.headers()['etag'] || '-' } });
+  rec('api-kuorma', 'kuorman jälkeen If-None-Match → 304', c.status() === 304, `HTTP ${c.status()}`);
+}
+
+/* ---------- 7f-p. Varmuuskopion palautustesti: varmuuskopio → palautus ERILLISEEN testikantaan, vertailu ---------- */
+function checkPalautus(haveDb) {
+  if (!haveDb) return;
+  const KANTA = 'manalas_palautus_test';
+  const tuotanto = process.env.TEST_DB_NAME || 'manalas_test';
+  try {
+    execFileSync('mysql', mysqlArgs(['-N', '-B', '-e', 'SELECT 1']).slice(0, -1).concat(KANTA), { env: mysqlEnv(), stdio: 'pipe' });
+  } catch (e) {
+    rec('palautus', `testikanta ${KANTA} puuttuu — palautustesti ohitettu`, true, 'CI luo kannan; paikallisesti: CREATE DATABASE + GRANT');
+    return;
+  }
+  const VK = path.join(SRC, 'varmuuskopio');
+  const kansio = fs.mkdtempSync(path.join(os.tmpdir(), 'manala-vk-'));
+  const conf = path.join(kansio, 'palautus_conf.php');
+  const kirjoitaConf = (db) => fs.writeFileSync(conf, `<?php return ['host' => ${JSON.stringify(process.env.TEST_DB_HOST || '127.0.0.1')}, 'db' => ${JSON.stringify(db)}, `
+    + `'user' => ${JSON.stringify(process.env.TEST_DB_USER || 'manalas_test')}, 'pass' => ${JSON.stringify(process.env.TEST_DB_PASS || 'manalas_test')}];\n`);
+  const env = { ...process.env, MANALA_DB_CONFIG: path.join(FIX, 'db_config.test.php'), MANALA_BACKUP_DIR: kansio, MANALA_PALAUTUS_CONFIG: conf };
+  const aja = (skripti) => {
+    try { return { koodi: 0, out: execFileSync('php', [path.join(VK, skripti)], { env, stdio: 'pipe' }).toString() }; }
+    catch (e) { return { koodi: e.status, out: String(e.stdout || '') + String(e.stderr || '') }; }
+  };
+  const rivit = () => Number(dbQuery('SELECT COUNT(*) FROM zinas'));
+  try {
+    const ennen = rivit();
+    const vk = aja('varmuuskopio.php');
+    const gz = fs.readdirSync(kansio).filter((f) => /^manalas-\d{4}-\d\d-\d\d\.sql\.gz$/.test(f));
+    rec('palautus', 'varmuuskopio + manifesti syntyvät', vk.koodi === 0 && gz.length === 1 && fs.existsSync(path.join(kansio, gz[0].replace('.sql.gz', '.json'))), vk.out.slice(0, 200));
+    kirjoitaConf(KANTA);
+    let r = aja('palautustesti.php');
+    let tulos = {}; try { tulos = JSON.parse(fs.readFileSync(path.join(kansio, 'palautustesti.json'), 'utf8')); } catch (e) { /* - */ }
+    const odotetutTaulut = Number(dbQuery(`SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_type = 'BASE TABLE'`));
+    rec('palautus', 'palautus testikantaan: taulut ja rivimäärät täsmäävät', r.koodi === 0 && tulos.ok === true && tulos.tables === odotetutTaulut && tulos.rows > 0,
+        `koodi ${r.koodi}, ${tulos.tables} taulua, ${tulos.rows} riviä ${(tulos.errors || []).join('; ')}`);
+    const jaljella = execFileSync('mysql', mysqlArgs(['-N', '-B', '-e', 'SHOW TABLES']).slice(0, -1).concat(KANTA), { env: mysqlEnv() }).toString().trim();
+    rec('palautus', 'testikanta tyhjennetään testin jälkeen', jaljella === '', jaljella.split('\n').slice(0, 3).join(', '));
+    // Suojaus: tuotantokantaan (tässä: sivuston testikanta) ei palauteta koskaan
+    kirjoitaConf(tuotanto);
+    r = aja('palautustesti.php');
+    rec('palautus', 'kieltäytyy palauttamasta sivuston omaan kantaan', r.koodi === 1 && rivit() === ennen, `koodi ${r.koodi}, zinas ${ennen} → ${rivit()}`);
+    // Rikkinäinen uusin varmuuskopio havaitaan
+    kirjoitaConf(KANTA);
+    fs.writeFileSync(path.join(kansio, 'manalas-2099-01-01.sql.gz'), 'ei gzip');
+    r = aja('palautustesti.php');
+    try { tulos = JSON.parse(fs.readFileSync(path.join(kansio, 'palautustesti.json'), 'utf8')); } catch (e) { tulos = {}; }
+    rec('palautus', 'rikkinäinen varmuuskopio → epäonnistuu ja kirjaa virheen', r.koodi === 1 && tulos.ok === false && (tulos.errors || []).length > 0,
+        `koodi ${r.koodi} ${(tulos.errors || []).join('; ')}`);
+    rec('palautus', 'tulostiedostossa vain yhteenveto (ei tunnuksia)', Object.keys(tulos).every((k) => ['time', 'backup', 'ok', 'tables', 'rows', 'errors', 'seconds'].includes(k)),
+        Object.keys(tulos).join(', '));
+  } finally {
+    fs.rmSync(kansio, { recursive: true, force: true });
+  }
+}
+
 /* ---------- 7f. Julkinen API (/api/v1): JSON, CORS, ETag/304, virheet RFC 9457 -muodossa ---------- */
 async function checkApi(api, haveDb) {
   const get = async (p, opt = {}) => { const r = await api.fetch(ORIGIN + p, opt); let j = null; try { j = JSON.parse(await r.text()); } catch (e) { /* - */ } return { r, j }; };
@@ -447,6 +541,17 @@ async function checkApi(api, haveDb) {
       && r.headers()['access-control-allow-origin'] === '*' && etag !== '' && Array.isArray(j?.jobs), `HTTP ${r.status()} ${j?.state}`);
   const c = await api.fetch(ORIGIN + '/api/v1/status', { headers: { 'If-None-Match': etag } });
   rec('api', 'status: sama ETag -> 304', c.status() === 304, `HTTP ${c.status()}`);
+  const tj = (id) => (j?.jobs || []).find((x) => x.id === id) || {};
+  rec('api', 'status: taustatöiden onnistumisprosentti 30 päivältä (tila-työllä ei prosenttia)',
+      tj('laika_dati').on_time_pct === 99.8 && tj('laika_dati').on_time_days === 30 && tj('tila').on_time_pct === null,
+      JSON.stringify([tj('laika_dati'), tj('tila')]));
+  const rs = j?.backup?.restore || {};
+  rec('api', 'status: varmuuskopion palautustesti (taulut, rivit, ei tiedostonimiä)',
+      rs.ok === true && rs.tables === 6 && rs.rows === 1234 && j?.backup?.copies === 8 && !('backup' in rs) && tj('palautustesti').state === 'ok', JSON.stringify(j?.backup));
+  const sivu = await (await api.fetch(ORIGIN + '/statuss?lang=fi')).text();
+  const rsSivu = (sivu.match(/palautustesti <span class="st-c-ok">onnistui<\/span>[\s\S]{0,200}?\(6 taulua, 1.234 riviä\)/) || [''])[0];
+  rec('api', 'tilasivu: palautustestin tulos varmuuskopiorivillä', rsSivu !== '', rsSivu.replace(/\s+/g, ' ').slice(0, 120));
+  rec('api', 'tilasivu: 30 päivän onnistumisprosentti -sarake', sivu.includes('>30 pv<') && sivu.includes('ajallaan viimeisten 30 päivän') && sivu.includes('99,8\u202F%') && sivu.includes('96,4\u202F%'), '');
   ({ r, j } = await get('/api/v1/quality'));
   rec('api', 'quality: testimäärät ja Lighthouse', r.status() === 200 && j?.tests?.total > 0 && typeof j?.lighthouse?.performance === 'number', `HTTP ${r.status()}`);
   ({ r, j } = await get('/api/v1/weather/vitrupe'));
@@ -1673,6 +1778,8 @@ if (PREPARE) {
     await checkMerkit(api);
     await checkJakokuvat(api, haveDb);
     await checkApi(api, haveDb);
+    await checkApiKuorma(api, haveDb);
+    checkPalautus(haveDb);
     await checkLaskuri(api, haveDb);
     await checkVitals(api, haveDb);
     const puhdas = await request.newContext();                    // oma konteksti: ei aiempia evästeitä

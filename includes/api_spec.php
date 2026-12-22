@@ -81,8 +81,15 @@ function api_spec(): array
                     'jobs' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
                         'id' => ['type' => 'string'], 'every_min' => ['type' => ['integer', 'null']], 'last' => ['type' => ['string', 'null'], 'format' => 'date-time'],
                         'state' => ['type' => 'string', 'enum' => ['ok', 'late', 'missing']],
+                        'on_time_pct' => ['type' => ['number', 'null'], 'description' => 'Share of the 5-minute checks in the last 30 days in which the job was on time (null for jobs not measured).'],
+                        'on_time_days' => ['type' => ['integer', 'null'], 'description' => 'Days of history behind on_time_pct (at most 30).'],
                         'stale' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Present when the job runs on time but its data is out of date: the stale sources.'],
                         'data' => ['type' => ['string', 'null'], 'format' => 'date-time', 'description' => 'Time of the oldest stale data (with stale).']]]],
+                    'backup' => ['type' => 'object', 'description' => 'Weekly database backup and its restore test.', 'properties' => [
+                        'last' => ['type' => ['string', 'null'], 'format' => 'date-time'], 'copies' => ['type' => ['integer', 'null']],
+                        'restore' => ['type' => ['object', 'null'], 'description' => 'Latest restore test: the newest backup is restored into a separate test database and its tables and row counts are compared.',
+                            'properties' => ['time' => ['type' => ['string', 'null'], 'format' => 'date-time'], 'ok' => ['type' => 'boolean'],
+                                             'tables' => ['type' => 'integer'], 'rows' => ['type' => 'integer']]]]],
                     'security' => ['type' => 'object', 'properties' => [
                         'cert_days' => ['type' => ['integer', 'null']], 'headers' => ['type' => 'object', 'additionalProperties' => ['type' => 'boolean']],
                         'securitytxt_days' => ['type' => ['integer', 'null']]]],

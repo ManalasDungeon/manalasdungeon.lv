@@ -8,6 +8,7 @@ declare(strict_types=1);
  * AJO:      vain komentoriviltä (cron), myös CGI-versiolla. Selaimesta ajettuna se lopettaa heti.
  *           Cron-komento: php -q ~/varmuuskopio/varmuuskopio.php   (-q jättää CGI-otsakkeet pois)
  * TULOS:    ~/varmuuskopiot/manalas-VVVV-KK-PP.sql.gz  (oikeudet 600, vain sinä voit lukea)
+ *           + manalas-VVVV-KK-PP.json: taulut ja rivimäärät, joihin palautustesti.php vertaa palautetun kannan
  *           Säilyttää uusimmat KEEP kappaletta, vanhemmat poistetaan.
  *
  * Yhteys otetaan sivuston omalla db_config.php:llä, joten tunnuksia ei kopioida tähän tiedostoon.
@@ -60,6 +61,7 @@ $out("SET NAMES utf8mb4;\nSET FOREIGN_KEY_CHECKS=0;\n\n");
 
 $tables = $pdo->query('SHOW FULL TABLES')->fetchAll(PDO::FETCH_NUM);
 $count  = 0;
+$manifesti = [];
 foreach ($tables as [$table, $type]) {
     if ($type !== 'BASE TABLE') { continue; }
     $q = '`' . str_replace('`', '``', $table) . '`';
@@ -69,6 +71,7 @@ foreach ($tables as [$table, $type]) {
 
     $stmt = $pdo->query("SELECT * FROM $q", PDO::FETCH_NUM);
     $rows = [];
+    $manifesti[$table] = 0;
     foreach ($stmt as $row) {
         $vals = array_map(static fn($v) => $v === null ? 'NULL' : $pdo->quote((string)$v), $row);
         $rows[] = '(' . implode(',', $vals) . ')';
@@ -77,6 +80,7 @@ foreach ($tables as [$table, $type]) {
             $rows = [];
         }
         $count++;
+        $manifesti[$table]++;
     }
     if ($rows) { $out("INSERT INTO $q VALUES\n" . implode(",\n", $rows) . ";\n"); }
     $out("\n");
@@ -87,9 +91,18 @@ gzclose($gz);
 chmod($tmp, 0600);
 rename($tmp, $file);
 
+/* Manifesti palautustestille: taulut ja rivimäärät varmuuskopiohetkellä */
+ksort($manifesti);
+$mf = preg_replace('/\.sql\.gz$/', '.json', $file);
+file_put_contents($mf, json_encode(['time' => date('c'), 'backup' => basename($file), 'tables' => $manifesti], JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT) . "\n");
+@chmod($mf, 0600);
+
 /* Vanhimmat pois, uusimmat KEEP jäävät */
 $all = glob($outDir . '/manalas-*.sql.gz') ?: [];
 rsort($all);
-foreach (array_slice($all, KEEP) as $old) { @unlink($old); }
+foreach (array_slice($all, KEEP) as $old) {
+    @unlink($old);
+    @unlink(preg_replace('/\.sql\.gz$/', '.json', $old));
+}
 
 echo 'OK ' . basename($file) . ' · ' . count($tables) . ' taulua · ' . $count . " riviä\n";
