@@ -98,7 +98,9 @@ switch ($path) {
             'account' => ['cpu_pct' => api_num($t['host']['cpu_pct'] ?? null), 'mem_pct' => api_num($t['host']['mem_pct'] ?? null),
                           'disk_pct' => api_num($t['host']['disk_pct'] ?? null)],
             'jobs' => array_values(array_map(static fn($j) => ['id' => (string) ($j['id'] ?? ''), 'every_min' => isset($j['every']) ? (int) $j['every'] : null,
-                'last' => $j['last'] ?? null, 'state' => (string) ($j['state'] ?? 'missing')], array_filter((array) ($t['jobs'] ?? []), 'is_array'))),
+                'last' => $j['last'] ?? null, 'state' => (string) ($j['state'] ?? 'missing')]
+                + (isset($j['stale']) && is_array($j['stale']) ? ['stale' => array_values(array_map('strval', $j['stale'])), 'data' => $j['data'] ?? null] : []),
+                array_filter((array) ($t['jobs'] ?? []), 'is_array'))),
             'security' => ['cert_days' => isset($sec['cert']['days']) ? (int) $sec['cert']['days'] : null,
                            'headers' => is_array($sec['headers'] ?? null) ? $sec['headers'] : (object) [],
                            'securitytxt_days' => isset($sec['securitytxt']['days']) ? (int) $sec['securitytxt']['days'] : null],

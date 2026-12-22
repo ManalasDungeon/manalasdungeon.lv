@@ -113,6 +113,81 @@ class Tyot(unittest.TestCase):
         self.assertEqual(b[0]["bytes"], 2)
 
 
+class Lahteet(unittest.TestCase):
+    """Sisällön vanheneminen ja hälytykset (kartoituksen kohta 11 + kehityslistan kohta 4)."""
+
+    def lahteet(self, havainto, joki, ps="2026-12-17T03:35:00+00:00"):
+        d = tempfile.mkdtemp()
+        Path(d, "laiks.json").write_text(json.dumps({"observation": {"time": havainto}, "current": {"time": "2026-12-17 16:15"}}))
+        Path(d, "vidzeme.json").write_text(json.dumps({"rivers": [{"time": joki}, {"time": "2026-12-16 08:00"}, {}]}))
+        Path(d, "laatu.json").write_text(json.dumps({"pagespeed": {"time": ps}}))
+        return [("laika_dati", "havainto", f"{d}/laiks.json", ("observation", "time"), timedelta(hours=3)),
+                ("laika_dati", "ennuste", f"{d}/laiks.json", ("current", "time"), timedelta(hours=3)),
+                ("laika_dati", "joet", f"{d}/vidzeme.json", ("rivers", "*", "time"), timedelta(hours=6)),
+                ("laatu", "pagespeed", f"{d}/laatu.json", ("pagespeed", "time"), timedelta(hours=50)),
+                ("laatu", "puuttuu", f"{d}/ei.json", ("x",), timedelta(hours=1))]
+
+    def test_ajat(self):
+        # Riian aika (UTC+2 talvella): 16:00 Riika = 14:00 UTC
+        self.assertEqual(tila.parse_time("2026-12-17 16:00"), datetime(2026, 12, 17, 14, 0, tzinfo=timezone.utc))
+        self.assertEqual(tila.parse_time("2026-12-17T14:00:00Z"), datetime(2026, 12, 17, 14, 0, tzinfo=timezone.utc))
+        self.assertEqual(tila.parse_time("2026-12-17T14:00:00"), datetime(2026, 12, 17, 14, 0, tzinfo=timezone.utc))
+        self.assertIsNone(tila.parse_time("eilen"))
+        self.assertIsNone(tila.parse_time(None))
+
+    def test_lahteiden_tila(self):
+        s = {x["id"]: x for x in tila.sources_status(NOW, self.lahteet("2026-12-17 16:00", "2026-12-17 15:00"))}
+        self.assertEqual(s["havainto"]["state"], "ok")                  # 30 min vanha
+        self.assertEqual(s["havainto"]["age"], 1800)
+        self.assertEqual(s["joet"]["time"], "2026-12-17T15:00:00+02:00")  # tuorein listasta, tyhjä rivi ohitetaan
+        self.assertEqual(s["pagespeed"]["state"], "ok")
+        self.assertNotIn("puuttuu", s)                                    # puuttuvan tiedoston hoitaa työn oma tila
+        s = {x["id"]: x for x in tila.sources_status(NOW, self.lahteet("2026-12-17 11:00", "2026-12-17 07:00", ps=None))}
+        self.assertEqual((s["havainto"]["state"], s["joet"]["state"], s["pagespeed"]["state"]), ("stale", "stale", "missing"))
+
+    def test_tyo_myohassa_kun_sisalto_vanhaa(self):
+        d = tempfile.mkdtemp()
+        f = Path(d, "laiks.json")
+        f.write_text("{}")
+        os.utime(f, (NOW.timestamp() - 600, NOW.timestamp() - 600))        # tiedosto tuore
+        lahteet = [{"id": "havainto", "job": "laika_dati", "time": "2026-12-17T09:00:00+02:00", "age": 1, "state": "stale"},
+                   {"id": "ennuste", "job": "laika_dati", "time": "2026-12-17T16:00:00+02:00", "age": 1, "state": "ok"}]
+        j = tila.jobs_status(NOW, [("laika_dati", 60, str(f)), ("laatu", 60, str(f))], sources=lahteet)
+        self.assertEqual((j[0]["state"], j[0]["stale"], j[0]["data"]), ("late", ["havainto"], "2026-12-17T09:00:00+02:00"))
+        self.assertEqual(j[1]["state"], "ok")
+        self.assertNotIn("stale", j[1])
+
+    def test_halytys_kerran_vuorokaudessa_ja_korjautuminen(self):
+        myoh = [{"id": "laika_dati", "state": "late", "last": "x", "stale": ["havainto"], "data": "y"},
+                {"id": "tila", "state": "late"}, {"id": "laatu", "state": "ok"}]
+        tila_, huonot, ok = tila.job_alerts(myoh, None, NOW)
+        self.assertEqual([j["id"] for j in huonot], ["laika_dati"])        # tila ei hälytä itsestään
+        self.assertEqual(ok, [])
+        self.assertEqual(tila_["laika_dati"]["sent"], NOW.isoformat(timespec="seconds"))
+        _, huonot, _ = tila.job_alerts(myoh, tila_, NOW + timedelta(hours=5))
+        self.assertEqual(huonot, [])                                       # ei uudelleen samana päivänä
+        t2, huonot, _ = tila.job_alerts(myoh, tila_, NOW + timedelta(hours=25))
+        self.assertEqual([j["id"] for j in huonot], ["laika_dati"])
+        self.assertEqual(t2["laika_dati"]["since"], NOW.isoformat(timespec="seconds"))   # alkuhetki säilyy
+        t3, huonot, ok = tila.job_alerts([{"id": "laika_dati", "state": "ok"}], t2, NOW + timedelta(hours=26))
+        self.assertEqual((t3, huonot, [j["id"] for j in ok]), ({}, [], ["laika_dati"]))
+        aihe, teksti = tila.alert_message(myoh[:1], [])
+        self.assertIn("Taustatyö myöhässä: laika_dati", aihe)
+        self.assertIn("tiedot ovat vanhentuneet (havainto)", teksti)
+        aihe, _ = tila.alert_message([], [{"id": "laika_dati"}])
+        self.assertIn("taas kunnossa", aihe)
+
+    def test_lahetys_ja_apukentat_pois(self):
+        priv = {"alerts": {}, "_huonot": [{"id": "laatu", "state": "missing", "last": None}], "_korjautuneet": []}
+        with mock.patch.object(tila.vv, "send") as send, mock.patch.object(tila.vv, "read_rcpt", return_value=None):
+            tila.send_alerts(priv)
+        self.assertEqual(send.call_count, 1)
+        self.assertIn("laatu: ei ajoja", send.call_args[0][1])
+        self.assertNotIn("_huonot", priv)
+        with mock.patch.object(tila.vv, "send", side_effect=OSError("sendmail")):
+            tila.send_alerts({"_huonot": [{"id": "x", "state": "late"}]})    # virhe ei kaada
+
+
 class Tietoturva(unittest.TestCase):
     def test_otsakkeet(self):
         h = {"strict-transport-security": "max-age=31536000; includeSubDomains", "content-security-policy": "default-src 'self'",

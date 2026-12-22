@@ -80,7 +80,9 @@ function api_spec(): array
                         'cpu_pct' => ['type' => ['number', 'null']], 'mem_pct' => ['type' => ['number', 'null']], 'disk_pct' => ['type' => ['number', 'null']]]],
                     'jobs' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
                         'id' => ['type' => 'string'], 'every_min' => ['type' => ['integer', 'null']], 'last' => ['type' => ['string', 'null'], 'format' => 'date-time'],
-                        'state' => ['type' => 'string', 'enum' => ['ok', 'late', 'missing']]]]],
+                        'state' => ['type' => 'string', 'enum' => ['ok', 'late', 'missing']],
+                        'stale' => ['type' => 'array', 'items' => ['type' => 'string'], 'description' => 'Present when the job runs on time but its data is out of date: the stale sources.'],
+                        'data' => ['type' => ['string', 'null'], 'format' => 'date-time', 'description' => 'Time of the oldest stale data (with stale).']]]],
                     'security' => ['type' => 'object', 'properties' => [
                         'cert_days' => ['type' => ['integer', 'null']], 'headers' => ['type' => 'object', 'additionalProperties' => ['type' => 'boolean']],
                         'securitytxt_days' => ['type' => ['integer', 'null']]]],

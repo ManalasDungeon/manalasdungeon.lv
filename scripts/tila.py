@@ -80,6 +80,21 @@ JOBS = [
     ("kasvu", None, f"{WEB}/data/kasvu.json"),
 ]
 
+# Tietolähteiden sisältö: tiedosto voi päivittyä joka tunti, vaikka sen sisältämä havainto olisi vanha
+# (esim. LVĢMC ei julkaise). (työ, tunnus, tiedosto, polku JSONissa, suurin sallittu ikä); "*" = listan kaikki.
+# Ajat ovat joko ISO 8601 -muodossa tai "YYYY-MM-DD HH:MM" Riian aikaa (laika_dati.lv_time).
+SOURCES = [
+    ("laika_dati", "havainto", f"{WEB}/vitrupe/data/laiks.json", ("observation", "time"), timedelta(hours=3)),
+    ("laika_dati", "ennuste", f"{WEB}/vitrupe/data/laiks.json", ("current", "time"), timedelta(hours=3)),
+    ("laika_dati", "joet", f"{WEB}/vitrupe/data/vidzeme.json", ("rivers", "*", "time"), timedelta(hours=6)),
+    ("laatu", "pagespeed", f"{WEB}/data/laatu.json", ("pagespeed", "time"), timedelta(hours=50)),
+]
+RIGA = ZoneInfo("Europe/Riga")
+# Sähköpostihälytys myöhästyneistä töistä ja vanhentuneista lähteistä (virhevahdin vastaanottaja).
+# tila hälyttäisi itsestään vain, jos se pyörii; kasvu ajetaan vain julkaisussa.
+ALERT_SKIP = {"tila", "kasvu"}
+ALERT_REPEAT = timedelta(hours=24)
+
 BOT = re.compile(r"bot|crawl|spider|slurp|curl|wget|python|httpx|go-http|java/|libwww|scan|monitor|uptime|"
                  r"headless|lighthouse|preview|facebookexternalhit|feed|fetch|okhttp|axios|zgrab|nmap|masscan", re.I)
 ASSET = re.compile(r"\.(css|js|mjs|map|png|jpe?g|webp|avif|gif|svg|ico|woff2?|ttf|json|xml|txt|wav|mp3|mp4|pdf|zip|gz)$", re.I)
@@ -285,14 +300,108 @@ def job_state(period_min: int | None, age_s: float | None) -> str:
     return "ok" if age_s <= period_min * 60 * 2 + INTERVAL else "late"
 
 
-def jobs_status(now: datetime, jobs: list = JOBS) -> list[dict]:
+def jobs_status(now: datetime, jobs: list = JOBS, sources: list[dict] | None = None) -> list[dict]:
+    """Työn tila tiedoston muokkausajasta. Jos työ ajaa ajallaan mutta sen tuottama sisältö on vanhaa
+    (sources), työ merkitään myöhässä olevaksi: "stale" kertoo lähteet ja "data" vanhimman sisällön ajan."""
     out = []
     for jid, period, path in jobs:
         t = now.timestamp() if path is None else newest_mtime(path)
         age = None if t is None else max(0.0, now.timestamp() - t)
-        out.append({"id": jid, "every": period, "last": None if t is None else iso(t),
-                    "age": None if age is None else int(age), "state": job_state(period, age)})
+        j = {"id": jid, "every": period, "last": None if t is None else iso(t),
+             "age": None if age is None else int(age), "state": job_state(period, age)}
+        vanhat = [s for s in (sources or []) if s["job"] == jid and s["state"] != "ok"]
+        if vanhat and j["state"] == "ok":
+            j["state"] = "late"
+            j["stale"] = [s["id"] for s in vanhat]
+            ajat = [s["time"] for s in vanhat if s["time"]]
+            j["data"] = min(ajat) if ajat else None
+        out.append(j)
     return out
+
+
+def parse_time(s: object) -> datetime | None:
+    """ISO 8601 (vyöhykkeellä tai ilman = UTC) tai laika_datin "YYYY-MM-DD HH:MM" Riian aikaa."""
+    if not isinstance(s, str) or not s:
+        return None
+    try:
+        if "T" in s:
+            d = datetime.fromisoformat(s.replace("Z", "+00:00"))
+            return d if d.tzinfo else d.replace(tzinfo=timezone.utc)
+        return datetime.strptime(s, "%Y-%m-%d %H:%M").replace(tzinfo=RIGA)
+    except ValueError:
+        return None
+
+
+def content_time(d: object, path: tuple) -> datetime | None:
+    """JSONin aikaleima polusta; "*" käy listan läpi ja palauttaa tuoreimman."""
+    if not path:
+        return parse_time(d)
+    head, rest = path[0], path[1:]
+    if head == "*":
+        ajat = [t for x in (d if isinstance(d, list) else []) if (t := content_time(x, rest))]
+        return max(ajat) if ajat else None
+    return content_time(d.get(head), rest) if isinstance(d, dict) else None
+
+
+def sources_status(now: datetime, sources: list = SOURCES) -> list[dict]:
+    """Lähteen tila: ok, stale (sisältö yli rajan vanha) tai missing (aikaleima puuttuu).
+    Puuttuva tiedosto ohitetaan: sen hoitaa työn oma tila (missing)."""
+    out, luetut = [], {}
+    for job, sid, path, jpath, limit in sources:
+        if path not in luetut:
+            luetut[path] = load(path) if os.path.isfile(path) else None
+        d = luetut[path]
+        if d is None:
+            continue
+        t = content_time(d, jpath)
+        age = None if t is None else max(0, int((now - t).total_seconds()))
+        out.append({"id": sid, "job": job, "time": t.isoformat(timespec="seconds") if t else None, "age": age,
+                    "state": "missing" if t is None else ("ok" if age <= limit.total_seconds() else "stale")})
+    return out
+
+
+def job_alerts(jobs: list[dict], prev: dict | None, now: datetime) -> tuple[dict, list[dict], list[dict]]:
+    """Mitkä työt hälytetään nyt ja mitkä ovat korjautuneet. Sama työ hälytetään uudelleen aikaisintaan
+    vuorokauden päästä; korjautumisesta ilmoitetaan, jos siitä oli hälytetty.
+    Palauttaa (uusi tila tallennettavaksi, hälytettävät, korjautuneet)."""
+    prev = prev if isinstance(prev, dict) else {}
+    nyt = now.isoformat(timespec="seconds")
+    tila, huonot, korjautuneet = {}, [], []
+    for j in jobs:
+        jid = j.get("id")
+        if jid in ALERT_SKIP:
+            continue
+        p = prev.get(jid) if isinstance(prev.get(jid), dict) else {}
+        if j.get("state") == "ok":
+            if p.get("sent"):
+                korjautuneet.append(j)
+            continue
+        lahetetty = parse_time(p.get("sent"))
+        ajossa = lahetetty is None or now - lahetetty >= ALERT_REPEAT
+        tila[jid] = {"state": j.get("state"), "since": p.get("since") or nyt, "sent": nyt if ajossa else p.get("sent")}
+        if ajossa:
+            huonot.append(j)
+    return tila, huonot, korjautuneet
+
+
+def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST) -> tuple[str, str]:
+    if huonot:
+        subject = f"[{host}] Taustatyö myöhässä: " + ", ".join(j["id"] for j in huonot)
+        rivit = [f"Tilaseuranta huomasi {len(huonot)} taustatyön ongelman sivustolla {host}.", ""]
+        for j in huonot:
+            if j.get("stale"):
+                rivit.append(f"• {j['id']}: ajo kulkee, mutta tiedot ovat vanhentuneet ({', '.join(j['stale'])})")
+                rivit.append(f"  uusin sisältö {j.get('data') or 'puuttuu'}, viimeisin ajo {j.get('last') or '—'}")
+            else:
+                rivit.append(f"• {j['id']}: {'ei ajoja' if j.get('state') == 'missing' else 'myöhässä'}")
+                rivit.append(f"  viimeisin ajo {j.get('last') or '—'}")
+        if korjautuneet:
+            rivit += ["", "Korjautuneet: " + ", ".join(j["id"] for j in korjautuneet)]
+        rivit += ["", "Sama työ hälytetään uudelleen aikaisintaan vuorokauden päästä. Tilasivu: https://" + host + "/statuss"]
+    else:
+        subject = f"[{host}] Taustatyöt taas kunnossa: " + ", ".join(j["id"] for j in korjautuneet)
+        rivit = ["Aiemmin hälytetyt taustatyöt toimivat taas: " + ", ".join(j["id"] for j in korjautuneet) + "."]
+    return subject, "\n".join(rivit)
 
 
 def backups(pattern: str = f"{HOME}/varmuuskopiot/*") -> list[dict]:
@@ -529,6 +638,7 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     priv["errors"] = errs
     bk = backups()
     priv["backups"] = bk
+    srcs = sources_status(now)
     tr_pub, tr_priv = traffic_summary(access_lines() if lines is None else lines, now)
     has_traffic = tr_pub["requests"] > 0
     priv["traffic"] = tr_priv if has_traffic else None
@@ -556,7 +666,8 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
                                   load1, cpu], now),
         "traffic": tr_pub if has_traffic else None,
         "errors24": errs["total"],
-        "jobs": jobs_status(now),
+        "jobs": jobs_status(now, sources=srcs),
+        "sources": srcs,
         "backup": {"count": len(bk), "last": bk[0]["time"] if bk else None},
         "security": {
             "cert": cert_fn(),
@@ -566,7 +677,19 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     }
     if resp:
         resp.pop("headers", None)
+    priv["alerts"], priv["_huonot"], priv["_korjautuneet"] = job_alerts(pub["jobs"], prev_priv.get("alerts"), now)
     return pub, priv
+
+
+def send_alerts(priv: dict) -> None:
+    """Hälytys sähköpostilla (virhevahdin vastaanottaja; ilman sitä tuloste menee cronin sähköpostiin).
+    Apukentät poistetaan ennen tallennusta."""
+    huonot, korjautuneet = priv.pop("_huonot", []), priv.pop("_korjautuneet", [])
+    if huonot or korjautuneet:
+        try:
+            vv.send(*alert_message(huonot, korjautuneet), vv.read_rcpt())
+        except Exception as e:                   # lähetysvirhe ei saa estää tilan tallennusta
+            print(f"tila: hälytyksen lähetys epäonnistui: {type(e).__name__}", file=sys.stderr)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -587,11 +710,16 @@ def main(argv: list[str] | None = None) -> int:
         print("Varmenne:", cert_info(), "| security.txt:", security_txt())
         print("php.net:", fetch_php_latest())
         print("Virhelokit:", len(vv.find_logs(vv.PATTERNS)), "| varmuuskopioita:", len(backups()))
-        for j in jobs_status(now):
-            print(f"  {j['id']:<20} {j['state']:<8} {j['last']}")
+        srcs = sources_status(now)
+        for j in jobs_status(now, sources=srcs):
+            print(f"  {j['id']:<20} {j['state']:<8} {j['last']}" + (f"  vanhentunut: {', '.join(j['stale'])}" if j.get("stale") else ""))
+        for s in srcs:
+            print(f"    lähde {s['job']}/{s['id']:<10} {s['state']:<8} {s['time']}")
+        print("Hälytysten vastaanottaja: " + ("tiedostosta" if vv.read_rcpt() else "ei asetettu -> cronin Cron Email"))
         return 0
     try:
         pub, priv = collect(now, load(OUT), load(PRIVATE_OUT))
+        send_alerts(priv)
         write_atomic(OUT, pub, 0o644)
         write_atomic(PRIVATE_OUT, priv, 0o600)
     except Exception as e:                       # ei koskaan kaada julkaisua; cron lähettää tulosteen

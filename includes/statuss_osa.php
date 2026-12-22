@@ -41,7 +41,10 @@ $alerts = [];
 if (!$siteUp) { $alerts[] = ['crit', $T['a_down']]; }
 foreach ($jobs as $j) {
     if (is_array($j) && ($j['state'] ?? '') === 'late') {
-        $alerts[] = ['warn', sprintf($T['a_late'], $T['jobs'][$j['id']] ?? (string) $j['id'], $ago($j['last'] ?? ''))];
+        $nimi = $T['jobs'][$j['id']] ?? (string) $j['id'];
+        /* ajo kulkee, mutta sisältö vanhaa (esim. LVĢMC ei julkaise): kerrotaan sisällön ikä, ei ajon */
+        $alerts[] = ['warn', !empty($j['stale']) ? sprintf($T['a_stale'], $nimi, $ago((string) ($j['data'] ?? '')))
+                                                : sprintf($T['a_late'], $nimi, $ago($j['last'] ?? ''))];
     }
 }
 if ($ttfb !== null && $ttfb >= 1500) { $alerts[] = ['warn', sprintf($T['a_resp'], $n($ttfb))]; }
