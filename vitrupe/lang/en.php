@@ -8,10 +8,10 @@ return [
     'tagline' => 'An untouched beach on the Vidzeme coast of Latvia. Where sea, stones and silence meet.',
     'links' => 'Links', 'pages' => 'Pages',
     'p_home'=>'Home','p_g1'=>'Gallery I','p_g2'=>'Gallery II','p_g3'=>'Gallery III','p_guestbook'=>'Guestbook','p_privacy'=>'Privacy',
-    'role' => 'Software developer 2026',
+    'role' => 'Software developer 2026', 'part' => 'Part of',
   ],
   'index' => [
-    'qk_aria'=>'Vitrupe — quick links','qk_trip'=>'A journey<br>through Latvia','qk_guestbook'=>'Guestbook','qk_ring'=>'VITRUPE BEACH · VIDZEME COAST · LATVIA · BALTIC SEA ·',
+    'qk_md'=>'manalasdungeon.lv — home page','qk_aria'=>'Vitrupe — quick links','qk_trip'=>'A journey<br>through Latvia','qk_guestbook'=>'Guestbook','qk_ring'=>'VITRUPE BEACH · VIDZEME COAST · LATVIA · BALTIC SEA ·',
     'kicker'=>'Vidzeme coast · Latvia',
     'lead'=>'Quiet, rocky and untouched — a pearl of the Vidzeme coast, where the Baltic Sea meets the pine forest.',
     'cta_gallery'=>'View gallery','cta_map'=>'How to get there',

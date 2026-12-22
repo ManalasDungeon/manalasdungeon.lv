@@ -1240,6 +1240,26 @@ async function checkVitrupeValikko(browser) {
     }
   }
   rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat (rajattu Bootstrap)', viat.length === 0, viat.join(' | '));
+
+  /* paluu pääsivustolle: sinetti, alatunniste ja Saites-valikko vievät manalasdungeon.lv:hen samalla kielellä */
+  const ctx = await browser.newContext();
+  const page = await ctx.newPage();
+  const koti = [];
+  try {
+    for (const [polku, odotus] of [['/vitrupe/', 'https://manalasdungeon.lv/'], ['/vitrupe/en/', 'https://manalasdungeon.lv/?lang=en'], ['/vitrupe/kuvat.php', 'https://manalasdungeon.lv/']]) {
+      await page.goto(ORIGIN + polku, { waitUntil: 'load' });
+      const t = await page.evaluate(() => ({
+        sinetti: document.querySelector('a.lv-zimogs')?.href || null, nimi: document.querySelector('a.lv-zimogs .lv-sr')?.textContent.trim() || null,
+        ala: document.querySelector('.lv-footer__md a')?.href || null, valikko: document.querySelector('[aria-labelledby="navDrop"] a')?.href || null }));
+      const ok = t.ala === odotus && t.valikko === odotus && (polku.includes('kuvat') ? t.sinetti === null : t.sinetti === odotus && !!t.nimi);
+      if (!ok) koti.push(polku + ': ' + JSON.stringify(t));
+    }
+  } catch (e) {
+    koti.push(e.message.split('\n')[0]);
+  } finally {
+    await ctx.close();
+  }
+  rec('vitrupe', 'Vitrupelta pääsee manalasdungeon.lv:n etusivulle (sinetti, alatunniste, Saites-valikko; kieli säilyy)', koti.length === 0, koti.join(' | '));
 }
 
 /* ---------- 7c1e. Komentokeskuksen älykkyys: kirjoitusvirheen sieto ja viimeksi käytetyt (vain kävijän selaimessa) ---------- */

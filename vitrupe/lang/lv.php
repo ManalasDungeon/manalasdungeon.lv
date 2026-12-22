@@ -8,10 +8,10 @@ return [
     'tagline' => 'Vidzemes piekrastes neskarta pludmale Latvijā. Vieta, kur jūra, akmeņi un klusums satiekas.',
     'links' => 'Saites', 'pages' => 'Lapas',
     'p_home'=>'Sākumlapa','p_g1'=>'Attēli I','p_g2'=>'Attēli II','p_g3'=>'Attēli III','p_guestbook'=>'Viesu grāmata','p_privacy'=>'Privātums',
-    'role' => 'Programmatūras izstrādātājs 2026',
+    'role' => 'Programmatūras izstrādātājs 2026', 'part' => 'Daļa no',
   ],
   'index' => [
-    'qk_aria'=>'Vitrupe — saites','qk_trip'=>'Ceļojums<br>pa Latviju','qk_guestbook'=>'Viesu<br>grāmata','qk_ring'=>'VITRUPES PLUDMALE · VIDZEMES PIEKRASTE · LATVIJA ·',
+    'qk_md'=>'manalasdungeon.lv — sākumlapa','qk_aria'=>'Vitrupe — saites','qk_trip'=>'Ceļojums<br>pa Latviju','qk_guestbook'=>'Viesu<br>grāmata','qk_ring'=>'VITRUPES PLUDMALE · VIDZEMES PIEKRASTE · LATVIJA ·',
     'kicker'=>'Vidzemes piekraste · Latvija',
     'lead'=>'Klusa, akmeņaina un neskarta — Vidzemes krasta pērle, kur Baltijas jūra sastopas ar priežu mežu.',
     'cta_gallery'=>'Skatīt galeriju','cta_map'=>'Kā nokļūt',

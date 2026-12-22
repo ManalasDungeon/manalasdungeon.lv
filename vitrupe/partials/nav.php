@@ -14,6 +14,8 @@ $langname = ['lv' => 'Latviešu', 'en' => 'English', 'fi' => 'Suomi'];
           <li class="nav-item dropdown">
             <a class="nav-link dropdown-toggle" href="#" id="navDrop" role="button" data-bs-toggle="dropdown" aria-haspopup="true" aria-expanded="false"><?= t('nav.links') ?></a>
             <div class="dropdown-menu dropdown-menu-end" aria-labelledby="navDrop">
+              <a class="dropdown-item lv-nav__md" href="<?= e(md_url($lang)) ?>">manalasdungeon.lv</a>
+              <div class="dropdown-divider"></div>
               <a class="dropdown-item" href="https://www.cesis.lv/lv/">Cēsis</a>
               <a class="dropdown-item" href="https://www.vidzeme.lv/lv">Vidzeme</a>
               <div class="dropdown-divider"></div>

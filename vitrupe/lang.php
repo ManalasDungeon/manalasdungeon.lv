@@ -33,6 +33,11 @@ function e(string $s): string {
     return htmlspecialchars($s, ENT_QUOTES, 'UTF-8');
 }
 
+/** Pääsivuston (manalasdungeon.lv) etusivu samalla kielellä: Vitrupelta pääsee kotiin. */
+function md_url(string $lang): string {
+    return 'https://manalasdungeon.lv/' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+}
+
 /** Absoluuttinen URL sivulle: lv juuressa, en/fi prefiksillä (BASE/en/polku). */
 function page_url(string $path, string $lang): string {
     global $BASE;

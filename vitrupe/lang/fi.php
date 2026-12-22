@@ -8,10 +8,10 @@ return [
     'tagline' => 'Koskematon ranta Latvian Vidzemen rannikolla. Paikka, jossa meri, kivet ja hiljaisuus kohtaavat.',
     'links' => 'Linkit', 'pages' => 'Sivut',
     'p_home'=>'Etusivu','p_g1'=>'Kuvat I','p_g2'=>'Kuvat II','p_g3'=>'Kuvat III','p_guestbook'=>'Vieraskirja','p_privacy'=>'Tietosuoja',
-    'role' => 'Ohjelmistokehittäjä 2026',
+    'role' => 'Ohjelmistokehittäjä 2026', 'part' => 'Osa sivustoa',
   ],
   'index' => [
-    'qk_aria'=>'Vitrupe — pikalinkit','qk_trip'=>'Matka halki<br>Latvian','qk_guestbook'=>'Vieraskirja','qk_ring'=>'VITRUPEN RANTA · VIDZEMEN RANNIKKO · LATVIA ·',
+    'qk_md'=>'manalasdungeon.lv — etusivu','qk_aria'=>'Vitrupe — pikalinkit','qk_trip'=>'Matka halki<br>Latvian','qk_guestbook'=>'Vieraskirja','qk_ring'=>'VITRUPEN RANTA · VIDZEMEN RANNIKKO · LATVIA ·',
     'kicker'=>'Vidzemen rannikko · Latvia',
     'lead'=>'Hiljainen, kivinen ja koskematon — Vidzemen rannikon helmi, jossa Itämeri kohtaa mäntymetsän.',
     'cta_gallery'=>'Katso galleria','cta_map'=>'Miten tänne',

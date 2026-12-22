@@ -180,6 +180,12 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
 .lv-footer__col h4 { color: var(--lv-amber-light); font-family: 'Nunito Sans', 'Nunito Sans Fallback', sans-serif; font-weight: 800; text-transform: uppercase; letter-spacing: .14em; font-size: .78rem; margin: 0 0 .9rem; }
 .lv-footer__col a { color: rgba(245,238,226,.85); text-decoration: none; display: block; padding: .22rem 0; transition: color .2s; }
 .lv-footer__col a:hover { color: var(--lv-amber-light); }
+.lv-footer__brand .lv-footer__md { margin-top: 1rem; font-size: .9rem; }
+.lv-footer__md a { display: inline-flex; align-items: center; gap: .4rem; margin-left: .25rem; color: var(--lv-amber-light); font-weight: 700; text-decoration: none; }
+.lv-footer__md a:hover, .lv-footer__md a:focus-visible { text-decoration: underline; text-underline-offset: 3px; }
+.lv-footer__md svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 4; stroke-linejoin: round; transition: transform .4s; }
+.lv-footer__md a:hover svg { transform: rotate(45deg); }
+.lv-nav__md { font-weight: 700; }
 .lv-footer__bottom { border-top: 1px solid rgba(255,255,255,.12); padding: 1.3rem 0; text-align: center; font-size: .85rem; color: rgba(245,238,226,.65); }
 .lv-footer__bottom a { color: var(--lv-amber-light); text-decoration: none; }
 .lv-footer__bottom a:hover { text-decoration: underline; }
@@ -327,6 +333,10 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
 }
 .lv-emblembar:hover .lv-zimogs { transform: rotate(-8deg); }
 .lv-zimogs svg { width: 100%; height: 100%; display: block; }
+.lv-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+a.lv-zimogs { display: block; border-radius: 50%; }           /* sinetti vie manalasdungeon.lv:hen */
+a.lv-zimogs:hover, a.lv-zimogs:focus-visible { transform: rotate(-8deg) scale(1.04); }
+a.lv-zimogs:focus-visible { outline: 3px solid var(--lv-amber); outline-offset: 4px; }
 .z-pohja { fill: var(--lv-cream); }
 .z-reuna { fill: none; stroke: var(--lv-amber); stroke-width: 1.6; stroke-dasharray: 3 4; }
 .z-reuna--sisa { stroke-dasharray: none; stroke-width: 1.2; opacity: .7; }

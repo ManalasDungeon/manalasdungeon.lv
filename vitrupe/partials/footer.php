@@ -5,6 +5,8 @@
         <div class="lv-footer__brand">
           <h3>Vitrupes Pludmale</h3>
           <p><?= t('footer.tagline') ?></p>
+          <p class="lv-footer__md"><?= t('footer.part') ?>
+            <a href="<?= e(md_url($lang)) ?>"><svg viewBox="-30 -30 60 60" aria-hidden="true" focusable="false"><path d="M-26,-11 L-11,-11 L-11,-26 L0,-15 L11,-26 L11,-11 L26,-11 L15,0 L26,11 L11,11 L11,26 L0,15 L-11,26 L-11,11 L-26,11 L-15,0 Z"/></svg>manalasdungeon.lv</a></p>
         </div>
         <div class="lv-footer__col">
           <h4><?= t('footer.links') ?></h4>

@@ -44,8 +44,9 @@ $og_image   = $BASE . 'images/ranta1.jpg';
           <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="16"/><path d="M24 4v6M24 38v6M4 24h6M38 24h6"/><path d="M30 18l-3.5 8.5L18 30l3.5-8.5z"/></svg>
           <span><?= t('index.qk_trip') ?></span></a>
 
-        <div class="lv-zimogs" aria-hidden="true">
-          <svg viewBox="0 0 200 200">
+        <a class="lv-zimogs" href="<?= e(md_url($lang)) ?>" title="<?= e(t('index.qk_md')) ?>">
+          <span class="lv-sr"><?= e(t('index.qk_md')) ?></span>
+          <svg viewBox="0 0 200 200" aria-hidden="true" focusable="false">
             <defs><path id="zimogs-aplis" d="M100,100 m-72,0 a72,72 0 1,1 144,0 a72,72 0 1,1 -144,0"/></defs>
             <circle cx="100" cy="100" r="94" class="z-pohja"/>
             <circle cx="100" cy="100" r="86" class="z-reuna"/>
@@ -56,7 +57,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
               <path class="z-ohut" d="M-11,-11 L11,11 M11,-11 L-11,11 M0,-15 L0,15 M-15,0 L15,0"/>
             </g>
           </svg>
-        </div>
+        </a>
 
         <a class="lv-ikoni" href="#karte">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s13-13.5 13-24a13 13 0 1 0-26 0c0 10.5 13 24 13 24z"/><circle cx="24" cy="19" r="5"/></svg>
