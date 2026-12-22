@@ -86,9 +86,17 @@ function closeImg() {
       .map(function (s) { return s.trim(); })
       .filter(function (s) { return s; });
     if (heroNames.length > 1) {
-      /* Esiladataan vain seuraava kuva (ei kaikkia kerralla) — säästää mobiilidataa */
+      /* Esiladataan vain seuraava kuva (ei kaikkia kerralla) — säästää mobiilidataa.
+         Ensimmäinen esilataus vasta sivun latauduttua, jottei se kilpaile näkyvän kuvan kanssa. */
       var preload = function (i) { var im = new Image(); im.src = 'images/' + heroNames[i] + '.webp'; };
-      preload(1);
+      var aloitaEsilataus = function () { setTimeout(function () { preload(1); }, 1200); };
+      if (document.readyState === 'complete') { aloitaEsilataus(); } else { window.addEventListener('load', aloitaEsilataus); }
+      /* Kuva vaihtuu (ja seuraava ladataan) vain, kun hero näkyy ja välilehti on esillä:
+         alempana sivulla luettaessa tai taustalla ei ladata kuvia turhaan. */
+      var heroNakyy = true;
+      if ('IntersectionObserver' in window) {
+        new IntersectionObserver(function (e) { heroNakyy = e[0].isIntersecting; }).observe(hero);
+      }
       var layer = document.createElement('div');
       layer.className = hero.className;       /* sama tyyli: cover + scale */
       layer.style.opacity = '0';
@@ -96,6 +104,7 @@ function closeImg() {
       hero.parentNode.insertBefore(layer, hero.nextSibling);
       var hi = 0;
       setInterval(function () {
+        if (document.hidden || !heroNakyy) { return; }
         hi = (hi + 1) % heroNames.length;
         var url = "url('images/" + heroNames[hi] + ".webp')";
         layer.style.backgroundImage = url;

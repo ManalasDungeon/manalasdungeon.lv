@@ -161,7 +161,7 @@ def main():
     ULOS.mkdir(parents=True, exist_ok=True)
     rng = np.random.default_rng(1291)
     reuna(rng).save(ULOS / "reuna.webp", quality=88, alpha_quality=100, method=6)
-    kuvio(rng).save(ULOS / "kuvio.webp", quality=80, alpha_quality=80, method=6)
+    kuvio(rng).save(ULOS / "kuvio.webp", quality=70, alpha_quality=60, method=6)   # 141 → 41 kt, ero alle 1/255
     tahra_rengas(rng).save(ULOS / "tahra1.webp", quality=80, alpha_quality=80, method=6)
     tahra_vesi(rng).save(ULOS / "tahra2.webp", quality=80, alpha_quality=80, method=6)
     for p in sorted(ULOS.glob("*.webp")):

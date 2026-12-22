@@ -1213,6 +1213,35 @@ async function checkKronikanKieli(browser) {
   rec('hronika', 'kronikka: commit-lista vain suomeksi, lv/en-sivuilla päivä ja linkki lokiin; yläpalkin väri ja paluupainike', viat.length === 0, viat.join(' | '));
 }
 
+/* ---------- 7c1d. Vitrupen valikot toimivat rajatulla Bootstrapilla (mobiilivalikko + pudotusvalikot) ---------- */
+async function checkVitrupeValikko(browser) {
+  const viat = [];
+  for (const [nimi, vp] of [['tietokone', { width: 1366, height: 900 }], ['puhelin', { width: 390, height: 844 }]]) {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/vitrupe/', { waitUntil: 'load' });
+      if (nimi === 'puhelin') {
+        await page.click('.navbar-toggler');
+        await page.waitForFunction(() => document.querySelector('#navMenu')?.classList.contains('show'), null, { timeout: 4000 });
+      }
+      await page.click('#navDrop');
+      const t = await page.evaluate(() => {
+        const m = document.querySelector('#navDrop + .dropdown-menu, [aria-labelledby="navDrop"]');
+        const b = m?.getBoundingClientRect();
+        return { auki: !!m?.classList.contains('show'), nakyy: !!b && b.height > 40 && getComputedStyle(m).display !== 'none' && b.right <= innerWidth + 1,
+          linkit: m ? m.querySelectorAll('a').length : 0 };
+      });
+      if (!t.auki || !t.nakyy || t.linkit < 2) viat.push(nimi + ': ' + JSON.stringify(t));
+    } catch (e) {
+      viat.push(nimi + ': ' + e.message.split('\n')[0]);
+    } finally {
+      await ctx.close();
+    }
+  }
+  rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat (rajattu Bootstrap)', viat.length === 0, viat.join(' | '));
+}
+
 /* ---------- 7c2. Web Vitals: vitals.php ottaa vastaan vain kelvolliset mittaukset, API ja tilapaneeli näyttävät koosteen,
    ja analytics.js mittaa ja lähettää oikeassa selaimessa (testilippu md_vitals_testi ohittaa automaattiselaimen eston) ---------- */
 async function checkVitals(api, haveDb) {
@@ -1458,6 +1487,7 @@ if (PREPARE) {
     await checkOhitus(browser);
     await checkKielivalitsin(browser);
     await checkKronikanKieli(browser);
+    await checkVitrupeValikko(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

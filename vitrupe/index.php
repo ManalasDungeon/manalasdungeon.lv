@@ -10,7 +10,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
     <?php require __DIR__ . '/partials/head.php'; ?>
 
     <script type="text/javascript" src="<?= e(asset('js/date_time.js')) ?>"></script>
-    <link href="<?= e(asset('css/bootstrap-5.3.3.min.css')) ?>" rel="stylesheet">
+    <link href="<?= e(asset('css/bootstrap-vitrupe.min.css')) ?>" rel="stylesheet">
     <link rel="stylesheet" href="<?= e(asset('css/latviatyyli.css')) ?>">
     <link rel="stylesheet" href="<?= e(asset('css/index.css')) ?>">
     <?php require __DIR__ . '/partials/jsonld.php'; ?>

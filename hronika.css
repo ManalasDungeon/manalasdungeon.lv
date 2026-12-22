@@ -118,7 +118,7 @@ a:focus-visible, button:focus-visible { outline: 3px solid var(--kulta); outline
 }
 .hr-merkinta__alla { display: flex; flex-wrap: wrap; gap: .3rem 1rem; align-items: baseline; margin: .35rem 0 0; font-size: .95rem; }
 .hr-luokka { font-style: italic; color: var(--sininen); }
-.hr-sha code, .hr-tuoreet code { font: 500 .8rem/1 'JetBrains Mono', ui-monospace, monospace; background: rgba(59, 36, 22, .08); padding: .1rem .3rem; border-radius: 4px; }
+.hr-sha code, .hr-tuoreet code { font: 500 .8rem/1 ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', monospace;   /* järjestelmän monospace: ei 39 kt:n fonttia muutamaa tunnistetta varten */ background: rgba(59, 36, 22, .08); padding: .1rem .3rem; border-radius: 4px; }
 .hr-avaa { font-weight: 600; }
 
 /* Esiin piirtyminen vierittäessä (hronika.js lisää .hr-js) */
