@@ -4,7 +4,8 @@
   --sk-accent: var(--md-viini, #9e1b32); --sk-sea: #2b7bb9;
   position: relative; margin: 0; outline: none; border-radius: 12px;
 }
-.sk:focus-visible { box-shadow: 0 0 0 3px rgba(158, 27, 50, .35); }
+.sk:has(.sk-scroll:focus-visible) { box-shadow: 0 0 0 3px rgba(158, 27, 50, .35); }
+.sk-scroll:focus-visible { outline: none; }   /* kehys näkyy koko kaavion ympärillä */
 .sk-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; scrollbar-width: thin; }
 .sk-svg { display: block; width: 100%; min-width: 560px; height: auto; font-family: 'Nunito Sans', 'Nunito Sans Fallback', system-ui, sans-serif; cursor: crosshair; }
 .sk-future { fill: var(--sk-future); }

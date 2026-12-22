@@ -63,8 +63,10 @@ final class YhtenaisyysTest extends TestCase
 
     public function testPaluupainike(): void
     {
-        $html = takaisin_linkki('/x?a=1&b=2', 'Etusivu', 'vaalea', 'cv-back');
-        $this->assertSame('<a class="paluu paluu--vaalea cv-back" href="/x?a=1&amp;b=2"><span class="paluu__nuoli" aria-hidden="true">&larr;</span> Etusivu</a>', $html);
+        $a = '<a class="paluu paluu--vaalea cv-back" href="/x?a=1&amp;b=2"><span class="paluu__nuoli" aria-hidden="true">&larr;</span> Etusivu</a>';
+        // oma nav-maamerkki (axe: region), paitsi kun linkki on jo navin sisällä
+        $this->assertSame('<nav class="paluu-nav" aria-label="Etusivu">' . $a . '</nav>', takaisin_linkki('/x?a=1&b=2', 'Etusivu', 'vaalea', 'cv-back'));
+        $this->assertSame($a, takaisin_linkki('/x?a=1&b=2', 'Etusivu', 'vaalea', 'cv-back', false));
         foreach (self::PALUU as $sivu => $m) {
             $php = (string) file_get_contents(self::juuri() . '/' . $sivu);
             $this->assertSame(1, substr_count($php, 'takaisin_linkki('), $sivu . ': takaisin_linkki() kerran');

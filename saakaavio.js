@@ -76,7 +76,7 @@
       else if (k === 'End') { e.preventDefault(); nayta(n - 1); }
       else if (k === 'Escape') { piilota(); }
     });
-    fig.addEventListener('blur', piilota);
+    fig.addEventListener('focusout', piilota);           /* fokus on sisäosalla (.sk-scroll); focusout kuplii */
     /* Kapealla näytöllä kaavio vierii: nykyhetki näkyviin */
     var keskita = function () {
       if (!vieritys || vieritys.scrollWidth <= vieritys.clientWidth) return;

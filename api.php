@@ -169,7 +169,7 @@ $example = $base . '/status';
     <section class="st-panel" aria-labelledby="ap-err">
       <h2 class="st-h2" id="ap-err"><?= h($T['errors_h']) ?></h2>
       <p class="st-note"><?= h($T['errors_p']) ?></p>
-      <pre class="ap-code">HTTP/1.1 400 Bad Request
+      <pre class="ap-code" tabindex="0" role="region" aria-label="<?= h($T['errors_h']) ?>: HTTP">HTTP/1.1 400 Bad Request
 Content-Type: application/problem+json
 
 {
@@ -182,7 +182,7 @@ Content-Type: application/problem+json
     </section>
     <section class="st-panel" aria-labelledby="ap-js">
       <h2 class="st-h2" id="ap-js"><?= h($T['js_h']) ?></h2>
-      <pre class="ap-code">const r = await fetch('<?= h($example) ?>');
+      <pre class="ap-code" tabindex="0" role="region" aria-label="<?= h($T['js_h']) ?>: JavaScript">const r = await fetch('<?= h($example) ?>');
 const s = await r.json();
 
 console.log(s.state);          // "ok"

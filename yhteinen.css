@@ -82,3 +82,7 @@
 .paluu--vaalea { color: var(--md-viini-syva); background: rgba(255, 255, 255, .75); border: 1px solid rgba(110, 24, 30, .2); }
 .paluu--vaalea:hover { background: var(--md-viini); color: #fff; }
 @media print { .paluu { display: none; } }
+.paluu-nav { display: contents; }     /* maamerkki ilman omaa laatikkoa: sijoitus tulee linkin luokasta */
+
+/* Vieritettävät alueet (koodi, kaaviot, taulukot) ovat näppäimistöllä vieritettävissä: tabindex="0" + role="region" */
+[role="region"][tabindex="0"]:focus-visible { outline: 2px solid var(--md-kulta-tumma); outline-offset: 3px; }

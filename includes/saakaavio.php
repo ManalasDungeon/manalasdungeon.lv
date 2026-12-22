@@ -144,9 +144,11 @@ function sk_figure(string $cls, string $svg, string $aria, array $times, array $
                 return $T['days'][(int) $d->format('w')] . ' ' . substr($t, 11, 5);
             }, $times),
              'x0' => $x0, 'x1' => $x1, 'now' => $nyt, 's' => $sarjat, 'dirs' => $T['dirs'], 'dec' => $lang === 'en' ? '.' : ','];
-    return '<figure class="sk ' . $cls . '" tabindex="0" data-sk="' . wx_h((string) json_encode($data, JSON_UNESCAPED_UNICODE)) . '"'
-         . ' aria-label="' . wx_h($aria . ' ' . $T['hint']) . '">'
-         . '<div class="sk-scroll">' . $svg . '</div><div class="sk-tip" hidden></div></figure>';
+    /* Fokus ja nimi ovat vierittyvällä sisäosalla: kapealla näytöllä se on näppäimistöllä vieritettävä alue
+       (axe: scrollable-region-focusable). Näppäinkäsittely on figurella, jonne tapahtumat kuplivat. */
+    return '<figure class="sk ' . $cls . '" data-sk="' . wx_h((string) json_encode($data, JSON_UNESCAPED_UNICODE)) . '">'
+         . '<div class="sk-scroll" tabindex="0" role="group" aria-label="' . wx_h($aria . ' ' . $T['hint']) . '">' . $svg . '</div>'
+         . '<div class="sk-tip" hidden></div></figure>';
 }
 
 /**

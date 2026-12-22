@@ -167,10 +167,10 @@ $latestTs = (int) db()->query(
     <?php endforeach; endif; ?>
   </main>
 
-  <div class="zinas-bottom">
+  <nav class="zinas-bottom" aria-label="<?= e($T['back'] . ' · ' . $T['celojums']) ?>">
     <a class="zinas-btn" href="<?= e(home_url($lang)) ?>"><span class="zinas-btn__arrow" aria-hidden="true">&larr;</span> <?= e($T['back']) ?></a>
     <a class="zinas-btn" href="<?= e(celojums_url($lang)) ?>"><?= e($T['celojums']) ?> <span class="zinas-btn__arrow zinas-btn__arrow--next" aria-hidden="true">&rarr;</span></a>
-  </div>
+  </nav>
 
   <footer class="zinas-footer"><?= tunnus_svg() ?>
     &copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; Manalas Dungeon &middot; <a href="<?= e($base) ?>rss">RSS</a>

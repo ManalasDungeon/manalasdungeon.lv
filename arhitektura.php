@@ -644,7 +644,7 @@ $navIds = array_keys($T['nav']);
       <p class="pf-section__lead"><?= h($T['context_lead']) ?></p>
       <?php $c = $D['c']; ?>
       <figure class="ar-fig" data-reveal>
-        <div class="ar-fig__scroll">
+        <div class="ar-fig__scroll" tabindex="0" role="region" aria-label="<?= h($T['context_cap']) ?>">
         <svg class="ar-diagram" viewBox="0 0 760 412" role="img" aria-label="<?= h($T['context_cap']) ?>">
           <?= sprintf($ARROW, 'ctx-arrow') ?>
           <g class="d-node" style="--i:0"><rect class="d-host" x="228" y="80" width="336" height="320" rx="12"/><text class="d-name d-host__name" x="244" y="104"><?= h($c['host']) ?></text></g>
@@ -753,7 +753,7 @@ $navIds = array_keys($T['nav']);
         $msgs = [[$dev, $srv, 112, $s['m'][0]], [$srv, $dev, 152, $s['m'][1]], [$dev, $srv, 264, $s['m'][2]], [$srv, $dbx, 304, $s['m'][3]], [$dbx, $srv, 344, $s['m'][4]], [$srv, $dbx, 480, $s['m'][5]], [$srv, $dev, 520, $s['m'][6]]];
         $order = [0, 1, 3, 4, 5, 7, 8]; /* animaatiojärjestys: muistiinpanot 3 ja 7 väliin */ ?>
       <figure class="ar-fig ar-seq" data-reveal>
-        <div class="ar-fig__scroll">
+        <div class="ar-fig__scroll" tabindex="0" role="region" aria-label="<?= h($T['auth_cap']) ?>">
         <svg class="ar-diagram" viewBox="0 0 760 556" role="img" aria-label="<?= h($T['auth_cap']) ?>">
           <?= sprintf($ARROW, 'seq-arrow') ?>
           <g class="d-lifelines">
@@ -810,7 +810,7 @@ $navIds = array_keys($T['nav']);
       <p class="pf-section__lead"><?= h($T['flows_lead']) ?></p>
       <?php $f = $D['f']; ?>
       <figure class="ar-fig" data-reveal>
-        <div class="ar-fig__scroll">
+        <div class="ar-fig__scroll" tabindex="0" role="region" aria-label="<?= h($T['flows_cap']) ?>">
         <svg class="ar-diagram" viewBox="0 0 760 368" role="img" aria-label="<?= h($T['flows_cap']) ?>">
           <?= sprintf($ARROW, 'flow-arrow') ?>
           <text class="d-row" x="24" y="40"><?= h($f['rowA']) ?></text>
@@ -911,9 +911,9 @@ $navIds = array_keys($T['nav']);
   </main>
 </div>
 
-<section class="pf-live">
+<section class="pf-live" aria-labelledby="pf-live-otsikko">
   <div class="pf-live__inner">
-    <h2 class="pf-live__title"><?= h($T['end_title']) ?></h2>
+    <h2 class="pf-live__title" id="pf-live-otsikko"><?= h($T['end_title']) ?></h2>
     <p class="pf-live__lead"><?= h($T['end_lead']) ?></p>
     <div class="pf-live__links">
       <a class="pf-btn pf-btn--gold" href="<?= h($homeUrl) ?>"><?= h($T['l_home']) ?> &rarr;</a>

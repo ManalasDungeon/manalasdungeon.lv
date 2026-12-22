@@ -238,7 +238,7 @@ $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 <body>
 <?= ohituslinkki($lang) ?>
   <nav class="cv-top" aria-label="<?= h($T['back']) ?>">
-    <?= takaisin_linkki(page_url('', $lang), $T['back'], 'vaalea', 'cv-back') ?>
+    <?= takaisin_linkki(page_url('', $lang), $T['back'], 'vaalea', 'cv-back', false) ?>
     <?= kielivalitsin($lang, $cvUrl, 'vaalea', 'cv-lang', 'div') ?>
   </nav>
 

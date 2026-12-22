@@ -14,6 +14,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 <?= head_fonts('eb-garamond-latin-wght-normal.woff2', '') ?><style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
+  main{display:contents}   /* maamerkki ilman omaa laatikkoa: asettelu ennallaan */
   body{
     background:#07070b; color:#f3ece0;
     font-family:'EB Garamond', Georgia, serif;
@@ -58,6 +59,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 </style>
 </head>
 <body>
+  <main>
   <a class="skip" href="?enter=1">Enter &rarr;</a>
 
   <p class="poem">On Samhain night, set a lantern in your window for those who have gone before. Speak their names, remember their stories, and let its quiet light remind you: no soul is entirely lost while someone remembers.</p>
@@ -65,6 +67,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
   <img class="candle" src="images/samhain_candle.jpg" alt="">
 
   <div class="bar"><span></span></div>
+  </main>
 
   <script nonce="<?= csp_nonce() ?>">
     setTimeout(function(){

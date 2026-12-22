@@ -245,16 +245,19 @@ async function checkPage(browser, page, lang, vpName, vp, linkSet) {
   }
   info.links.forEach(l => linkSet.add(l.split('#')[0]));
 
-  /* Saavutettavuus (axe-core, WCAG 2.1 A/AA): vakavat ja kriittiset löydökset kaatavat testin.
-     Ajetaan oletuskielellä tietokoneen koossa (sama HTML kaikilla kielillä, vain tekstit vaihtuvat).
+  /* Saavutettavuus (axe-core, WCAG 2.1 A/AA): vakavat ja kriittiset löydökset kaatavat testin, samoin
+     rakenteen säännöt (kaikki sisältö maamerkeissä, yksi main, sallitut roolit), jotka korjattiin 22.12.
+     Ajetaan oletuskielellä tietokoneen JA puhelimen koossa: osa vioista näkyy vain kapealla näytöllä
+     (esim. vieritettävät koodialueet). Sama HTML kaikilla kielillä, vain tekstit vaihtuvat.
      evaluate() ohittaa sivun CSP:n, joten axe ei aiheuta CSP-rikettä. */
-  if (A11Y && vpName === 'tietokone' && (lang === 'lv' || page.langs === false)) {
+  if (A11Y && (lang === 'lv' || page.langs === false)) {
     await tab.evaluate(AXE_SRC);
     const res = await tab.evaluate(() => window.axe.run(document, {
-      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] },
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
       resultTypes: ['violations'],
     }));
-    const bad = res.violations.filter(v => v.impact === 'serious' || v.impact === 'critical');
+    const RAKENNE = ['region', 'landmark-one-main', 'aria-allowed-role', 'scrollable-region-focusable'];
+    const bad = res.violations.filter(v => v.impact === 'serious' || v.impact === 'critical' || RAKENNE.includes(v.id));
     for (const v of bad) {
       const where = v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(', ');
       problems.push(`saavutettavuus: ${v.id} (${v.nodes.length} kpl, esim. ${where})`);
@@ -688,7 +691,7 @@ async function checkSaakaaviot(browser) {
       const teksti = await vihje.innerText().catch(() => '');
       rec('sääkaaviot', `${vpName}: napautus näyttää tunnin lukeman (lämpötila ja tuuli suuntineen)`,
           await vihje.isVisible() && /Lämpötila\s+[−\d]/.test(teksti) && /m\/s\s+(P|KO|I|KA|E|LO|L|LU)\b/.test(teksti), teksti.replace(/\s+/g, ' '));
-      await fig.focus();
+      await fig.locator('.sk-scroll').focus();
       await page.keyboard.press('Escape');
       await page.keyboard.press('ArrowRight');
       const ennen = await vihje.innerText().catch(() => '');
@@ -708,7 +711,7 @@ async function checkSaakaaviot(browser) {
       rec('sääkaaviot', `${vpName}: Vitrupe — lämpötila/tuuli ja merenpinta/aallot`,
           await page.locator('.lv-charts .sk--saa').count() === 1 && await meri.count() === 1, '');
       await meri.scrollIntoViewIfNeeded();
-      await meri.focus();
+      await meri.locator('.sk-scroll').focus();
       await page.keyboard.press('ArrowLeft');
       const mt = await meri.locator('.sk-tip').innerText().catch(() => '');
       rec('sääkaaviot', `${vpName}: merenpinnan lukema (cm) ja aallot (m)`, /Merenpinta\s+[−\d]+ cm/.test(mt) && /Aallot\s+[\d,]+ m/.test(mt), mt.replace(/\s+/g, ' '));

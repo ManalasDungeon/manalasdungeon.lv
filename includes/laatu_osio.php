@@ -118,12 +118,12 @@ if (!$up && !$tr && !$lh && !$ob) { return; }
             if (!isset($lh[$k]) || !is_numeric($lh[$k])) { continue; }
             $v = max(0, min(100, (int) $lh[$k]));
             $band = $v >= 90 ? 'good' : ($v >= 50 ? 'mid' : 'bad'); ?>
-        <figure class="pf-lq__gauge pf-lq__gauge--<?= $band ?>" role="img" aria-label="<?= h($label . ': ' . $v . ' ' . $qt['of']) ?>">
+        <div class="pf-lq__gauge pf-lq__gauge--<?= $band ?>" role="img" aria-label="<?= h($label . ': ' . $v . ' ' . $qt['of']) ?>">
           <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="bg" cx="18" cy="18" r="15.9"/>
             <circle class="fg" cx="18" cy="18" r="15.9" stroke-dasharray="<?= $v ?> 100"/></svg>
           <span class="pf-lq__gv"><?= $v ?></span>
-          <figcaption><?= h($label) ?></figcaption>
-        </figure>
+          <span class="pf-lq__gl"><?= h($label) ?></span>
+        </div>
         <?php endforeach; ?>
       </div>
       <p class="pf-lq__muted"><?= h($qt['lh_note']) ?> · <?= h($q_ago($lq['pagespeed']['time'] ?? '')) ?></p>

@@ -437,9 +437,9 @@ $ICON_KEY   = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke
 
 </main>
 
-<section class="pf-live">
+<section class="pf-live" aria-labelledby="pf-live-otsikko">
   <div class="pf-live__inner">
-    <h2 class="pf-live__title"><?= h($T['s_live']) ?></h2>
+    <h2 class="pf-live__title" id="pf-live-otsikko"><?= h($T['s_live']) ?></h2>
     <p class="pf-live__lead"><?= h($T['live_lead']) ?></p>
     <div class="pf-live__links">
       <a class="pf-btn pf-btn--gold" href="<?= h($homeUrl) ?>"><?= h($T['l_home']) ?></a>

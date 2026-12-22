@@ -21,6 +21,7 @@ $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivust
   :root{ --car:#9A2B36; --car-d:#7E222C; --car-l:#A9333F; --gold:#E4C77A; --white:#fff; }
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%}
+  main{display:contents}   /* maamerkki ilman omaa laatikkoa: asettelu ennallaan */
   body{
     min-height:100vh; min-height:100dvh; overflow:hidden; position:relative;
     background:radial-gradient(120% 90% at 50% 50%, #A3303B 0%, #8E2933 55%, #761F28 100%);
@@ -100,6 +101,7 @@ $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivust
 <body>
   <img class="milda" src="images/latvija18_milda.webp?v=<?= @filemtime(__DIR__ . '/images/latvija18_milda.webp') ?: 1 ?>" alt="" aria-hidden="true">
   <canvas id="fx" aria-hidden="true"></canvas>
+  <main>
   <a class="skip" href="<?= htmlspecialchars($enterUrl, ENT_QUOTES, 'UTF-8') ?>"><?= $skip ?> &rarr;</a>
 
   <section class="top">
@@ -128,6 +130,7 @@ $skip = ['' => 'Ieiet vietnē', 'en' => 'Enter the site', 'fi' => 'Siirry sivust
   </section>
 
   <div class="bar"><span></span></div>
+  </main>
 
   <script nonce="<?= csp_nonce() ?>">
   (function(){

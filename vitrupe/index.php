@@ -20,6 +20,8 @@ $og_image   = $BASE . 'images/ranta1.jpg';
 
     <?php require __DIR__ . '/partials/nav.php'; ?>
 
+    <main id="sisalto">
+
     <!-- HERO -->
     <header class="lv-hero-full" id="top">
       <div class="lv-hero-full__bg" id="heroBg" data-hero="vitrupe02,vitrupe03,vitrupe04,vitrupe05,vitrupe06,vitrupe07,vitrupe08,vitrupe09" style="background-image:url('images/vitrupe02.webp')"></div>
@@ -181,6 +183,8 @@ $og_image   = $BASE . 'images/ranta1.jpg';
         </div>
       </div>
     </section>
+
+    </main>
 
     <?php require __DIR__ . '/partials/footer.php'; ?>
   </body>

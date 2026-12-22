@@ -159,7 +159,7 @@ $home = page_url('', $lang);
   <div class="pr-band" aria-hidden="true"></div>
 
   <nav class="pr-top" aria-label="<?= h($T['h1']) ?>">
-    <?= takaisin_linkki($home, $T['back'], 'vaalea', 'pr-back') ?>
+    <?= takaisin_linkki($home, $T['back'], 'vaalea', 'pr-back', false) ?>
     <?= kielivalitsin($lang, 'pr_url', 'vaalea', 'pr-lang', 'div') ?>
   </nav>
 
@@ -177,8 +177,8 @@ $home = page_url('', $lang);
     <?php endforeach; ?>
 
     <section class="pr-sec" id="evasteet">
-      <h2><?= h($T['cookies_h']) ?></h2>
-      <div class="pr-table-wrap">
+      <h2 id="pr-evasteet-otsikko"><?= h($T['cookies_h']) ?></h2>
+      <div class="pr-table-wrap" tabindex="0" role="region" aria-labelledby="pr-evasteet-otsikko">
         <table class="pr-table">
           <thead><tr><?php foreach ($T['cookies_th'] as $th): ?><th scope="col"><?= h($th) ?></th><?php endforeach; ?></tr></thead>
           <tbody>

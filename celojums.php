@@ -110,9 +110,9 @@ $rows = db()->query(
     <?php endforeach; endif; ?>
   </main>
 
-  <div class="cel-bottom">
+  <nav class="cel-bottom" aria-label="<?= e($T['guest']) ?>">
     <a class="cel-btn" href="<?= e($base) ?>viesu_gramata"><span class="cel-btn__arrow" aria-hidden="true">&#9998;</span> <?= e($T['guest']) ?></a>
-  </div>
+  </nav>
 
   <footer class="cel-footer"><?= tunnus_svg() ?>
     &copy; <a href="https://manalasdungeon.lv">Marko Nakari</a> &middot; Manalas Dungeon

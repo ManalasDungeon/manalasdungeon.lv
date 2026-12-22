@@ -270,10 +270,10 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     <?= kielivalitsin($lang, 'purl', 'tumma', 'kv--kiintea') ?>
 
     <!-- Joogasivu — nappi vasemmassa yläkulmassa (pari kielivalitsimelle) -->
-    <a class="yoga-btn" href="<?= e($jogaUrl) ?>" title="<?= e($L['l_yoga_title']) ?>">
+    <nav class="paluu-nav" aria-label="<?= e($L['l_yoga']) ?>"><a class="yoga-btn" href="<?= e($jogaUrl) ?>" title="<?= e($L['l_yoga_title']) ?>">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20c-4.5 0-8-2.2-9-5.5 2.6-.4 5.6.4 7.4 2.4"/><path d="M12 20c4.5 0 8-2.2 9-5.5-2.6-.4-5.6.4-7.4 2.4"/><path d="M12 20c-2.2-2-3.2-4.6-3.2-7.4S10 7 12 4c2 3 3.2 5.8 3.2 8.6S14.2 18 12 20z"/></svg>
         <span class="yoga-btn__label"><?= e($L['l_yoga']) ?></span>
-    </a>
+    </a></nav>
 
     <main id="sisalto" tabindex="-1" class="wrap">
         <?php if ($fi6):
@@ -449,7 +449,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
     </dialog>
 
     <!-- Alareuna -->
-    <div class="pagefoot">
+    <footer class="pagefoot">
         <span id="date_time_container"><span id="date_time"></span></span>
         <span class="pagefoot__links">
             <?php $valo = statuss_valo();
@@ -460,7 +460,7 @@ $ld = henkilo_ld($lang) + ['image' => $base . 'images/self.jpg'];
             <a href="<?= e(page_url('privatums', $lang)) ?>" class="pagefoot__link"><?= e($L['l_priv']) ?></a>
             <a href="https://portal.nano.lv/aff.php?aff=291" target="_blank" rel="noopener" id="hosting_link">nano.lv</a>
         </span>
-    </div>
+    </footer>
 
     <?php if ($kartite): /* leijuva kausikortti; piilossa kunnes JS tarkistaa, onko kävijä jo sulkenut sen */ ?>
     <div class="nauha" id="nauha" hidden aria-hidden="true" style="--nauha:url(<?= e(asset($kartite['nauha'])) ?>)"></div>

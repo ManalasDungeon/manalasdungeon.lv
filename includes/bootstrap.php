@@ -106,11 +106,14 @@ function koti_teksti(string $lang, bool $pitka = false): string
 /**
  * Paluupainike (yhteinen.css .paluu), sama pilleri kuin kielivalitsimessa: 'tumma' kuvan tai tumman
  * taustan päällä, 'vaalea' paperisivuilla. $luokka = sivun oma sijoitusluokka (esim. .zinas-back).
+ * Linkki saa oman nav-maamerkin, jotta se ei jää sivun rakenteen ulkopuolelle (axe: region).
  */
-function takaisin_linkki(string $url, string $teksti, string $muunnelma = 'tumma', string $luokka = ''): string
+function takaisin_linkki(string $url, string $teksti, string $muunnelma = 'tumma', string $luokka = '', bool $nav = true): string
 {
-    return '<a class="paluu paluu--' . h($muunnelma) . ($luokka !== '' ? ' ' . h($luokka) : '') . '" href="' . h($url) . '">'
-         . '<span class="paluu__nuoli" aria-hidden="true">&larr;</span> ' . h($teksti) . '</a>';
+    $a = '<a class="paluu paluu--' . h($muunnelma) . ($luokka !== '' ? ' ' . h($luokka) : '') . '" href="' . h($url) . '">'
+       . '<span class="paluu__nuoli" aria-hidden="true">&larr;</span> ' . h($teksti) . '</a>';
+    /* oma nav-maamerkki (display: contents, ei vaikuta asetteluun); $nav = false, kun linkki on jo navin sisällä */
+    return $nav ? '<nav class="paluu-nav" aria-label="' . h($teksti) . '">' . $a . '</nav>' : $a;
 }
 
 /** Pieni lippu kielivalitsimeen (SVG, 18 × 12): emoji-liput näkyvät Windowsissa pelkkinä kirjaimina. */

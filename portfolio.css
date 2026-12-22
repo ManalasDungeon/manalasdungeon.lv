@@ -331,7 +331,7 @@
   display: grid; place-items: center; font-weight: 800; font-size: 1.15rem; font-variant-numeric: lining-nums;
 }
 .pf-lq__gauge--good .pf-lq__gv { color: #1C6B3A; } .pf-lq__gauge--mid .pf-lq__gv { color: #85570F; } .pf-lq__gauge--bad .pf-lq__gv { color: var(--lv-red); }
-.pf-lq__gauge figcaption { font-size: .74rem; color: #5b4c41; margin-top: .25rem; line-height: 1.25; }
+.pf-lq__gauge .pf-lq__gl { display: block; font-size: .74rem; color: #5b4c41; margin-top: .25rem; line-height: 1.25; }
 
 .pf-lq__grade {
   margin: .5rem 0 .2rem; width: 92px; height: 92px; border-radius: 22px; display: grid; place-items: center;

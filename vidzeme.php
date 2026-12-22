@@ -384,7 +384,7 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
         </div>
     </header>
 
-    <section class="vz-intro">
+    <section class="vz-intro" aria-label="<?= h($T['lead']) ?>">
         <p class="vz-intro__text"><?= h($T['lead']) ?></p>
         <a class="vz-intro__hist" href="#vesture"><span aria-hidden="true">★</span> <?= h($H['link']) ?> <span aria-hidden="true">↓</span></a>
         <?php $vzKartta = ['lv' => 'Dzīvā karte', 'en' => 'Living map', 'fi' => 'Elävä kartta'][$lang]; ?>
@@ -392,8 +392,8 @@ function vz_url(string $lg): string { return page_url('vidzeme', $lg); }
     </section>
 
     <!-- Viralliset oppaat -->
-    <section class="vz-guides">
-        <p class="vz-guides__head"><?= h($T['guides']) ?></p>
+    <section class="vz-guides" aria-labelledby="vz-guides-otsikko">
+        <p class="vz-guides__head" id="vz-guides-otsikko"><?= h($T['guides']) ?></p>
         <div class="vz-chips">
             <?php foreach ($GUIDES as $g): ?>
             <a class="vz-chip" href="<?= h($g['u']) ?>" target="_blank" rel="noopener"><?= h($g['t']) ?></a>

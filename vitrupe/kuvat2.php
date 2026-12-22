@@ -22,6 +22,8 @@ $og_image   = $BASE . 'images/vitrupe_hero2.jpg';
 
     <?php require __DIR__ . '/partials/nav.php'; ?>
 
+    <main id="sisalto">
+
     <header class="lv-hero-full lv-hero-full--sub" id="top">
       <div class="lv-hero-full__bg" style="background-image:url('images/vitrupe_hero2.webp')"></div>
       <div class="lv-hero-full__content reveal">
@@ -59,6 +61,8 @@ $og_image   = $BASE . 'images/vitrupe_hero2.jpg';
       <img id="lightbox-img" src="" alt="">
       <div class="lightbox__caption" id="lightbox-cap"></div>
     </div>
+    </main>
+
     <?php require __DIR__ . '/partials/footer.php'; ?>
 
   </body>
