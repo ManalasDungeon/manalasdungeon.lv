@@ -335,14 +335,16 @@ function csp_nonce(): string
     return $nonce ??= base64_encode(random_bytes(16));
 }
 
-/** CSP ja muut turvaotsakkeet. Kutsutaan automaattisesti alla. */
-function send_security_headers(): void
+/**
+ * Content-Security-Policy-direktiivit. $enforce = false → Report-Only, jossa frame-ancestors ei toimi.
+ * Erillään lähetyksestä, jotta testi (TurvaotsakkeetTest) voi tarkistaa säännön.
+ * @return list<string>
+ */
+function csp_policy(string $nonce, bool $enforce = CSP_ENFORCE): array
 {
-    if (headers_sent()) { return; }
-    $n = csp_nonce();
     $policy = [
         "default-src 'self'",
-        "script-src 'self' 'nonce-{$n}'",
+        "script-src 'self' 'nonce-{$nonce}'",
         "style-src 'self' 'unsafe-inline'",                // style="--i:…" -attribuutit ja <style>-lohkot
         "img-src 'self' data:",
         "font-src 'self'",
@@ -351,10 +353,17 @@ function send_security_headers(): void
         "base-uri 'self'",
         "form-action 'self'",
     ];
-    if (CSP_ENFORCE) { $policy[] = "frame-ancestors 'self'"; }   // ei toimi Report-Only-tilassa
+    if ($enforce) { $policy[] = "frame-ancestors 'self'"; }    // ei toimi Report-Only-tilassa
     $policy[] = 'report-uri /csp-raportti.php';
-    header((CSP_ENFORCE ? 'Content-Security-Policy: ' : 'Content-Security-Policy-Report-Only: ') . implode('; ', $policy));
-    // X-Frame-Options, X-Content-Type-Options, Referrer-Policy ja Permissions-Policy tulevat vain
+    return $policy;
+}
+
+/** CSP-otsake. Kutsutaan automaattisesti alla. */
+function send_security_headers(): void
+{
+    if (headers_sent()) { return; }
+    header((CSP_ENFORCE ? 'Content-Security-Policy: ' : 'Content-Security-Policy-Report-Only: ') . implode('; ', csp_policy(csp_nonce())));
+    // X-Frame-Options, X-Content-Type-Options, Referrer-Policy, Permissions-Policy ja HSTS tulevat vain
     // .htaccess:stä: LiteSpeed ei korvaa PHP:n otsakkeita vaan lähettäisi molemmat ("nosniff, nosniff").
 }
 send_security_headers();

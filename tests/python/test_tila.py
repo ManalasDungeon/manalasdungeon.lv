@@ -312,6 +312,38 @@ class Liikenne(unittest.TestCase):
         self.assertEqual(tila.bot_family("Mozilla/5.0 (compatible; bingbot/2.0)"), "bingbot")
 
 
+    def test_puuttuva_otsake_halytetaan(self):
+        self.assertIsNone(tila.header_issue(None))                               # ei mittausta → ei hälytystä
+        self.assertEqual(tila.header_issue({"HSTS": True, "CSP": True})["state"], "ok")
+        v = tila.header_issue({"HSTS": True, "CSP": False, "nosniff": False})
+        self.assertEqual((v["id"], v["state"], v["missing"]), ("turvaotsakkeet", "puuttuu", ["CSP", "nosniff"]))
+        aihe, teksti = tila.alert_message([v], [])
+        self.assertIn("Tietoturvaotsake puuttuu: CSP, nosniff", aihe)
+        self.assertNotIn("Taustatyö", aihe)
+        self.assertIn(".htaccess", teksti)
+        aihe, _ = tila.alert_message([v, {"id": "laatu", "state": "missing"}], [])
+        self.assertIn("Taustatyö myöhässä: laatu · Tietoturvaotsake puuttuu: CSP, nosniff", aihe)
+        aihe, _ = tila.alert_message([], [{"id": "turvaotsakkeet"}])
+        self.assertIn("taas kunnossa: turvaotsakkeet", aihe)
+
+    def test_otsakkeet_valvonnassa(self):
+        """collect(): puuttuva otsake tuoreessa mittauksessa → hälytettävä; korjaantuminen ilmoitetaan."""
+        resp = {"ttfb_ms": 50, "total_ms": 60, "status": 200, "bytes": 9, "headers": {"HSTS": True, "CSP": False}}
+        kw = dict(uapi_fn=lambda: None, logs=[], lines=[], cert_fn=lambda: None, php_fn=lambda: {}, sectxt_fn=lambda now=None: None)
+        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
+             mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}):
+            _, priv = tila.collect(NOW, {}, {}, measure_fn=lambda: dict(resp, headers=dict(resp["headers"])), **kw)
+            self.assertEqual([j["id"] for j in priv["_huonot"]], ["turvaotsakkeet"])
+            self.assertIn("turvaotsakkeet", priv["alerts"])
+            # mittaus epäonnistuu: vanhoista otsakkeista ei hälytetä uudelleen eikä ilmoiteta korjautuneeksi
+            _, priv2 = tila.collect(NOW + timedelta(minutes=5), {}, priv, measure_fn=lambda: None, **kw)
+            self.assertEqual((priv2["_huonot"], priv2["_korjautuneet"]), ([], []))
+            self.assertEqual(priv2["alerts"]["turvaotsakkeet"], priv["alerts"]["turvaotsakkeet"])   # tila säilyy
+            ok = {"ttfb_ms": 50, "total_ms": 60, "status": 200, "bytes": 9, "headers": {"HSTS": True, "CSP": True}}
+            _, priv3 = tila.collect(NOW + timedelta(minutes=10), {}, priv2, measure_fn=lambda: dict(ok, headers=dict(ok["headers"])), **kw)
+            self.assertEqual([j["id"] for j in priv3["_korjautuneet"]], ["turvaotsakkeet"])
+
+
 class Kokonaisuus(unittest.TestCase):
     def test_historia_rajataan_24h(self):
         vanha = [[int(NOW.timestamp()) - 90000, 100, 1.0, 50.0], [int(NOW.timestamp()) - 600, 120, 0.5, 40.0], "rikki"]

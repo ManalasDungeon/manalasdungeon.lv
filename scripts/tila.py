@@ -384,11 +384,34 @@ def job_alerts(jobs: list[dict], prev: dict | None, now: datetime) -> tuple[dict
     return tila, huonot, korjautuneet
 
 
+OTSAKE_ID = "turvaotsakkeet"
+
+
+def header_issue(headers: dict | None) -> dict | None:
+    """Tietoturvaotsakkeet hälytettävänä kohteena (job_alerts): puuttuva otsake = vika. None, kun mittausta ei ole
+    (vasteajan mittaus epäonnistui) — silloin ei hälytetä otsakkeista eikä niiden korjautumisesta."""
+    if not isinstance(headers, dict) or not headers:
+        return None
+    puuttuu = [k for k, ok in headers.items() if not ok]
+    return {"id": OTSAKE_ID, "state": "puuttuu" if puuttuu else "ok", "missing": puuttuu}
+
+
 def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST) -> tuple[str, str]:
     if huonot:
-        subject = f"[{host}] Taustatyö myöhässä: " + ", ".join(j["id"] for j in huonot)
-        rivit = [f"Tilaseuranta huomasi {len(huonot)} taustatyön ongelman sivustolla {host}.", ""]
-        for j in huonot:
+        otsakkeet = [j for j in huonot if j.get("id") == OTSAKE_ID]
+        tyot = [j for j in huonot if j.get("id") != OTSAKE_ID]
+        osat = []
+        if tyot:
+            osat.append("Taustatyö myöhässä: " + ", ".join(j["id"] for j in tyot))
+        if otsakkeet:
+            osat.append("Tietoturvaotsake puuttuu: " + ", ".join(otsakkeet[0].get("missing") or []))
+        subject = f"[{host}] " + " · ".join(osat)
+        rivit = [f"Tilaseuranta huomasi {len(huonot)} ongelmaa sivustolla {host}." if len(huonot) > 1
+                 else f"Tilaseuranta huomasi ongelman sivustolla {host}.", ""]
+        for j in otsakkeet:
+            rivit.append("• tietoturvaotsakkeet: etusivun vastauksesta puuttuu " + ", ".join(j.get("missing") or []))
+            rivit.append("  tarkista .htaccess (Header set …) ja PHP:n CSP-otsake (includes/bootstrap.php)")
+        for j in tyot:
             if j.get("stale"):
                 rivit.append(f"• {j['id']}: ajo kulkee, mutta tiedot ovat vanhentuneet ({', '.join(j['stale'])})")
                 rivit.append(f"  uusin sisältö {j.get('data') or 'puuttuu'}, viimeisin ajo {j.get('last') or '—'}")
@@ -399,8 +422,8 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
             rivit += ["", "Korjautuneet: " + ", ".join(j["id"] for j in korjautuneet)]
         rivit += ["", "Sama työ hälytetään uudelleen aikaisintaan vuorokauden päästä. Tilasivu: https://" + host + "/statuss"]
     else:
-        subject = f"[{host}] Taustatyöt taas kunnossa: " + ", ".join(j["id"] for j in korjautuneet)
-        rivit = ["Aiemmin hälytetyt taustatyöt toimivat taas: " + ", ".join(j["id"] for j in korjautuneet) + "."]
+        subject = f"[{host}] Valvonta taas kunnossa: " + ", ".join(j["id"] for j in korjautuneet)
+        rivit = ["Aiemmin hälytetyt kohteet toimivat taas: " + ", ".join(j["id"] for j in korjautuneet) + "."]
     return subject, "\n".join(rivit)
 
 
@@ -677,7 +700,12 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
     }
     if resp:
         resp.pop("headers", None)
-    priv["alerts"], priv["_huonot"], priv["_korjautuneet"] = job_alerts(pub["jobs"], prev_priv.get("alerts"), now)
+    otsakkeet = header_issue(pub["security"]["headers"] if resp else None)
+    valvottavat = pub["jobs"] + ([otsakkeet] if otsakkeet else [])
+    priv["alerts"], priv["_huonot"], priv["_korjautuneet"] = job_alerts(valvottavat, prev_priv.get("alerts"), now)
+    vanhat = prev_priv.get("alerts") if isinstance(prev_priv.get("alerts"), dict) else {}
+    if otsakkeet is None and OTSAKE_ID in vanhat:          # ei mittausta: aiempi hälytystila säilyy (ei uutta viestiä heti)
+        priv["alerts"][OTSAKE_ID] = vanhat[OTSAKE_ID]
     return pub, priv
 
 
