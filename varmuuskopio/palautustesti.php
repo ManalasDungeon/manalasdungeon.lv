@@ -70,6 +70,9 @@ try {
         throw new RuntimeException('varmuuskopio on katkennut (loppumerkintä puuttuu)');
     }
     $lauseet = palautus_lauseet($sql);
+    if (($kielletyt = palautus_kielletyt($lauseet)) !== []) {
+        throw new RuntimeException('varmuuskopiossa odottamaton lause, palautusta ei tehty: ' . $kielletyt[0]);
+    }
     $odotetut = palautus_odotetut($lauseet);
     $manifesti = preg_replace('/\.sql\.gz$/', '.json', $tiedosto);
     if (is_string($manifesti) && is_file($manifesti)) {

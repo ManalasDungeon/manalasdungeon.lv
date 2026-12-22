@@ -45,6 +45,17 @@ final class PalautusTest extends TestCase
         $this->assertNotNull(palautus_kohde_virhe('palautus;DROP', 'manalasd_main'));
     }
 
+    public function testVainVarmuuskopionLauseet(): void
+    {
+        $this->assertSame([], palautus_kielletyt(palautus_lauseet(self::SQL)));
+        foreach (["USE manalasd_main", "DROP DATABASE manalasd_main", "CREATE DATABASE x",
+                  "DROP TABLE IF EXISTS `manalasd_main`.`zinas`", "INSERT INTO `manalasd_main`.`zinas` VALUES\n(1)",
+                  "CREATE TABLE `a`.`b` (\n x int\n)", "DELETE FROM `zinas`", "GRANT ALL ON *.* TO x",
+                  "SET FOREIGN_KEY_CHECKS=0; DROP DATABASE x"] as $l) {
+            $this->assertCount(1, palautus_kielletyt([$l]), $l);
+        }
+    }
+
     public function testErot(): void
     {
         $this->assertSame([], palautus_erot(['a' => 1, 'b' => 0], ['b' => 0, 'a' => 1]));

@@ -85,6 +85,36 @@ function palautus_erot(array $odotetut, array $palautetut): array
     return $erot;
 }
 
+/**
+ * Sallitut lausetyypit: vain ne, joita varmuuskopio.php kirjoittaa, ja taulunimet ilman tietokantaetuliitettä.
+ * Näin palautus pysyy testikannassa, vaikka käyttäjällä olisi oikeudet muihinkin kantoihin (esim. sama käyttäjä
+ * kuin sivustolla): USE, CREATE/DROP DATABASE, `kanta`.`taulu` ja kaikki muut lauseet hylätään ennen palautusta.
+ * @param list<string> $lauseet
+ * @return list<string> hylätyt lauseet lyhennettyinä (tyhjä = kaikki kelpaavat)
+ */
+function palautus_kielletyt(array $lauseet): array
+{
+    $nimi = '`(?:[^`]|``)+`';
+    $sallitut = [
+        '/^SET NAMES utf8mb4$/',
+        '/^SET FOREIGN_KEY_CHECKS=[01]$/',
+        "/^DROP TABLE IF EXISTS $nimi$/",
+        "/^CREATE TABLE $nimi \\(/",
+        "/^INSERT INTO $nimi VALUES\n\\(/",
+    ];
+    $hylatyt = [];
+    foreach ($lauseet as $l) {
+        $ok = false;
+        foreach ($sallitut as $re) {
+            if (preg_match($re, $l)) { $ok = true; break; }
+        }
+        if (!$ok) {
+            $hylatyt[] = mb_substr(preg_replace('/\s+/', ' ', $l) ?? '', 0, 60);
+        }
+    }
+    return $hylatyt;
+}
+
 /** Uusin varmuuskopio kansiosta (nimen päiväys ratkaisee) tai null. */
 function palautus_uusin(string $kansio): ?string
 {
