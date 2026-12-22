@@ -17,7 +17,10 @@ final class TurvaotsakkeetTest extends TestCase
         return dirname(__DIR__, 3);
     }
 
-    /** .htaccess:n yleiset Header set -rivit (FilesMatch-lohkojen sisäiset pois): nimi (pienin kirjaimin) => arvo. @return array<string, string> */
+    /**
+     * .htaccess:n yleiset Header set -rivit (FilesMatch-lohkojen sisäiset pois): nimi (pienin kirjaimin) => arvo.
+     * @return array<string, string>
+     */
     private static function otsakkeet(string $htaccess): array
     {
         $tulos = [];

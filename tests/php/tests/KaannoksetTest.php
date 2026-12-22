@@ -156,7 +156,6 @@ final class Taulukot
             if ($this->alkaaTaulukko()) { $this->taulukko(); }
         }
     }
-    private function arvo(int $j): string { $x = $this->t[$j] ?? ''; return is_array($x) ? $x[1] : $x; }
     private function rivi(int $j): int { for (; $j >= 0; $j--) { if (is_array($this->t[$j])) return $this->t[$j][2]; } return 0; }
     private function alkaaTaulukko(): bool
     {
@@ -169,7 +168,10 @@ final class Taulukot
         }
         return is_array($x) && $x[0] === T_ARRAY && ($this->t[$this->i + 1] ?? null) === '(';
     }
-    /** Jäsentää taulukon kohdasta i; jättää i:n sulkevaan merkkiin. @return array<string|int, mixed> */
+    /**
+     * Jäsentää taulukon kohdasta i; jättää i:n sulkevaan merkkiin.
+     * @return array<string|int, mixed>
+     */
     private function taulukko(): array
     {
         $alku = $this->i;
