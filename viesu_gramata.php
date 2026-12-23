@@ -273,14 +273,15 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
     <?= jakokuva_tagit(jakokuva_url('viesu_gramata', $lang), $T['title']) ?>
     <?= sivu_ld('WebPage', explode(' — ', $T['title'])[0], $T['desc'], gb_url($lang), $lang) ?>
     <link rel="stylesheet" href="<?= h(asset('manala.css')) ?>">
-    <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= h(asset('viesu_gramata.css')) ?>">
+    <?= head_fonts(array_merge(['playfair-display-latin-wght-normal.woff2', 'great-vibes-latin-400-normal.woff2'],
+                               $lang === 'lv' ? ['great-vibes-latin-ext-400-normal.woff2'] : []), '    ') ?>    <link rel="stylesheet" href="<?= h(asset('viesu_gramata.css')) ?>">
 </head>
 <body class="gb-body">
 <?= ohituslinkki($lang) ?>
 
     <header class="gb-hero">
-        <!-- Otsikko on kuvassa; h1 ruudunlukijoille ja hakukoneille -->
-        <h1 class="gb-sr"><?= h(explode(' — ', $T['title'])[0]) ?></h1>
+        <!-- Otsikko tekstinä kuvan koristeviivojen väliin: vaihtuu kielen mukana -->
+        <h1 class="gb-title"><?= h(explode(' — ', $T['title'])[0]) ?></h1>
         <?= takaisin_linkki($homeUrl, $T['home'], 'tumma', 'gb-back') ?>
         <!-- Kielivalitsin -->
         <?= kielivalitsin($lang, 'gb_url', 'tumma', 'gb-lang') ?>

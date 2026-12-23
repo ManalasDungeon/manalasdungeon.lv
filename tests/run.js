@@ -434,6 +434,10 @@ async function checkJakokuvat(api, haveDb) {
   rec('jakokuvat', 'väärä tunniste -> 404 (ei tiedostoja levylle)', v.status() === 404, `HTTP ${v.status()}`);
 }
 
+/* Selain hylkää sivusiirtymän (view transition), kun sivu vaihtuu kesken animaation: ei sivuston virhe,
+   siirtymä vain jää näyttämättä. Näkyi satunnaisesti komentokeskustestissä nopeissa sivunvaihdoissa. */
+const SIIRTYMA_OHITETTU = /Transition was aborted because of invalid state|ViewTransition/;
+
 /* ---------- 7f-t. Tietokantakatko: oma palvelin, jonka tietokantayhteys ei toimi (TEST_DB_HOST osoittaa suljettuun porttiin) ---------- */
 async function checkKatko(site) {
   const portti = PORT + 1000;
@@ -1086,7 +1090,7 @@ async function checkKomento(browser) {
   const ctx = await browser.newContext({ viewport: vps[0][1] });
   const page = await ctx.newPage();
   const virheet = [];
-  page.on('pageerror', (e) => virheet.push(e.message));
+  page.on('pageerror', (e) => { if (!SIIRTYMA_OHITETTU.test(e.message)) virheet.push(e.message); });
   try {
     await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
     rec('komento', 'hakunappi kaikilla sivuilla (etusivu)', !!(await page.$('.kk-nappi')), '');
@@ -1175,7 +1179,7 @@ async function checkKomento(browser) {
     if (vps.length > 1) {
       const mob = await browser.newContext({ viewport: vps[vps.length - 1][1], isMobile: true, hasTouch: true });
       const mp = await mob.newPage();
-      mp.on('pageerror', (e) => virheet.push(e.message));
+      mp.on('pageerror', (e) => { if (!SIIRTYMA_OHITETTU.test(e.message)) virheet.push(e.message); });
       await mp.goto(ORIGIN + '/karte', { waitUntil: 'load' });
       await mp.tap('.kk-nappi');
       await mp.waitForSelector('.kk[open] [role="option"]', { timeout: 5000 }).catch(() => {});
