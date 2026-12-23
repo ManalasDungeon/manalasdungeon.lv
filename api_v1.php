@@ -160,6 +160,10 @@ switch ($path) {
             'updated' => $v['paivitetty'] ?? null,
             'samples' => (int) $v['n'],
             'metrics' => $metrics,
+            'lcp_by_visit' => [   // ensikäynti: fontit ja tyylit verkosta; paluukäynti: selaimen välimuistista
+                'first' => ['p75' => $v['kaynnit']['ensi']['lcp'] ?? null, 'samples' => (int) ($v['kaynnit']['ensi']['n'] ?? 0)],
+                'returning' => ['p75' => $v['kaynnit']['paluu']['lcp'] ?? null, 'samples' => (int) ($v['kaynnit']['paluu']['n'] ?? 0)],
+            ],
             'pages' => array_map(static fn(array $p) => ['path' => $p['sivu'], 'samples' => $p['n'],
                 'lcp_ms' => $p['lcp'], 'inp_ms' => $p['inp'], 'cls' => $arvo($p['cls'], 'cls')], $v['sivut']),
         ], 300, isset($v['paivitetty']) ? (string) $v['paivitetty'] : null);

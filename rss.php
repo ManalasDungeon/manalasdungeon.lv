@@ -21,7 +21,7 @@ function rss_html(string $t): string {
     $s = nl2br(htmlspecialchars($t, ENT_QUOTES, 'UTF-8'));
     return preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', static function ($m) {
         if (strpos($m[1], '..') !== false) { return ''; }
-        return '<p><img src="' . SITE_URL . 'blogi_kuvat/' . rawurlencode($m[1]) . '" alt=""></p>';
+        return '<p><img src="' . SITE_URL . 'blogi_kuvat/' . rawurlencode(blogikuva_jako($m[1])) . '" alt=""></p>';
     }, $s) ?? $s;
 }
 

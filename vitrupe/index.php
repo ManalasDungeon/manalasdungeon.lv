@@ -24,7 +24,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
 
     <!-- HERO -->
     <header class="lv-hero-full" id="top">
-      <div class="lv-hero-full__bg" id="heroBg" data-hero="vitrupe02,vitrupe03,vitrupe04,vitrupe05,vitrupe06,vitrupe07,vitrupe08,vitrupe09" style="background-image:url('images/vitrupe02.webp')"></div>
+      <div class="lv-hero-full__bg lv-hero-full__bg--koti" id="heroBg" data-hero="vitrupe02,vitrupe03,vitrupe04,vitrupe05,vitrupe06,vitrupe07,vitrupe08,vitrupe09"></div>
       <div class="lv-hero-full__content reveal">
         <p class="lv-eyebrow lv-eyebrow--light"><?= t('index.kicker') ?></p>
         <h1 class="lv-hero-full__title">Vitrupes<br>Pludmale</h1>
@@ -113,7 +113,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
     <!-- LAIKAPSTĀKĻI: Open-Meteo + LVĢMC (data/laiks.json, päivittyy kerran tunnissa) -->
     <?php include __DIR__ . '/partials/laiks.php'; ?>
 
-    <section class="lv-quote" style="background-image:url('images/ranta4.webp')">
+    <section class="lv-quote lv-quote--ranta4">
       <blockquote class="lv-quote__inner reveal">
         <p>&bdquo;<?= t('index.quote') ?>&rdquo;</p>
         <cite><?= t('index.quote_cite') ?></cite>

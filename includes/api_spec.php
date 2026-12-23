@@ -118,6 +118,9 @@ function api_spec(): array
                     'metrics' => ['type' => 'object', 'properties' => [
                         'lcp' => ['$ref' => '#/components/schemas/Metric'], 'inp' => ['$ref' => '#/components/schemas/Metric'],
                         'cls' => ['$ref' => '#/components/schemas/Metric'], 'ttfb' => ['$ref' => '#/components/schemas/Metric']]],
+                    'lcp_by_visit' => ['type' => 'object', 'description' => 'LCP p75 (ms) for first visits (styles and fonts downloaded) and returning visits (served from the browser cache).',
+                        'properties' => ['first' => ['type' => 'object', 'properties' => ['p75' => ['type' => ['integer', 'null']], 'samples' => ['type' => 'integer']]],
+                                         'returning' => ['type' => 'object', 'properties' => ['p75' => ['type' => ['integer', 'null']], 'samples' => ['type' => 'integer']]]]],
                     'pages' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
                         'path' => ['type' => 'string'], 'samples' => ['type' => 'integer'], 'lcp_ms' => ['type' => ['integer', 'null']],
                         'inp_ms' => ['type' => ['integer', 'null']], 'cls' => ['type' => ['number', 'null']]]]]]],

@@ -375,3 +375,5 @@ require_once __DIR__ . '/henkilo.php';
 
 // Manalas Dungeon -tunnus: tunnus_svg() — includes/tunnus.php
 require_once __DIR__ . '/tunnus.php';
+// Tietokantakatkon "palaa pian" -sivu (503) tietokantaa käyttäville sivuille: katko_suoja()
+require_once __DIR__ . '/katko.php';

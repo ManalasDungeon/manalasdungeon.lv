@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 $lang = site_lang();
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
-const PR_UPDATED = '2026-12-19';
+const PR_UPDATED = '2026-12-23';
 $CONTACT = 'marko.nakari(at)inbox.lv';
 
 $TT = [
@@ -27,7 +27,7 @@ $TT = [
       ['Apmeklējumu statistika (bez sīkdatnēm)', [
         'Vietne pati skaita lapu skatījumus — bez sīkdatnēm un bez ārējiem pakalpojumiem. Kad atverat lapu, pārlūks nosūta uz manu serveri tikai lapas adresi un valodu. Saglabāts tiek tikai skaitlis: cik reižu lapa tika skatīta attiecīgajā dienā. Tāpat tiek skaitīti daži klikšķi (piemēram, kura saite saišu lapā tika atvērta).',
         'Netiek saglabāta ne IP adrese, ne pārlūka vai ierīces informācija, ne kāds identifikators, tāpēc statistiku nevar saistīt ar konkrētu personu, un tā nesatur personas datus. Dienas skaitļi tiek glabāti 2 gadus.',
-        'Lai redzētu, cik ātri vietne darbojas īstās ierīcēs, pārlūks, aizverot lapu, nosūta arī četrus ielādes laikus (Core Web Vitals: LCP, INP, CLS un TTFB) un lapas adresi. No ekrāna platuma tiek saglabāts tikai „telefons” vai „dators”. Arī šie mērījumi netiek saistīti ar jums, un tie tiek dzēsti pēc 90 dienām. Kopsavilkums redzams lapā /statuss.',
+        'Lai redzētu, cik ātri vietne darbojas īstās ierīcēs, pārlūks, aizverot lapu, nosūta arī četrus ielādes laikus (Core Web Vitals: LCP, INP, CLS un TTFB) un lapas adresi. No ekrāna platuma tiek saglabāts tikai „telefons” vai „dators”, kā arī tas, vai lapas stili tika ielādēti no pārlūka kešatmiņas (pirmais vai atkārtots apmeklējums). Arī šie mērījumi netiek saistīti ar jums, un tie tiek dzēsti pēc 90 dienām. Kopsavilkums redzams lapā /statuss.',
         'Līdz 2026. gada novembrim vietne izmantoja Google Analytics (tikai ar jūsu piekrišanu). Tas ir noņemts; ja jūsu pārlūkā vēl ir tā sīkdatnes, vietne tās izdzēš nākamajā apmeklējumā.',
       ]],
       ['Atsauksmju veidlapa', [
@@ -68,7 +68,7 @@ $TT = [
       ['Visitor statistics (without cookies)', [
         'The site counts page views itself — without cookies and without external services. When you open a page, your browser sends my server only the page address and language. All that is stored is a number: how many times the page was viewed that day. A few clicks are counted the same way (for example, which link on the links page was opened).',
         'No IP address, browser or device details or identifier are stored, so the statistics cannot be linked to any person and are not personal data. The daily counts are kept for 2 years.',
-        'To see how fast the site is on real devices, your browser also sends four loading times when you leave a page (Core Web Vitals: LCP, INP, CLS and TTFB) together with the page address. Of the screen width only “phone” or “desktop” is stored. These measurements cannot be linked to you either, and they are deleted after 90 days. The summary is shown on the /statuss page.',
+        'To see how fast the site is on real devices, your browser also sends four loading times when you leave a page (Core Web Vitals: LCP, INP, CLS and TTFB) together with the page address. Of the screen width only “phone” or “desktop” is stored, plus whether the page’s styles came from the browser cache (first or returning visit). These measurements cannot be linked to you either, and they are deleted after 90 days. The summary is shown on the /statuss page.',
         'Until November 2026 the site used Google Analytics (only with your consent). It has been removed; if your browser still has its cookies, the site deletes them on your next visit.',
       ]],
       ['Feedback form', [
@@ -109,7 +109,7 @@ $TT = [
       ['Kävijätilastot (ilman evästeitä)', [
         'Sivusto laskee sivujen katselut itse — ilman evästeitä ja ilman ulkoisia palveluja. Kun avaat sivun, selain lähettää palvelimelleni vain sivun osoitteen ja kielen. Tallennetaan vain luku: kuinka monta kertaa sivua katsottiin kyseisenä päivänä. Samoin lasketaan muutama klikkaus (esimerkiksi mikä linkkisivun linkki avattiin).',
         'IP-osoitetta, selaimen tai laitteen tietoja tai mitään tunnistetta ei tallenneta, joten tilastoa ei voi yhdistää kehenkään, eikä se sisällä henkilötietoja. Päiväkohtaiset luvut säilytetään 2 vuotta.',
-        'Jotta näen, kuinka nopeasti sivusto toimii oikeilla laitteilla, selain lähettää sivulta poistuessasi myös neljä latausaikaa (Core Web Vitals: LCP, INP, CLS ja TTFB) sekä sivun osoitteen. Näytön leveydestä tallennetaan vain ”puhelin” tai ”tietokone”. Näitäkään mittauksia ei voi yhdistää sinuun, ja ne poistetaan 90 päivän jälkeen. Yhteenveto näkyy sivulla /statuss.',
+        'Jotta näen, kuinka nopeasti sivusto toimii oikeilla laitteilla, selain lähettää sivulta poistuessasi myös neljä latausaikaa (Core Web Vitals: LCP, INP, CLS ja TTFB) sekä sivun osoitteen. Näytön leveydestä tallennetaan vain ”puhelin” tai ”tietokone”, sekä se, tulivatko sivun tyylit selaimen välimuistista (ensi- vai paluukäynti). Näitäkään mittauksia ei voi yhdistää sinuun, ja ne poistetaan 90 päivän jälkeen. Yhteenveto näkyy sivulla /statuss.',
         'Marraskuuhun 2026 asti sivusto käytti Google Analyticsia (vain suostumuksellasi). Se on poistettu; jos selaimessasi on vielä sen evästeitä, sivusto poistaa ne seuraavalla käynnilläsi.',
       ]],
       ['Palautelomake', [

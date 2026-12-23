@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD']==='POST'
             $fn = basename((string)($_POST['fn']??''));
             if ($fn!=='' && preg_match('/^[A-Za-z0-9_\-.]+$/',$fn) && is_file($KUVADIR.'/'.$fn)) {
                 @unlink($KUVADIR.'/'.$fn); $msg='Kuva poistettu.';
-                foreach (blogikuva_webp($fn) as $w) { if ($w !== null) @unlink($KUVADIR.'/'.$w); }
+                foreach (blogikuva_versiot($fn, $KUVADIR) as $w) { @unlink($KUVADIR.'/'.$w); }
             }
         }
         if ($act==='add' || $act==='update') {
@@ -171,13 +171,14 @@ $nowval = $edit ? date('Y-m-d\TH:i', strtotime($edit['izveidots'])) : date('Y-m-
     </form>
 
     <?php
+      // Puuttuvat kevyet versiot ja jakokuvat aiemmin ladatuille kuville (vain kerran: tehdyt ohitetaan)
+      if (is_dir($KUVADIR)) { blogikuva_tee_puuttuvat($KUVADIR); }
       // Vain turvallisesti nimetyt kuvat (sama merkistö kuin latauksessa) — estää XSS:n onclick-koodissa
       $kuvat = is_dir($KUVADIR)
         ? array_values(array_filter(scandir($KUVADIR), function($f) use ($KUVADIR){
               if (!preg_match('/^[A-Za-z0-9_\-.]+\.(jpe?g|png|webp|gif)$/i', $f)) return false;
-              // blogikuva_tee_webp():n tekemät versiot eivät ole omia kuviaan
-              $p = preg_replace('/(-900)?\.webp$/i', '', $f, 1, $n);
-              return !($n && (is_file("$KUVADIR/$p.jpg") || is_file("$KUVADIR/$p.jpeg") || is_file("$KUVADIR/$p.png")));
+              // blogikuva_tee_webp():n tekemät versiot (WebP, 900 px, jakokuva) eivät ole omia kuviaan
+              return !blogikuva_on_versio($f, $KUVADIR);
           }))
         : [];
       rsort($kuvat);

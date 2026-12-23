@@ -16,7 +16,7 @@ final class VitalsTest extends TestCase
 
     public function testKelvollisetLuvutJaLaiteluokka(): void
     {
-        $this->assertSame(['laite' => 'mobile', 'lcp' => 2100, 'inp' => 120, 'cls' => 41, 'ttfb' => 300],
+        $this->assertSame(['laite' => 'mobile', 'kaynti' => null, 'lcp' => 2100, 'inp' => 120, 'cls' => 41, 'ttfb' => 300],
             vitals_luvut(['w' => '390', 'lcp' => '2100.4', 'inp' => '120', 'cls' => '0.0412', 'ttfb' => '300']));
         $this->assertSame('desktop', vitals_luvut(['w' => '1440', 'lcp' => '900'])['laite'] ?? null);
         $this->assertSame('desktop', vitals_luvut(['w' => (string) VITALS_PUHELIN_PX, 'ttfb' => '90'])['laite'] ?? null);
@@ -84,5 +84,20 @@ final class VitalsTest extends TestCase
         $this->assertSame(3000, $k['laitteet']['all']['mittarit']['lcp']['p75']);
         $this->assertSame(['sivu' => '/', 'n' => 2, 'lcp' => 2000, 'inp' => 50, 'cls' => 20], $k['sivut'][0]);
         $this->assertSame(0, vitals_laske([])['n']);
+    }
+
+    public function testEnsiJaPaluukaynti(): void
+    {
+        $this->assertSame('ensi', vitals_luvut(['w' => '390', 'lcp' => '900', 'v' => 'e'])['kaynti'] ?? null);
+        $this->assertSame('paluu', vitals_luvut(['w' => '390', 'lcp' => '900', 'v' => 'p'])['kaynti'] ?? null);
+        $this->assertNull((vitals_luvut(['w' => '390', 'lcp' => '900', 'v' => 'x']) ?? [])['kaynti']);
+        $this->assertNull((vitals_luvut(['w' => '390', 'lcp' => '900', 'v' => ['e']]) ?? [])['kaynti']);
+        $k = vitals_laske([
+            ['sivu' => '/', 'laite' => 'mobile', 'kaynti' => 'ensi', 'lcp' => 1200, 'inp' => null, 'cls' => 0, 'ttfb' => 200],
+            ['sivu' => '/', 'laite' => 'mobile', 'kaynti' => 'ensi', 'lcp' => 1400, 'inp' => null, 'cls' => 0, 'ttfb' => 200],
+            ['sivu' => '/', 'laite' => 'desktop', 'kaynti' => 'paluu', 'lcp' => 400, 'inp' => null, 'cls' => 0, 'ttfb' => 200],
+            ['sivu' => '/', 'laite' => 'desktop', 'kaynti' => null, 'lcp' => 9000, 'inp' => null, 'cls' => 0, 'ttfb' => 200],
+        ]);
+        $this->assertSame(['ensi' => ['n' => 2, 'lcp' => 1400], 'paluu' => ['n' => 1, 'lcp' => 400]], $k['kaynnit']);
     }
 }

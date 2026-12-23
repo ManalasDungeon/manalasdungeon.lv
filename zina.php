@@ -5,6 +5,7 @@ require_once __DIR__ . '/includes/zinas.php';
    .htaccess ohjaa osoitteen tänne (id = numero). Oma otsikko, kuvaus ja jakokuva
    (päivityksen ensimmäinen kuva), joten some-jaossa näkyy juuri tämän päivityksen kuva. */
 require __DIR__ . '/db_config.php';
+katko_suoja();   // tietokantakatko → kolmikielinen 503-sivu tyhjän 500:n sijaan
 
 $lang = site_lang();
 $id   = (int)($_GET['id'] ?? 0);
@@ -51,10 +52,13 @@ $vanhempi = $naapuri('vanhempi');
 
 $blogUrl = static fn(string $lg): string => page_url('blogi', $lg);
 $kuva    = zina_kuva($r['teksts']);
-$ogKuva  = $kuva ? SITE_URL . 'blogi_kuvat/' . rawurlencode($kuva)
+$ogKuva  = $kuva ? SITE_URL . 'blogi_kuvat/' . rawurlencode(blogikuva_jako($kuva))   // JPG-jakokuva, jos tehty
                  : jakokuva_zina_url($r, $lang);   // jakokortti otsikosta
-$kuvaus  = zina_ote($r['teksts'], $lang);
 $aika    = new DateTimeImmutable($r['izveidots'], new DateTimeZone('Europe/Helsinki'));
+$kuvaus  = zina_ote($r['teksts'], $lang);
+if (mb_strlen($kuvaus) < 50) {   // lyhyt päivitys: kuvaukseen myös blogin nimi, kirjoittaja ja päivä (hakutulos ei jää tyhjäksi)
+    $kuvaus = rtrim($kuvaus . ' — ' . $T['blog'] . ', Marko Nakari, ' . $aika->format($T['fmt']), ' —,');
+}
 
 $jsonld = [
     '@context'      => 'https://schema.org',

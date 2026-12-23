@@ -328,6 +328,15 @@ $stats = static function (array $vals, int $dec = 0) use ($n): ?array {
             <span><?= h($T[$dv]) ?> <b class="st-c-<?= h(vitals_taso($dm['p75'], $m)) ?>"><?= h($wvTxt($dm['p75'], $m)) ?></b></span>
             <?php endforeach; ?>
           </div>
+          <?php if ($m === 'lcp' && (($wv['kaynnit']['ensi']['n'] ?? 0) > 0 || ($wv['kaynnit']['paluu']['n'] ?? 0) > 0)): ?>
+          <div class="st-wv__dev" title="<?= h($T['wv_visit_t']) ?>">
+            <?php foreach (['ensi' => 'wv_first', 'paluu' => 'wv_return'] as $kv => $kt):
+                $kk = $wv['kaynnit'][$kv] ?? ['n' => 0, 'lcp' => null];
+                if ($kk['n'] === 0) { continue; } ?>
+            <span><?= h($T[$kt]) ?> <b class="st-c-<?= h(vitals_taso($kk['lcp'], 'lcp')) ?>"><?= h($wvTxt($kk['lcp'], 'lcp')) ?></b></span>
+            <?php endforeach; ?>
+          </div>
+          <?php endif; ?>
         </div>
         <?php endforeach; ?>
       </div>

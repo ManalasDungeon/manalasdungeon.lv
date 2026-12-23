@@ -25,7 +25,7 @@ $og_image   = $BASE . 'images/vitrupe_hero2.jpg';
     <main id="sisalto">
 
     <header class="lv-hero-full lv-hero-full--sub" id="top">
-      <div class="lv-hero-full__bg" style="background-image:url('images/vitrupe_hero2.webp')"></div>
+      <div class="lv-hero-full__bg lv-hero-full__bg--kuvat2"></div>
       <div class="lv-hero-full__content reveal">
         <p class="lv-eyebrow lv-eyebrow--light"><?= t('index.kicker') ?></p>
         <h1 class="lv-hero-full__title"><?= t('gallery.title2') ?></h1>
@@ -58,7 +58,7 @@ $og_image   = $BASE . 'images/vitrupe_hero2.jpg';
     <!-- Lightbox ennen alatunnistetta: vitrupe.js (alatunnisteessa) löytää sen heti -->
     <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="<?= e(t('gallery.title')) ?>">
       <button type="button" class="lightbox__close" aria-label="<?= e(t('close')) ?>">&times;</button>
-      <img id="lightbox-img" src="" alt="">
+      <?php /* suurennettu kuva (img#lightbox-img) luodaan avattaessa: vitrupe.js _lbShow() */ ?>
       <div class="lightbox__caption" id="lightbox-cap"></div>
     </div>
     </main>

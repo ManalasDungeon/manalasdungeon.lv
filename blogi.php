@@ -4,6 +4,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
    uutiskortit liukuvat esiin oikealta, järjestys lisäyspäivän mukaan. */
 require_once __DIR__ . '/includes/zinas.php';    // osoitteet, tekstin renderöinti, kuukausien nimet
 require __DIR__ . '/db_config.php';
+katko_suoja();   // tietokantakatko → kolmikielinen 503-sivu tyhjän 500:n sijaan
 
 $supported = ['lv','en','fi'];
 $default   = 'lv';

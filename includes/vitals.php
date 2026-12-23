@@ -3,7 +3,7 @@
  * includes/vitals.php — Web Vitals oikeilta kävijöiltä (analytics.js → vitals.php → tilapaneeli ja API).
  *
  * Yksi rivi on yhden sivunkatselun mittaus: sivu, laiteluokka (puhelin / tietokone näkymän leveydestä)
- * ja neljä aikaa. Ei evästeitä, ei IP-osoitetta, ei selaimen tietoja eikä tunnistetta.
+ * ja neljä aikaa, sekä tieto, tulivatko sivun tyylit selaimen välimuistista (ensi- vai paluukäynti). Ei evästeitä, ei IP-osoitetta, ei selaimen tietoja eikä tunnistetta.
  * Taulu luodaan automaattisesti ensimmäisellä mittauksella. Rivit poistetaan 90 päivän jälkeen.
  */
 
@@ -12,6 +12,7 @@ const VITALS_TAULU = "CREATE TABLE IF NOT EXISTS web_vitals (
     aika    DATETIME NOT NULL,
     sivu    VARCHAR(100) NOT NULL,
     laite   ENUM('mobile','desktop') NOT NULL,
+    kaynti  ENUM('ensi','paluu') NULL,
     lcp     MEDIUMINT UNSIGNED NULL,
     inp     MEDIUMINT UNSIGNED NULL,
     cls     SMALLINT UNSIGNED NULL,
@@ -35,15 +36,26 @@ const VITALS_RAJAT = [
 /** Hyväksytyt arvoalueet (muut hylätään). */
 const VITALS_YLARAJA = ['lcp' => 60000, 'inp' => 30000, 'cls' => 10000, 'ttfb' => 60000];
 
+/** Lisää 12/2026 tulleen sarakkeen vanhaan tauluun (ensimmäinen kutsu julkaisun jälkeen). */
+function vitals_paivita_taulu(PDO $db): void
+{
+    $on = $db->query("SHOW COLUMNS FROM web_vitals LIKE 'kaynti'")->fetchColumn();
+    if ($on === false) {
+        $db->exec("ALTER TABLE web_vitals ADD COLUMN kaynti ENUM('ensi','paluu') NULL AFTER laite");
+    }
+}
+
 /**
  * Selaimen lähettämät luvut tarkistettuina: ms-kokonaisluvut, CLS tuhannesosina; puuttuva tai
  * mahdoton arvo → null. null kokonaan, jos yhtään mitattua aikaa ei ole.
  * @param array<string, mixed> $in
- * @return array{laite: string, lcp: ?int, inp: ?int, cls: ?int, ttfb: ?int}|null
+ * @return array{laite: string, kaynti: ?string, lcp: ?int, inp: ?int, cls: ?int, ttfb: ?int}|null
  */
 function vitals_luvut(array $in): ?array
 {
-    $out = ['laite' => 'desktop', 'lcp' => null, 'inp' => null, 'cls' => null, 'ttfb' => null];
+    $out = ['laite' => 'desktop', 'kaynti' => null, 'lcp' => null, 'inp' => null, 'cls' => null, 'ttfb' => null];
+    $kv = $in['v'] ?? null;
+    $out['kaynti'] = is_string($kv) ? (['e' => 'ensi', 'p' => 'paluu'][$kv] ?? null) : null;
     $w = filter_var($in['w'] ?? null, FILTER_VALIDATE_INT, ['options' => ['min_range' => 1, 'max_range' => 20000]]);
     if ($w === false) {
         return null;
@@ -64,17 +76,18 @@ function vitals_luvut(array $in): ?array
 
 /**
  * Tallentaa mittauksen (vuorokausiraja ja vanhojen rivien siivous).
- * @param array{laite: string, lcp: ?int, inp: ?int, cls: ?int, ttfb: ?int} $v
+ * @param array{laite: string, kaynti?: ?string, lcp: ?int, inp: ?int, cls: ?int, ttfb: ?int} $v
  */
 function vitals_tallenna(PDO $db, string $sivu, array $v): bool
 {
     $db->exec(VITALS_TAULU);
+    vitals_paivita_taulu($db);
     $paiva = (int) $db->query('SELECT COUNT(*) FROM web_vitals WHERE aika >= CURDATE()')->fetchColumn();
     if ($paiva >= VITALS_PAIVARAJA) {
         return false;
     }
-    $q = $db->prepare('INSERT INTO web_vitals (aika, sivu, laite, lcp, inp, cls, ttfb) VALUES (NOW(), ?, ?, ?, ?, ?, ?)');
-    $q->execute([$sivu, $v['laite'], $v['lcp'], $v['inp'], $v['cls'], $v['ttfb']]);
+    $q = $db->prepare('INSERT INTO web_vitals (aika, sivu, laite, kaynti, lcp, inp, cls, ttfb) VALUES (NOW(), ?, ?, ?, ?, ?, ?, ?)');
+    $q->execute([$sivu, $v['laite'], $v['kaynti'] ?? null, $v['lcp'], $v['inp'], $v['cls'], $v['ttfb']]);
     if (random_int(1, 50) === 1) {
         $db->exec('DELETE FROM web_vitals WHERE aika < (NOW() - INTERVAL ' . VITALS_SAILYTYS . ' DAY)');
     }
@@ -125,8 +138,9 @@ function vitals_taso(?int $v, string $mittari): string
 
 /**
  * Kooste riveistä: kaikki laitteet yhdessä ja erikseen, sekä sivut (eniten mittauksia ensin).
- * @param list<array<string, mixed>> $rivit sivu, laite, lcp, inp, cls, ttfb
- * @return array{n: int, laitteet: array<string, array{n: int, mittarit: array<string, array{p75: ?int, n: int, jakauma: array{0: int, 1: int, 2: int}}>}>, sivut: list<array{sivu: string, n: int, lcp: ?int, inp: ?int, cls: ?int}>}
+ * Lisäksi LCP ensi- ja paluukäynneille erikseen (ensikäynnillä fontit ja tyylit ladataan verkosta).
+ * @param list<array<string, mixed>> $rivit sivu, laite, kaynti, lcp, inp, cls, ttfb
+ * @return array{n: int, laitteet: array<string, array{n: int, mittarit: array<string, array{p75: ?int, n: int, jakauma: array{0: int, 1: int, 2: int}}>}>, sivut: list<array{sivu: string, n: int, lcp: ?int, inp: ?int, cls: ?int}>, kaynnit: array<string, array{n: int, lcp: ?int}>}
  */
 function vitals_laske(array $rivit, int $sivuja = 8): array
 {
@@ -161,7 +175,13 @@ function vitals_laske(array $rivit, int $sivuja = 8): array
         $sl[] = ['sivu' => (string) $sivu, 'n' => count($rr), 'lcp' => vitals_p75($sarake($rr, 'lcp')),
                  'inp' => vitals_p75($sarake($rr, 'inp')), 'cls' => vitals_p75($sarake($rr, 'cls'))];
     }
-    return ['n' => count($rivit), 'laitteet' => $laitteet, 'sivut' => $sl];
+    $kaynnit = [];
+    foreach (['ensi', 'paluu'] as $kv) {
+        $rr = array_values(array_filter($rivit, static fn(array $r): bool => ($r['kaynti'] ?? null) === $kv));
+        $v = $sarake($rr, 'lcp');
+        $kaynnit[$kv] = ['n' => count($v), 'lcp' => vitals_p75($v)];
+    }
+    return ['n' => count($rivit), 'laitteet' => $laitteet, 'sivut' => $sl, 'kaynnit' => $kaynnit];
 }
 
 /**
@@ -188,7 +208,8 @@ function vitals_kooste(): ?array
         return $vanha;
     }
     try {
-        $q = $db->prepare('SELECT sivu, laite, lcp, inp, cls, ttfb FROM web_vitals WHERE aika >= (NOW() - INTERVAL ? DAY)');
+        vitals_paivita_taulu($db);
+        $q = $db->prepare('SELECT sivu, laite, kaynti, lcp, inp, cls, ttfb FROM web_vitals WHERE aika >= (NOW() - INTERVAL ? DAY)');
         $q->execute([VITALS_JAKSO]);
         $k = vitals_laske($q->fetchAll(PDO::FETCH_ASSOC));
     } catch (Throwable $e) {

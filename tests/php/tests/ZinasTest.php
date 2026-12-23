@@ -92,6 +92,43 @@ final class ZinasTest extends TestCase
         rmdir($kansio);
     }
 
+    public function testWebpLatauksestaPieniJaJakokuva(): void
+    {
+        if (!function_exists('imagewebp') || !function_exists('imagecreatefromwebp')) {
+            self::markTestSkipped('GD ilman WebP-tukea');
+        }
+        $kansio = sys_get_temp_dir() . '/blogikuva_' . bin2hex(random_bytes(3));
+        mkdir($kansio);
+        copy(dirname(__DIR__, 3) . '/blogi_kuvat/marraskuun_aamu.webp', $kansio . '/joulu.webp');
+        $ennen = (string) file_get_contents($kansio . '/joulu.webp');
+        blogikuva_tee_webp($kansio . '/joulu.webp');
+        self::assertSame($ennen, file_get_contents($kansio . '/joulu.webp'), 'alkuperäinen WebP ei muutu');
+        self::assertSame(900, getimagesize($kansio . '/joulu-900.webp')[0] ?? 0);
+        $jako = getimagesize($kansio . '/joulu-jako.jpg');
+        self::assertSame([1200, IMAGETYPE_JPEG], [$jako[0] ?? 0, $jako[2] ?? 0]);
+        // ylläpidon kuvalista: versiot piiloon, alkuperäinen näkyy; poisto vie versiot mukanaan
+        self::assertFalse(blogikuva_on_versio('joulu.webp', $kansio));
+        self::assertTrue(blogikuva_on_versio('joulu-900.webp', $kansio));
+        self::assertTrue(blogikuva_on_versio('joulu-jako.jpg', $kansio));
+        self::assertEqualsCanonicalizing(['joulu-900.webp', 'joulu-jako.jpg'], blogikuva_versiot('joulu.webp', $kansio));
+        // JPG-lataus: täysi WebP, 900 px ja jakokuva; puuttuvat tehdään vain kerran
+        copy(dirname(__DIR__, 3) . '/blogi_kuvat/marraskuun_aamu.jpg', $kansio . '/aamu.jpg');
+        self::assertSame(1, blogikuva_tee_puuttuvat($kansio));
+        self::assertSame(0, blogikuva_tee_puuttuvat($kansio));
+        self::assertTrue(blogikuva_on_versio('aamu.webp', $kansio));
+        self::assertEqualsCanonicalizing(['aamu.webp', 'aamu-900.webp', 'aamu-jako.jpg'], blogikuva_versiot('aamu.jpg', $kansio));
+        self::assertLessThan((int) filesize($kansio . '/aamu.jpg') * 2, (int) filesize($kansio . '/aamu-jako.jpg'));
+        array_map('unlink', glob($kansio . '/*') ?: []);
+        rmdir($kansio);
+    }
+
+    public function testJakokuvaJaWebpAlkuperainen(): void
+    {
+        self::assertSame('marraskuun_aamu.jpg', blogikuva_jako('marraskuun_aamu.jpg'));   // ei jakokuvaa repossa → alkuperäinen
+        self::assertSame(['marraskuun_aamu.webp', 'marraskuun_aamu-900.webp'], blogikuva_webp('marraskuun_aamu.webp'));
+        self::assertSame([null, null], blogikuva_webp('puuttuu.webp'));
+    }
+
     public function testHtmlKuvaEiPaaseKansionUlkopuolelle(): void
     {
         self::assertStringNotContainsString('<img', zina_html('[kuva:../db_config.php]'));
@@ -115,6 +152,13 @@ final class ZinasTest extends TestCase
         self::assertSame('Suomenkielinen osa.', zina_ote($t, 'fi'));
         self::assertSame('Latviešu teksts ar atstarpēm.', zina_ote($t, 'en'), 'englanniksi latvialainen osa');
         self::assertSame('Vain yksi osa', zina_ote('Vain yksi osa', 'fi'));
+    }
+
+    public function testOteIlmanOsoitteita(): void
+    {
+        self::assertSame('Tiet ohuen jään peitossa. Winter is coming.', zina_ote("Tiet ohuen jään peitossa. Winter is coming. https://manalasdungeon.lv", 'lv'));
+        self::assertSame('Katso kuvat ja lue lisää.', zina_ote('Katso kuvat www.example.com/x ja lue lisää.', 'lv'));
+        self::assertSame('https://manalasdungeon.lv', zina_ote('https://manalasdungeon.lv', 'lv'), 'pelkkä osoite: ei tyhjää kuvausta');
     }
 
     public function testOteLyhennetaanSananRajalta(): void

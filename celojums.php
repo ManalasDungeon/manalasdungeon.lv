@@ -6,6 +6,7 @@ require_once __DIR__ . '/includes/zinas.php';      // blogikuva(): WebP-versiot 
    kategorialla 'celojums'. Kuvatuki [kuva:tiedosto.jpg] kuten blogissa.
    Hallinta: blogi_admin.php (valitse kategoriaksi "Ceļojums"). */
 require __DIR__ . '/db_config.php';
+katko_suoja();   // tietokantakatko → kolmikielinen 503-sivu tyhjän 500:n sijaan
 
 $supported = ['lv','en','fi'];
 $default   = 'lv';
@@ -18,9 +19,9 @@ $DATES  = '17.–24.10.2026';
 $REGION = 'Limbažu novads · Cēsu novads';
 
 $TT = [
-  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un fotoattēli','back'=>koti_teksti('lv'),'guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
-  'en' => ['title'=>'A journey through Latvia','lead'=>'Travel notes and photos','back'=>koti_teksti('en'),'guest'=>'Leave your comment here','empty'=>'The trip is still ahead — first entries coming soon.','loc'=>'en_US','fmt'=>'M j, Y'],
-  'fi' => ['title'=>'Matka halki Latvian','lead'=>'Matkamerkinnät ja kuvat','back'=>koti_teksti('fi'),'guest'=>'Jätä tänne kommenttisi','empty'=>'Matka on vielä edessä — ensimmäiset merkinnät pian.','loc'=>'fi_FI','fmt'=>'d.m.Y'],
+  'lv' => ['title'=>'Ceļojums pa Latviju','lead'=>'Ceļojuma pieraksti un fotoattēli','desc'=>'Ceļojuma dienasgrāmata — %s, %s: dienas pieraksti un fotogrāfijas no Vidzemes piekrastes un Cēsu puses.','back'=>koti_teksti('lv'),'guest'=>'Atstāj šeit savu komentāru','empty'=>'Ceļojums vēl priekšā — pirmie ieraksti drīz.','loc'=>'lv_LV','fmt'=>'d.m.Y'],
+  'en' => ['title'=>'A journey through Latvia','lead'=>'Travel notes and photos','desc'=>'A travel diary — %s, %s: daily notes and photos from the Vidzeme coast and the Cēsis area.','back'=>koti_teksti('en'),'guest'=>'Leave your comment here','empty'=>'The trip is still ahead — first entries coming soon.','loc'=>'en_US','fmt'=>'M j, Y'],
+  'fi' => ['title'=>'Matka halki Latvian','lead'=>'Matkamerkinnät ja kuvat','desc'=>'Matkapäiväkirja — %s, %s: päivän merkinnät ja kuvat Vidzemen rannikolta ja Cēsisin seudulta.','back'=>koti_teksti('fi'),'guest'=>'Jätä tänne kommenttisi','empty'=>'Matka on vielä edessä — ensimmäiset merkinnät pian.','loc'=>'fi_FI','fmt'=>'d.m.Y'],
 ];
 $T = $TT[$lang];
 
@@ -53,6 +54,7 @@ $rows = db()->query(
    FROM zinas WHERE publicets = 1 AND kategorija = 'celojums'
    ORDER BY izveidots DESC, id DESC LIMIT 200"
 )->fetchAll();
+$kuvaus = sprintf($T['desc'], $REGION, $DATES);   // hakukoneet ja jakaminen: mistä matkassa on kyse
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>">
@@ -62,19 +64,19 @@ $rows = db()->query(
 
 <?= head_analytics('') ?>
 <title><?= e($T['title']) ?> — Manalas Dungeon</title>
-<meta name="description" content="<?= e($T['title']) ?> — <?= e($REGION) ?>, <?= e($DATES) ?>">
+<meta name="description" content="<?= e($kuvaus) ?>">
 <meta name="author" content="Marko Nakari">
 <meta name="robots" content="index, follow">
 <?= teemavari() ?>
 <?= head_alternates('trip_url', $lang, '') ?><meta property="og:type" content="website">
 <meta property="og:site_name" content="Manalas Dungeon">
 <meta property="og:title" content="<?= e($T['title']) ?> — Manalas Dungeon">
-<meta property="og:description" content="<?= e($T['title']) ?> — <?= e($REGION) ?>, <?= e($DATES) ?>">
+<meta property="og:description" content="<?= e($kuvaus) ?>">
 <meta property="og:url" content="<?= e(trip_url($lang)) ?>">
 <meta property="og:image" content="<?= e(jakokuva_ulkoinen('images/celojums_bg.jpg')) ?>">
 <meta property="og:locale" content="<?= e($T['loc']) ?>">
 <meta name="twitter:card" content="summary_large_image">
-<?= sivu_ld('Blog', $T['title'], $T['title'] . ' — ' . $REGION . ', ' . $DATES, trip_url($lang), $lang) ?>
+<?= sivu_ld('Blog', $T['title'], $kuvaus, trip_url($lang), $lang) ?>
 <?= head_fonts('playfair-display-latin-wght-normal.woff2', '') ?><link rel="stylesheet" href="<?= e(asset('celojums.css')) ?>">
 </head>
 <body>

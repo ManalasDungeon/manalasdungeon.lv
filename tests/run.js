@@ -434,6 +434,34 @@ async function checkJakokuvat(api, haveDb) {
   rec('jakokuvat', 'väärä tunniste -> 404 (ei tiedostoja levylle)', v.status() === 404, `HTTP ${v.status()}`);
 }
 
+/* ---------- 7f-t. Tietokantakatko: oma palvelin, jonka tietokantayhteys ei toimi (TEST_DB_HOST = suljettu osoite) ---------- */
+async function checkKatko(site) {
+  const portti = PORT + 1000;
+  const katkoOrigin = `http://127.0.0.1:${portti}`;
+  const srv = spawn('php', ['-S', `127.0.0.1:${portti}`, '-t', site, '-d', 'display_errors=1', '-d', 'error_reporting=E_ALL', path.join(FIX, 'router.php')],
+    { env: { ...process.env, TEST_DB_HOST: '127.0.0.9' }, stdio: 'ignore' });
+  try {
+    for (let i = 0; i < 50; i++) { try { await fetch(katkoOrigin + '/robots.txt'); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
+    const otsikot = { lv: 'Mirklīti', en: 'Back in a moment', fi: 'Hetki vain' };
+    for (const [polku, lang] of [['/blogi', 'lv'], ['/blogi/1-marraskuinen-aamu', 'fi'], ['/celojums', 'en'], ['/viesu_gramata', 'fi']]) {
+      const url = katkoOrigin + polku + (lang === 'lv' ? '' : '?lang=' + lang);
+      const r = await fetch(url);
+      const b = await r.text();
+      const ok = r.status === 503 && r.headers.get('retry-after') === '300' && b.includes('<title>' + otsikot[lang])
+        && b.includes('name="robots" content="noindex"') && !/SQLSTATE|PDO|db_config|Uncaught/.test(b) && !PHP_ERR.test(b)
+        && b.includes(`href="${polku}${lang === 'lv' ? '' : '?lang=' + lang}"`);   // "Yritä uudelleen" samaan osoitteeseen
+      rec('katko', `${polku} (${lang}) ilman tietokantaa → 503 + Retry-After, oma sivu, ei virhetekstiä`, ok,
+        `HTTP ${r.status}, Retry-After ${r.headers.get('retry-after')}, ${(b.match(/<title>[^<]*/) || ['-'])[0]}`);
+    }
+    const v = await fetch(katkoOrigin + '/vidzeme');
+    rec('katko', 'tietokantaa käyttämätön sivu toimii katkon aikana (Vidzeme 200)', v.status === 200, `HTTP ${v.status}`);
+    const api = await fetch(katkoOrigin + '/api/v1/news');
+    rec('katko', 'uutisrajapinta katkon aikana → 503 (problem+json)', api.status === 503, `HTTP ${api.status}`);
+  } finally {
+    srv.kill();
+  }
+}
+
 /* ---------- 7f-k. API:n kuormatesti — VAIN tämän ajon paikallista testikopiota (ORIGIN) vastaan, ei koskaan tuotantoa ---------- */
 async function checkApiKuorma(api, haveDb) {
   if (!/^http:\/\/127\.0\.0\.1:/.test(ORIGIN)) throw new Error('Kuormatesti sallittu vain paikallista testikopiota vastaan');
@@ -1529,7 +1557,7 @@ async function checkVitals(api, haveDb) {
   const lcpt = [1000, 1500, 2000, 3000];                          // p75 = 2000 ms
   let r;
   for (const [i, lcp] of lcpt.entries()) {
-    r = await send({ p: '/portfolio', k: 'fi', w: i < 2 ? '390' : '1440', lcp: String(lcp), inp: '120', cls: '0.0400', ttfb: '300' });
+    r = await send({ p: '/portfolio', k: 'fi', w: i < 2 ? '390' : '1440', lcp: String(lcp), inp: '120', cls: '0.0400', ttfb: '300', v: i < 3 ? 'e' : 'p' });
   }
   rec('vitals', 'kelvolliset mittaukset tallentuvat (taulu luodaan itse)', r.status() === 204 && rivit() === 4, `HTTP ${r.status()} · rivejä ${rivit()}`);
   for (const [nimi, form, headers] of [
@@ -1547,7 +1575,7 @@ async function checkVitals(api, haveDb) {
   const g = await api.get(ORIGIN + '/vitals.php');
   rec('vitals', 'GET ei tallenna mitään (204)', g.status() === 204 && rivit() === 4, `HTTP ${g.status()}`);
   const sarakkeet = dbQuery("SELECT GROUP_CONCAT(column_name ORDER BY column_name) FROM information_schema.columns WHERE table_schema = DATABASE() AND table_name = 'web_vitals'");
-  rec('vitals', 'taulussa ei ole kävijäkohtaisia sarakkeita (ei IP:tä, selainta eikä tunnistetta)', sarakkeet === 'aika,cls,id,inp,laite,lcp,sivu,ttfb', sarakkeet);
+  rec('vitals', 'taulussa ei ole kävijäkohtaisia sarakkeita (ei IP:tä, selainta eikä tunnistetta)', sarakkeet === 'aika,cls,id,inp,kaynti,laite,lcp,sivu,ttfb', sarakkeet);
 
   let j = null;
   r = await api.get(ORIGIN + '/api/v1/vitals');
@@ -1557,8 +1585,12 @@ async function checkVitals(api, haveDb) {
       && m.lcp?.distribution_pct?.good === 75 && m.lcp?.distribution_pct?.needs_improvement === 25 && m.cls?.p75 === 0.04
       && m.lcp?.p75_by_device?.mobile === 1500 && m.lcp?.p75_by_device?.desktop === 3000 && j?.pages?.[0]?.path === '/portfolio',
       `HTTP ${r.status()} ${JSON.stringify(m.lcp || {})}`);
+  const kv = j?.lcp_by_visit || {};
+  rec('vitals', 'API: LCP ensi- ja paluukäynneille erikseen', kv.first?.p75 === 2000 && kv.first?.samples === 3 && kv.returning?.p75 === 3000 && kv.returning?.samples === 1,
+      JSON.stringify(kv));
   const t = await (await api.get(ORIGIN + '/statuss?lang=fi')).text();
-  rec('vitals', 'tilapaneelissa Core Web Vitals -paneeli', t.includes('id="st-p-wv"') && t.includes('st-wv__card--ok') && t.includes('/portfolio'), '');
+  rec('vitals', 'tilapaneelissa Core Web Vitals -paneeli', t.includes('id="st-p-wv"') && t.includes('st-wv__card--ok') && t.includes('/portfolio')
+      && t.includes('ensikäynti <b class="st-c-ok">2,00 s</b>') && t.includes('paluukäynti'), '');
 
   /* analytics.js oikeassa selaimessa: mittaa, lähettää poistuttaessa sivulta */
   const browser = await chromium.launch({ args: [`--user-agent=${ua}`] });   // myös sendBeaconin otsakkeeseen (HeadlessChrome = robotti)
@@ -1573,8 +1605,8 @@ async function checkVitals(api, haveDb) {
     await page.waitForTimeout(300);
     await page.goto(ORIGIN + '/cv?lang=fi', { waitUntil: 'load' });   // poistuminen sivulta lähettää mittauksen (sendBeacon)
     for (let i = 0; i < 20 && rivit() === ennen; i++) await page.waitForTimeout(150);
-    const uusi = dbQuery("SELECT CONCAT_WS(',', sivu, laite, lcp > 0, cls IS NOT NULL, ttfb IS NOT NULL) FROM web_vitals ORDER BY id DESC LIMIT 1");
-    rec('vitals', 'analytics.js mittaa ja lähettää sivulta poistuttaessa (sivu, puhelin, LCP, CLS, TTFB)', rivit() === ennen + 1 && uusi === '/linkit,mobile,1,1,1', uusi);
+    const uusi = dbQuery("SELECT CONCAT_WS(',', sivu, laite, lcp > 0, cls IS NOT NULL, ttfb IS NOT NULL, COALESCE(kaynti, '-')) FROM web_vitals ORDER BY id DESC LIMIT 1");
+    rec('vitals', 'analytics.js mittaa ja lähettää sivulta poistuttaessa (sivu, puhelin, LCP, CLS, TTFB, ensikäynti)', rivit() === ennen + 1 && uusi === '/linkit,mobile,1,1,1,ensi', uusi);
 
     /* Paneeli datan kanssa: mahtuu puhelimeen ilman vaakavieritystä ja läpäisee axe-tarkistuksen */
     await page.goto(ORIGIN + '/statuss?lang=fi', { waitUntil: 'load' });
@@ -1779,6 +1811,7 @@ if (PREPARE) {
     await checkJakokuvat(api, haveDb);
     await checkApi(api, haveDb);
     await checkApiKuorma(api, haveDb);
+    if (haveDb) await checkKatko(site);
     checkPalautus(haveDb);
     await checkLaskuri(api, haveDb);
     await checkVitals(api, haveDb);

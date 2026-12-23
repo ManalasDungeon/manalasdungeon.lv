@@ -25,7 +25,12 @@ function _lbShow() {
   var img = document.getElementById('lightbox-img'),
       cap = document.getElementById('lightbox-cap'),
       el  = _lbImgs[_lbIdx];
-  if (!img || !el) return;
+  if (!el || !cap) return;
+  if (!img) {   /* kuva luodaan vasta avattaessa: merkinnässä ei ole tyhjää src-määritettä */
+    img = document.createElement('img');
+    img.id = 'lightbox-img';
+    cap.parentNode.insertBefore(img, cap);
+  }
   img.src = el.getAttribute('data-full') || el.currentSrc || el.src;   /* täysikokoinen kuva, ruudukossa pikkukuva */
   img.alt = el.alt || '';
   var box = el.closest('.gallery'), d = box ? box.querySelector('.desc') : null;
@@ -88,7 +93,9 @@ function closeImg() {
     if (heroNames.length > 1) {
       /* Esiladataan vain seuraava kuva (ei kaikkia kerralla) — säästää mobiilidataa.
          Ensimmäinen esilataus vasta sivun latauduttua, jottei se kilpaile näkyvän kuvan kanssa. */
-      var preload = function (i) { var im = new Image(); im.src = 'images/' + heroNames[i] + '.webp'; };
+      /* Puhelimella 1200 px versiot (images/k/), kuten index.css:n ensimmäinen kuva */
+      var kansio = window.matchMedia && window.matchMedia('(max-width: 900px)').matches ? 'images/k/' : 'images/';
+      var preload = function (i) { var im = new Image(); im.src = kansio + heroNames[i] + '.webp'; };
       var aloitaEsilataus = function () { setTimeout(function () { preload(1); }, 1200); };
       if (document.readyState === 'complete') { aloitaEsilataus(); } else { window.addEventListener('load', aloitaEsilataus); }
       /* Kuva vaihtuu (ja seuraava ladataan) vain, kun hero näkyy ja välilehti on esillä:
@@ -106,7 +113,7 @@ function closeImg() {
       setInterval(function () {
         if (document.hidden || !heroNakyy) { return; }
         hi = (hi + 1) % heroNames.length;
-        var url = "url('images/" + heroNames[hi] + ".webp')";
+        var url = "url('" + kansio + heroNames[hi] + ".webp')";
         layer.style.backgroundImage = url;
         layer.style.opacity = '1';
         setTimeout(function () {

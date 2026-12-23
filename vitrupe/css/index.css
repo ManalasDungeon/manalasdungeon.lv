@@ -85,6 +85,19 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
 .lv-hero-full { position: relative; min-height: 100vh; display: flex; align-items: center; overflow: hidden; color: #fff; }
 .lv-hero-full--short { min-height: 66vh; }
 .lv-hero-full__bg { position: absolute; inset: 0; background-size: cover; background-position: center; transform: scale(1.05); }
+/* Yläkuvat: puhelimella 1200 px versio (images/k/, scripts/vitrupe_kuvat.py), isommalla näytöllä alkuperäinen */
+.lv-hero-full__bg--koti   { background-image: url('../images/vitrupe02.webp'); }
+.lv-hero-full__bg--kuvat  { background-image: url('../images/pludmales1.webp'); }
+.lv-hero-full__bg--kuvat2 { background-image: url('../images/vitrupe_hero2.webp'); }
+.lv-hero-full__bg--kuvat3 { background-image: url('../images/reissu_hero.webp'); }
+.lv-quote--ranta4         { background-image: url('../images/ranta4.webp'); }
+@media (max-width: 900px) {
+  .lv-hero-full__bg--koti   { background-image: url('../images/k/vitrupe02.webp'); }
+  .lv-hero-full__bg--kuvat  { background-image: url('../images/k/pludmales1.webp'); }
+  .lv-hero-full__bg--kuvat2 { background-image: url('../images/k/vitrupe_hero2.webp'); }
+  .lv-hero-full__bg--kuvat3 { background-image: url('../images/k/reissu_hero.webp'); }
+  .lv-quote--ranta4         { background-image: url('../images/k/ranta4.webp'); }
+}
 .lv-hero-full::after {
   content: ''; position: absolute; inset: 0;
   background: linear-gradient(100deg, rgba(43,20,16,.82) 0%, rgba(43,20,16,.45) 45%, rgba(43,20,16,.15) 100%),

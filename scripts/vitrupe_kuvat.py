@@ -5,6 +5,7 @@ srcset: images/t (800w) · images/k (1200w) · images/ (1800w). 1200 px riittä�
 (390 px × 3), jolloin puhelin ei lataa 1800 px:n alkuperäistä. Aja uudelleen, kun galleriaan tulee uusi kuva:
     python3 scripts/vitrupe_kuvat.py
 Kuvat, joiden alkuperäinen on enintään 1200 px leveä, ohitetaan (srcset jättää 1200w-version pois).
+Lisäksi HEROT: sivujen yläkuvat, joista puhelin (max-width 900px, index.css) lataa 1200 px version.
 """
 from pathlib import Path
 from PIL import Image
@@ -12,11 +13,14 @@ from PIL import Image
 JUURI = Path(__file__).resolve().parent.parent / 'vitrupe' / 'images'
 LEVEYS = 1200
 LAATU = 74
+HEROT = ['pludmales1', 'vitrupe_hero2', 'reissu_hero']   # galleriasivujen herot (etusivun herot ovat galleriakuvia)
 
 def main() -> None:
     (JUURI / 'k').mkdir(exist_ok=True)
-    for pieni in sorted((JUURI / 't').glob('*.webp')):
-        alkup = JUURI / pieni.name
+    nimet = sorted({p.name for p in (JUURI / 't').glob('*.webp')} | {h + '.webp' for h in HEROT})
+    for nimi in nimet:
+        pieni = JUURI / 'k' / nimi
+        alkup = JUURI / nimi
         if not alkup.exists():
             continue
         with Image.open(alkup) as im:

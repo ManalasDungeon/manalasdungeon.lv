@@ -7,6 +7,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
  */
 
 require __DIR__ . '/db_config.php';
+katko_suoja();   // tietokantakatko → kolmikielinen 503-sivu tyhjän 500:n sijaan
 
 start_session();
 

@@ -36,8 +36,12 @@
 .gb-hero {
   position: relative; width: 100%;
   min-height: clamp(300px, 40vw, 520px);
-  background: url('images/gb_banner.jpg') center / cover no-repeat;
+  background: url('images/gb_banner.jpg') center / cover no-repeat;   /* varalla selaimille ilman image-set()-tukea */
+  background-image: image-set(url('images/gb_banner.webp') type('image/webp'), url('images/gb_banner.jpg') type('image/jpeg'));
   border-bottom: 4px solid var(--lv-amber);
+}
+@media (max-width: 820px) {   /* puhelimella 1000 px versio (69 kt) */
+  .gb-hero { background-image: image-set(url('images/gb_banner_1000.webp') type('image/webp'), url('images/gb_banner.jpg') type('image/jpeg')); }
 }
 .gb-back { position: absolute; top: 18px; left: 18px; }   /* ulkoasu: yhteinen paluupainike .paluu (yhteinen.css) */
 
@@ -123,6 +127,8 @@
 .gb-footer::before {
   content: ''; position: absolute; inset: 0; z-index: 0;
   background: url('images/gb_banner_bottom.jpg') center / cover no-repeat;
+  /* sumennettu tausta: pieni 900 px WebP riittää (25 kt) */
+  background-image: image-set(url('images/gb_banner_bottom.webp') type('image/webp'), url('images/gb_banner_bottom.jpg') type('image/jpeg'));
   filter: blur(4px) brightness(.92);
   transform: scale(1.08);
 }

@@ -119,6 +119,18 @@
   seuraa('event', vuorovaikutus, { durationThreshold: 40 });
   seuraa('first-input', vuorovaikutus);
 
+  /* Ensikäynti vai paluukäynti: tulivatko sivun omat tyylitiedostot selaimen välimuistista (transferSize 0)?
+     Ei tunnistetta eikä evästettä: vain "e" (ladattiin verkosta) tai "p" (välimuistista). */
+  function kaynti() {
+    try {
+      var css = performance.getEntriesByType('resource').filter(function (r) {
+        return r.initiatorType === 'link' && /\.css(\?|$)/.test(r.name) && r.name.indexOf(location.origin + '/') === 0 && r.decodedBodySize > 0;
+      });
+      if (!css.length || typeof css[0].transferSize !== 'number') { return null; }
+      return css.every(function (r) { return r.transferSize === 0; }) ? 'p' : 'e';
+    } catch (e) { return null; }
+  }
+
   function laheta_vitals() {
     if (lahetetty) { return; }
     lahetetty = true;
@@ -128,6 +140,8 @@
     if (inpTop.length) { t.inp = String(Math.round(inpTop[Math.min(inpTop.length - 1, Math.floor(inpMaara / 50))].d)); }
     if (!piilossaAlussa) { t.cls = cls.toFixed(4); }
     if (nav && nav.responseStart > 0) { t.ttfb = String(Math.round(Math.max(0, nav.responseStart - alku))); }
+    var kv = kaynti();
+    if (kv) { t.v = kv; }
     if (t.lcp === undefined && t.inp === undefined && t.ttfb === undefined) { return; }
     var body = new URLSearchParams(t);
     try {
