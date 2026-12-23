@@ -63,6 +63,13 @@ body.flow .tunnus--kortti { color: var(--red, var(--md-lippu)); filter: none; }
 .tunnus.tunnus--pyorii .tunnus__tahti { animation: tunnus-kierros .9s cubic-bezier(.3, .1, .2, 1); }
 .tunnus__tahti { transform-box: fill-box; transform-origin: center; }
 @keyframes tunnus-kierros { to { transform: rotate(360deg); } }
+/* Komentokeskuksen "auseklis": kolme kierrosta kiihtyen ja hidastuen, kultainen hehku koko tunnukselle */
+.tunnus.tunnus--auseklis .tunnus__tahti { animation: tunnus-auseklis-kierros 2.4s cubic-bezier(.45, 0, .2, 1); }
+.tunnus.tunnus--auseklis .tunnus__svg { animation: tunnus-auseklis 2.4s ease-in-out; }
+@keyframes tunnus-auseklis-kierros { to { transform: rotate(1080deg); } }
+@keyframes tunnus-auseklis {
+  35%, 70% { filter: drop-shadow(0 0 6px var(--md-kulta-vaalea)) drop-shadow(0 0 16px currentColor); }
+}
 
 /* 404: tunnus on nolla "4 ✶ 4" -koodissa ja katsoo osoitinta kuin kompassi */
 .tunnus--leikki { width: .86em; height: .86em; margin: 0 .06em; vertical-align: -.32em; color: var(--md-kulta); }

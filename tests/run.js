@@ -1502,6 +1502,41 @@ async function checkVitrupeValikko(browser) {
 }
 
 /* ---------- 7c1e. Komentokeskuksen älykkyys: kirjoitusvirheen sieto ja viimeksi käytetyt (vain kävijän selaimessa) ---------- */
+async function checkKomentoAuseklis(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const virheet = [];
+  page.on('pageerror', (e) => { if (!SIIRTYMA_OHITETTU.test(e.message)) virheet.push(e.message); });
+  try {
+    await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
+    await page.keyboard.press('Control+K');
+    await page.waitForFunction(() => document.querySelectorAll('.kk[open] [role="option"]').length > 3, null, { timeout: 5000 });
+    const oletus = await page.$$eval('.kk [role="option"] .kk__nimi', (l) => l.map((e) => e.textContent));
+    await page.fill('.kk__kentta', 'kp9');
+    const kp9 = await page.$eval('.kk [aria-selected="true"] .kk__nimi', (e) => e.textContent).catch(() => '');
+    await page.fill('.kk__kentta', 'auseklis');
+    const eka = await page.$eval('.kk [aria-selected="true"] .kk__nimi', (e) => e.textContent).catch(() => '');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(400);
+    const tila = await page.evaluate(() => ({
+      auki: !!document.querySelector('.kk[open]'),
+      pyorii: [...document.querySelectorAll('[data-tunnus]')].filter((t) => t.classList.contains('tunnus--auseklis')).length,
+      tunnuksia: document.querySelectorAll('[data-tunnus]').length,
+      viesti: document.querySelector('.kk-viesti--esilla[role="status"]')?.textContent || '',
+    }));
+    rec('komento', '"kp9" löytää revontulien esikatselun', kp9 === 'Revontulet esikatseluna', kp9);
+    rec('komento', '"auseklis": ikkuna sulkeutuu, sivun tunnukset pyörähtävät ja tervehdys näkyy; ei tyhjän haun toiminnoissa',
+      eka === 'Auseklis' && !tila.auki && tila.pyorii > 0 && tila.pyorii === tila.tunnuksia && tila.viesti.includes('Auseklis, aamutähti, vartioi tietä') && !oletus.includes('Auseklis'),
+      `${eka} · auki ${tila.auki} · ${tila.pyorii}/${tila.tunnuksia} · ${tila.viesti}`);
+    await page.waitForTimeout(4800);
+    const lopussa = await page.evaluate(() => ({ viesti: !!document.querySelector('.kk-viesti--esilla'), pyorii: document.querySelectorAll('.tunnus--auseklis').length }));
+    rec('komento', '"auseklis": tervehdys häipyy ja tunnukset palaavat lepoon', !lopussa.viesti && lopussa.pyorii === 0 && virheet.length === 0,
+      JSON.stringify(lopussa) + ' ' + virheet.join(' | '));
+  } catch (e) {
+    rec('komento', 'auseklis-toiminto', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
 async function checkKomentoAly(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
@@ -1804,6 +1839,7 @@ if (PREPARE) {
     await checkKronikanKieli(browser);
     await checkVitrupeValikko(browser);
     await checkKomentoAly(browser);
+    await checkKomentoAuseklis(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

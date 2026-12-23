@@ -228,7 +228,7 @@
   }
   function merkki(k) {
     if (k.merkki) return k.merkki;
-    if (k.laji === 'toiminto') return { saa: '☀', tila: '◉', uutiset: '✦', kieli: 'Aa', linkki: '↗', hiukkaset: '✧', kopioi: '⧉' }[k.toiminto] || '›';
+    if (k.laji === 'toiminto') return { saa: '☀', tila: '◉', uutiset: '✦', kieli: 'Aa', linkki: '↗', hiukkaset: '✧', kopioi: '⧉', auseklis: '✶' }[k.toiminto] || '›';
     if (k.laji === 'tapaus') return '◆';
     if (k.laji === 'uutinen') return '✦';
     return '›';
@@ -283,6 +283,7 @@
       case 'hiukkaset': alinakyma('hiukkaset', Promise.resolve(Object.keys(data.hiukkaset).map(function (t) {
         return { otsikko: data.hiukkaset[t], kuvaus: '?hiukkaset=' + t, url: data.linkit.koti + (data.linkit.koti.indexOf('?') >= 0 ? '&' : '?') + 'hiukkaset=' + t, merkki: '✧' };
       }))); return;
+      case 'auseklis': sivunToiminto = true; sulje(); auseklis(); return;
       case 'saa': alinakyma('saa', saaRivit()); return;
       case 'tila': alinakyma('tila', tilaRivit()); return;
       case 'uutiset': alinakyma('uutiset', api('news?lang=' + LANG + '&limit=6').then(function (d) {
@@ -291,6 +292,24 @@
         });
       })); return;
     }
+  }
+  /* Piilotettu yllätys: sivun Auseklis-tunnukset tekevät kolme kierrosta hehkuen, ja hetken näkyy tervehdys.
+     Ei tallennu mihinkään; viesti on role="status", jotta ruudunlukija lukee sen. */
+  function auseklis() {
+    [].forEach.call(document.querySelectorAll('[data-tunnus]'), function (t) {
+      t.classList.remove('tunnus--pyorii', 'tunnus--auseklis');
+      void t.offsetWidth;
+      t.classList.add('tunnus--auseklis');
+    });
+    clearTimeout(auseklis.ajastin);   /* piilossa oleva tunnus ei animoidu → poisto ajastimella, ei animationend */
+    auseklis.ajastin = setTimeout(function () {
+      [].forEach.call(document.querySelectorAll('.tunnus--auseklis'), function (t) { t.classList.remove('tunnus--auseklis'); });
+    }, 2600);
+    var v = document.querySelector('.kk-viesti') || document.body.appendChild(el('p', { 'class': 'kk-viesti', role: 'status' }));
+    v.textContent = '✶ ' + data.ui.auseklis + ' ✶';
+    v.classList.remove('kk-viesti--esilla'); void v.offsetWidth; v.classList.add('kk-viesti--esilla');
+    clearTimeout(v._ajastin);
+    v._ajastin = setTimeout(function () { v.classList.remove('kk-viesti--esilla'); }, 4200);
   }
   function vaihdaKieli(lg) {
     var alt = document.querySelector('link[rel="alternate"][hreflang="' + lg + '"]');

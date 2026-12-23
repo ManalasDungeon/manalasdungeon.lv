@@ -17,7 +17,16 @@
 .kk-nappi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
 .kk-nappi__kbd { font: inherit; font-size: .72rem; letter-spacing: .04em; padding: .2rem .4rem; border-radius: 6px; border: 1px solid rgba(240, 207, 122, .35); background: rgba(255, 255, 255, .06); }
 @media (hover: none), (max-width: 640px) { .kk-nappi__kbd { display: none; } .kk-nappi { padding: 0; justify-content: center; width: 44px; } }
-@media print { .kk-nappi, .kk { display: none !important; } }
+/* Lyhyt tervehdys (komento "auseklis"): kultainen pilleri alareunassa, häipyy itsestään */
+.kk-viesti {
+  position: fixed; left: 0; right: 0; bottom: 76px; z-index: 61; margin: 0 auto; width: max-content; max-width: calc(100vw - 32px);
+  padding: .55rem 1.1rem; border-radius: 999px; border: 1px solid rgba(240, 207, 122, .55);
+  background: rgba(26, 10, 14, .92); color: var(--md-kulta-vaalea); box-shadow: 0 8px 28px rgba(0, 0, 0, .35);
+  font: 500 .98rem/1.35 'Playfair Display', 'Playfair Display Fallback', Georgia, serif; letter-spacing: .01em; text-align: center;
+  opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .5s, transform .5s;
+}
+.kk-viesti--esilla { opacity: 1; transform: none; }
+@media print { .kk-nappi, .kk, .kk-viesti { display: none !important; } }
 
 /* Dialogi */
 .kk {

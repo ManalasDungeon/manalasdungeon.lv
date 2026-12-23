@@ -45,7 +45,7 @@ final class KomentoTest extends TestCase
                 $this->assertStringContainsString('lang=en', $k['url'] . (str_contains($k['url'], '/vitrupe/en/') ? 'lang=en' : ''), $k['id']);
             }
             if ($k['laji'] === 'toiminto') {
-                $this->assertContains($k['toiminto'], ['saa', 'tila', 'uutiset', 'kieli', 'linkki', 'hiukkaset', 'kopioi']);
+                $this->assertContains($k['toiminto'], ['saa', 'tila', 'uutiset', 'kieli', 'linkki', 'hiukkaset', 'kopioi', 'auseklis']);
             }
         }
     }
