@@ -434,12 +434,12 @@ async function checkJakokuvat(api, haveDb) {
   rec('jakokuvat', 'väärä tunniste -> 404 (ei tiedostoja levylle)', v.status() === 404, `HTTP ${v.status()}`);
 }
 
-/* ---------- 7f-t. Tietokantakatko: oma palvelin, jonka tietokantayhteys ei toimi (TEST_DB_HOST = suljettu osoite) ---------- */
+/* ---------- 7f-t. Tietokantakatko: oma palvelin, jonka tietokantayhteys ei toimi (TEST_DB_HOST osoittaa suljettuun porttiin) ---------- */
 async function checkKatko(site) {
   const portti = PORT + 1000;
   const katkoOrigin = `http://127.0.0.1:${portti}`;
   const srv = spawn('php', ['-S', `127.0.0.1:${portti}`, '-t', site, '-d', 'display_errors=1', '-d', 'error_reporting=E_ALL', path.join(FIX, 'router.php')],
-    { env: { ...process.env, TEST_DB_HOST: '127.0.0.9' }, stdio: 'ignore' });
+    { env: { ...process.env, TEST_DB_HOST: '127.0.0.1;port=1' }, stdio: 'ignore' });   // suljettu portti (CI:n kontti kuuntelee kaikissa osoitteissa)
   try {
     for (let i = 0; i < 50; i++) { try { await fetch(katkoOrigin + '/robots.txt'); break; } catch (e) { await new Promise((r) => setTimeout(r, 100)); } }
     const otsikot = { lv: 'Mirklīti', en: 'Back in a moment', fi: 'Hetki vain' };

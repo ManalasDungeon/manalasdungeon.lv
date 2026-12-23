@@ -26,12 +26,10 @@ final class KatkoTest extends TestCase
     public function testKieliJaPolku(): void
     {
         $vanha = $_GET;
-        $_GET = ['lang' => 'fi'];
-        $this->assertSame('fi', katko_kieli());
-        $_GET = ['lang' => ['x']];
-        $this->assertSame('lv', katko_kieli());
-        $_GET = ['lang' => 'de'];
-        $this->assertSame('lv', katko_kieli());
+        foreach ([['fi', 'fi'], [['x'], 'lv'], ['de', 'lv'], ['en', 'en']] as [$pyynto, $odotus]) {
+            $_GET = ['lang' => $pyynto];
+            $this->assertSame($odotus, katko_kieli());
+        }
         $_GET = $vanha;
 
         $vanhaUri = $_SERVER['REQUEST_URI'] ?? null;
