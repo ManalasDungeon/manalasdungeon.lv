@@ -9,7 +9,7 @@ Tarkistus käsin, lähettämättä mitään:
     python linkkivahti.py --tarkista
 
 Rikki = 404/410, palvelinvirhe 5xx tai yhteys ei onnistu kahdella yrityksellä (toinen minuutin päästä).
-401/403/429 eivät ole rikki: moni sivusto torjuu automaattiset pyynnöt, vaikka sivu toimii selaimessa.
+401/403/429 ja LinkedInin 999 eivät ole rikki: moni sivusto torjuu automaattiset pyynnöt, vaikka sivu toimii selaimessa.
 """
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ UA = "Mozilla/5.0 (compatible; manalasdungeon-linkkivahti/1.0; +https://manalasd
 AIKARAJA = 15
 VALI = 0.5            # sekuntia pyyntöjen välillä (ei kuormiteta kenenkään palvelinta)
 UUSINTA = 60          # rikkinäiset tarkistetaan uudelleen minuutin päästä
-EI_RIKKI = {401, 403, 405, 429}
+EI_RIKKI = {401, 403, 405, 429, 999}   # 999 = LinkedInin vastaus automaattisille pyynnöille
 
 
 def fetch(url: str, method: str = "GET", timeout: int = AIKARAJA) -> tuple[int, str]:

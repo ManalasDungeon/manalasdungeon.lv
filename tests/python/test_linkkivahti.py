@@ -39,7 +39,7 @@ class Poiminta(unittest.TestCase):
     def test_rikki_vai_ei(self):
         for st in (0, 404, 410, 500, 503):
             self.assertTrue(lv.is_broken(st), st)
-        for st in (200, 301, 401, 403, 405, 429):
+        for st in (200, 301, 401, 403, 405, 429, 999):   # 999: LinkedIn torjuu robotit
             self.assertFalse(lv.is_broken(st), st)
 
 
