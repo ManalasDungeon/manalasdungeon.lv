@@ -311,6 +311,43 @@ html.intro .koti-intro, html.intro-auki .koti-intro{
 body.flow .koti-intro__nimi .alias, body.flow .koti-intro__eyebrow{color:#fff; text-shadow:0 1px 14px rgba(120,20,30,.7)}
 body.flow .koti-intro__eyebrow .dot{background:#fff}
 
+/* Latvju zīmes -puolikaari aloitusnäkymän taustalla (includes/zimes.php). Keskipiste = .koti-intro-lohkon
+   keskikohta; säteet --kaari-rx / --kaari-ry, kulmat --kaari-alku → --kaari-loppu (14 merkkiä, --i 0–13).
+   Merkit syttyvät yksi kerrallaan ja tuikkivat; kortin tullessa esiin ne liukuvat ulospäin ja häipyvät. */
+.koti-intro{
+  --kaari-rx:min(44vw, 520px); --kaari-ry:min(340px, calc(50vh - 92px));
+  --kaari-alku:180deg; --kaari-loppu:360deg; --kaari-s:clamp(28px, 3.1vw, 44px); --kaari-k:1;
+}
+html.intro-ylos .koti-intro{--kaari-ry:min(340px, calc(40vh - 84px))}
+html.intro-rinnalla .koti-intro{--kaari-rx:min(23vw, 400px)}
+@media (min-width:1000px){ body.flow .koti-intro{--kaari-rx:min(25vw, 420px)} }
+@media (max-width:640px){
+  /* Kapealla näytöllä kaari ei mahdu nimen sivuille: kaari alkaa ja päättyy tunnuksen tasolla */
+  .koti-intro{--kaari-rx:calc(50vw - 30px); --kaari-alku:198deg; --kaari-loppu:342deg; --kaari-s:30px}
+}
+.koti-kaari{position:absolute; left:50%; top:50%; width:0; height:0; z-index:-1; pointer-events:none}
+.kaari__z{
+  --a:calc(var(--kaari-alku) + var(--i) * (var(--kaari-loppu) - var(--kaari-alku)) / 13);
+  position:absolute; width:var(--kaari-s); height:var(--kaari-s);
+  left:calc(cos(var(--a)) * var(--kaari-rx) * var(--kaari-k)); top:calc(sin(var(--a)) * var(--kaari-ry) * var(--kaari-k));
+  translate:-50% -50%; color:var(--md-kulta, #e4c77a);
+  filter:drop-shadow(0 1px 2px rgba(0,0,0,.55)) drop-shadow(0 0 7px rgba(var(--gold-rgb),.45));
+  animation:kaari-esiin .9s cubic-bezier(.2,.7,.2,1) calc(.7s + var(--i) * 85ms) backwards;
+  transition:left .8s cubic-bezier(.3,.6,.2,1), top .8s cubic-bezier(.3,.6,.2,1), opacity .45s ease;
+}
+.kaari__z svg{
+  display:block; width:100%; height:100%; overflow:visible;
+  fill:none; stroke:currentColor; stroke-width:6; stroke-linejoin:miter; stroke-linecap:square;
+  animation:kaari-tuike 5.5s ease-in-out calc(var(--i) * -.41s) infinite alternate;
+}
+.kaari__z .t{fill:currentColor; stroke:none}
+.kaari__z .s{stroke-width:4.1}
+@keyframes kaari-esiin{from{opacity:0; scale:.35}}
+@keyframes kaari-tuike{0%{opacity:.5} 100%{opacity:.85}}
+html.intro-auki .koti-intro{--kaari-k:1.22}
+html.intro-auki .kaari__z{opacity:0; transition-delay:calc(var(--i) * 18ms)}
+body.flow .kaari__z{color:#fff; filter:drop-shadow(0 1px 3px rgba(110,15,25,.6)) drop-shadow(0 0 8px rgba(158,48,57,.5))}
+
 /* Kortti odottaa vasemmalla näkymän ulkopuolella ja liukuu esiin */
 html.intro .card{animation:none; opacity:0; transform:translateX(calc(-100% - 14vw)); pointer-events:none}
 html.intro-auki .card{animation:none; transition:transform .8s cubic-bezier(.2,.75,.2,1), opacity .5s ease}

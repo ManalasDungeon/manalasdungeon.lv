@@ -11,6 +11,26 @@ final class TunnusTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         require_once dirname(__DIR__, 3) . '/includes/tunnus.php';
+        require_once dirname(__DIR__, 3) . '/includes/zimes.php';
+    }
+
+    /** Aloitusnäkymän puolikaari: 14 latvju zīmes Manan järjestyksessä, Auseklis sama kuin tunnuksessa. */
+    public function testLatvjuZimjuKaari(): void
+    {
+        $nimet = array_column(latvju_zimes(), 0);
+        $this->assertSame(['maras-zime', 'maras-likloci', 'zalktis', 'jumis', 'ugunskrusts', 'saule', 'dieva-zime',
+            'auseklis', 'meness', 'austras-koks', 'laimas-slota', 'krustu-krusts', 'usins', 'janu-zime'], $nimet);
+        $html = latvju_zimju_kaari();
+        $this->assertSame(14, substr_count($html, 'class="kaari__z"'));
+        $this->assertSame(14, substr_count($html, '<svg viewBox="0 0 100 100"'));
+        for ($i = 0; $i < 14; $i++) {
+            $this->assertStringContainsString('style="--i:' . $i . '"', $html);       // CSS laskee kulman --i:stä
+        }
+        $this->assertStringNotContainsString('aria-label', $html);                   // koriste: aloitusnäkymä on aria-hidden
+        preg_match('/class="tunnus__auseklis"[^>]* d="([^"]+)"/', tunnus_svg(), $m);
+        $this->assertStringContainsString('d="' . ($m[1] ?? '-') . '"', $html);
+        $dom = new \DOMDocument();
+        $this->assertTrue($dom->loadXML('<x>' . $html . '</x>'));                    // hyvin muodostettu SVG
     }
 
     public function testMuodotJaSaavutettavuus(): void

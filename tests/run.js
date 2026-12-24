@@ -1545,7 +1545,9 @@ async function checkKotiIntro(browser) {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
     return { luokka: document.documentElement.className.trim(), kortti: +getComputedStyle(c).opacity,
       kortinX: Math.round(c.getBoundingClientRect().left), intro: getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5,
-      vieritys: getComputedStyle(document.body).overflowY };
+      vieritys: getComputedStyle(document.body).overflowY,
+      zimet: [...document.querySelectorAll('.koti-kaari .kaari__z')].filter((z) => { const r = z.getBoundingClientRect();
+        return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && +getComputedStyle(z).opacity > 0.5; }).length };
   });
   for (const [nimi, asetus, avaa] of [
     ['tietokone · Tab', { viewport: { width: 1366, height: 900 } }, async (p) => { await p.keyboard.press('Tab'); }],
@@ -1560,7 +1562,7 @@ async function checkKotiIntro(browser) {
       await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
       const ilman = await tila(page);
       await page.goto(ORIGIN + '/?lang=fi&intro', { waitUntil: 'load' });
-      await page.waitForTimeout(1100);
+      await page.waitForTimeout(3000);   /* latvju zīmes syttyvät porrastetusti ~2,7 s:ssa */
       const alku = await tila(page);
       let bad = [];
       if (A11Y && nimi.startsWith('tietokone · Tab')) {
@@ -1584,9 +1586,9 @@ async function checkKotiIntro(browser) {
       const lopuksi = await tila(page);
       rec('etusivu', `aloitusnäkymä (${nimi}): kortti piilossa, nimi keskellä; avautuu ja jää auki`,
         !ilman.luokka.includes('intro') && !ilman.intro &&
-        alku.luokka.split(' ').includes('intro') && alku.intro && alku.kortti === 0 && alku.kortinX < 0 && alku.vieritys === 'hidden' &&
+        alku.luokka.split(' ').includes('intro') && alku.intro && alku.kortti === 0 && alku.kortinX < 0 && alku.vieritys === 'hidden' && alku.zimet === 14 &&
         (kk === null || kk.split(' ').includes('intro')) &&
-        auki.luokka.includes('intro-auki') && !auki.luokka.split(' ').includes('intro') && auki.kortti === 1 && auki.kortinX >= 0 && !auki.intro && auki.vieritys !== 'hidden' &&
+        auki.luokka.includes('intro-auki') && !auki.luokka.split(' ').includes('intro') && auki.kortti === 1 && auki.kortinX >= 0 && !auki.intro && auki.vieritys !== 'hidden' && auki.zimet === 0 &&
         lopuksi.kortti === 1 && bad.length === 0 && virheet.length === 0,
         JSON.stringify({ ilman: ilman.luokka, alku, kk, auki, bad, virheet }));
     } catch (e) {

@@ -237,6 +237,7 @@ $linkGroups = [
 <?php
 // Henkilötiedot hakukoneille: yhteinen lähde includes/henkilo.php (sama CV-sivulla ja portfoliossa)
 require_once __DIR__ . '/includes/henkilo.php';
+require_once __DIR__ . '/includes/zimes.php';      // aloitusnäkymän latvju zīmes -puolikaari
 require_once __DIR__ . '/includes/laatu.php';     // tilavalo: saatavuus (data/laatu.json)
 require_once __DIR__ . '/includes/statuss.php';   // tilavalo: data/tila.json
 $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
@@ -285,6 +286,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
     <main id="sisalto" tabindex="-1" class="wrap">
         <!-- Aloitusnäkymän keskiosa (koriste: sama sisältö on linkkikortissa ruudunlukijoille ja hakukoneille) -->
         <div class="koti-intro" aria-hidden="true">
+            <?= latvju_zimju_kaari() ?>
             <?= tunnus_svg('intro') ?>
             <p class="koti-intro__eyebrow"><span class="dot"></span><?= e($L['loc']) ?></p>
             <p class="koti-intro__nimi">Marko Nakari <span class="alias">(Mana)</span></p>
