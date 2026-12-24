@@ -1,0 +1,35 @@
+/* Etusivun aloitusnäkymä: linkkikortti liukuu esiin vasemmalta ensimmäisestä napautuksesta, klikkauksesta
+ * tai näppäimestä, tai kun fokus tulee korttiin (Tab, ohituslinkki, komentokeskuksen hyppy). Kortti jää auki.
+ * <head>-skripti lisää html.intro-luokan ennen piirtoa; ilman JavaScriptiä sivu näkyy heti kokonaan. */
+(function () {
+  'use strict';
+  var html = document.documentElement;
+  if (!html.classList.contains('intro')) return;
+  var main = document.getElementById('sisalto');
+
+  function avaa() {
+    if (!html.classList.contains('intro')) return;
+    html.classList.add('intro-auki');
+    html.classList.remove('intro', 'intro-rinnalla', 'intro-ylos');
+    document.removeEventListener('pointerdown', osoitin, true);
+    document.removeEventListener('keydown', nappain, true);
+    if (main) main.removeEventListener('focusin', avaa);
+    /* Kausikortti siirtyy kortin oikealle puolelle (kartite.js laskee paikan resize-tapahtumasta) */
+    setTimeout(function () { window.dispatchEvent(new Event('resize')); }, 60);
+  }
+  function osoitin(e) {
+    /* Linkit, painikkeet ja kausikortti hoitavat itse omat napautuksensa (kielivalitsin, jooga, haku) */
+    if (e.button > 0 || (e.target.closest && e.target.closest('a, button:not(.tunnus), input, textarea, select, dialog, .kartite'))) return;
+    avaa();
+  }
+  function nappain(e) {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Escape' || e.key === '/' || e.key === 'Shift') return;
+    /* Komentokeskuksen hakukenttään kirjoittaminen ei avaa korttia taustalla */
+    if (e.target.closest && e.target.closest('dialog, input, textarea, select, [contenteditable]')) return;
+    avaa();
+  }
+  document.addEventListener('pointerdown', osoitin, true);
+  document.addEventListener('keydown', nappain, true);
+  if (main) main.addEventListener('focusin', avaa);
+  window.kotiIntroAvaa = avaa;   /* testit ja komentokeskus */
+})();

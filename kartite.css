@@ -8,7 +8,8 @@
   width:300px; padding:0; margin:0; border:0; background:none;
   cursor:pointer; color:inherit; font:inherit;
   opacity:0; transform:translateY(22px) scale(.95);
-  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1);
+  transition:opacity .7s ease, transform .7s cubic-bezier(.2,.7,.2,1),
+             left .8s cubic-bezier(.2,.75,.2,1), top .8s cubic-bezier(.2,.75,.2,1), width .8s cubic-bezier(.2,.75,.2,1);
 }
 .kartite.on{opacity:1; transform:none}
 .kartite.pois{opacity:0; transform:translateY(14px) scale(.88); transition-duration:.45s}

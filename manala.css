@@ -271,3 +271,57 @@ body::after{
 
 /* Napautuskohde vähintään 24 px (WCAG 2.5.8): täyte kasvattaa osuma-aluetta, negatiivinen marginaali pitää asettelun ennallaan */
 .pagefoot__links a{padding-top:6px; margin-top:-6px}
+
+/* ---- Aloitusnäkymä (html.intro): kortti piilossa vasemmalla, keskellä tunnus ja nimi ----
+   Luokan lisää <head>-skripti ennen ensimmäistä piirtoa; koti_intro.js poistaa sen ensimmäisestä
+   napautuksesta, näppäimestä tai kun fokus tulee korttiin. Ilman JS:ää luokkaa ei ole. */
+.koti-intro{display:none}
+html.intro body{overflow:hidden}
+html.intro .koti-intro, html.intro-auki .koti-intro{
+  display:flex; flex-direction:column; align-items:center; text-align:center;
+  position:fixed; z-index:3; top:50%; left:var(--intro-x, 50%);
+  width:min(560px, calc(100vw - 40px)); transform:translate(-50%, -50%);
+  transition:opacity .55s ease, transform .7s cubic-bezier(.2,.7,.2,1), left .7s cubic-bezier(.2,.7,.2,1);
+  animation:intro-esiin 1s cubic-bezier(.2,.7,.2,1) both;
+}
+.koti-intro .tunnus--intro{
+  position:relative; top:auto; right:auto; width:clamp(96px, 14vw, 132px); height:clamp(96px, 14vw, 132px);
+  margin-bottom:clamp(18px, 3vh, 28px); pointer-events:auto; cursor:pointer;
+}
+.koti-intro__eyebrow{
+  display:inline-flex; align-items:center; gap:8px; margin:0 0 12px;
+  text-transform:uppercase; letter-spacing:.22em; font-size:.74rem; font-weight:600; color:var(--gold-bright);
+}
+.koti-intro__eyebrow .dot{width:6px; height:6px; border-radius:50%; background:var(--gold-bright); box-shadow:0 0 0 4px rgba(var(--gold-rgb),.18)}
+.koti-intro__nimi{
+  margin:0; font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700;
+  font-size:clamp(2.5rem, 7vw, 4.4rem); line-height:1.05; letter-spacing:.01em; color:#fff;
+  text-shadow:0 2px 24px rgba(0,0,0,.55);
+}
+.koti-intro__nimi .alias{display:block; margin-top:.25em; color:var(--gold-bright); font-size:.42em; font-weight:600}
+.koti-intro__vihje{
+  margin:clamp(26px, 5vh, 44px) 0 0; font-size:.86rem; letter-spacing:.14em; text-transform:uppercase;
+  color:rgb(var(--cream-rgb)); animation:intro-vihje 2.8s ease-in-out 1.6s infinite both;
+}
+.koti-intro__hiiri{display:none}
+@media (hover:hover) and (pointer:fine){ .koti-intro__kosketus{display:none} .koti-intro__hiiri{display:inline} }
+@keyframes intro-esiin{from{opacity:0; transform:translate(-50%, calc(-50% + 16px))}}
+@keyframes intro-vihje{0%,100%{opacity:.72} 50%{opacity:1}}
+/* Flow-teeman vaalealla taustalla: valkoinen teksti, lipunpunainen hehku */
+body.flow .koti-intro__nimi .alias, body.flow .koti-intro__eyebrow{color:#fff; text-shadow:0 1px 14px rgba(120,20,30,.7)}
+body.flow .koti-intro__eyebrow .dot{background:#fff}
+
+/* Kortti odottaa vasemmalla näkymän ulkopuolella ja liukuu esiin */
+html.intro .card{animation:none; opacity:0; transform:translateX(calc(-100% - 14vw)); pointer-events:none}
+html.intro-auki .card{animation:none; transition:transform .8s cubic-bezier(.2,.75,.2,1), opacity .5s ease}
+html.intro-auki .koti-intro{opacity:0; transform:translate(-50%, -50%) scale(.96); pointer-events:none; animation:none}
+
+/* Kausielementin (joulukortti, Flow-hengitys) rinnalla nimi siirtyy vasemmalle puoliskolle */
+html.intro.intro-rinnalla{--intro-x:28%}
+html.intro.intro-ylos .koti-intro{top:40%}
+@media print{ html.intro .koti-intro{display:none} html.intro .card{opacity:1; transform:none} html.intro body{overflow:visible} }
+@media (min-width:1000px){
+  html.intro body.flow{--intro-x:30%}
+  html.intro body.flow .flow-elpa{left:72vw}
+  html.intro-auki body.flow .flow-elpa{transition:left .8s cubic-bezier(.2,.75,.2,1), opacity .5s}
+}

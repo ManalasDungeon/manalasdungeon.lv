@@ -1537,6 +1537,64 @@ async function checkKomentoAuseklis(browser) {
   } finally { await ctx.close(); }
 }
 
+/* Etusivun aloitusnäkymä (koti_intro.js): automaattiselain ohittaa sen, ?intro pakottaa päälle.
+   Kortti piilossa ja nimi keskellä; komentokeskukseen kirjoittaminen ei avaa korttia; Tab, klikkaus ja
+   puhelimen napautus avaavat sen, ja kortti jää auki. Aloitusnäkymäkin läpäisee axe-tarkistuksen. */
+async function checkKotiIntro(browser) {
+  const tila = (page) => page.evaluate(() => {
+    const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
+    return { luokka: document.documentElement.className.trim(), kortti: +getComputedStyle(c).opacity,
+      kortinX: Math.round(c.getBoundingClientRect().left), intro: getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5,
+      vieritys: getComputedStyle(document.body).overflowY };
+  });
+  for (const [nimi, asetus, avaa] of [
+    ['tietokone · Tab', { viewport: { width: 1366, height: 900 } }, async (p) => { await p.keyboard.press('Tab'); }],
+    ['tietokone · klikkaus', { viewport: { width: 1366, height: 900 } }, async (p) => { await p.mouse.click(683, 700); }],
+    ['puhelin · napautus', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, async (p) => { await p.tap('body', { position: { x: 100, y: 760 } }); }],
+  ]) {
+    const ctx = await browser.newContext(asetus);
+    const page = await ctx.newPage();
+    const virheet = [];
+    page.on('pageerror', (e) => { if (!SIIRTYMA_OHITETTU.test(e.message)) virheet.push(e.message); });
+    try {
+      await page.goto(ORIGIN + '/?lang=fi', { waitUntil: 'load' });
+      const ilman = await tila(page);
+      await page.goto(ORIGIN + '/?lang=fi&intro', { waitUntil: 'load' });
+      await page.waitForTimeout(1100);
+      const alku = await tila(page);
+      let bad = [];
+      if (A11Y && nimi.startsWith('tietokone · Tab')) {
+        await page.evaluate(AXE_SRC);
+        const res = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa'] }, resultTypes: ['violations'] }));
+        bad = res.violations.filter((v) => v.impact === 'serious' || v.impact === 'critical').map((v) => v.id);
+      }
+      let kk = null;
+      if (nimi === 'tietokone · klikkaus') {
+        await page.keyboard.press('Control+K');
+        await page.waitForSelector('.kk[open] .kk__kentta', { timeout: 5000 });
+        await page.keyboard.type('cv');
+        kk = (await tila(page)).luokka;
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+      }
+      await avaa(page);
+      await page.waitForTimeout(1300);
+      const auki = await tila(page);
+      await page.mouse.click(5, 5).catch(() => {});
+      const lopuksi = await tila(page);
+      rec('etusivu', `aloitusnäkymä (${nimi}): kortti piilossa, nimi keskellä; avautuu ja jää auki`,
+        !ilman.luokka.includes('intro') && !ilman.intro &&
+        alku.luokka.split(' ').includes('intro') && alku.intro && alku.kortti === 0 && alku.kortinX < 0 && alku.vieritys === 'hidden' &&
+        (kk === null || kk.split(' ').includes('intro')) &&
+        auki.luokka.includes('intro-auki') && !auki.luokka.split(' ').includes('intro') && auki.kortti === 1 && auki.kortinX >= 0 && !auki.intro && auki.vieritys !== 'hidden' &&
+        lopuksi.kortti === 1 && bad.length === 0 && virheet.length === 0,
+        JSON.stringify({ ilman: ilman.luokka, alku, kk, auki, bad, virheet }));
+    } catch (e) {
+      rec('etusivu', `aloitusnäkymä (${nimi})`, false, e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
+}
+
 async function checkKomentoAly(browser) {
   const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
   const page = await ctx.newPage();
@@ -1840,6 +1898,7 @@ if (PREPARE) {
     await checkVitrupeValikko(browser);
     await checkKomentoAly(browser);
     await checkKomentoAuseklis(browser);
+    await checkKotiIntro(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

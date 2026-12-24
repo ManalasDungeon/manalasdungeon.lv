@@ -29,14 +29,28 @@
   });
 
   var card = document.querySelector('.card');
+  var html = document.documentElement;
+  /* Kortin oikea reuna ilman transformia: aloitusnäkymän jälkeen kortti on vielä liukumassa paikalleen,
+     mutta kausikortti liukuu samaan aikaan suoraan lopulliseen paikkaansa. */
+  function lopullinen(n) {
+    var x = 0, w = n.offsetWidth;
+    for (var e = n; e; e = e.offsetParent) x += e.offsetLeft;
+    return { right: x - window.scrollX + w };
+  }
   function sijoita() {
-    var r = card ? card.getBoundingClientRect() : { right: 0 };
+    /* Aloitusnäkymässä (html.intro) kortti on piilossa: kausikortti oikealle puoliskolle, nimi vasemmalle */
+    var intro = html.classList.contains('intro');
+    var r = intro ? { right: window.innerWidth * 0.52 } : (card ? lopullinen(card) : { right: 0 });
     var vapaa = window.innerWidth - r.right;
     if (vapaa < 320) {                        /* puhelin / kapea ikkuna */
       el.classList.add('kartite--m');
       el.style.left = el.style.top = el.style.width = '';
+      html.classList.remove('intro-rinnalla');
+      html.classList.toggle('intro-ylos', intro);   /* puhelimella kortti alakulmassa: nimi hieman ylemmäs */
       return;
     }
+    html.classList.toggle('intro-rinnalla', intro);
+    html.classList.remove('intro-ylos');
     el.classList.remove('kartite--m');
     var h = Math.min(window.innerHeight * 0.8, (vapaa - 80) * 1.5, 780);
     var w = h / 1.5;
@@ -47,6 +61,7 @@
 
   function sulje() {
     try { localStorage.setItem(key, '1'); } catch (e) { /* ei tallennustilaa */ }
+    html.classList.remove('intro-rinnalla', 'intro-ylos');   /* nimi palaa keskelle */
     el.classList.remove('on');
     el.classList.add('pois');
     setTimeout(function () { el.remove(); }, 500);

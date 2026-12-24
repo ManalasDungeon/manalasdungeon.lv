@@ -54,6 +54,7 @@ $T = [
     'l_yoga'  => 'Joga',  'l_yoga_title' => 'Joga — vēsture, filozofija, Core joga un vinyasa',
     'l_yoga_sub' => 'Vēsture, filozofija un Core joga',
     'kartite_close' => 'noklikšķini, lai aizvērtu',
+    'intro_tap' => 'Pieskaries, lai atvērtu', 'intro_click' => 'Noklikšķini vai nospied jebkuru taustiņu',
     'l_trip' => 'Ceļojums pa Latviju',          'l_trip_sub' => 'Ceļojuma pieraksti un fotoattēli',
     'contact' => 'Kontaktinformācija',
     'lang_nav' => 'Valoda',
@@ -77,6 +78,7 @@ $T = [
     'l_yoga'  => 'Yoga',  'l_yoga_title' => 'Yoga — history, philosophy, Core yoga and Vinyasa',
     'l_yoga_sub' => 'History, philosophy and Core yoga',
     'kartite_close' => 'click to close',
+    'intro_tap' => 'Tap to open', 'intro_click' => 'Click or press any key',
     'l_trip' => 'A journey through Latvia',     'l_trip_sub' => 'Travel notes and photos',
     'contact' => 'Contact',
     'lang_nav' => 'Language',
@@ -100,6 +102,7 @@ $T = [
     'l_yoga'  => 'Jooga', 'l_yoga_title' => 'Jooga — historia, filosofia, Core-jooga ja vinyasa',
     'l_yoga_sub' => 'Historia, filosofia ja Core-jooga',
     'kartite_close' => 'sulje klikkaamalla',
+    'intro_tap' => 'Napauta avataksesi', 'intro_click' => 'Klikkaa tai paina mitä tahansa näppäintä',
     'l_trip' => 'Matka halki Latvian',          'l_trip_sub' => 'Matkamerkinnät ja kuvat',
     'contact' => 'Yhteystiedot',
     'lang_nav' => 'Kieli',
@@ -177,6 +180,9 @@ $linkGroups = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <?= head_analytics('    ') ?>
+    <!-- Aloitusnäkymä: linkkikortti piilossa, kunnes kävijä napauttaa tai painaa näppäintä (etusivu.js).
+         Ilman JavaScriptiä ja automaattiselaimissa (testit; ?intro pakottaa) sivu näkyy heti kokonaan. -->
+    <script nonce="<?= e(csp_nonce()) ?>">if ((!navigator.webdriver && !/bot|crawl|spider|lighthouse|slurp/i.test(navigator.userAgent)) || /[?&]intro\b/.test(location.search)) document.documentElement.classList.add('intro');</script>
     <title><?= e($L['title']) ?></title>
 
     <meta name="description" content="<?= e($L['desc']) ?>">
@@ -277,6 +283,13 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
     </a></nav>
 
     <main id="sisalto" tabindex="-1" class="wrap">
+        <!-- Aloitusnäkymän keskiosa (koriste: sama sisältö on linkkikortissa ruudunlukijoille ja hakukoneille) -->
+        <div class="koti-intro" aria-hidden="true">
+            <?= tunnus_svg('intro') ?>
+            <p class="koti-intro__eyebrow"><span class="dot"></span><?= e($L['loc']) ?></p>
+            <p class="koti-intro__nimi">Marko Nakari <span class="alias">(Mana)</span></p>
+            <p class="koti-intro__vihje"><span class="koti-intro__kosketus"><?= e($L['intro_tap']) ?></span><span class="koti-intro__hiiri"><?= e($L['intro_click']) ?></span></p>
+        </div>
         <?php if ($fi6):
             $n = $fi6['vuotta'];
             $fi6txt = [
@@ -485,6 +498,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
     <?php endif; ?>
     <script src="<?= e(asset('hiukkaset.js')) ?>" defer></script>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
+    <script src="<?= e(asset('koti_intro.js')) ?>" defer></script>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
     <script src="<?= e(asset('main.js')) ?>" defer></script>        <!-- defer: ajetaan date_time.js:n jälkeen -->
 
