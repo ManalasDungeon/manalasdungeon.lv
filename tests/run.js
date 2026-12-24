@@ -1580,6 +1580,27 @@ async function checkKkVaistaa(browser) {
   }
 }
 
+/* Etusivun alapalkin kello (date_time.js + main.js): käynnistyy latauksen jälkeen, sivun kielellä, ja päivittyy. */
+async function checkKotiKello(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  const page = await ctx.newPage();
+  const tulos = {};
+  try {
+    for (const [lang, loc] of [['lv', 'lv-LV'], ['en', 'en-GB'], ['fi', 'fi-FI']]) {
+      await page.goto(ORIGIN + '/?lang=' + lang, { waitUntil: 'load' });
+      await page.waitForTimeout(300);
+      const a = await page.$eval('#date_time', (e) => e.textContent.trim());
+      await page.waitForTimeout(1200);
+      const b = await page.$eval('#date_time', (e) => e.textContent.trim());
+      const kk = await page.evaluate((l) => new Intl.DateTimeFormat(l, { month: 'long' }).format(new Date()), loc);
+      tulos[lang] = { a, paivittyy: a !== b, kk: a.toLowerCase().includes(kk.toLowerCase()) };
+    }
+  } catch (e) { tulos.virhe = e.message.split('\n')[0]; }
+  rec('etusivu', 'alapalkin kello näkyy sivun kielellä ja päivittyy sekunneittain',
+    ['lv', 'en', 'fi'].every((l) => tulos[l] && tulos[l].a !== '' && tulos[l].paivittyy && tulos[l].kk), JSON.stringify(tulos));
+  await ctx.close();
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
@@ -1947,6 +1968,7 @@ if (PREPARE) {
     await checkKomentoAuseklis(browser);
     await checkKotiIntro(browser);
     await checkKkVaistaa(browser);
+    await checkKotiKello(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);
