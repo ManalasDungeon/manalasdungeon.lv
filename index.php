@@ -172,17 +172,35 @@ $linkGroups = [
   ['url' => $guestUrl,                                        'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen']],
  ],
 ];
+/* Juhla- ja kausiteemat (lasketaan ennen <html>-tagia: juhlapäivinä aloitusnäkymä väistää juhlaelementin) */
+/* 6.12. Suomen itsenäisyyspäivä: sinivalkoinen teema ja lippu; joulukortti ja -koristeet tauolla.
+   ?fi6preview näyttää teeman etukäteen. */
+$fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
+    ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
+/* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
+   ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade (hiukkaset.js) jatkuu. */
+$sd = isset($_GET['flowpreview']) ? null : syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
+    ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
+/* Flow-ulkoasu joulukauden jälkeen (?flowpreview esikatseluun) */
+$flow = flow_teema() || isset($_GET['flowpreview']);
+$kartite = ($fi6 || $sd || isset($_GET['flowpreview'])) ? null : kausikortti();
 ?>
 <!DOCTYPE html>
-<html lang="<?= $lang ?>">
+<html lang="<?= $lang ?>"<?= ($fi6 || $sd) ? ' class="juhla"' : '' ?>>
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <?= head_analytics('    ') ?>
-    <!-- Aloitusnäkymä: linkkikortti piilossa, kunnes kävijä napauttaa tai painaa näppäintä (etusivu.js).
-         Ilman JavaScriptiä ja automaattiselaimissa (testit; ?intro pakottaa) sivu näkyy heti kokonaan. -->
-    <script nonce="<?= e(csp_nonce()) ?>">if ((!navigator.webdriver && !/bot|crawl|spider|lighthouse|slurp/i.test(navigator.userAgent)) || /[?&]intro\b/.test(location.search)) document.documentElement.classList.add('intro');</script>
+    <!-- Aloitusnäkymä: linkkikortti piilossa, kunnes kävijä napauttaa tai painaa näppäintä (koti_intro.js).
+         Kerran istunnossa: kun kortti on kerran avattu, saman istunnon latauksissa (kielen vaihto, paluu muilta
+         sivuilta) se näkyy heti. Ilman JavaScriptiä, roboteille ja automaattiselaimissa sivu näkyy heti kokonaan;
+         ?intro pakottaa aloitusnäkymän (testit ja esikatselu). -->
+    <script nonce="<?= e(csp_nonce()) ?>">(function () { var h = document.documentElement, nahty = false;
+      try { nahty = sessionStorage.getItem('md-intro') === '1'; } catch (e) { /* ei tallennustilaa */ }
+      /* ?enter = kävijä tuli 31.10. tai 18.11. alkusivulta: ei toista porttia peräkkäin */
+      if (/[?&]intro\b/.test(location.search) || (!nahty && !/[?&]enter\b/.test(location.search) && !navigator.webdriver && !/bot|crawl|spider|lighthouse|slurp/i.test(navigator.userAgent))) h.classList.add('intro');
+    })();</script>
     <title><?= e($L['title']) ?></title>
 
     <meta name="description" content="<?= e($L['desc']) ?>">
@@ -211,19 +229,7 @@ $linkGroups = [
     <link rel="preload" as="image" href="<?= e(asset($bg['iso'])) ?>" media="(min-aspect-ratio: 3/4)">
     <link rel="preload" as="image" href="<?= e(asset($bg['m'])) ?>" media="(max-aspect-ratio: 3/4)">
     <?= head_fonts('playfair-display-latin-wght-normal.woff2', '    ') ?>    <link rel="stylesheet" href="<?= e(asset('manala.css')) ?>">
-    <?php
-    /* 6.12. Suomen itsenäisyyspäivä: sinivalkoinen teema ja lippu; joulukortti ja -koristeet tauolla.
-       ?fi6preview näyttää teeman etukäteen. */
-    $fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
-        ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
-    /* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
-       ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade (hiukkaset.js) jatkuu. */
-    $sd = isset($_GET['flowpreview']) ? null : syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
-        ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
-    /* Flow-ulkoasu joulukauden jälkeen (?flowpreview esikatseluun) */
-    $flow = flow_teema() || isset($_GET['flowpreview']);
-    $kartite = ($fi6 || $sd || isset($_GET['flowpreview'])) ? null : kausikortti();
-    if ($kartite): ?>
+    <?php if ($kartite): ?>
     <link rel="stylesheet" href="<?= e(asset('kartite.css')) ?>">
     <?php endif; if ($fi6): ?>
     <link rel="stylesheet" href="<?= e(asset('itsenaisyys.css')) ?>">
@@ -288,7 +294,8 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
         <div class="koti-intro" aria-hidden="true">
             <?= latvju_zimju_kaari() ?>
             <?= tunnus_svg('intro') ?>
-            <p class="koti-intro__eyebrow"><span class="dot"></span><?= e($L['loc']) ?></p>
+<?php if ($__lv18): ?>            <p class="lv18-badge koti-intro__lv18"><span class="lv18-flag"></span><span class="lv18-date">18.11.</span> <?= e(['lv' => 'Daudz laimes dzimšanas dienā, Latvija!', 'en' => 'Happy Independence Day, Latvia!', 'fi' => 'Hyvää itsenäisyyspäivää, Latvia!'][$lang]) ?></p>
+<?php endif; ?>            <p class="koti-intro__eyebrow"><span class="dot"></span><?= e($L['loc']) ?></p>
             <p class="koti-intro__nimi">Marko Nakari <span class="alias">(Mana)</span></p>
             <p class="koti-intro__vihje"><span class="koti-intro__kosketus"><?= e($L['intro_tap']) ?></span><span class="koti-intro__hiiri"><?= e($L['intro_click']) ?></span></p>
         </div>

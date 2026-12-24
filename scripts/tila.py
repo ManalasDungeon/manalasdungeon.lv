@@ -78,6 +78,7 @@ JOBS = [
     ("github_aktiivisuus", 1440, f"{WEB}/data/github.json"),
     ("varmuuskopio", 10080, f"{HOME}/varmuuskopiot/manalas-*.sql.gz"),
     ("palautustesti", 10080, f"{HOME}/varmuuskopiot/palautustesti.json"),
+    ("linkkivahti", 44640, f"{HOME}/scripts/.linkkivahti_tulos.json"),   # kerran kuussa (cron 15 6 1 * *)
     ("kasvu", None, f"{WEB}/data/kasvu.json"),
 ]
 
@@ -422,6 +423,22 @@ def job_alerts(jobs: list[dict], prev: dict | None, now: datetime) -> tuple[dict
 
 
 OTSAKE_ID = "turvaotsakkeet"
+VOIMASSA_ID = "voimassaolo"
+VARMENNE_MIN_PV = 14          # HTTPS-varmenne uusiutuu yleensä automaattisesti ~30 pv ennen; alle 14 pv = uusinta jumissa
+SECTXT_MIN_PV = 30            # security.txt:n Expires päivitetään käsin kerran vuodessa
+
+
+def validity_issue(cert: dict | None, sectxt: dict | None) -> dict | None:
+    """Varmenteen ja security.txt:n voimassaolo hälytettävänä kohteena (job_alerts). None, kun kumpaakaan
+    ei saatu mitattua (verkkovirhe) — silloin aiempi hälytystila säilyy."""
+    if not isinstance(cert, dict) and not isinstance(sectxt, dict):
+        return None
+    vanhenee = []
+    if isinstance(cert, dict) and isinstance(cert.get("days"), int) and cert["days"] < VARMENNE_MIN_PV:
+        vanhenee.append({"mika": "HTTPS-varmenne", "days": cert["days"], "expires": cert.get("expires")})
+    if isinstance(sectxt, dict) and isinstance(sectxt.get("days"), int) and sectxt["days"] < SECTXT_MIN_PV:
+        vanhenee.append({"mika": "security.txt", "days": sectxt["days"], "expires": sectxt.get("expires")})
+    return {"id": VOIMASSA_ID, "state": "vanhenee" if vanhenee else "ok", "expiring": vanhenee}
 
 
 def header_issue(headers: dict | None) -> dict | None:
@@ -436,7 +453,8 @@ def header_issue(headers: dict | None) -> dict | None:
 def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST) -> tuple[str, str]:
     if huonot:
         otsakkeet = [j for j in huonot if j.get("id") == OTSAKE_ID]
-        tyot = [j for j in huonot if j.get("id") != OTSAKE_ID]
+        voimassa = [j for j in huonot if j.get("id") == VOIMASSA_ID]
+        tyot = [j for j in huonot if j.get("id") not in (OTSAKE_ID, VOIMASSA_ID)]
         osat = []
         if [j for j in tyot if not j.get("virhe")]:
             osat.append("Taustatyö myöhässä: " + ", ".join(j["id"] for j in tyot if not j.get("virhe")))
@@ -444,12 +462,19 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
             osat.append("Epäonnistui: " + ", ".join(j["id"] for j in tyot if j.get("virhe")))
         if otsakkeet:
             osat.append("Tietoturvaotsake puuttuu: " + ", ".join(otsakkeet[0].get("missing") or []))
+        if voimassa:
+            osat.append("Vanhenee pian: " + ", ".join(f"{v['mika']} {v['days']} pv" for v in voimassa[0].get("expiring") or []))
         subject = f"[{host}] " + " · ".join(osat)
         rivit = [f"Tilaseuranta huomasi {len(huonot)} ongelmaa sivustolla {host}." if len(huonot) > 1
                  else f"Tilaseuranta huomasi ongelman sivustolla {host}.", ""]
         for j in otsakkeet:
             rivit.append("• tietoturvaotsakkeet: etusivun vastauksesta puuttuu " + ", ".join(j.get("missing") or []))
             rivit.append("  tarkista .htaccess (Header set …) ja PHP:n CSP-otsake (includes/bootstrap.php)")
+        for j in voimassa:
+            for v in j.get("expiring") or []:
+                rivit.append(f"• {v['mika']} vanhenee {v['days']} päivän päästä ({v.get('expires') or '—'})")
+                rivit.append("  varmenne: cPanel → SSL/TLS Status → Run AutoSSL" if v["mika"].startswith("HTTPS")
+                             else "  security.txt: päivitä Expires-rivi (.well-known/security.txt) ja vie repoon")
         for j in tyot:
             if j.get("virhe"):
                 rivit.append(f"• {j['id']}: {j['virhe']}")
@@ -470,7 +495,7 @@ def alert_message(huonot: list[dict], korjautuneet: list[dict], host: str = HOST
 
 
 RESTORE_FILE = f"{HOME}/varmuuskopiot/palautustesti.json"
-VALINNAISET_TYOT = {"palautustesti"}          # näytetään vasta, kun työ on ajettu kerran (testikanta luotu)
+VALINNAISET_TYOT = {"palautustesti", "linkkivahti"}   # näytetään vasta, kun työ on ajettu kerran
 
 
 def restore_result(path: str = RESTORE_FILE) -> dict | None:
@@ -771,11 +796,14 @@ def collect(now: datetime, prev_pub: dict, prev_priv: dict, measure_fn=measure, 
         if pct is not None:
             j["ok_pct"], j["ok_days"] = pct, paivat
     otsakkeet = header_issue(pub["security"]["headers"] if resp else None)
-    valvottavat = pub["jobs"] + ([otsakkeet] if otsakkeet else [])
+    voimassa = validity_issue(pub["security"]["cert"], pub["security"]["securitytxt"])
+    valvottavat = pub["jobs"] + ([otsakkeet] if otsakkeet else []) + ([voimassa] if voimassa else [])
     priv["alerts"], priv["_huonot"], priv["_korjautuneet"] = job_alerts(valvottavat, prev_priv.get("alerts"), now)
     vanhat = prev_priv.get("alerts") if isinstance(prev_priv.get("alerts"), dict) else {}
     if otsakkeet is None and OTSAKE_ID in vanhat:          # ei mittausta: aiempi hälytystila säilyy (ei uutta viestiä heti)
         priv["alerts"][OTSAKE_ID] = vanhat[OTSAKE_ID]
+    if voimassa is None and VOIMASSA_ID in vanhat:
+        priv["alerts"][VOIMASSA_ID] = vanhat[VOIMASSA_ID]
     return pub, priv
 
 

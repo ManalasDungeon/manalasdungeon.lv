@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 $lang = site_lang();
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
-const PR_UPDATED = '2026-12-23';
+const PR_UPDATED = '2026-12-24';
 $CONTACT = 'marko.nakari(at)inbox.lv';
 
 $TT = [
@@ -32,10 +32,10 @@ $TT = [
       ]],
       ['Atsauksmju veidlapa', [
         'Ja nosūtāt atsauksmi, jūsu vārds, ziņa un (ja to norādāt) e-pasta adrese tiek nosūtīti uz manu e-pastu. Tie netiek publicēti un netiek glabāti datubāzē. E-pastu glabāju tikai tik ilgi, cik nepieciešams, lai atbildētu.',
-        'Lai aizsargātu veidlapu no surogātpasta, uz 24 stundām tiek saglabāts jūsu IP adreses jaucējkods (hash), no kura IP adresi nevar atjaunot.',
+        'Lai aizsargātu veidlapu no surogātpasta, uz 24 stundām tiek saglabāts jūsu IP adreses jaucējkods (hash). Tas tiek aprēķināts ar slepenu atslēgu, tāpēc no tā nevar atjaunot IP adresi.',
       ]],
       ['Viesu grāmata', [
-        'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un (ja to norādāt) saite. Ieraksts tiek publicēts tikai pēc tam, kad esmu to apstiprinājis. Surogātpasta aizsardzībai kopā ar ierakstu tiek saglabāts IP adreses jaucējkods.',
+        'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un (ja to norādāt) saite. Ieraksts tiek publicēts tikai pēc tam, kad esmu to apstiprinājis. Surogātpasta aizsardzībai kopā ar ierakstu uz 24 stundām tiek saglabāts IP adreses jaucējkods (aprēķināts ar slepenu atslēgu); pēc tam tas tiek dzēsts.',
         'Ja vēlaties, lai jūsu ieraksts tiktu labots vai dzēsts, rakstiet man.',
       ]],
       ['Servera žurnāli un drošība', [
@@ -73,10 +73,10 @@ $TT = [
       ]],
       ['Feedback form', [
         'If you send feedback, your name, message and (if you give it) email address are sent to my email. They are not published or stored in a database. I keep the email only as long as needed to reply.',
-        'To protect the form from spam, a hash of your IP address is kept for 24 hours; the IP address cannot be recovered from it.',
+        'To protect the form from spam, a hash of your IP address is kept for 24 hours. It is calculated with a secret key, so the IP address cannot be recovered from it.',
       ]],
       ['Guestbook', [
-        'The guestbook stores your name, message and (if you give it) a link. An entry is published only after I approve it. A hash of your IP address is stored with the entry for spam protection.',
+        'The guestbook stores your name, message and (if you give it) a link. An entry is published only after I approve it. For spam protection, a hash of your IP address (calculated with a secret key) is stored with the entry for 24 hours and then deleted.',
         'If you would like your entry corrected or deleted, write to me.',
       ]],
       ['Server logs and security', [
@@ -114,10 +114,10 @@ $TT = [
       ]],
       ['Palautelomake', [
         'Jos lähetät palautetta, nimesi, viestisi ja (jos annat sen) sähköpostiosoitteesi lähetetään sähköpostiini. Niitä ei julkaista eikä tallenneta tietokantaan. Säilytän viestin vain niin kauan kuin vastaaminen vaatii.',
-        'Roskapostin estämiseksi IP-osoitteesi tiiviste säilytetään 24 tuntia; IP-osoitetta ei voi palauttaa siitä.',
+        'Roskapostin estämiseksi IP-osoitteesi tiiviste säilytetään 24 tuntia. Se lasketaan salaisella avaimella, joten IP-osoitetta ei voi palauttaa siitä.',
       ]],
       ['Vieraskirja', [
-        'Vieraskirjaan tallennetaan nimesi, viestisi ja (jos annat sen) linkki. Merkintä julkaistaan vasta, kun olen hyväksynyt sen. Roskapostin estämiseksi merkinnän yhteyteen tallennetaan IP-osoitteen tiiviste.',
+        'Vieraskirjaan tallennetaan nimesi, viestisi ja (jos annat sen) linkki. Merkintä julkaistaan vasta, kun olen hyväksynyt sen. Roskapostin estämiseksi merkinnän yhteyteen tallennetaan 24 tunniksi IP-osoitteen tiiviste (laskettu salaisella avaimella), joka sen jälkeen poistetaan.',
         'Jos haluat merkintäsi korjattavan tai poistettavan, kirjoita minulle.',
       ]],
       ['Palvelinlokit ja tietoturva', [

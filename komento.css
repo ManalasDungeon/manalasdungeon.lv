@@ -2,7 +2,7 @@
    Ladataan head_fonts():n kautta kaikille pääsivuston sivuille. Oma väritys (viini ja kulta),
    joka toimii jokaisen sivun päällä. */
 .kk-nappi {
-  position: fixed; left: 16px; bottom: 16px; z-index: 60;
+  position: fixed; left: 16px; bottom: var(--kk-ala, 16px); z-index: 60;
   display: inline-flex; align-items: center; gap: .45rem; height: 44px; min-width: 44px; padding: 0 12px;
   border-radius: 22px; border: 1px solid rgba(240, 207, 122, .45); cursor: pointer;
   background: rgba(42, 10, 18, .82); color: var(--md-kulta-vaalea);
@@ -11,7 +11,9 @@
   transition: transform .25s ease, opacity .25s ease, background-color .2s, border-color .2s;
 }
 /* Alas vieritettäessä nappi väistyy (komento.js), jotta se ei peitä sivun painikkeita */
-.kk-nappi--piilo { transform: translateY(calc(100% + 28px)); opacity: 0; pointer-events: none; }
+.kk-nappi--piilo { transform: translateY(calc(100% + 12px + var(--kk-ala, 16px))); opacity: 0; pointer-events: none; }
+/* Etusivun kiinteä alapalkki (kello vasemmalla, tilavalo ja linkit oikealla): nappi palkin yläpuolelle */
+body:has(> .pagefoot) { --kk-ala: 54px; }
 .kk-nappi:hover { background: rgba(70, 16, 30, .92); border-color: var(--md-kulta-vaalea); transform: translateY(-1px); }
 .kk-nappi:focus-visible { outline: 3px solid var(--md-kulta-vaalea); outline-offset: 3px; }
 .kk-nappi svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }

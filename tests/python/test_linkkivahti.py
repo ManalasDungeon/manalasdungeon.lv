@@ -77,6 +77,15 @@ class Ajo(unittest.TestCase):
         total, rikki = lv.run(vaihtuva, sleep=lambda s: None)
         self.assertEqual((total, rikki), (1, []))
 
+    def test_tulos_tilaseurannalle(self):
+        import json, os, tempfile
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "tulos.json")
+            lv.save_result(91, 2, path=p, now=0)
+            with open(p, encoding="utf-8") as f:
+                self.assertEqual(json.load(f), {"time": "1970-01-01T00:00:00Z", "checked": 91, "broken": 2})
+            lv.save_result(1, 0, path=os.path.join(d, "ei", "ole", "x.json"))        # virhe ei kaada ajoa
+
     def test_ei_rikkinaisia(self):
         vale = Vale({"https://manalasdungeon.lv/sitemap.xml": (200, SIVUKARTTA), "https://manalasdungeon.lv/vidzeme": (200, VIDZEME)})
         total, rikki = lv.run(vale, sleep=lambda s: None)

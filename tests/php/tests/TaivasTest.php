@@ -47,6 +47,23 @@ final class TaivasTest extends TestCase
         }
     }
 
+    /** Valoisa kesäyö keskiyön jälkeen: tulos ei saa riippua PHP:n aikavyöhykkeestä (date_sun_info valitsee päivän sen mukaan). */
+    public function testKesayoEiRiipuAikavyohykkeesta(): void
+    {
+        $vanha = date_default_timezone_get();
+        try {
+            foreach (['UTC', 'Europe/Riga', 'America/New_York'] as $tz) {
+                date_default_timezone_set($tz);
+                foreach (['2026-07-10 00:30' => 'ilta', '2026-07-10 02:30' => 'aamu', '2026-07-09 23:50' => 'ilta', '2026-12-20 00:30' => 'yo'] as $aika => $odotettu) {
+                    $t = (new \DateTimeImmutable($aika, new \DateTimeZone('Europe/Riga')))->getTimestamp();
+                    $this->assertSame($odotettu, taivas_vaihe($t, 57.62, 24.38)['vaihe'], "$tz $aika");
+                }
+            }
+        } finally {
+            date_default_timezone_set($vanha);
+        }
+    }
+
     public function testAurinkoKaarellaanVainPaivalla(): void
     {
         $keski = taivas_vaihe(self::ts('2026-12-19 12:19'), 57.62, 24.38)['aurinko'];

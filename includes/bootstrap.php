@@ -29,6 +29,9 @@ const SITE_DEFAULT_LANG = 'lv';
  * Ota käyttöön (true), kun loki on ollut tyhjä viikon tai pari. */
 define('CSP_ENFORCE', true);              // define(), jotta PHPStan käsittelee tätä kytkimenä (dynamicConstantNames)
 define('SITE_ROOT', dirname(__DIR__));
+/* PHP:n kello Riian aikaan, ettei päiväys riipu palvelimen oletusasetuksesta (esim. etusivun uutispäiväys
+   UNIX-ajasta: UTC-palvelimella klo 00–02 julkaistu näkyisi edellisenä päivänä). Galleria asettaa omansa. */
+date_default_timezone_set('Europe/Riga');
 
 function site_lang(): string
 {
@@ -285,6 +288,9 @@ function itsenaisyyspaiva(?string $paiva = null): ?array
     $vuosi = (int) $m[1];
     return ['vuosi' => $vuosi, 'vuotta' => $vuosi - 1917];
 }
+
+// IP-osoitteen tiiviste pyyntörajoille: ip_tiiviste() — includes/ip.php (salainen avain verkkojuuren ulkopuolella)
+require_once __DIR__ . '/ip.php';
 
 /**
  * Istunto turvallisin evästeasetuksin: HttpOnly (ei JavaScriptille), SameSite=Lax

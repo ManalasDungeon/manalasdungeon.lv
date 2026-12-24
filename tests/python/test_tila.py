@@ -398,6 +398,32 @@ class Liikenne(unittest.TestCase):
         aihe, _ = tila.alert_message([], [{"id": "turvaotsakkeet"}])
         self.assertIn("taas kunnossa: turvaotsakkeet", aihe)
 
+    def test_voimassaolo_halytetaan(self):
+        """Varmenne alle 14 pv tai security.txt alle 30 pv → hälytettävä kohde; ei mittausta → None."""
+        self.assertIsNone(tila.validity_issue(None, None))
+        self.assertEqual(tila.validity_issue({"days": 79}, {"days": 338})["state"], "ok")
+        self.assertEqual(tila.validity_issue({"days": 14}, {"days": 30})["state"], "ok")
+        v = tila.validity_issue({"days": 9, "expires": "2027-01-02"}, {"days": 20, "expires": "2027-01-13"})
+        self.assertEqual((v["id"], v["state"]), ("voimassaolo", "vanhenee"))
+        self.assertEqual([x["mika"] for x in v["expiring"]], ["HTTPS-varmenne", "security.txt"])
+        aihe, teksti = tila.alert_message([v], [])
+        self.assertIn("Vanhenee pian: HTTPS-varmenne 9 pv, security.txt 20 pv", aihe)
+        self.assertNotIn("Taustatyö", aihe)
+        self.assertIn("AutoSSL", teksti)
+        self.assertIn("Expires", teksti)
+        self.assertEqual(tila.validity_issue(None, {"days": 5})["expiring"][0]["mika"], "security.txt")
+
+    def test_voimassaolo_valvonnassa(self):
+        """collect(): vanheneva varmenne hälytetään; mittauksen epäonnistuessa aiempi tila säilyy."""
+        kw = dict(uapi_fn=lambda: None, logs=[], lines=[], php_fn=lambda: {}, measure_fn=lambda: None)
+        with mock.patch.object(tila, "backups", return_value=[]), mock.patch.object(tila, "jobs_status", return_value=[]), \
+             mock.patch.object(tila, "dir_sizes", return_value={"total": 0, "items": []}):
+            _, priv = tila.collect(NOW, {}, {}, cert_fn=lambda: {"days": 6}, sectxt_fn=lambda now=None: {"days": 200}, **kw)
+            self.assertEqual([j["id"] for j in priv["_huonot"]], ["voimassaolo"])
+            _, priv2 = tila.collect(NOW, {}, {"alerts": priv["alerts"]}, cert_fn=lambda: None, sectxt_fn=lambda now=None: None, **kw)
+            self.assertIn("voimassaolo", priv2["alerts"])
+            self.assertEqual(priv2["_korjautuneet"], [])
+
     def test_otsakkeet_valvonnassa(self):
         """collect(): puuttuva otsake tuoreessa mittauksessa → hälytettävä; korjaantuminen ilmoitetaan."""
         resp = {"ttfb_ms": 50, "total_ms": 60, "status": 200, "bytes": 9, "headers": {"HSTS": True, "CSP": False}}

@@ -175,8 +175,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         // Spam-rajoitus (tallennetaan vain IP:n tiiviste): sama IP vähintään 30 s välein ja enintään
         // GB_IP_PER_DAY viestiä vuorokaudessa; koko sivustolla enintään GB_ALL_PER_DAY moderointia
         // odottavaa viestiä vuorokaudessa, ettei hyökkäys täytä jonoa eikä postilaatikkoa.
-        $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|manala_salt');
+        $ipHash = ip_tiiviste('vieraskirja');               // includes/bootstrap.php: salainen avain, ei repossa
         if (!$errors) {
+            /* Tiiviste tarvitaan vain vuorokauden rajoihin: vanhemmista merkinnöistä se tyhjennetään */
+            db()->exec("UPDATE viesu_gramata SET ip_hash = '' WHERE ip_hash <> '' AND izveidots < (NOW() - INTERVAL 1 DAY)");
             $stmt = db()->prepare(
                 'SELECT COALESCE(SUM(izveidots > (NOW() - INTERVAL 30 SECOND)), 0) AS tuore, COUNT(*) AS vrk
                  FROM viesu_gramata WHERE ip_hash = ? AND izveidots > (NOW() - INTERVAL 1 DAY)'
@@ -222,6 +224,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (admin_mail() !== '') @mail(admin_mail(), $mailSubject, $mailBody, $mailHeaders, '-f' . GB_NOTIFY_FROM);
         }
     }
+}
+
+/* Onnistunut lähetys → uudelleenohjaus kiitosnäkymään (POST → 303 → GET): sivun päivitys tai Takaisin-painike
+   ei lähetä lomaketta uudelleen eikä näytä "istunto vanhentunut" -virhettä. */
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $success) {
+    header('Location: viesu_gramata?' . ($lang === 'lv' ? '' : 'lang=' . rawurlencode($lang) . '&') . 'kiitos=1#gb-forma', true, 303);
+    exit;
+}
+if (isset($_GET['kiitos'])) {
+    $success = true;
 }
 
 // --- Hae viestit ---
@@ -291,7 +303,7 @@ $formAction = 'viesu_gramata' . ($formQ !== '' ? '?' . $formQ : '');
 
         <!-- VASEN: lomake -->
         <section class="gb-form-col">
-            <div class="card gb-card">
+            <div class="card gb-card" id="gb-forma">
                 <h2 class="gb-subtitle"><?= h($T['h_form']) ?></h2>
                 <p class="gb-invite"><?= h($T['invite']) ?></p>
 

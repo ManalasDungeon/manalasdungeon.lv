@@ -28,6 +28,13 @@ function taivas_vaihe(int $nyt, float $lat, float $lon): array
     $alku = is_int($i['nautical_twilight_begin']) ? $i['nautical_twilight_begin'] : ($i['nautical_twilight_begin'] === true ? PHP_INT_MIN : $nousu - 3600);
     $loppu = is_int($i['nautical_twilight_end']) ? $i['nautical_twilight_end'] : ($i['nautical_twilight_end'] === true ? PHP_INT_MAX : $lasku + 3600);
     $kultainen = 40 * 60;                                              // kultainen tunti nousun jälkeen / ennen laskua
+    /* Valoisa yö (hämärä ei pääty): ennen nousua yön puoliväliin asti on vielä iltahämärää ja laskun jälkeen
+       puolivälistä alkaen jo aamuhämärää. date_sun_info() valitsee päivän PHP:n aikavyöhykkeen mukaan, joten
+       ilman tätä keskiyön jälkeinen hetki tulkittaisiin vyöhykkeestä riippuen illaksi tai aamuksi. */
+    if ($i['nautical_twilight_end'] === true) {
+        if ($nyt < $nousu && $nyt < intdiv($lasku - 86400 + $nousu, 2)) { return ['vaihe' => 'ilta', 'aurinko' => null]; }
+        if ($nyt > $lasku && $nyt > intdiv($lasku + $nousu + 86400, 2)) { return ['vaihe' => 'aamu', 'aurinko' => null]; }
+    }
     $paikka = max(0.0, min(1.0, ($nyt - $nousu) / max(1, $lasku - $nousu)));
     if ($nyt < $alku || $nyt > $loppu) { return ['vaihe' => 'yo', 'aurinko' => null]; }
     if ($nyt < $nousu + $kultainen) { return ['vaihe' => 'aamu', 'aurinko' => $nyt >= $nousu ? $paikka : null]; }

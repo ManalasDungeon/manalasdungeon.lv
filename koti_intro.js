@@ -1,5 +1,6 @@
 /* Etusivun aloitusnäkymä: linkkikortti liukuu esiin vasemmalta ensimmäisestä napautuksesta, klikkauksesta
- * tai näppäimestä, tai kun fokus tulee korttiin (Tab, ohituslinkki, komentokeskuksen hyppy). Kortti jää auki.
+ * tai näppäimestä, tai kun fokus tulee korttiin (Tab, ohituslinkki, komentokeskuksen hyppy). Kortti jää auki,
+ * ja sessionStorage 'md-intro' muistaa avauksen istunnon loppuun (index.php:n <head>-skripti lukee sen).
  * <head>-skripti lisää html.intro-luokan ennen piirtoa; ilman JavaScriptiä sivu näkyy heti kokonaan. */
 (function () {
   'use strict';
@@ -10,6 +11,7 @@
   function avaa() {
     if (!html.classList.contains('intro')) return;
     html.classList.add('intro-auki');
+    try { sessionStorage.setItem('md-intro', '1'); } catch (e) { /* ei tallennustilaa: näkymä tulee joka latauksella */ }
     html.classList.remove('intro', 'intro-rinnalla', 'intro-ylos');
     document.removeEventListener('pointerdown', osoitin, true);
     document.removeEventListener('keydown', nappain, true);

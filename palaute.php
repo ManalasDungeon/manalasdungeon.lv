@@ -138,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $last = (int)($_SESSION['palaute_last'] ?? 0);
         if (!$errors && time() - $last < IP_GAP) { $errors['_'] = $P['e_wait']; }
         if (!$errors) {
-            $ipHash = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|manala_palaute');
+            $ipHash = ip_tiiviste('palaute');
             if (!rate_take($ipHash)) { $errors['_'] = $P['e_wait']; }
         }
 

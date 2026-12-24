@@ -6,6 +6,7 @@ declare(strict_types=1);
  * Loki: yksi JSON-rivi per ilmoitus. Tiedoston koko ja ilmoitusmäärä on rajattu,
  * joten roskapostittaja ei voi täyttää levyä.
  */
+require_once __DIR__ . '/includes/ip.php';   // ip_tiiviste(): pyyntöraja ilman selväkielistä IP:tä
 header('Cache-Control: no-store');
 
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
@@ -38,7 +39,7 @@ $perIp    = 30;           // ilmoituksia / IP / tunti
 $total    = 500;          // ilmoituksia / vuorokausi koko sivustolle
 
 /* Rajoitus: IP tallennetaan vain tiivisteenä */
-$ip  = hash('sha256', ($_SERVER['REMOTE_ADDR'] ?? '') . '|csp');
+$ip  = ip_tiiviste('csp');
 $now = time();
 $fh  = @fopen($rateFile, 'c+');
 if ($fh && flock($fh, LOCK_EX)) {

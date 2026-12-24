@@ -1195,11 +1195,14 @@ async function checkKomento(browser) {
       await mp.evaluate(() => window.scrollTo(0, 250));
       await mp.waitForTimeout(400);
       const ylos = await nappiTila();
+      /* Ylös vieritettäessä nappi palaa, ellei sen paikalla ole linkkiä, painiketta tai kenttää (silloin se väistää) */
+      ylos.alla = await mp.evaluate(() => [[26, innerHeight - 38], [38, innerHeight - 52], [50, innerHeight - 38]].some(([x, y]) =>
+        document.elementsFromPoint(x, y).some((el) => !el.closest('.kk-nappi') && el.closest('a[href], button, input, select, textarea, label, summary, [role="button"]'))));
       await mp.focus('textarea');
       await mp.waitForTimeout(100);
       const kirjoittaa = await nappiTila();
       rec('komento', 'puhelin: hakunappi väistyy alas vieritettäessä ja kirjoitettaessa, palaa ylös vieritettäessä',
-          alas.piilo && alas.osoitin === 'none' && !ylos.piilo && kirjoittaa.piilo, JSON.stringify({ alas, ylos, kirjoittaa }));
+          alas.piilo && alas.osoitin === 'none' && ylos.piilo === ylos.alla && kirjoittaa.piilo, JSON.stringify({ alas, ylos, kirjoittaa }));
       /* Blogin yläosa puhelimella: ei vaakavieritystä (sisään liukuvat kortit), kielivalitsin kokonaan näkyvissä,
          otsikko kiinteiden nappien alapuolella; yksittäisen uutisen sivulla ei aikajanan palloa päivämäärän päällä */
       for (const polku of ['/blogi', '/blogi/1-marraskuinen-aamu', '/celojums']) {
@@ -1540,6 +1543,43 @@ async function checkKomentoAuseklis(browser) {
 /* Etusivun aloitusnäkymä (koti_intro.js): automaattiselain ohittaa sen, ?intro pakottaa päälle.
    Kortti piilossa ja nimi keskellä; komentokeskukseen kirjoittaminen ei avaa korttia; Tab, klikkaus ja
    puhelimen napautus avaavat sen, ja kortti jää auki. Aloitusnäkymäkin läpäisee axe-tarkistuksen. */
+/* Komentokeskuksen nappi lepotilassa: sen alla ei saa olla linkkiä, painiketta eikä kenttää (nappi väistyy),
+   ja etusivulla se on alapalkin (kello, tilavalo) yläpuolella. Sivut tietokoneen ja puhelimen koossa. */
+async function checkKkVaistaa(browser) {
+  const sivut = ['/', '/api', '/statuss', '/cv', '/portfolio', '/vidzeme', '/joga', '/linkit', '/privatums', '/hronika'];
+  for (const [koko, asetus] of [['tietokone', { viewport: { width: 1366, height: 768 } }], ['puhelin', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
+    const ctx = await browser.newContext(asetus);
+    const page = await ctx.newPage();
+    const huonot = [];
+    for (const s of sivut) {
+      try {
+        await page.goto(ORIGIN + s + '?lang=fi', { waitUntil: 'load' });
+        await page.waitForTimeout(900);
+        const r = await page.evaluate(() => {
+          const k = document.querySelector('.kk-nappi');
+          if (!k) return 'ei nappia';
+          if (k.classList.contains('kk-nappi--piilo')) return '';
+          const kr = k.getBoundingClientRect();
+          const pf = document.querySelector('body > .pagefoot');
+          if (pf) { const p = pf.getBoundingClientRect(); if (kr.bottom > p.top + 2) return 'alapalkin päällä'; }
+          const T = 'a[href], button, input, select, textarea, label, summary, [role="button"]';
+          for (const [x, y] of [[kr.left + 6, kr.top + kr.height / 2], [kr.left + kr.width / 2, kr.top + 6], [kr.right - 6, kr.top + kr.height / 2]]) {
+            for (const el of document.elementsFromPoint(x, y)) {
+              if (el === k || k.contains(el) || el === document.body || el === document.documentElement) continue;
+              const t = el.closest && el.closest(T);
+              if (t && !t.closest('.kk')) return 'peittää: ' + (t.textContent || t.tagName).trim().slice(0, 30);
+            }
+          }
+          return '';
+        });
+        if (r) huonot.push(s + ' ' + r);
+      } catch (e) { huonot.push(s + ' ' + e.message.split('\n')[0]); }
+    }
+    rec('komentokeskus', `hakunappi ei peitä toimintoja eikä etusivun alapalkkia (${koko}, ${sivut.length} sivua)`, huonot.length === 0, huonot.join(' · '));
+    await ctx.close();
+  }
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
@@ -1584,12 +1624,13 @@ async function checkKotiIntro(browser) {
       const auki = await tila(page);
       await page.mouse.click(5, 5).catch(() => {});
       const lopuksi = await tila(page);
+      lopuksi.muistettu = await page.evaluate(() => sessionStorage.getItem('md-intro'));
       rec('etusivu', `aloitusnäkymä (${nimi}): kortti piilossa, nimi keskellä; avautuu ja jää auki`,
         !ilman.luokka.includes('intro') && !ilman.intro &&
         alku.luokka.split(' ').includes('intro') && alku.intro && alku.kortti === 0 && alku.kortinX < 0 && alku.vieritys === 'hidden' && alku.zimet === 14 &&
         (kk === null || kk.split(' ').includes('intro')) &&
         auki.luokka.includes('intro-auki') && !auki.luokka.split(' ').includes('intro') && auki.kortti === 1 && auki.kortinX >= 0 && !auki.intro && auki.vieritys !== 'hidden' && auki.zimet === 0 &&
-        lopuksi.kortti === 1 && bad.length === 0 && virheet.length === 0,
+        lopuksi.kortti === 1 && lopuksi.muistettu === '1' && bad.length === 0 && virheet.length === 0,
         JSON.stringify({ ilman: ilman.luokka, alku, kk, auki, bad, virheet }));
     } catch (e) {
       rec('etusivu', `aloitusnäkymä (${nimi})`, false, e.message.split('\n')[0]);
@@ -1838,6 +1879,10 @@ async function checkForms(mailDir, haveDb) {
   rec('vieraskirja', 'väärä CSRF-tunniste ei tallenna', countRows() === n0);
   const res = await api.post('/viesu_gramata?lang=fi', { form: { csrf, nosaukums: 'Testaaja', zina: 'Uusi testiviesti odottaa moderointia', saite: '', tips: '', website: '' } });
   rec('vieraskirja', 'lähetys tallentuu odottamaan (HTTP ' + res.status() + ')', res.status() === 200 && countRows() === n0 + 1);
+  rec('vieraskirja', 'lähetyksen jälkeen ohjaus kiitosnäkymään (päivitys ei lähetä uudelleen)',
+    /[?&]kiitos=1/.test(res.url()) && (await res.text()).includes('gb-msg-ok'), res.url());
+  rec('vieraskirja', 'IP-tiiviste tyhjennetään yli vuorokauden vanhoista merkinnöistä',
+    Number(dbQuery("SELECT COUNT(*) FROM viesu_gramata WHERE ip_hash <> '' AND izveidots < (NOW() - INTERVAL 1 DAY)")) === 0);
   {
     const p2 = await (await api.get('/viesu_gramata?lang=fi')).text();
     const csrf2 = (p2.match(/name="csrf" value="([^"]+)"/) || [])[1];
@@ -1901,6 +1946,7 @@ if (PREPARE) {
     await checkKomentoAly(browser);
     await checkKomentoAuseklis(browser);
     await checkKotiIntro(browser);
+    await checkKkVaistaa(browser);
     await browser.close();
     const api = await request.newContext();
     await checkLinks(api, linkSet);

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import argparse
 import html
+import json
 import os
 import re
 import sys
@@ -34,6 +35,8 @@ AIKARAJA = 15
 VALI = 0.5            # sekuntia pyyntöjen välillä (ei kuormiteta kenenkään palvelinta)
 UUSINTA = 60          # rikkinäiset tarkistetaan uudelleen minuutin päästä
 EI_RIKKI = {401, 403, 405, 429, 999}   # 999 = LinkedInin vastaus automaattisille pyynnöille
+# Ajon tulos tilaseurannalle (scripts/tila.py: työ "linkkivahti"): aika, tarkistettujen ja rikkinäisten määrä
+TULOS = os.environ.get("LINKKIVAHTI_TULOS", os.path.join(os.path.dirname(os.path.abspath(__file__)), ".linkkivahti_tulos.json"))
 
 
 def fetch(url: str, method: str = "GET", timeout: int = AIKARAJA) -> tuple[int, str]:
@@ -122,11 +125,26 @@ def report(total: int, broken: list[tuple[str, int, list[str]]]) -> tuple[str, s
     return subject, "\n".join(rivit)
 
 
+def save_result(total: int, broken: int, path: str = TULOS, now: float | None = None) -> None:
+    """Tallentaa ajon tuloksen tilaseurantaa varten (atominen kirjoitus; virhe ei kaada tarkistusta)."""
+    data = {"time": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime(now if now is not None else time.time())),
+            "checked": total, "broken": broken}
+    try:
+        tmp = path + ".tmp"
+        with open(tmp, "w", encoding="utf-8") as f:
+            json.dump(data, f)
+        os.replace(tmp, path)
+    except OSError as e:
+        print(f"linkkivahti: tulosta ei voitu tallentaa: {e}", file=sys.stderr)
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--tarkista", action="store_true", help="näytä tulos, älä lähetä sähköpostia")
     a = ap.parse_args(argv)
     total, broken = run()
+    if not a.tarkista:
+        save_result(total, len(broken))
     if not broken:
         print(f"OK: {total} ulkoista linkkiä, ei rikkinäisiä")
         return 0

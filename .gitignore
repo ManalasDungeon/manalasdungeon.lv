@@ -83,3 +83,4 @@ __pycache__/
 # Jakokuvat: sivukortit ovat repossa (scripts/jakokuvat.php), ziņas-kortit og.php tallentaa palvelimella
 /og/zina-*
 /og/*.tmp
+scripts/.linkkivahti_tulos.json

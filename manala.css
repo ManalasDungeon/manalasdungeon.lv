@@ -356,6 +356,17 @@ html.intro-auki .koti-intro{opacity:0; transform:translate(-50%, -50%) scale(.96
 /* Kausielementin (joulukortti, Flow-hengitys) rinnalla nimi siirtyy vasemmalle puoliskolle */
 html.intro.intro-rinnalla{--intro-x:28%}
 html.intro.intro-ylos .koti-intro{top:40%}
+/* Juhlapäivät (html.juhla: 6.12. lippu, 12.12. kalenteri): tietokoneella nimi vasemmalle puoliskolle juhlaelementin
+   rinnalle; kapealla näytöllä juhlaelementti on ylhäällä, joten zīmes-kaari jää pois ja nimi laskeutuu alemmas. */
+@media (min-width:1000px){
+  html.intro.juhla{--intro-x:28%}
+  html.juhla .koti-intro{--kaari-rx:min(23vw, 400px)}
+}
+@media (max-width:999px){
+  html.juhla .koti-kaari{display:none}
+  html.intro.juhla .koti-intro{top:62%}
+}
+.koti-intro__lv18{margin-bottom:16px}
 @media print{ html.intro .koti-intro{display:none} html.intro .card{opacity:1; transform:none} html.intro body{overflow:visible} }
 @media (min-width:1000px){
   html.intro body.flow{--intro-x:30%}

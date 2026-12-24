@@ -19,10 +19,13 @@ $tz = new DateTimeZone('Europe/Riga');
 /** Uutisteksti HTML:ksi syötteenlukijoille: suojattu teksti, rivinvaihdot ja kuvat absoluuttisin osoittein. */
 function rss_html(string $t): string {
     $s = nl2br(htmlspecialchars($t, ENT_QUOTES, 'UTF-8'));
-    return preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', static function ($m) {
+    $s = preg_replace_callback('/\[kuva:([A-Za-z0-9_\-.]+)\]/', static function ($m) {
         if (strpos($m[1], '..') !== false) { return ''; }
         return '<p><img src="' . SITE_URL . 'blogi_kuvat/' . rawurlencode(blogikuva_jako($m[1])) . '" alt=""></p>';
     }, $s) ?? $s;
+    // kuvakappale on jo oma lohkonsa: sen ympäriltä rivinvaihdot pois (kuten zina_html() sivulla)
+    $s = preg_replace('#(<br\s*/?>\s*)+<p><img#', '<p><img', $s) ?? $s;
+    return preg_replace('#(<img [^>]*></p>)(\s*<br\s*/?>)+#', '$1', $s) ?? $s;
 }
 
 /** XML-turvallinen teksti (myös ohjausmerkit pois). */

@@ -406,6 +406,33 @@
     });
   }, { passive: true });
   nappi.addEventListener('focus', function () { piilota(false); });
+  /* Lepotilassa nappi ei saa jäädä linkin, painikkeen tai lomakekentän päälle (esim. API-sivun Kokeile,
+     etusivun kortin alimmat linkit puhelimessa): sivun latauduttua, koon muuttuessa ja vierityksen
+     pysähdyttyä katsotaan, mitä napin alla on, ja nappi väistyy alareunan alle. Fokus ja Ctrl+K tuovat sen. */
+  var TOIMINTO = 'a[href], button, input, select, textarea, label, summary, [role="button"], [tabindex]:not([tabindex="-1"])';
+  function allaToiminto() {
+    if (piilossa || document.activeElement === nappi) return false;
+    var r = nappi.getBoundingClientRect();
+    var pisteet = [[r.left + 6, r.top + r.height / 2], [r.left + r.width / 2, r.top + 6], [r.right - 6, r.top + r.height / 2],
+                   [r.left + r.width / 2, r.bottom - 6]];
+    for (var i = 0; i < pisteet.length; i++) {
+      var alla = document.elementsFromPoint(pisteet[i][0], pisteet[i][1]);
+      for (var j = 0; j < alla.length; j++) {
+        var el = alla[j];
+        if (el === nappi || nappi.contains(el) || el === document.documentElement || el === document.body) continue;
+        if (el.closest && el.closest(TOIMINTO) && !el.closest('.kk')) return true;
+      }
+    }
+    return false;
+  }
+  var tarkistusAjastin = 0;
+  function tarkistaAlla(viive) {
+    clearTimeout(tarkistusAjastin);
+    tarkistusAjastin = setTimeout(function () { if (allaToiminto()) piilota(true); }, viive);
+  }
+  window.addEventListener('load', function () { tarkistaAlla(400); });
+  window.addEventListener('resize', function () { tarkistaAlla(900); });
+  window.addEventListener('scroll', function () { tarkistaAlla(220); }, { passive: true });
   /* Lomakkeeseen kirjoitettaessa nappi väistyy myös (puhelimella se osuisi kentän tai Lähetä-painikkeen päälle) */
   document.addEventListener('focusin', function (e) {
     if (e.target !== nappi && e.target.matches && e.target.matches('input, textarea, select, [contenteditable]') && !e.target.closest('.kk')) piilota(true);
