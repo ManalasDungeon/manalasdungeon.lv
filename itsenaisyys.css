@@ -67,10 +67,10 @@ body.fi6 .eyebrow .dot{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.1
 }
 @keyframes fi6-esiin{from{opacity:0; transform:translateY(10px)}to{opacity:1; transform:none}}
 
-/* Tietokone: lippu leijuu kortin oikealla puolella vapaassa tilassa, ei peitä linkkivalikkoa */
-@media (min-width:1000px){
+/* Leveä tietokone: lippu leijuu linkkiruudukon oikealla puolella vapaassa tilassa, ei peitä linkkejä */
+@media (min-width:1240px){
   .fi6-juhla{
-    --kortti:calc(clamp(24px,6vw,80px) + 470px);          /* kortin oikea reuna */
+    --kortti:var(--md-sisalto);                            /* linkkiruudukon oikea reuna (manala.css) */
     position:fixed; z-index:2; top:46%;
     left:calc((100vw + var(--kortti)) / 2);
     width:min(440px, calc((100vw - var(--kortti)) * .78));
@@ -90,7 +90,7 @@ body.fi6 .eyebrow .dot{background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.1
 @keyframes fi6-esiin-iso{from{opacity:0; transform:translate(-50%,-46%)}to{opacity:1; transform:translate(-50%,-50%)}}
 
 /* Puhelin ja tabletti: lippu ja teksti rivissä kortin yläpuolella */
-@media (max-width:999px){
+@media (max-width:1239px){
   .fi6-juhla{max-width:600px; margin:0 auto}
 }
 @media (max-width:560px){

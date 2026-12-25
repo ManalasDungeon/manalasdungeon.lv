@@ -77,17 +77,49 @@ body::after{
   .yoga-btn__label{position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap}
 }
 
-/* ---- Sivun kehys ---- */
+/* ---- Sivun kehys ----
+   Puhelin ja tabletti: pääkortti, linkkiruudukko ja palaute/yhteystiedot allekkain.
+   Tietokone (≥ 1000 px): vasemmalla pääkortti ja sen alla palautekortti, oikealla linkkiruudukko (bento).
+   --md-sisalto = sisällön oikea reuna tietokoneella; juhla- ja kausielementit (lippu, kalenteri,
+   Flow-hengitys) asettuvat sen oikealle puolelle jäävän vapaan tilan keskelle (≥ 1240 px). */
+:root{
+  --md-pad:clamp(24px,6vw,80px);
+  --md-kortti-w:440px;
+  --md-rako:clamp(16px,2.2vw,28px);
+  --md-ruudut-w:clamp(400px,36vw,580px);
+  --md-sisalto:calc(var(--md-pad) + var(--md-kortti-w) + var(--md-rako) + var(--md-ruudut-w));
+}
 .wrap{
   min-height:100vh; min-height:100dvh;
-  display:flex; align-items:center; flex-wrap:wrap;
-  gap:clamp(16px,3vw,40px);
-  padding:clamp(24px,6vw,80px);
+  display:flex; flex-direction:column; align-items:flex-start; justify-content:center;
+  gap:var(--md-rako);
+  padding:var(--md-pad);
+}
+.wrap > .card, .wrap > .links{width:min(520px,100%)}
+@media (min-width:1000px){
+  .wrap{
+    display:grid; grid-template-columns:var(--md-kortti-w) var(--md-ruudut-w) minmax(0,1fr);
+    grid-template-rows:auto auto; align-content:center; align-items:start;
+    padding-block:clamp(32px,5vh,64px);    /* yläkulmien painikkeet ja alapalkki ovat ruudukon sivuilla */
+  }
+  .wrap > .card{width:auto; grid-column:1; grid-row:1; align-self:end}
+  .wrap > .card--ala{grid-row:2; align-self:start}
+  .wrap > .links{width:auto; grid-column:2; grid-row:1 / 3; align-self:center}
+  .wrap > .detail{grid-column:3; grid-row:1 / 3; justify-self:end; align-self:center; margin:0}
+}
+/* Kapeahko tietokone: ruudukko täyttää loput leveydestä (juhla- ja kausielementeille ei ole sivutilaa);
+   juhlaelementti (lippu / kalenteri) on ruudukon yläpuolella */
+@media (min-width:1000px) and (max-width:1239px){
+  .wrap{grid-template-columns:400px minmax(0,1fr)}
+  .wrap > .detail{grid-column:1 / -1; grid-row:auto; justify-self:start}
+  .wrap > .fi6-juhla, .wrap > .sd55{grid-column:1 / 3; grid-row:1}
+  .wrap:has(> .fi6-juhla, > .sd55) > .card{grid-row:2}
+  .wrap:has(> .fi6-juhla, > .sd55) > .card--ala{grid-row:3}
+  .wrap:has(> .fi6-juhla, > .sd55) > .links{grid-row:2 / 4}
 }
 
 /* ---- Lasikortti ---- */
 .card{
-  width:min(470px,100%);
   background:rgba(var(--glass-rgb),.42);
   border:1px solid rgba(255,255,255,.14);
   border-radius:22px;
@@ -129,47 +161,127 @@ body::after{
   background:linear-gradient(90deg, rgba(var(--gold-rgb),.5), rgba(var(--gold-rgb),0));
 }
 
-/* ---- Linkkilista ---- */
-.links{display:flex; flex-direction:column; gap:4px}
-/* Ryhmäotsikot: Darbs (portfolio, CV, arkkitehtuuri) ja Personīgi */
+/* Palaute ja yhteystiedot: pienempi kortti (sama lasipinta) */
+.card--ala{padding:clamp(20px,2.4vw,28px) clamp(22px,2.8vw,32px); animation-delay:.12s}
+.card--ala .feedback{margin:0; padding:0; border:0; background:none}
+.card--ala .contact{margin-top:18px; padding-top:16px}
+
+/* ---- Linkkiruudukko (bento) ----
+   Puhelin: kaksi saraketta, portfolio koko leveydeltä. Tietokone: kolme saraketta,
+   portfolio 2 × 2, uutiset ja vieraskirja kahden sarakkeen levyisiä, Vitrupe kahden rivin korkuinen kuvaruutu.
+   Ruudut nousevat esiin porrastetusti (--n = järjestysnumero). */
+.links{display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px}
 .links__group{
-  display:flex; align-items:center; gap:10px;
-  margin:14px 12px 4px; font-family:inherit; font-size:.7rem; font-weight:700;
+  grid-column:1 / -1; display:flex; align-items:center; gap:10px;
+  margin:8px 4px -2px; font-family:inherit; font-size:.7rem; font-weight:700;
   text-transform:uppercase; letter-spacing:.22em; color:var(--gold-bright);
+  text-shadow:0 1px 8px rgba(0,0,0,.6);
 }
-.links__group:first-child{margin-top:2px}
-.links__group::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(var(--gold-rgb),.35), rgba(var(--gold-rgb),0))}
+.links__group:first-child{margin-top:0}
+.links__group::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(var(--gold-rgb),.4), rgba(var(--gold-rgb),0))}
 .link{
-  display:flex; align-items:center; gap:14px;
-  padding:11px 12px; border-radius:12px;
+  position:relative; isolation:isolate; overflow:hidden;
+  display:flex; flex-direction:column; gap:10px;
+  min-height:112px; padding:14px 16px 15px; border-radius:18px;
   color:#fff; text-decoration:none;
-  border:1px solid transparent;
-  transition:background .2s, border-color .2s, transform .15s;
+  background:rgba(var(--glass-rgb),.52);
+  border:1px solid rgba(255,255,255,.13);
+  backdrop-filter:blur(14px) saturate(1.1); -webkit-backdrop-filter:blur(14px) saturate(1.1);
+  box-shadow:0 14px 34px rgba(0,0,0,.3);
+  transition:transform .3s cubic-bezier(.2,.7,.2,1), background .25s, border-color .25s, box-shadow .3s;
+  animation:ruutu-esiin .7s cubic-bezier(.2,.7,.2,1) calc(.2s + var(--n, 0) * 55ms) backwards;
 }
+@keyframes ruutu-esiin{from{opacity:0; transform:translateY(16px) scale(.98)}}
 .link:hover,.link:focus-visible{
-  background:rgba(var(--red-rgb),.42);
-  border-color:rgba(var(--gold-rgb),.45);
-  transform:translateX(4px);
-  outline:none;
+  background:rgba(var(--red-rgb),.44);
+  border-color:rgba(var(--gold-rgb),.5);
+  box-shadow:0 20px 44px rgba(0,0,0,.42);
+  transform:translateY(-3px);
 }
-.link__icon{flex:0 0 auto; width:22px; height:22px; display:grid; place-items:center; color:var(--gold-bright)}
-.link__icon svg{width:21px; height:21px; display:block}
-.link__text{flex:1; display:flex; flex-direction:column; gap:1px; min-width:0}
-.link__label{font-size:1rem; font-weight:600; line-height:1.25}
-.link__sub{font-size:.82rem; line-height:1.3; color:rgba(var(--cream-rgb),.62)}
-.link__arrow{flex:0 0 auto; color:rgba(255,255,255,.38); transition:color .2s, transform .2s}
-.link:hover .link__arrow{color:var(--gold-bright); transform:translateX(3px)}
+.link:focus-visible{outline:2px solid var(--gold-bright); outline-offset:3px}
+.link__icon{
+  flex:none; width:38px; height:38px; border-radius:12px; display:grid; place-items:center;
+  color:var(--gold-bright); background:rgba(var(--gold-rgb),.1); border:1px solid rgba(var(--gold-rgb),.26);
+  transition:background .25s, transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.link__icon svg{width:20px; height:20px; display:block}
+.link:hover .link__icon,.link:focus-visible .link__icon{background:rgba(var(--gold-rgb),.2); transform:scale(1.06)}
+.link__text{margin-top:auto; display:flex; flex-direction:column; gap:2px; min-width:0}
+.link__label{font-size:1.06rem; font-weight:600; line-height:1.2}
+.link__sub{font-size:.84rem; line-height:1.3; color:rgba(var(--cream-rgb),.74)}
+.link__arrow{
+  position:absolute; top:12px; right:15px; font-size:1.05rem; line-height:1;
+  color:rgba(255,255,255,.4); transition:color .25s, transform .3s cubic-bezier(.2,.7,.2,1);
+}
+.link:hover .link__arrow,.link:focus-visible .link__arrow{color:var(--gold-bright); transform:translate(2px,-2px)}
+
+/* Portfolio: suurin ruutu, kultainen valo oikeassa yläkulmassa */
+.link--iso{grid-column:1 / -1}
+.link--iso::before{
+  content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+  background:radial-gradient(120% 90% at 100% 0%, rgba(var(--gold-rgb),.2), rgba(var(--gold-rgb),0) 60%);
+}
+.link--iso .link__label{font-family:"Playfair Display", "Playfair Display Fallback", Georgia, serif; font-weight:700; font-size:1.45rem; line-height:1.15}
+.link--iso .link__sub{font-size:.95rem}
+.link__tagit{display:flex; flex-wrap:wrap; gap:6px}
+.link__tagit span{
+  font-size:.72rem; font-weight:600; letter-spacing:.04em; line-height:1; padding:5px 9px; border-radius:999px;
+  color:rgba(var(--cream-rgb),.9); background:rgba(255,255,255,.06); border:1px solid rgba(var(--gold-rgb),.3);
+}
+
+/* Työruutujen kuviot (ei valokuvia): portfolio = koodin pienoiskartta, CV = ansioluetteloarkki.
+   Väri tulee --kuvio-varista (maski), joten sama kuvio toimii kullan- ja Flow'n punaisena. */
+.link--koodi::after, .link--cv::after{
+  content:""; position:absolute; z-index:-1; pointer-events:none; background:var(--kuvio-vari, var(--gold-bright));
+  -webkit-mask:var(--kuvio) center / contain no-repeat; mask:var(--kuvio) center / contain no-repeat;
+  transition:opacity .35s, transform .6s cubic-bezier(.2,.7,.2,1);
+}
+.link--koodi::after{
+  --kuvio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 176'%3E%3Crect x='6' y='6' width='22' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='33' y='6' width='40' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='6' y='16' width='52' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='16' y='26' width='28' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='49' y='26' width='14' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='68' y='26' width='20' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='16' y='36' width='16' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='37' y='36' width='30' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='26' y='46' width='34' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='65' y='46' width='18' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='26' y='56' width='34' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='65' y='56' width='18' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='16' y='66' width='44' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='65' y='66' width='12' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='26' y='76' width='60' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='36' y='86' width='34' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='75' y='86' width='18' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='26' y='96' width='22' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='53' y='96' width='40' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='16' y='106' width='60' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='6' y='116' width='34' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='45' y='116' width='18' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='6' y='126' width='60' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='16' y='136' width='52' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='26' y='146' width='34' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='65' y='146' width='18' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='16' y='156' width='34' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='55' y='156' width='18' height='5' rx='2.5' opacity='0.7'/%3E%3Crect x='6' y='166' width='28' height='5' rx='2.5' opacity='0.5'/%3E%3Crect x='39' y='166' width='14' height='5' rx='2.5' opacity='0.6'/%3E%3Crect x='58' y='166' width='20' height='5' rx='2.5' opacity='0.7'/%3E%3C/svg%3E");
+  top:18px; right:12px; width:46%; height:56%; opacity:.2;
+  -webkit-mask-position:right top; mask-position:right top;
+}
+.link--cv::after{
+  --kuvio:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 150' fill='none' stroke='black'%3E%3Crect x='3' y='3' width='114' height='144' rx='8' stroke-width='3'/%3E%3Ccircle cx='28' cy='30' r='12' stroke-width='3'/%3E%3Cg fill='black' stroke='none'%3E%3Crect x='48' y='21' width='52' height='7' rx='3.5'/%3E%3Crect x='48' y='33' width='36' height='5' rx='2.5' opacity='.6'/%3E%3Crect x='16' y='56' width='30' height='5' rx='2.5' opacity='1'/%3E%3Crect x='16' y='68' width='88' height='5' rx='2.5' opacity='0.55'/%3E%3Crect x='16' y='78' width='76' height='5' rx='2.5' opacity='0.55'/%3E%3Crect x='16' y='88' width='82' height='5' rx='2.5' opacity='0.55'/%3E%3Crect x='16' y='104' width='30' height='5' rx='2.5' opacity='1'/%3E%3Crect x='16' y='116' width='86' height='5' rx='2.5' opacity='0.55'/%3E%3Crect x='16' y='126' width='64' height='5' rx='2.5' opacity='0.55'/%3E%3Crect x='16' y='136' width='78' height='5' rx='2.5' opacity='0.55'/%3E%3C/g%3E%3C/svg%3E");
+  width:62px; height:78px; right:12px; bottom:-14px; opacity:.22; transform:rotate(-8deg);
+}
+.link--koodi:hover::after, .link--koodi:focus-visible::after{opacity:.32}
+.link--cv:hover::after, .link--cv:focus-visible::after{opacity:.32; transform:rotate(-4deg) translateY(-3px)}
+
+/* Kuvaruutu (Vitrupe): valokuva tummennettuna, zoomautuu hieman osoittimen alla */
+.link--kuva{background:#1a1112}
+.link--kuva::before, .link--kuva::after{content:""; position:absolute; inset:0; z-index:-1; pointer-events:none}
+.link--kuva::before{background:var(--kuva) 40% 50% / cover no-repeat; transition:transform .7s cubic-bezier(.2,.7,.2,1)}
+.link--kuva::after{background:linear-gradient(180deg, rgba(var(--shade-rgb),.15) 0%, rgba(var(--shade-rgb),.35) 40%, rgba(var(--shade-rgb),.88) 100%)}
+.link--kuva:hover::before,.link--kuva:focus-visible::before{transform:scale(1.06)}
+.link--kuva:hover,.link--kuva:focus-visible{background:#1a1112}
+.link--kuva .link__icon{background:rgba(var(--shade-rgb),.45); backdrop-filter:blur(6px); -webkit-backdrop-filter:blur(6px)}
+.link--kuva .link__text{text-shadow:0 1px 10px rgba(0,0,0,.7)}
+.link--kuva .link__sub{color:rgba(var(--cream-rgb),.86)}
 
 /* "Uusi ziņa" -päiväysmerkki (näkyy vain kun kävijä ei ole avannut uusinta) */
 .link__badge[hidden]{display:none}
 .link__badge{
-  flex:0 0 auto;
+  position:absolute; top:13px; right:38px;
   font-size:.64rem; font-weight:700; color:var(--badge-ink);
   background:var(--gold-bright); padding:2px 8px; border-radius:999px;
   letter-spacing:.02em; white-space:nowrap;
 }
-.link--news.has-new{border-color:rgba(var(--gold-rgb),.3)}
+.link--news.has-new{border-color:rgba(var(--gold-rgb),.36)}
 .link.is-active{background:rgba(var(--red-rgb),.5); border-color:rgba(var(--gold-rgb),.55)}
+
+@media (min-width:1000px){
+  .links{grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px}
+  .link{min-height:104px; padding:13px 15px 14px; gap:8px}
+  .link__icon{width:34px; height:34px; border-radius:11px}
+  .link__icon svg{width:19px; height:19px}
+  .link--iso{grid-column:span 2; grid-row:span 2; padding:20px 22px 22px}
+  .link--iso .link__icon{width:48px; height:48px; border-radius:15px}
+  .link--iso .link__icon svg{width:25px; height:25px}
+  .link--iso .link__label{font-size:clamp(1.5rem,2vw,1.9rem)}
+  .link--leve{grid-column:span 2}
+  .link--korkea{grid-row:span 2}
+}
 
 /* ---- Detail-kortti (avautuu linkistä oikealle) ---- */
 .detail{
@@ -252,8 +364,11 @@ body::after{
 
 /* ---- Pienet näytöt ---- */
 @media (max-width:560px){
-  .wrap{align-items:flex-start; padding:72px 18px 60px}
+  .wrap{padding:72px 18px 60px}
   .card{background:rgba(var(--glass-rgb),.55)}
+  .link:not(.link--kuva){background:rgba(var(--glass-rgb),.55)}
+  .links{gap:9px}
+  .link{padding:13px 14px 14px; border-radius:16px}
   .detail{width:100%; background:rgba(var(--glass-rgb),.6)}
   .pagefoot{font-size:.74rem}
 }
@@ -320,7 +435,7 @@ body.flow .koti-intro__eyebrow .dot{background:#fff}
 }
 html.intro-ylos .koti-intro{--kaari-ry:min(340px, calc(40vh - 84px))}
 html.intro-rinnalla .koti-intro{--kaari-rx:min(23vw, 400px)}
-@media (min-width:1000px){ body.flow .koti-intro{--kaari-rx:min(25vw, 420px)} }
+@media (min-width:1240px){ body.flow .koti-intro{--kaari-rx:min(25vw, 420px)} }
 @media (max-width:640px){
   /* Kapealla näytöllä kaari ei mahdu nimen sivuille: kaari alkaa ja päättyy tunnuksen tasolla */
   .koti-intro{--kaari-rx:calc(50vw - 30px); --kaari-alku:198deg; --kaari-loppu:342deg; --kaari-s:30px}
@@ -351,24 +466,30 @@ body.flow .kaari__z{color:#fff; filter:drop-shadow(0 1px 3px rgba(110,15,25,.6))
 /* Kortti odottaa vasemmalla näkymän ulkopuolella ja liukuu esiin */
 html.intro .card{animation:none; opacity:0; transform:translateX(calc(-100% - 14vw)); pointer-events:none}
 html.intro-auki .card{animation:none; transition:transform .8s cubic-bezier(.2,.75,.2,1), opacity .5s ease}
+html.intro-auki .card--ala{transition-delay:.08s}
+/* Linkkiruudut odottavat näkymättöminä ja nousevat esiin porrastetusti, kun kortti tulee */
+html.intro .link{animation:none; opacity:0; transform:translateY(22px) scale(.97); pointer-events:none}
+html.intro-auki .link{animation:ruutu-esiin .7s cubic-bezier(.2,.7,.2,1) calc(.3s + var(--n, 0) * 55ms) backwards}
+html.intro .links__group{opacity:0}
+html.intro-auki .links__group{transition:opacity .6s ease .35s}
 html.intro-auki .koti-intro{opacity:0; transform:translate(-50%, -50%) scale(.96); pointer-events:none; animation:none}
 
 /* Kausielementin (joulukortti, Flow-hengitys) rinnalla nimi siirtyy vasemmalle puoliskolle */
 html.intro.intro-rinnalla{--intro-x:28%}
 html.intro.intro-ylos .koti-intro{top:40%}
 /* Juhlapäivät (html.juhla: 6.12. lippu, 12.12. kalenteri): tietokoneella nimi vasemmalle puoliskolle juhlaelementin
-   rinnalle; kapealla näytöllä juhlaelementti on ylhäällä, joten zīmes-kaari jää pois ja nimi laskeutuu alemmas. */
-@media (min-width:1000px){
+   rinnalle (≥ 1240 px); kapeammalla näytöllä juhlaelementti on ylhäällä, joten zīmes-kaari jää pois ja nimi laskeutuu alemmas. */
+@media (min-width:1240px){
   html.intro.juhla{--intro-x:28%}
   html.juhla .koti-intro{--kaari-rx:min(23vw, 400px)}
 }
-@media (max-width:999px){
+@media (max-width:1239px){
   html.juhla .koti-kaari{display:none}
   html.intro.juhla .koti-intro{top:62%}
 }
 .koti-intro__lv18{margin-bottom:16px}
-@media print{ html.intro .koti-intro{display:none} html.intro .card{opacity:1; transform:none} html.intro body{overflow:visible} }
-@media (min-width:1000px){
+@media print{ html.intro .koti-intro{display:none} html.intro .card, html.intro .link, html.intro .links__group{opacity:1; transform:none} html.intro body{overflow:visible} }
+@media (min-width:1240px){
   html.intro body.flow{--intro-x:30%}
   html.intro body.flow .flow-elpa{left:72vw}
   html.intro-auki body.flow .flow-elpa{transition:left .8s cubic-bezier(.2,.75,.2,1), opacity .5s}

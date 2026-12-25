@@ -28,9 +28,10 @@
     });
   });
 
-  var card = document.querySelector('.card');
+  /* Sisällön oikea reuna = linkkiruudukko (tietokoneella pääkortin oikealla puolella) */
+  var card = document.querySelector('.links') || document.querySelector('.card');
   var html = document.documentElement;
-  /* Kortin oikea reuna ilman transformia: aloitusnäkymän jälkeen kortti on vielä liukumassa paikalleen,
+  /* Oikea reuna ilman transformia: aloitusnäkymän jälkeen ruudut ovat vielä nousemassa paikalleen,
      mutta kausikortti liukuu samaan aikaan suoraan lopulliseen paikkaansa. */
   function lopullinen(n) {
     var x = 0, w = n.offsetWidth;

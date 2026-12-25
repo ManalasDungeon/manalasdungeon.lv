@@ -156,20 +156,23 @@ $icons = [
   'route' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="19" r="2.2"/><circle cx="18" cy="5" r="2.2"/><path d="M8.2 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.8"/></svg>',
   'map'  => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>',
 ];
-/* Linkit kahdessa ryhmässä: ammatillinen osio ensin (rekrytoijat), henkilökohtainen sen alla. */
+/* Linkit kahdessa ryhmässä: ammatillinen osio ensin (rekrytoijat), henkilökohtainen sen alla.
+   Ruudukko (bento): 'koko' iso = 2 × 2 (puhelimella koko leveys), leve = 2 saraketta, korkea = 2 riviä
+   (vain tietokoneella; puhelimella tavallinen ruutu). 'tagit' = koriste (aria-hidden). 'kuvio' = piirretty taustakuvio (koodi / cv, manala.css). Järjestys on valittu niin, että ruudukko täyttyy
+   aukottomasti sekä kolmella (tietokone) että kahdella sarakkeella (puhelin). 'kuva' = ruudun taustakuva. */
 $linkGroups = [
  'work' => [
-  ['url' => $portfolioUrl,                                    'label' => $L['l_pf'],      'sub' => $L['l_pf_sub'],      'icon' => $icons['case']],
-  ['url' => $cvUrl,                                           'label' => $L['l_cv'],      'sub' => $L['l_cv_sub'],      'icon' => $icons['cv']],
+  ['url' => $portfolioUrl,                                    'label' => $L['l_pf'],      'sub' => $L['l_pf_sub'],      'icon' => $icons['case'], 'koko' => 'iso', 'kuvio' => 'koodi', 'tagit' => ['PHP', 'JavaScript', 'Python', 'Kotlin', 'C#']],
+  ['url' => $cvUrl,                                           'label' => $L['l_cv'],      'sub' => $L['l_cv_sub'],      'icon' => $icons['cv'], 'kuvio' => 'cv'],
   ['url' => $archUrl,                                         'label' => $L['l_arch'],    'sub' => $L['l_arch_sub'],    'icon' => $icons['layers']],
  ],
  'personal' => [
-  ['url' => $vitrupeUrl,                                      'label' => $L['l_vitrupe'], 'sub' => $L['l_vitrupe_sub'], 'icon' => $icons['wave']],
-  ['url' => $blogUrl,                                         'label' => $L['l_blog'],    'sub' => $L['l_blog_sub'],    'icon' => $icons['news'], 'ts' => $latestTs, 'date' => $latestDate],
+  ['url' => $vitrupeUrl,                                      'label' => $L['l_vitrupe'], 'sub' => $L['l_vitrupe_sub'], 'icon' => $icons['wave'], 'koko' => 'korkea', 'kuva' => 'images/ruutu_vitrupe.webp'],
+  ['url' => $blogUrl,                                         'label' => $L['l_blog'],    'sub' => $L['l_blog_sub'],    'icon' => $icons['news'], 'ts' => $latestTs, 'date' => $latestDate, 'koko' => 'leve'],
   ['url' => $tripUrl,                                         'label' => $L['l_trip'],    'sub' => $L['l_trip_sub'],    'icon' => $icons['route']],
   ['url' => $vidzemeUrl,                                      'label' => $L['l_vidzeme'], 'sub' => $L['l_vidzeme_sub'], 'icon' => $icons['map']],
   ['url' => $jogaUrl,                                         'label' => $L['l_yoga'],    'sub' => $L['l_yoga_sub'],    'icon' => $icons['lotus']],
-  ['url' => $guestUrl,                                        'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen']],
+  ['url' => $guestUrl,                                        'label' => $L['l_guest'],   'sub' => $L['l_guest_sub'],   'icon' => $icons['pen'], 'koko' => 'leve'],
  ],
 ];
 /* Juhla- ja kausiteemat (lasketaan ennen <html>-tagia: juhlapäivinä aloitusnäkymä väistää juhlaelementin) */
@@ -361,25 +364,27 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
             <h1 class="name">Marko Nakari <span class="alias">(Mana)</span></h1>
             <?php if ($flow): ?><span class="flow-viiva" aria-hidden="true"></span><?php endif; ?>
             <p class="bio"><?= $L['bio'] ?></p>
+        </section>
 
-            <div class="divider"></div>
+        <nav class="links" aria-label="<?= e($L['g_work']) ?> / <?= e($L['g_personal']) ?>">
+            <?php $ruutuN = 0; foreach ($linkGroups as $grp => $links): ?>
+            <h2 class="links__group" id="ryhma-<?= $grp ?>"><?= e($L['g_' . $grp]) ?></h2>
+            <?php foreach ($links as $lnk): $isNews = !empty($lnk['ts']); $koko = $lnk['koko'] ?? ''; ?>
+            <a class="link<?= $koko !== '' ? ' link--' . $koko : '' ?><?= $isNews ? ' link--news' : '' ?><?= !empty($lnk['kuva']) ? ' link--kuva' : '' ?><?= !empty($lnk['kuvio']) ? ' link--' . $lnk['kuvio'] : '' ?>" href="<?= e($lnk['url']) ?>" style="--n:<?= $ruutuN++ ?><?= !empty($lnk['kuva']) ? '; --kuva:url(' . e(asset($lnk['kuva'])) . ')' : '' ?>"<?= $isNews ? ' data-zina-ts="' . (int)$lnk['ts'] . '"' : '' ?><?php if (!empty($lnk['detail'])): ?> data-detail="1" data-detail-text="<?= e($lnk['detail']) ?>"<?php endif; ?>>
+                <span class="link__icon" aria-hidden="true"><?= $lnk['icon'] ?></span>
+                <span class="link__arrow" aria-hidden="true">&#8599;</span>
+                <span class="link__text">
+                    <span class="link__label"><?= e($lnk['label']) ?></span>
+                    <span class="link__sub"><?= e($lnk['sub']) ?></span>
+                </span>
+                <?php if (!empty($lnk['tagit'])): ?><span class="link__tagit" aria-hidden="true"><?php foreach ($lnk['tagit'] as $t): ?><span><?= e($t) ?></span><?php endforeach; ?></span><?php endif; ?>
+                <?php if ($isNews): ?><span class="link__badge" hidden><?= e($lnk['date']) ?></span><?php endif; ?>
+            </a>
+            <?php endforeach; endforeach; ?>
+        </nav>
 
-            <nav class="links" aria-label="<?= e($L['g_work']) ?> / <?= e($L['g_personal']) ?>">
-                <?php foreach ($linkGroups as $grp => $links): ?>
-                <h2 class="links__group" id="ryhma-<?= $grp ?>"><?= e($L['g_' . $grp]) ?></h2>
-                <?php foreach ($links as $lnk): $isNews = !empty($lnk['ts']); ?>
-                <a class="link<?= $isNews ? ' link--news' : '' ?>" href="<?= e($lnk['url']) ?>"<?= $isNews ? ' data-zina-ts="' . (int)$lnk['ts'] . '"' : '' ?><?php if (!empty($lnk['detail'])): ?> data-detail="1" data-detail-text="<?= e($lnk['detail']) ?>"<?php endif; ?>>
-                    <span class="link__icon" aria-hidden="true"><?= $lnk['icon'] ?></span>
-                    <span class="link__text">
-                        <span class="link__label"><?= e($lnk['label']) ?></span>
-                        <span class="link__sub"><?= e($lnk['sub']) ?></span>
-                    </span>
-                    <?php if ($isNews): ?><span class="link__badge" hidden><?= e($lnk['date']) ?></span><?php endif; ?>
-                    <span class="link__arrow" aria-hidden="true">&rarr;</span>
-                </a>
-                <?php endforeach; endforeach; ?>
-            </nav>
-
+        <!-- Palaute ja yhteystiedot omana pienenä korttina: tietokoneella pääkortin alla, puhelimella linkkien jälkeen -->
+        <div class="card card--ala">
             <!-- Palaute: yksityinen kommentti sähköpostiin (vaihtoehto vieraskirjalle) -->
             <div class="feedback">
                 <p class="feedback__text"><?= str_replace('{guest}', $guestLink(), e($P['line'])) ?></p>
@@ -393,7 +398,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
                 <span class="contact__label"><?= e($L['contact']) ?></span>
                 <span class="contact__email">marko.nakari(at)inbox.lv</span>
             </div>
-        </section>
+        </div>
 
         <aside class="detail" id="detail" aria-live="polite">
             <button class="detail__close" type="button" aria-label="×">&times;</button>

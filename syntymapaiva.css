@@ -107,11 +107,11 @@
 .sd55.valmis .sd55__naarmut path:nth-child(8){animation-delay:4.9s}
 @keyframes sd55-naarmu{to{stroke-dashoffset:0}}
 
-/* Tietokone: vapaassa tilassa kortin oikealla puolella, kuten joulukortti; ei peitä linkkivalikkoa */
-@media (min-width:1000px){
+/* Leveä tietokone: vapaassa tilassa linkkiruudukon oikealla puolella, kuten joulukortti; ei peitä linkkejä */
+@media (min-width:1240px){
   .sd55{
-    --k:clamp(200px, 19vw, 290px);
-    --kortti:calc(clamp(24px,6vw,80px) + 470px);
+    --kortti:var(--md-sisalto);
+    --k:clamp(170px, calc((100vw - var(--kortti)) * .55), 290px);   /* nauhat ja kyltti mahtuvat vapaaseen tilaan */
     position:fixed; z-index:2; top:47%; left:calc((100vw + var(--kortti)) / 2);
     flex-direction:column; gap:calc(var(--k) * .26); width:auto; margin:0;
     transform:translate(-50%,-50%); transition:opacity .35s;
@@ -119,5 +119,5 @@
   .sd55__kyltti{font-size:calc(var(--k) * .15)}
   .wrap.detail-visible .sd55{opacity:0; pointer-events:none}
 }
-@media (max-width:999px){ .sd55{margin:30px auto 40px; overflow-x:clip} }   /* nauhojen päät eivät tee vaakavieritystä */
+@media (max-width:1239px){ .sd55{margin:30px auto 40px; overflow-x:clip} }   /* nauhojen päät eivät tee vaakavieritystä */
 @media (max-width:420px){ .sd55{--k:128px} }

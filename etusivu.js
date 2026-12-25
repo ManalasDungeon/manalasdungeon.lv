@@ -53,10 +53,10 @@
   detail.querySelector('.detail__close').addEventListener('click', closeDetail);
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') { closeDetail(); } });
 
-  /* Sulje myös klikkaamalla korttien ulkopuolelle (taustakuvaa) */
+  /* Sulje myös klikkaamalla korttien ja linkkiruudukon ulkopuolelle (taustakuvaa) */
   document.addEventListener('click', function (e) {
     if (!detail.classList.contains('open')) { return; }
-    if (e.target.closest && (e.target.closest('.card') || e.target.closest('.detail'))) { return; }
+    if (e.target.closest && (e.target.closest('.card') || e.target.closest('.links') || e.target.closest('.detail'))) { return; }
     closeDetail();
   });
 })();

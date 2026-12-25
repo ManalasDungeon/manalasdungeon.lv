@@ -36,7 +36,7 @@ body.flow .card{
   box-shadow:0 30px 70px rgba(46,7,14,.55);
   animation:flow-kortti 1.3s var(--virta) backwards, flow-hehku var(--elpa) linear infinite;
 }
-body.flow .card::before{                        /* Latvian lippu pystyraitana kortin vieressä */
+body.flow .card:not(.card--ala)::before{        /* Latvian lippu pystyraitana kortin vieressä */
   content:""; position:absolute; top:0; bottom:0; left:-18px; width:12px; border-radius:3px;
   background:linear-gradient(90deg, var(--md-lippu) 0 40%, #fff 40% 60%, var(--md-lippu) 60%);
   box-shadow:0 10px 30px rgba(0,0,0,.35);
@@ -63,26 +63,42 @@ body.flow .divider{background:linear-gradient(90deg, rgba(158,48,57,.55), rgba(1
 }
 @keyframes flow-viiva{0%{transform:scaleX(.28); animation-timing-function:cubic-bezier(.3,.06,.7,.94)}45.45%{transform:scaleX(1); animation-timing-function:linear}54.55%{transform:scaleX(1); animation-timing-function:cubic-bezier(.1,0,.9,1)}100%{transform:scaleX(.28)}}
 
-/* ---- Linkit: karmiininpunainen virtaa läpi kuin uloshengitys ---- */
-body.flow .links__group{color:var(--red)}
-body.flow .links__group::after{background:linear-gradient(90deg, rgba(158,48,57,.4), rgba(158,48,57,0))}
+/* ---- Linkkiruudut: valkoiset kuin kortti, karmiininpunainen virtaa läpi kuin uloshengitys ---- */
+body.flow .links__group{color:#fff; text-shadow:0 1px 12px rgba(110,15,25,.75)}
+body.flow .links__group::after{background:linear-gradient(90deg, rgba(255,255,255,.6), rgba(255,255,255,0))}
 body.flow .link{
   color:var(--muste); border:0;
-  background:linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 0% 100% no-repeat;
-  transition:background-size .75s var(--virta), color .35s, transform .6s var(--virta);
+  background:#fff linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 0% 100% no-repeat;
+  backdrop-filter:none; -webkit-backdrop-filter:none;
+  box-shadow:0 18px 40px rgba(46,7,14,.4);
+  transition:background-size .75s var(--virta), color .35s, transform .6s var(--virta), box-shadow .6s var(--virta);
 }
 body.flow .link:hover, body.flow .link:focus-visible, body.flow .link.is-active{
-  background:linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 100% 100% no-repeat;
-  color:#fff; transform:translateX(8px); border:0;
+  background:#fff linear-gradient(90deg, var(--md-lippu), #7c2630) 0 0 / 100% 100% no-repeat;
+  color:#fff; transform:translateY(-4px); border:0; box-shadow:0 24px 50px rgba(46,7,14,.5);
 }
-body.flow .link:focus-visible{outline:2px solid var(--red); outline-offset:3px}
-body.flow .link__icon{color:var(--red); transition:color .35s, transform .6s var(--virta)}
+body.flow .link:focus-visible{outline:2px solid #fff; outline-offset:3px}
+body.flow .link__icon{color:var(--red); background:rgba(158,48,57,.08); border-color:rgba(158,48,57,.22); transition:color .35s, background .35s, transform .6s var(--virta)}
 body.flow .link__sub{color:#7a5d61; transition:color .35s}
 body.flow .link__arrow{color:rgba(158,48,57,.45)}
-body.flow .link:hover .link__icon, body.flow .link:focus-visible .link__icon, body.flow .link.is-active .link__icon{color:#fff; transform:scale(1.12)}
-body.flow .link:hover .link__sub, body.flow .link:focus-visible .link__sub, body.flow .link.is-active .link__sub{color:rgba(255,255,255,.82)}
-body.flow .link:hover .link__arrow, body.flow .link:focus-visible .link__arrow{color:#fff; transform:translateX(6px)}
+body.flow .link:hover .link__icon, body.flow .link:focus-visible .link__icon, body.flow .link.is-active .link__icon{color:#fff; background:rgba(255,255,255,.16); border-color:rgba(255,255,255,.4); transform:scale(1.08)}
+body.flow .link:hover .link__sub, body.flow .link:focus-visible .link__sub, body.flow .link.is-active .link__sub{color:rgba(255,255,255,.85)}
+body.flow .link:hover .link__arrow, body.flow .link:focus-visible .link__arrow{color:#fff}
 body.flow .link__badge{background:var(--red); color:#fff}
+body.flow .link:hover .link__badge, body.flow .link:focus-visible .link__badge{background:#fff; color:var(--red-dark)}
+body.flow .link--iso::before{background:radial-gradient(120% 90% at 100% 0%, rgba(158,48,57,.12), rgba(158,48,57,0) 60%)}
+body.flow .link--iso .link__label{color:var(--red-dark); transition:color .35s}
+body.flow .link__tagit span{color:var(--red-dark); background:rgba(158,48,57,.06); border-color:rgba(158,48,57,.25); transition:color .35s, border-color .35s}
+body.flow .link--iso:hover .link__tagit span, body.flow .link--iso:focus-visible .link__tagit span{color:#fff; border-color:rgba(255,255,255,.45)}
+body.flow .link--iso:hover .link__label, body.flow .link--iso:focus-visible .link__label{color:#fff}
+body.flow .link--koodi, body.flow .link--cv{--kuvio-vari:var(--red)}
+body.flow .link--koodi:hover, body.flow .link--koodi:focus-visible, body.flow .link--cv:hover, body.flow .link--cv:focus-visible{--kuvio-vari:#fff}
+/* Kuvaruutu: valokuva säilyy, tummennus lipunpunaiseen */
+body.flow .link--kuva, body.flow .link--kuva:hover, body.flow .link--kuva:focus-visible{background:#4a0f18; color:#fff}
+body.flow .link--kuva::after{background:linear-gradient(180deg, rgba(118,22,34,.05) 0%, rgba(118,22,34,.3) 40%, rgba(90,14,26,.9) 100%)}
+body.flow .link--kuva .link__icon{color:#fff; background:rgba(120,20,30,.45); border-color:rgba(255,255,255,.4)}
+body.flow .link--kuva .link__sub{color:rgba(255,255,255,.88)}
+body.flow .link--kuva .link__arrow{color:rgba(255,255,255,.7)}
 
 /* Palaute ja yhteystiedot kortin alaosassa */
 body.flow .feedback, body.flow .feedback__text{color:#4a3236}
@@ -109,12 +125,12 @@ body.flow .detail__btn{background:var(--red); border-color:var(--red)}
 body.flow .yoga-btn{background:rgba(255,255,255,.14); border-color:rgba(255,255,255,.35); color:#fff}
 body.flow .yoga-btn:hover{background:var(--red); border-color:#fff}
 
-/* ---- Hengitysohjain vapaassa tilassa (vain leveällä näytöllä) ---- */
+/* ---- Hengitysohjain vapaassa tilassa linkkiruudukon oikealla puolella (vain leveällä näytöllä) ---- */
 .flow-elpa{display:none}
-@media (min-width:1000px){
+@media (min-width:1240px){
   .flow-elpa{
     --koko:clamp(220px, 22vw, 340px);
-    --kortti:calc(clamp(24px,6vw,80px) + 470px);
+    --kortti:var(--md-sisalto);
     display:grid; place-items:center; position:fixed; z-index:1;
     width:var(--koko); height:var(--koko); top:50%; left:calc((100vw + var(--kortti)) / 2);
     transform:translate(-50%,-50%); pointer-events:none;
@@ -169,7 +185,7 @@ body.flow .yoga-btn:hover{background:var(--red); border-color:#fff}
 /* Puhelin: lippuraita kortin yläreunaan vaakasuuntaan */
 @media (max-width:560px){
   body.flow .card{border-radius:6px 6px 22px 22px}
-  body.flow .card::before{left:0; right:0; top:-14px; bottom:auto; width:auto; height:10px;
+  body.flow .card:not(.card--ala)::before{left:0; right:0; top:-14px; bottom:auto; width:auto; height:10px;
     background:linear-gradient(var(--md-lippu) 0 40%, #fff 40% 60%, var(--md-lippu) 60%); transform-origin:0 50%; animation-name:flow-raita-x}
   @keyframes flow-raita-x{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 }

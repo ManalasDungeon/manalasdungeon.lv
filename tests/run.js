@@ -923,7 +923,7 @@ async function checkHiukkaset(browser) {
     await page.waitForFunction(() => +(document.querySelector('canvas.hiukkaset').dataset.poyhitty || 0) > 0, null, { timeout: 3000 }).catch(() => {});
     const poyhitty = await page.$eval('canvas.hiukkaset', (c) => +(c.dataset.poyhitty || 0));
     rec('hiukkaset', 'hiiren liike pöyhii hiukkasia sivuun', poyhitty > 0, `${poyhitty} hiukkasta`);
-    await page.mouse.click(vp.width * 0.7, vp.height * 0.5);
+    await page.mouse.click(vp.width * 0.93, vp.height * 0.5);   /* tyhjä tausta linkkiruudukon oikealla puolella */
     rec('hiukkaset', 'napautus lähettää renkaan', (await page.$eval('canvas.hiukkaset', (c) => c.dataset.renkaat)) === '1', '');
     const linkki = await page.evaluate(() => { const a = document.querySelector('main.wrap a'); const r = a.getBoundingClientRect(); const e = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2); return !!e && (e === a || a.contains(e)); });
     rec('hiukkaset', 'kortin linkit ovat hiukkasten päällä ja klikattavissa', linkki, '');
@@ -1610,6 +1610,45 @@ async function checkKotiKello(browser) {
   await ctx.close();
 }
 
+async function checkKotiRuudukko(browser) {
+  /* Etusivun linkkiruudukko (bento): tietokoneella pääkortin oikealla puolella kolmessa sarakkeessa, puhelimella
+     kahdessa sarakkeessa kortin alla ja ennen palautekorttia; ruudut eivät mene päällekkäin eivätkä yli näytön;
+     juhlaelementit (lippu, kalenteri) jäävät leveällä näytöllä ruudukon oikealle puolelle. */
+  const mittaa = (page) => page.evaluate(() => {
+    const r = (e) => { const b = e.getBoundingClientRect(); return { x: b.left, y: b.top + scrollY, r: b.right, b: b.bottom + scrollY, w: b.width, h: b.height }; };
+    const links = document.querySelector('.links'), ruudut = [...links.querySelectorAll('.link')].map(r);
+    let paallekkain = 0;
+    ruudut.forEach((a, i) => ruudut.forEach((b, j) => { if (i < j && a.x < b.r - 1 && b.x < a.r - 1 && a.y < b.b - 1 && b.y < a.b - 1) paallekkain++; }));
+    const juhla = document.querySelector('.fi6-juhla, .sd55');
+    return { sarakkeet: getComputedStyle(links).gridTemplateColumns.split(' ').length, kortti: r(document.querySelector('.card')),
+      ala: r(document.querySelector('.card--ala')), ruudukko: r(links), maara: ruudut.length, paallekkain,
+      yli: ruudut.filter((a) => a.x < 0 || a.r > innerWidth + 0.5).length, pienin: Math.round(Math.min(...ruudut.map((a) => a.h))),
+      portfolio: Math.round(ruudut[0].w), leveys: Math.round(r(links).w), juhla: juhla ? r(juhla) : null };
+  });
+  for (const [nimi, asetus, polku] of [
+    ['tietokone', { viewport: { width: 1366, height: 900 } }, '/?lang=fi&enter'],
+    ['leveä · 6.12.', { viewport: { width: 1440, height: 900 } }, '/?lang=fi&enter&fi6preview'],
+    ['leveä · 12.12.', { viewport: { width: 1440, height: 900 } }, '/?lang=fi&enter&sd12preview'],
+    ['puhelin', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, '/?lang=fi&enter'],
+  ]) {
+    const ctx = await browser.newContext(asetus);
+    const page = await ctx.newPage();
+    let m = null;
+    try {
+      await page.goto(ORIGIN + polku, { waitUntil: 'load' });
+      await page.waitForTimeout(1400);   /* ruutujen porrastettu esiintulo */
+      m = await mittaa(page);
+    } catch (e) { m = { virhe: e.message.split('\n')[0] }; }
+    const yhteiset = m && !m.virhe && m.maara === 9 && m.paallekkain === 0 && m.yli === 0 && m.pienin >= 90;
+    const ok = nimi === 'puhelin'
+      ? yhteiset && m.sarakkeet === 2 && m.ruudukko.y > m.kortti.b && m.ala.y > m.ruudukko.b && m.portfolio >= m.leveys - 1
+      : yhteiset && m.sarakkeet === 3 && m.ruudukko.x >= m.kortti.r && m.ala.y > m.kortti.b && m.ala.x === m.kortti.x
+        && (!nimi.startsWith('leveä') || (m.juhla && m.juhla.x >= m.ruudukko.r));
+    rec('etusivu', `linkkiruudukko (${nimi}): ${nimi === 'puhelin' ? '2 saraketta kortin alla' : '3 saraketta kortin oikealla puolella'}, ei päällekkäisyyksiä`, ok, JSON.stringify(m));
+    await ctx.close();
+  }
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
@@ -1976,6 +2015,7 @@ if (PREPARE) {
     await checkKomentoAly(browser);
     await checkKomentoAuseklis(browser);
     await checkKotiIntro(browser);
+    await checkKotiRuudukko(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);
     await browser.close();
