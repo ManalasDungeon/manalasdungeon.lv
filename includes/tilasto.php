@@ -27,7 +27,10 @@ const TILASTO_TAPAHTUMAT = [
     'palaute_avattu'       => '/^$/',
     'palaute_lahetetty'    => '/^$/',
     'arkkitehtuuri_toisto' => '/^$/',
+    'arkkitehtuuri_virstanpylvas' => '/^$/',
+    'arkkitehtuuri_tietovirta'    => '/^$/',
     'cv_pdf'               => '/^(lv|en|fi)$/',
+    'aloitusnakyma'        => '/^(klikkaus|napautus|nappain|fokus)$/',   // etusivun aloitusnäkymä avattu (koti_intro.js)
 ];
 
 /**

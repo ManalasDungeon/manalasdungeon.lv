@@ -173,17 +173,12 @@ $linkGroups = [
  ],
 ];
 /* Juhla- ja kausiteemat (lasketaan ennen <html>-tagia: juhlapäivinä aloitusnäkymä väistää juhlaelementin) */
-/* 6.12. Suomen itsenäisyyspäivä: sinivalkoinen teema ja lippu; joulukortti ja -koristeet tauolla.
-   ?fi6preview näyttää teeman etukäteen. */
-$fi6 = itsenaisyyspaiva() ?? (isset($_GET['fi6preview'])
-    ? itsenaisyyspaiva((new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-06') : null);
-/* 12.12. syntymäpäivä: kalenterianimaatio (ikä rullaa), huomionauha ja "Šodien nestrādā".
-   ?sd12preview näyttää sen etukäteen. Joulukortti on tauolla päivän ajan, lumisade (hiukkaset.js) jatkuu. */
-$sd = isset($_GET['flowpreview']) ? null : syntymapaiva($SYNTYMAAIKA) ?? (isset($_GET['sd12preview'])
-    ? syntymapaiva($SYNTYMAAIKA, (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y') . '-12-12') : null);
-/* Flow-ulkoasu joulukauden jälkeen (?flowpreview esikatseluun) */
-$flow = flow_teema() || isset($_GET['flowpreview']);
-$kartite = ($fi6 || $sd || isset($_GET['flowpreview'])) ? null : kausikortti();
+/* 6.12. Suomen itsenäisyyspäivä (sinivalkoinen teema ja lippu), 12.12. syntymäpäivä (kalenterianimaatio,
+   huomionauha, "Šodien nestrādā"), kausikortti (joulu) ja Flow-ulkoasu — etusija ja väistöt
+   etusivun_teemat()-funktiossa (includes/bootstrap.php). Esikatselu: ?fi6preview, ?sd12preview, ?flowpreview. */
+['fi6' => $fi6, 'sd' => $sd, 'kartite' => $kartite, 'flow' => $flow] = etusivun_teemat($SYNTYMAAIKA, null, array_keys(array_filter([
+    'fi6' => isset($_GET['fi6preview']), 'sd12' => isset($_GET['sd12preview']), 'flow' => isset($_GET['flowpreview']),
+])));
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>"<?= ($fi6 || $sd) ? ' class="juhla"' : '' ?>>
@@ -206,7 +201,7 @@ $kartite = ($fi6 || $sd || isset($_GET['flowpreview'])) ? null : kausikortti();
     <meta name="description" content="<?= e($L['desc']) ?>">
     <meta name="author" content="Marko Nakari">
     <meta name="robots" content="index, follow">
-    <?= teemavari(flow_teema() || isset($_GET['flowpreview']) ? 'lippu' : 'viini') ?>
+    <?= teemavari($flow ? 'lippu' : 'viini') ?>
     <?= head_alternates('purl', $lang, '    ') ?>
     <!-- Open Graph -->
     <meta property="og:type" content="website">

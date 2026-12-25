@@ -119,6 +119,25 @@ final class SivustoTest extends TestCase
         self::assertTrue(flow_teema('2027-03-01'));
     }
 
+    /** Teemojen etusija: juhlapäivät > kausikortti > Flow; Flow väistää juhlapäivät (vuoden 2027 yhdistelmät). */
+    public function testEtusivunTeemojenEtusija(): void
+    {
+        $t = static fn (string $p, array $e = []): array => etusivun_teemat('1971-12-12', $p, $e);
+        $nimet = static fn (array $x): array => array_keys(array_filter($x));
+
+        self::assertSame(['kartite'], $nimet($t('2026-12-20')));            // joulukausi: kortti, ei Flow'ta
+        self::assertSame(['flow'], $nimet($t('2026-12-27')));               // Flow alkaa
+        self::assertSame(['flow'], $nimet($t('2027-03-01')));
+        self::assertSame(['fi6'], $nimet($t('2027-12-06')));                // itsenäisyyspäivä: Flow tauolla
+        self::assertSame(['sd'], $nimet($t('2027-12-12')));                 // syntymäpäivä: Flow tauolla
+        self::assertSame(['flow'], $nimet($t('2027-12-13')));               // ja palaa seuraavana päivänä
+        self::assertSame(56, $t('2027-12-12')['sd']['ika'] ?? null);
+        self::assertSame(['fi6'], $nimet($t('2026-12-20', ['fi6'])));       // esikatselut
+        self::assertSame(['sd'], $nimet($t('2026-12-20', ['sd12'])));
+        self::assertSame(['flow'], $nimet($t('2026-12-20', ['flow'])));
+        self::assertSame(['fi6'], $nimet($t('2026-12-20', ['flow', 'fi6']))); // juhla voittaa Flow-esikatselunkin
+    }
+
     public function testHenkiloJsonLd(): void
     {
         foreach (SITE_LANGS as $kieli) {

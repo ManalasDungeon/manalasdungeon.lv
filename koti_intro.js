@@ -8,8 +8,10 @@
   if (!html.classList.contains('intro')) return;
   var main = document.getElementById('sisalto');
 
-  function avaa() {
+  /* tapa: klikkaus / napautus / nappain / fokus → oma laskuri (analytics.js; ei evästeitä eikä kävijätietoja) */
+  function avaa(tapa) {
     if (!html.classList.contains('intro')) return;
+    if (window.laskuri) window.laskuri('aloitusnakyma', typeof tapa === 'string' ? tapa : 'fokus');
     html.classList.add('intro-auki');
     try { sessionStorage.setItem('md-intro', '1'); } catch (e) { /* ei tallennustilaa: näkymä tulee joka latauksella */ }
     html.classList.remove('intro', 'intro-rinnalla', 'intro-ylos');
@@ -22,13 +24,13 @@
   function osoitin(e) {
     /* Linkit, painikkeet ja kausikortti hoitavat itse omat napautuksensa (kielivalitsin, jooga, haku) */
     if (e.button > 0 || (e.target.closest && e.target.closest('a, button:not(.tunnus), input, textarea, select, dialog, .kartite'))) return;
-    avaa();
+    avaa(e.pointerType === 'touch' || e.pointerType === 'pen' ? 'napautus' : 'klikkaus');
   }
   function nappain(e) {
     if (e.ctrlKey || e.metaKey || e.altKey || e.key === 'Escape' || e.key === '/' || e.key === 'Shift') return;
     /* Komentokeskuksen hakukenttään kirjoittaminen ei avaa korttia taustalla */
     if (e.target.closest && e.target.closest('dialog, input, textarea, select, [contenteditable]')) return;
-    avaa();
+    avaa('nappain');
   }
   document.addEventListener('pointerdown', osoitin, true);
   document.addEventListener('keydown', nappain, true);

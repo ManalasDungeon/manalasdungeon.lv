@@ -87,6 +87,25 @@ final class TilastoTest extends TestCase
         self::assertFalse($ok('hakkeri', ''));
     }
 
+    /** Jokainen sivuston JS:n window.laskuri('nimi', …) -tapahtuma on sallittujen listalla (muuten laskuri.php hylkää sen hiljaa). */
+    public function testKaytetytTapahtumatSallittu(): void
+    {
+        $juuri = dirname(__DIR__, 3);
+        $nimet = [];
+        foreach (glob($juuri . '/*.js') ?: [] as $f) {
+            preg_match_all("/window\\.laskuri\\('([a-z_]+)'/", (string) file_get_contents($f), $m);
+            foreach ($m[1] as $n) {
+                $nimet[$n] = basename($f);
+            }
+        }
+        self::assertArrayHasKey('aloitusnakyma', $nimet);
+        foreach ($nimet as $n => $tiedosto) {
+            self::assertArrayHasKey($n, TILASTO_TAPAHTUMAT, "$tiedosto lähettää tapahtuman $n, jota laskuri ei hyväksy");
+        }
+        self::assertSame(1, preg_match(TILASTO_TAPAHTUMAT['aloitusnakyma'], 'napautus'));
+        self::assertSame(0, preg_match(TILASTO_TAPAHTUMAT['aloitusnakyma'], 'muu'));
+    }
+
     public function testTaulussaEiKavijatietoja(): void
     {
         preg_match_all('/^\s+([a-z_]+)\s+(?:DATE|ENUM|VARCHAR|CHAR|INT)\b/m', TILASTO_TAULU, $m);

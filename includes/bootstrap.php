@@ -334,6 +334,28 @@ function flow_teema(?string $paiva = null): bool
     return $paiva >= '2026-12-27';
 }
 
+/**
+ * Etusivun juhla- ja kausiteemat yhdellä kertaa, etusijajärjestyksessä:
+ * 6.12. itsenäisyyspäivä ja 12.12. syntymäpäivä > kausikortti (joulu) > Flow.
+ * Flow on pysyvä pohjailme 27.12.2026 alkaen, mutta väistää juhlapäivät ja kausikortin, joten
+ * esim. 6.12.2027 sivulla on vain sinivalkoinen teema eikä samalla Flow'n tyylejä ja teemaväriä.
+ *
+ * @param list<string> $esikatselu 'fi6', 'sd12', 'flow' (?fi6preview, ?sd12preview, ?flowpreview)
+ * @return array{fi6: ?array<string, mixed>, sd: ?array<string, mixed>, kartite: ?array<string, mixed>, flow: bool}
+ */
+function etusivun_teemat(string $syntymaaika, ?string $paiva = null, array $esikatselu = []): array
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    $vuosi = substr($paiva, 0, 4);
+    $flowEsikatselu = in_array('flow', $esikatselu, true);
+    $fi6 = itsenaisyyspaiva($paiva) ?? (in_array('fi6', $esikatselu, true) ? itsenaisyyspaiva($vuosi . '-12-06') : null);
+    $sd = $flowEsikatselu ? null : (syntymapaiva($syntymaaika, $paiva)
+        ?? (in_array('sd12', $esikatselu, true) ? syntymapaiva($syntymaaika, $vuosi . '-12-12') : null));
+    $kartite = ($fi6 || $sd || $flowEsikatselu) ? null : kausikortti($paiva);
+    $flow = (flow_teema($paiva) || $flowEsikatselu) && !$fi6 && !$sd && !$kartite;
+    return ['fi6' => $fi6, 'sd' => $sd, 'kartite' => $kartite, 'flow' => $flow];
+}
+
 /** Satunnainen tunniste (nonce) tämän sivunlatauksen inline-skripteille. */
 function csp_nonce(): string
 {
