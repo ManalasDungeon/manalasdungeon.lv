@@ -251,6 +251,15 @@ async function checkPage(browser, page, lang, vpName, vp, linkSet) {
      (esim. vieritettävät koodialueet). Sama HTML kaikilla kielillä, vain tekstit vaihtuvat.
      evaluate() ohittaa sivun CSP:n, joten axe ei aiheuta CSP-rikettä. */
   if (A11Y && (lang === 'lv' || page.langs === false)) {
+    /* Odotetaan kertaluonteiset tuloanimaatiot loppuun (esim. Flow-kortin häivytys 1,3 s): kesken animaation
+       läpikuultava kortti antaa axelle väärän taustavärin (CI:n hitaalla koneella color-contrast 25.12.).
+       Päättymättömät (hengitys, tuike) jätetään huomiotta; enintään 3 s. */
+    await tab.evaluate(() => Promise.race([
+      Promise.all(document.getAnimations()
+        .filter((a) => a.playState === 'running' && a.effect && a.effect.getComputedTiming().endTime !== Infinity)
+        .map((a) => a.finished.catch(() => null))),
+      new Promise((r) => setTimeout(r, 3000)),
+    ]));
     await tab.evaluate(AXE_SRC);
     const res = await tab.evaluate(() => window.axe.run(document, {
       runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'best-practice'] },
