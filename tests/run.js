@@ -802,7 +802,7 @@ async function checkTietovirta(browser) {
       const linkki = await page.locator('#ar-flow-card .ar-flow-card__api a').getAttribute('href').catch(() => null);
       const fokus = await page.evaluate(() => document.activeElement && document.activeElement.className);
       rec('tietovirta', `${vpName}: näppäimistö: Enter avaa datatiedoston kortin (API-linkki), fokus kortille`,
-          linkki === '/api/v1/status' && fokus === 'ar-flow-card__x', `${linkki} · ${fokus}`);
+          !!linkki && new URL(linkki, ORIGIN).origin === new URL(ORIGIN).origin && new URL(linkki, ORIGIN).pathname === '/api/v1/status' && fokus === 'ar-flow-card__x', `${linkki} · ${fokus}`);
     } catch (e) {
       rec('tietovirta', `${vpName}: tietovirtakaavio`, false, e.message.split('\n')[0]);
     } finally {
@@ -982,7 +982,7 @@ async function checkKartta(browser) {
     await page.keyboard.press('Escape');
     await page.click('[data-p="v-turaida"]');
     const vieta = await page.evaluate(() => { const k = document.getElementById('kt-kortti'); const a = [...k.querySelectorAll('a')];
-      return { o: k.querySelector('h3')?.textContent, ulk: a.some((x) => x.href.startsWith('https://www.turaida-muzejs.lv') && x.target === '_blank' && /noopener/.test(x.rel)), saa: /Cēsis|Limbaži/.test(k.textContent) }; });
+      return { o: k.querySelector('h3')?.textContent, ulk: a.some((x) => new URL(x.href).hostname === 'www.turaida-muzejs.lv' && x.target === '_blank' && /noopener/.test(x.rel)), saa: /Cēsis|Limbaži/.test(k.textContent) }; });
     rec('kartta', 'nähtävyyden kortti: virallinen sivu uuteen välilehteen ja lähimmän paikan sää', vieta.o === 'Turaidas muzejrezervāts' && vieta.ulk && vieta.saa, JSON.stringify(vieta));
     await page.click('[data-p="kuvat"]');
     await page.waitForFunction(() => [...document.querySelectorAll('#kt-kortti img')].every((i) => i.complete && i.naturalWidth > 0), null, { timeout: 5000 }).catch(() => {});

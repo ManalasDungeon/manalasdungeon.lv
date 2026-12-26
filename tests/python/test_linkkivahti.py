@@ -2,6 +2,7 @@
 import importlib.util
 import sys
 import unittest
+from urllib.parse import urlparse
 from pathlib import Path
 
 SCRIPTS = Path(__file__).resolve().parents[2] / "scripts"
@@ -70,7 +71,7 @@ class Ajo(unittest.TestCase):
                 return (200, SIVUKARTTA) if "vitrupe" not in url else (404, "")
             if url.endswith("/vidzeme"):
                 return 200, '<a href="https://hidas.example/">x</a>'
-            if url.startswith("https://hidas.example"):
+            if urlparse(url).hostname == "hidas.example":
                 tila["n"] += 1
                 return (0, "") if tila["n"] <= 2 else (200, "")   # HEAD + GET epäonnistuvat, uusinta onnistuu
             return 200, ""

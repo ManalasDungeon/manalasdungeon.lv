@@ -147,6 +147,11 @@
      (suoraan julkisesta API:sta). Ilman JavaScriptiä kaavio on sama, vain ilman korostusta. */
   var virta = document.querySelector('.ar-flow[data-tv]');
   if (virta) {
+    /* Linkit tietovirtakortissa vain sivuston omiin polkuihin: "/" + polku ilman skeemaa tai toista "/"-alkua
+       (data-tv ja data-id tulevat palvelimelta, mutta DOMista luettua tekstiä ei käytetä linkkinä tarkistamatta). */
+    function sisainen(p) {
+      return typeof p === 'string' && /^\/(?![\/\\])[A-Za-z0-9._~\/-]*(\?[A-Za-z0-9._~=&%-]*)?$/.test(p) ? p : '';
+    }
     var conf = {};
     try { conf = JSON.parse(virta.getAttribute('data-tv')) || {}; } catch (e) { conf = {}; }
     var t = conf.t || {};
@@ -281,21 +286,22 @@
           sijoita(g);
         });
       }
-      var api = (conf.api || {})[id];
+      var api = sisainen((conf.api || {})[id]);
       if (api) {
         var p = el('p', 'ar-flow-card__api');
         p.appendChild(el('span', '', (t.api || '') + ' '));
         var a = el('a', '', api);
-        a.href = api;
+        a.href = location.origin + api;
         p.appendChild(a);
         kortti2.appendChild(p);
         hae(api).then(function (d) {
           if (d && d.updated) { rivi(t.updated || '', sitten(d.updated)); sijoita(g); }
         });
       }
-      if (laji === 'page' && id.charAt(0) === '/') {
+      var sivu = laji === 'page' ? sisainen(id) : null;
+      if (sivu) {
         var a2 = el('a', 'ar-flow-card__open', (t.open || '') + ' \u2192');
-        a2.href = id;
+        a2.href = location.origin + sivu;
         kortti2.appendChild(a2);
       }
       kortti2.hidden = false;
