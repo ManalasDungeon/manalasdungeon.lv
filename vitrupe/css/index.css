@@ -4,6 +4,11 @@
    asettelun. Ei vaikuta kuvat.html-sivuun.
    ============================================================ */
 
+/* Sivujen väliset siirtymät: pääsivusto (siirtymat.css) pyytää pehmeää siirtymää, joten Vitrupen on oltava
+   mukana; muuten selain keskeyttää siirtymän pääsivustolta tultaessa ja kirjaa virheen ("opt-in disabled").
+   Oletuksena lyhyt ristiinhäivytys, Vitrupen oma ilme muuten ennallaan. */
+@view-transition { navigation: auto; }
+
 :root {
   --lv-red:         #9E1B32;
   --lv-red-dark:    #6E1223;

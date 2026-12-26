@@ -1495,6 +1495,24 @@ async function checkVitrupeValikko(browser) {
   }
   rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat, Escape sulkee (oma valikkoskripti)', viat.length === 0, viat.join(' | '));
 
+  /* Pääsivustolta Vitrupeen: molemmat mukana sivusiirtymissä, joten selain ei keskeytä siirtymää virheeseen */
+  {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    const page = await ctx.newPage();
+    const virheet = [];
+    page.on('pageerror', (e) => virheet.push(page.url().replace(ORIGIN, '') + ': ' + e.message));
+    try {
+      for (const [mista, minne] of [['/?lang=fi', '/vitrupe/'], ['/vitrupe/', '/?lang=fi']]) {
+        await page.goto(ORIGIN + mista, { waitUntil: 'load' });
+        await page.evaluate((u) => location.assign(u), minne);
+        await page.waitForLoadState('load');
+        await page.waitForTimeout(600);
+      }
+    } catch (e) { virheet.push(e.message.split('\n')[0]); }
+    rec('vitrupe', 'siirtymä pääsivustolta Vitrupeen ja takaisin ilman selaimen virhettä (molemmat @view-transition)', virheet.length === 0, virheet.join(' | '));
+    await ctx.close();
+  }
+
   /* paluu pääsivustolle: sinetti, alatunniste ja Saites-valikko vievät manalasdungeon.lv:hen samalla kielellä */
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
