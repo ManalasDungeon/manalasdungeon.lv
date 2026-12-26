@@ -170,6 +170,8 @@ h1, h2, h3, h4 { font-family: 'Playfair Display', 'Playfair Display Fallback', G
 
 /* Kulttuuriosio (profile_bg) */
 .lv-culture { position: relative; background-size: cover; background-position: center; padding: clamp(4rem, 10vw, 7rem) 0; color: #fff; text-align: center; }
+.lv-culture--tausta { background-image: url('../images/profile_bg.webp'); }
+@media (max-width: 900px) { .lv-culture--tausta { background-image: url('../images/profile_bg_m.webp'); } }   /* 640 px, tumma liukuma päällä */
 .lv-culture::after { content: ''; position: absolute; inset: 0; background: linear-gradient(rgba(43,20,16,.55), rgba(43,20,16,.7)); }
 .lv-culture__inner { position: relative; z-index: 2; max-width: 720px; margin-inline: auto; padding: 0 24px; }
 .lv-culture__inner h2 { color: #fff; font-size: clamp(2rem, 4.5vw, 3rem); margin: 0 0 1rem; }

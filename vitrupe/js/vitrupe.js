@@ -1,8 +1,121 @@
 /* ============================================================
    Vitrupes Pludmale — yhteinen skripti
-   Navipalkin tila, scroll-reveal, äänipainike, kellonaika ja
+   Navipalkin valikot ja tila, scroll-reveal, äänipainike, kellonaika ja
    gallerian lightbox kuvanavigoinnilla (nuolet / näppäimistö / pyyhkäisy).
    ============================================================ */
+
+/* Navipalkin valikot ilman Bootstrapin JavaScriptiä (korvaa 79 kt:n bundlen 26.12.2026).
+   Toimii samoilla Bootstrapin luokilla ja data-bs-*-attribuuteilla, joten ulkoasu (bootstrap-vitrupe.min.css)
+   pysyy ennallaan:
+   - data-bs-toggle="collapse": mobiilivalikko liukuu auki/kiinni (.collapsing + korkeuden siirtymä, 0,35 s)
+   - data-bs-toggle="dropdown": pudotusvalikko (.show, data-bs-popper="static" kuten navbarissa), sulkeutuu
+     ulkopuolisesta klikkauksesta, Escapesta (fokus palaa painikkeeseen) ja toisen valikon avautuessa;
+     nuolinäppäimet liikkuvat valikon linkeissä. */
+(function () {
+  var KESTO = 350;
+  var vahennetty = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  /* --- Mobiilivalikko --- */
+  document.querySelectorAll('[data-bs-toggle="collapse"]').forEach(function (nappi) {
+    var kohde = document.querySelector(nappi.getAttribute('data-bs-target'));
+    if (!kohde) return;
+    var kaynnissa = false;
+    function valmis(fn) {
+      if (vahennetty) { fn(); return; }
+      var tehty = false;
+      function loppu() { if (tehty) return; tehty = true; kohde.removeEventListener('transitionend', loppu); fn(); }
+      kohde.addEventListener('transitionend', loppu);
+      setTimeout(loppu, KESTO + 80);
+    }
+    nappi.addEventListener('click', function () {
+      if (kaynnissa) return;
+      kaynnissa = true;
+      var auki = kohde.classList.contains('show');
+      nappi.setAttribute('aria-expanded', auki ? 'false' : 'true');
+      nappi.classList.toggle('collapsed', auki);
+      if (!auki) {
+        kohde.classList.remove('collapse');
+        kohde.classList.add('collapsing');
+        kohde.style.height = '0px';
+        void kohde.offsetHeight;
+        kohde.style.height = kohde.scrollHeight + 'px';
+        valmis(function () {
+          kohde.classList.remove('collapsing');
+          kohde.classList.add('collapse', 'show');
+          kohde.style.height = '';
+          kaynnissa = false;
+        });
+      } else {
+        kohde.style.height = kohde.getBoundingClientRect().height + 'px';
+        void kohde.offsetHeight;
+        kohde.classList.add('collapsing');
+        kohde.classList.remove('collapse', 'show');
+        kohde.style.height = '0px';
+        valmis(function () {
+          kohde.classList.remove('collapsing');
+          kohde.classList.add('collapse');
+          kohde.style.height = '';
+          kaynnissa = false;
+        });
+      }
+    });
+  });
+
+  /* --- Pudotusvalikot --- */
+  var napit = [].slice.call(document.querySelectorAll('[data-bs-toggle="dropdown"]'));
+  function valikkoOf(nappi) { return nappi.parentNode.querySelector('.dropdown-menu'); }
+  function sulje(nappi, fokus) {
+    var m = valikkoOf(nappi);
+    if (!m || !m.classList.contains('show')) return;
+    m.classList.remove('show');
+    nappi.classList.remove('show');
+    nappi.setAttribute('aria-expanded', 'false');
+    if (fokus) nappi.focus();
+  }
+  function avaa(nappi) {
+    napit.forEach(function (n) { if (n !== nappi) sulje(n, false); });
+    var m = valikkoOf(nappi);
+    if (!m) return;
+    m.setAttribute('data-bs-popper', 'static');
+    m.classList.add('show');
+    nappi.classList.add('show');
+    nappi.setAttribute('aria-expanded', 'true');
+  }
+  function linkit(nappi) { var m = valikkoOf(nappi); return m ? [].slice.call(m.querySelectorAll('.dropdown-item')) : []; }
+  napit.forEach(function (nappi) {
+    nappi.addEventListener('click', function (e) {
+      e.preventDefault();
+      if (valikkoOf(nappi).classList.contains('show')) sulje(nappi, false); else avaa(nappi);
+    });
+    nappi.addEventListener('keydown', function (e) {
+      if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        avaa(nappi);
+        var l = linkit(nappi);
+        if (l.length) l[e.key === 'ArrowDown' ? 0 : l.length - 1].focus();
+      }
+    });
+    var m = valikkoOf(nappi);
+    if (m) m.addEventListener('keydown', function (e) {
+      if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+      e.preventDefault();
+      var l = linkit(nappi), i = l.indexOf(document.activeElement);
+      i = e.key === 'ArrowDown' ? Math.min(l.length - 1, i + 1) : Math.max(0, i - 1);
+      if (l[i]) l[i].focus();
+    });
+  });
+  document.addEventListener('click', function (e) {
+    napit.forEach(function (n) { if (!n.parentNode.contains(e.target)) sulje(n, false); });
+  });
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    napit.forEach(function (n) { if (valikkoOf(n) && valikkoOf(n).classList.contains('show')) sulje(n, true); });
+  });
+  /* Fokus siirtyy valikon ulkopuolelle (Tab) → valikko sulkeutuu */
+  document.addEventListener('focusin', function (e) {
+    napit.forEach(function (n) { if (!n.parentNode.contains(e.target)) sulje(n, false); });
+  });
+})();
 
 /* Lightboxin tila. Kuvat avataan tapahtumankäsittelijöillä (ei inline-onclickiä → sopii CSP:hen). */
 var _lbImgs = [];

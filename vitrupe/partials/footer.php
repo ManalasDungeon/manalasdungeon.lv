@@ -39,6 +39,5 @@
       <source src="audio/Tomubeach.mp3" type="audio/mpeg">
     </audio>
 
-    <script src="<?= e(asset('js/bootstrap-5.3.3.bundle.min.js')) ?>"></script>
     <script src="<?= e(asset('js/vitrupe.js')) ?>"></script>
     <script src="/saakaavio.js?v=<?= (int)(@filemtime(dirname(__DIR__, 2) . '/saakaavio.js') ?: 1) ?>" defer></script>

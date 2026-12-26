@@ -1484,13 +1484,16 @@ async function checkVitrupeValikko(browser) {
           linkit: m ? m.querySelectorAll('a').length : 0 };
       });
       if (!t.auki || !t.nakyy || t.linkit < 2) viat.push(nimi + ': ' + JSON.stringify(t));
+      await page.keyboard.press('Escape');
+      const esc = await page.evaluate(() => ({ kiinni: !document.querySelector('.dropdown-menu.show'), fokus: document.activeElement?.id }));
+      if (!esc.kiinni || esc.fokus !== 'navDrop') viat.push(nimi + ' Escape: ' + JSON.stringify(esc));
     } catch (e) {
       viat.push(nimi + ': ' + e.message.split('\n')[0]);
     } finally {
       await ctx.close();
     }
   }
-  rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat (rajattu Bootstrap)', viat.length === 0, viat.join(' | '));
+  rec('vitrupe', 'Vitrupe: mobiilivalikko ja pudotusvalikko aukeavat, Escape sulkee (oma valikkoskripti)', viat.length === 0, viat.join(' | '));
 
   /* paluu pääsivustolle: sinetti, alatunniste ja Saites-valikko vievät manalasdungeon.lv:hen samalla kielellä */
   const ctx = await browser.newContext();

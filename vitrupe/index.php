@@ -147,7 +147,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
     </section>
 
     <!-- CULTURE -->
-    <section class="lv-culture" style="background-image:url('images/profile_bg.webp')">
+    <section class="lv-culture lv-culture--tausta">
       <div class="lv-culture__inner reveal">
         <p class="lv-eyebrow lv-eyebrow--light"><?= t('index.cul_kicker') ?></p>
         <h2><?= t('index.cul_title') ?></h2>
@@ -179,7 +179,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
         </div>
         <div class="lv-links reveal">
           <a class="lv-gb-image lv-gb-image--contain" href="https://tedijs.lv/" aria-label="Tedijs"><img src="images/tedijs.webp" alt="Tedijs" loading="lazy" width="344" height="188"></a>
-          <a class="lv-gb-image" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/viesu_gramata.webp" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
+          <a class="lv-gb-image" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/t/viesu_gramata.webp" srcset="<?= e(kuva_srcset('viesu_gramata')) ?>" sizes="(min-width: 992px) 563px, 92vw" width="800" height="450" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
         </div>
       </div>
     </section>
