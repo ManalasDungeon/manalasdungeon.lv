@@ -120,6 +120,15 @@ final class SivustoTest extends TestCase
     }
 
     /** Teemojen etusija: juhlapäivät > kausikortti > Flow; Flow väistää juhlapäivät (vuoden 2027 yhdistelmät). */
+    /** Aloitusnäkymä päättyi 26.12.2026 (Manan päätös); ?intro näyttää sen yhä esikatseluna. */
+    public function testAloitusnakymaPaattyi(): void
+    {
+        $this->assertTrue(aloitusnakyma_kaytossa('2026-12-26'));
+        $this->assertFalse(aloitusnakyma_kaytossa('2026-12-27'));
+        $this->assertFalse(aloitusnakyma_kaytossa('2027-11-18'));
+        $this->assertTrue(aloitusnakyma_kaytossa('2027-01-15', true));
+    }
+
     public function testEtusivunTeemojenEtusija(): void
     {
         $t = static fn (string $p, array $e = []): array => etusivun_teemat('1971-12-12', $p, $e);

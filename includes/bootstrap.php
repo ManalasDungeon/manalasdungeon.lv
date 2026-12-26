@@ -335,6 +335,17 @@ function flow_teema(?string $paiva = null): bool
 }
 
 /**
+ * Etusivun aloitusnäkymä (tunnus, nimi ja latvju zīmes -kaari; linkit esiin napautuksella) oli käytössä
+ * 26.12.2026 asti (Manan päätös 26.12.: jätetään pois Flow-ulkoasun alkaessa). ?intro näyttää sen yhä
+ * esikatseluna ja testeissä (checkKotiIntro).
+ */
+function aloitusnakyma_kaytossa(?string $paiva = null, bool $esikatselu = false): bool
+{
+    $paiva ??= (new DateTime('now', new DateTimeZone('Europe/Helsinki')))->format('Y-m-d');
+    return $esikatselu || $paiva < '2026-12-27';
+}
+
+/**
  * Etusivun juhla- ja kausiteemat yhdellä kertaa, etusijajärjestyksessä:
  * 6.12. itsenäisyyspäivä ja 12.12. syntymäpäivä > kausikortti (joulu) > Flow.
  * Flow on pysyvä pohjailme 27.12.2026 alkaen, mutta väistää juhlapäivät ja kausikortin, joten

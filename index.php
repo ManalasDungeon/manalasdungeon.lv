@@ -182,6 +182,8 @@ $linkGroups = [
 ['fi6' => $fi6, 'sd' => $sd, 'kartite' => $kartite, 'flow' => $flow] = etusivun_teemat($SYNTYMAAIKA, null, array_keys(array_filter([
     'fi6' => isset($_GET['fi6preview']), 'sd12' => isset($_GET['sd12preview']), 'flow' => isset($_GET['flowpreview']),
 ])));
+/* Aloitusnäkymä 26.12.2026 asti; ?intro = esikatselu ja testit */
+$aloitus = aloitusnakyma_kaytossa(null, isset($_GET['intro']));
 ?>
 <!DOCTYPE html>
 <html lang="<?= $lang ?>"<?= ($fi6 || $sd) ? ' class="juhla"' : '' ?>>
@@ -190,6 +192,7 @@ $linkGroups = [
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
     <?= head_analytics('    ') ?>
+<?php if ($aloitus): ?>
     <!-- Aloitusnäkymä: linkkikortti piilossa, kunnes kävijä napauttaa tai painaa näppäintä (koti_intro.js).
          Kerran istunnossa: kun kortti on kerran avattu, saman istunnon latauksissa (kielen vaihto, paluu muilta
          sivuilta) se näkyy heti. Ilman JavaScriptiä, roboteille ja automaattiselaimissa sivu näkyy heti kokonaan;
@@ -199,6 +202,7 @@ $linkGroups = [
       /* ?enter = kävijä tuli 31.10. tai 18.11. alkusivulta: ei toista porttia peräkkäin */
       if (/[?&]intro\b/.test(location.search) || (!nahty && !/[?&]enter\b/.test(location.search) && !navigator.webdriver && !/bot|crawl|spider|lighthouse|slurp/i.test(navigator.userAgent))) h.classList.add('intro');
     })();</script>
+<?php endif; ?>
     <title><?= e($L['title']) ?></title>
 
     <meta name="description" content="<?= e($L['desc']) ?>">
@@ -288,6 +292,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
     </a></nav>
 
     <main id="sisalto" tabindex="-1" class="wrap">
+<?php if ($aloitus): ?>
         <!-- Aloitusnäkymän keskiosa (koriste: sama sisältö on linkkikortissa ruudunlukijoille ja hakukoneille) -->
         <div class="koti-intro" aria-hidden="true">
             <?= latvju_zimju_kaari() ?>
@@ -297,6 +302,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
             <p class="koti-intro__nimi">Marko Nakari <span class="alias">(Mana)</span></p>
             <p class="koti-intro__vihje"><span class="koti-intro__kosketus"><?= e($L['intro_tap']) ?></span><span class="koti-intro__hiiri"><?= e($L['intro_click']) ?></span></p>
         </div>
+<?php endif; ?>
         <?php if ($fi6):
             $n = $fi6['vuotta'];
             $fi6txt = [
@@ -507,7 +513,9 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
     <?php endif; ?>
     <script src="<?= e(asset('hiukkaset.js')) ?>" defer></script>
     <script src="<?= e(asset('etusivu.js')) ?>" defer></script>
+<?php if ($aloitus): ?>
     <script src="<?= e(asset('koti_intro.js')) ?>" defer></script>
+<?php endif; ?>
     <script src="<?= e(asset('palaute.js')) ?>" defer></script>
     <script src="<?= e(asset('main.js')) ?>" defer></script>        <!-- defer: ajetaan date_time.js:n jälkeen -->
 
