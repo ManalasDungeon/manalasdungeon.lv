@@ -431,6 +431,8 @@
     tarkistusAjastin = setTimeout(function () { if (allaToiminto()) piilota(true); }, viive);
   }
   window.addEventListener('load', function () { tarkistaAlla(400); });
+  /* Tuloanimaatioiden jälkeen uudelleen: etusivun linkkiruudut nousevat paikoilleen vasta latauksen jälkeen */
+  document.addEventListener('animationend', function () { tarkistaAlla(150); }, true);
   window.addEventListener('resize', function () { tarkistaAlla(900); });
   window.addEventListener('scroll', function () { tarkistaAlla(220); }, { passive: true });
   /* Lomakkeeseen kirjoitettaessa nappi väistyy myös (puhelimella se osuisi kentän tai Lähetä-painikkeen päälle) */

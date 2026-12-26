@@ -1566,7 +1566,7 @@ async function checkKkVaistaa(browser) {
     for (const s of sivut) {
       try {
         await page.goto(ORIGIN + s + '?lang=fi', { waitUntil: 'load' });
-        await page.waitForTimeout(900);
+        await page.waitForTimeout(1800);   /* etusivun linkkiruutujen tuloanimaatio ~1,4 s */
         const r = await page.evaluate(() => {
           const k = document.querySelector('.kk-nappi');
           if (!k) return 'ei nappia';
