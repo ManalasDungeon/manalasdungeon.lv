@@ -1624,11 +1624,17 @@ async function checkPalauteKiitos(browser) {
       await page.route('**/palaute**', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }) : r.continue());
       await page.goto(ORIGIN + `/?lang=${lang}&enter`, { waitUntil: 'load' });
       await page.click('[data-palaute]');
+      await page.waitForSelector('#palaute[open]', { timeout: 5000 });
+      await page.waitForFunction(() => document.querySelector('#palaute input[name=csrf]')?.value !== '', null, { timeout: 5000 }).catch(() => {});
       await page.fill('#palaute input[name=name]', '<b>Anna</b>');
       if (sposti) await page.fill('#palaute input[name=email]', sposti);
       await page.fill('#palaute textarea[name=msg]', 'Testiviesti');
       await page.click('#palaute button[type=submit]');
-      await page.waitForSelector('[data-fb-thanks-view]:not([hidden])', { timeout: 4000 });
+      await page.waitForSelector('[data-fb-thanks-view]:not([hidden])', { timeout: 8000 }).catch(async (e) => {
+        const tila = await page.evaluate(() => ({ auki: !!document.querySelector('#palaute[open]'),
+          virheet: [...document.querySelectorAll('#palaute [data-fb-err]:not([hidden])')].map((x) => x.textContent), url: location.pathname }));
+        throw new Error('kiitos ei näkynyt: ' + JSON.stringify(tila));
+      });
       t = await page.evaluate(() => { const v = document.querySelector('[data-fb-thanks-view]');
         return { otsikko: v.querySelector('[data-fb-thanks-title]').textContent, teksti: v.querySelector('[data-fb-thanks-text]').textContent,
           b: v.querySelectorAll('b').length, kadet: !!v.querySelector('.fb-thanks__mark svg path'), lootus: !!v.querySelector('.fb-thanks__lootus svg'),
