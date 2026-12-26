@@ -107,6 +107,12 @@
       .then(function (r) { return r.json(); })
       .then(function (d) {
         if (d.ok) {
+          /* Kiitos lähettäjän nimellä; teksti sen mukaan, jättikö hän sähköpostin (textContent: ei HTML:ää) */
+          var nimi = form.elements.name.value.trim();
+          var otsikko = thanks.querySelector('[data-fb-thanks-title]');
+          var teksti = thanks.querySelector('[data-fb-thanks-text]');
+          if (otsikko && nimi) otsikko.textContent = otsikko.getAttribute('data-tpl').replace('{name}', nimi);
+          if (teksti) teksti.textContent = teksti.getAttribute(form.elements.email.value.trim() ? 'data-m' : 'data-n');
           formView.hidden = true;
           thanks.hidden = false;
           thanks.querySelector('.fb-send').focus();

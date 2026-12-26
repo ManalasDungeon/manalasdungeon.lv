@@ -128,15 +128,33 @@
 .fb-pub a{color:var(--gold-bright); text-decoration:none; border-bottom:1px solid rgba(var(--gold-rgb,228,197,106),.45); font-style:normal}
 .fb-pub a:hover{color:#fff; border-color:#fff}
 
-/* Kiitos-näkymä */
-.fb-thanks{text-align:center; padding:8px 0 4px}
+/* Kiitos-näkymä (includes/palaute_kiitos.php): namaste-kädet kultaisessa ympyrässä, taustalla hengittävä lootus */
+.fb-thanks{position:relative; isolation:isolate; text-align:center; padding:10px 4px 4px}
 .fb-thanks[hidden]{display:none}
-.fb-thanks .fb-title{margin:0 0 8px}
-.fb-thanks .fb-lead{margin-bottom:20px}
+.fb-thanks .fb-title{margin:0 0 10px}
+.fb-thanks .fb-lead{margin:0 auto 10px; max-width:34em; line-height:1.55}
+.fb-thanks__lootus{
+  position:absolute; z-index:-1; left:50%; top:50%; width:min(340px,92%); aspect-ratio:1;
+  transform:translate(-50%,-50%); pointer-events:none;
+  animation:fb-lootus 9s ease-in-out infinite;
+}
+.fb-thanks__lootus svg{width:100%; height:100%; display:block; overflow:visible}
+.fb-thanks__lootus path{fill:rgba(var(--gold-rgb,228,197,106),.05); stroke:rgba(var(--gold-rgb,228,197,106),.17); stroke-width:.6; stroke-linejoin:round; stroke-linecap:round}
+@keyframes fb-lootus{0%,100%{transform:translate(-50%,-50%) scale(.96); opacity:.75} 50%{transform:translate(-50%,-50%) scale(1.04); opacity:1}}
 .fb-thanks__mark{
-  width:56px; height:56px; margin:0 auto 14px; border-radius:50%;
-  display:grid; place-items:center; font-size:1.7rem; color:var(--badge-ink,#3a0d10);
-  background:var(--gold-bright); box-shadow:0 0 0 6px rgba(var(--gold-rgb,228,197,106),.2);
+  width:64px; height:64px; margin:0 auto 14px; border-radius:50%;
+  display:grid; place-items:center;
+  background:var(--gold-bright); box-shadow:0 0 0 6px rgba(var(--gold-rgb,228,197,106),.2), 0 0 28px rgba(var(--gold-rgb,228,197,106),.25);
+  animation:fb-kadet .7s cubic-bezier(.2,.75,.2,1) both;
+}
+.fb-thanks__mark svg{width:40px; height:40px; fill:var(--badge-ink,#3a0d10)}
+.fb-thanks__mark .k-hiha{opacity:.55}
+.fb-thanks__mark .k-peukalo{fill:none; stroke:var(--gold-bright); stroke-width:1; stroke-linecap:round}
+.fb-thanks__mark .k-valo{fill:none; stroke:var(--badge-ink,#3a0d10); stroke-width:1.6; stroke-linecap:round}
+@keyframes fb-kadet{from{transform:scale(.6); opacity:0}}
+.fb-thanks__namaste{
+  margin:0 0 20px; font-family:"Playfair Display","Playfair Display Fallback",Georgia,serif; font-style:italic;
+  font-size:1.15rem; letter-spacing:.04em; color:var(--gold-bright);
 }
 .fb-view[hidden]{display:none}
 

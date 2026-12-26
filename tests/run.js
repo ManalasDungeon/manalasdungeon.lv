@@ -1613,6 +1613,33 @@ async function checkKotiKello(browser) {
   await ctx.close();
 }
 
+async function checkPalauteKiitos(browser) {
+  /* Etusivun palauteikkunan kiitos: otsikossa lähettäjän nimi (textContent, ei HTML:ää), teksti sen mukaan,
+     jättikö hän sähköpostin, namaste-kädet ja taustan lootus. Lähetys on reititetty testissä: mitään ei lähetetä. */
+  for (const [lang, sposti, odOtsikko, odTeksti] of [['fi', 'anna@example.com', 'Kiitos, <b>Anna</b>!', 'Vastaus tulee sähköpostiisi'], ['lv', '', 'Paldies, <b>Anna</b>!', 'pieņemšu to ar pateicību']]) {
+    const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+    const page = await ctx.newPage();
+    let t = null;
+    try {
+      await page.route('**/palaute**', (r) => r.request().method() === 'POST' ? r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }) : r.continue());
+      await page.goto(ORIGIN + `/?lang=${lang}&enter`, { waitUntil: 'load' });
+      await page.click('[data-palaute]');
+      await page.fill('#palaute input[name=name]', '<b>Anna</b>');
+      if (sposti) await page.fill('#palaute input[name=email]', sposti);
+      await page.fill('#palaute textarea[name=msg]', 'Testiviesti');
+      await page.click('#palaute button[type=submit]');
+      await page.waitForSelector('[data-fb-thanks-view]:not([hidden])', { timeout: 4000 });
+      t = await page.evaluate(() => { const v = document.querySelector('[data-fb-thanks-view]');
+        return { otsikko: v.querySelector('[data-fb-thanks-title]').textContent, teksti: v.querySelector('[data-fb-thanks-text]').textContent,
+          b: v.querySelectorAll('b').length, kadet: !!v.querySelector('.fb-thanks__mark svg path'), lootus: !!v.querySelector('.fb-thanks__lootus svg'),
+          namaste: v.querySelector('.fb-thanks__namaste')?.textContent, fokus: document.activeElement?.className }; });
+    } catch (e) { t = { virhe: e.message.split('\n')[0] }; }
+    rec('palaute', `kiitosikkuna (${lang}${sposti ? ', sähköposti' : ', ei sähköpostia'}): nimi otsikossa, oikea teksti, namaste-kädet ja lootus`,
+      !!t && t.otsikko === odOtsikko && t.teksti.includes(odTeksti) && t.b === 0 && t.kadet && t.lootus && t.namaste === 'Namaste' && t.fokus === 'fb-send', JSON.stringify(t));
+    await ctx.close();
+  }
+}
+
 async function checkKotiRuudukko(browser) {
   /* Etusivun linkkiruudukko (bento): tietokoneella pääkortin oikealla puolella kolmessa sarakkeessa, puhelimella
      kahdessa sarakkeessa kortin alla ja ennen palautekorttia; ruudut eivät mene päällekkäin eivätkä yli näytön;
@@ -2019,6 +2046,7 @@ if (PREPARE) {
     await checkKomentoAuseklis(browser);
     await checkKotiIntro(browser);
     await checkKotiRuudukko(browser);
+    await checkPalauteKiitos(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);
     await browser.close();

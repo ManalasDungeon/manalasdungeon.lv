@@ -125,6 +125,7 @@ $guestUrl   = 'viesu_gramata' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 $fbUrl      = 'palaute' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 /* Palautelomakkeen tekstit (sama tiedosto kuin palaute.php:ssä) */
 $P = (require __DIR__ . '/palaute_tekstit.php')[$lang];
+require_once __DIR__ . '/includes/palaute_kiitos.php';
 $guestLink = fn(string $cls = '') => '<a' . ($cls ? ' class="' . $cls . '"' : '') . ' href="' . e($guestUrl) . '">' . e($P['guest_in']) . '</a>';
 
 /* Uusimman julkaistun ziņan aikaleima — "uusi"-merkkiä varten. */
@@ -469,10 +470,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
                 <p class="fb-pub"><?= str_replace('{guest}', $guestLink(), e($P['pub'])) ?></p>
             </div>
             <div class="fb-view fb-thanks" data-fb-thanks-view hidden>
-                <div class="fb-thanks__mark" aria-hidden="true">✓</div>
-                <h2 class="fb-title"><?= e($P['thanks_h']) ?></h2>
-                <p class="fb-lead"><?= e($P['thanks']) ?></p>
-                <button class="fb-send" type="button" data-fb-close><?= e($P['close']) ?></button>
+                <?= palaute_kiitos($P, 'h2', '', true, '<button class="fb-send" type="button" data-fb-close>' . e($P['close']) . '</button>') ?>
             </div>
         </div>
     </dialog>

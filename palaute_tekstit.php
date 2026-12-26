@@ -2,7 +2,7 @@
 /**
  * Palautelomakkeen tekstit (lv / en / fi).
  * Käytössä sekä etusivun ponnahdusikkunassa (index.php) että palaute.php:ssä.
- * {guest} korvataan linkillä vieraskirjaan.
+ * {guest} korvataan linkillä vieraskirjaan, {name} lähettäjän nimellä (kiitosnäkymä, includes/palaute_kiitos.php).
  */
 return [
   'lv' => [
@@ -21,7 +21,10 @@ return [
     'sending'  => 'Sūta…',
     'close'    => 'Aizvērt',
     'thanks_h' => 'Paldies!',
-    'thanks'   => 'Ziņa ir nosūtīta. Ja norādīji e-pastu, atbildēšu, tiklīdz varēšu.',
+    'thanks_hn'=> 'Paldies, {name}!',
+    'thanks_m' => 'Kā elpa – vispirms ieelpa, tad izelpa: vispirms mierīgi izlasīšu tavu ziņu, tad atbildēšu ar pilnu klātbūtni. Atbilde pienāks uz tavu e-pastu.',
+    'thanks_n' => 'Kā elpa – vispirms ieelpa, tad izelpa: mierīgi izlasīšu tavu ziņu un pieņemšu to ar pateicību.',
+    'namaste'  => 'Namaste',
     'back'     => koti_teksti('lv', true),
     'e_name'   => 'Ievadi vārdu (līdz 60 rakstzīmēm).',
     'e_email'  => 'Pārbaudi e-pasta adresi.',
@@ -47,7 +50,10 @@ return [
     'sending'  => 'Sending…',
     'close'    => 'Close',
     'thanks_h' => 'Thank you!',
-    'thanks'   => 'Your message has been sent. If you left your email, I’ll reply as soon as I can.',
+    'thanks_hn'=> 'Thank you, {name}!',
+    'thanks_m' => 'Like the breath – first in, then out: I’ll read your message calmly, then reply with full presence. My answer will come to your email.',
+    'thanks_n' => 'Like the breath – first in, then out: I’ll read your message calmly and receive it with gratitude.',
+    'namaste'  => 'Namaste',
     'back'     => koti_teksti('en', true),
     'e_name'   => 'Please enter your name (up to 60 characters).',
     'e_email'  => 'Please check the email address.',
@@ -73,7 +79,10 @@ return [
     'sending'  => 'Lähetetään…',
     'close'    => 'Sulje',
     'thanks_h' => 'Kiitos!',
-    'thanks'   => 'Viesti on lähetetty. Jos jätit sähköpostiosoitteen, vastaan heti kun ehdin.',
+    'thanks_hn'=> 'Kiitos, {name}!',
+    'thanks_m' => 'Kuin hengitys – ensin sisään, sitten ulos: luen viestisi ensin rauhassa ja vastaan sitten läsnä ollen. Vastaus tulee sähköpostiisi.',
+    'thanks_n' => 'Kuin hengitys – ensin sisään, sitten ulos: luen viestisi rauhassa ja otan sen vastaan kiitollisena.',
+    'namaste'  => 'Namaste',
     'back'     => koti_teksti('fi', true),
     'e_name'   => 'Kirjoita nimesi (enintään 60 merkkiä).',
     'e_email'  => 'Tarkista sähköpostiosoite.',

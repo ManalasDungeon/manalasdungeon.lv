@@ -13,7 +13,8 @@
  */
 declare(strict_types=1);
 
-require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/bootstrap.php';
+require_once __DIR__ . '/includes/palaute_kiitos.php';   // yhteiset apufunktiot, kieli, <head>-palat
 
 // Vastaanottaja: admin_mail() lukee osoitteen palvelimen mail_config.php-tiedostosta (sama kuin vieraskirjan ilmoituksilla)
 const PALAUTE_FROM   = 'noreply@manalasdungeon.lv';
@@ -206,9 +207,7 @@ $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-
         <section class="card fb-page">
             <?php if ($sent): ?>
                 <div class="fb-thanks">
-                    <h1 class="fb-title"><?= h($P['thanks_h']) ?></h1>
-                    <p class="fb-lead"><?= h($P['thanks']) ?></p>
-                    <a class="fb-send" href="<?= h($homeUrl) ?>"><?= h($P['back']) ?></a>
+                    <?= palaute_kiitos($P, 'h1', $val['name'], $val['email'] !== '', '<a class="fb-send" href="' . h($homeUrl) . '">' . h($P['back']) . '</a>') ?>
                 </div>
             <?php else: ?>
                 <h1 class="fb-title"><?= h($P['title']) ?></h1>
