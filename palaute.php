@@ -14,7 +14,8 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/includes/bootstrap.php';
-require_once __DIR__ . '/includes/palaute_kiitos.php';   // yhteiset apufunktiot, kieli, <head>-palat
+require_once __DIR__ . '/includes/palaute_kiitos.php';
+require_once __DIR__ . '/includes/palaute_raja.php';   // yhteiset apufunktiot, kieli, <head>-palat
 
 // Vastaanottaja: admin_mail() lukee osoitteen palvelimen mail_config.php-tiedostosta (sama kuin vieraskirjan ilmoituksilla)
 const PALAUTE_FROM   = 'noreply@manalasdungeon.lv';
@@ -64,37 +65,12 @@ function enc_header(string $s): string {
     return implode("\r\n ", array_map(fn($p) => '=?UTF-8?B?' . base64_encode($p) . '?=', $parts));
 }
 
-/** IP-kohtainen ja koko sivuston raja. Tiedosto web-juuren ULKOPUOLELLA; tallennetaan vain hash. */
-function rate_take(string $ipHash): bool {
+/** IP-kohtainen ja koko sivuston raja (includes/palaute_raja.php). Tiedosto web-juuren ULKOPUOLELLA; tallennetaan vain hash. */
+function rate_take(string $ipHash): string {
     $dir  = dirname(__DIR__);
     $file = (is_dir($dir) && is_writable($dir)) ? $dir . '/.manala_palaute_raja.json'
                                                 : sys_get_temp_dir() . '/manala_palaute_raja.json';
-    $fp = @fopen($file, 'c+');
-    if ($fp === false) { return true; }                      // ei estetä jos tiedostoa ei saada auki
-    try {
-        flock($fp, LOCK_EX);
-        $data = json_decode((string) stream_get_contents($fp), true);
-        if (!is_array($data)) { $data = []; }
-        $now = time();
-        foreach ($data as $k => $list) {                      // vanhat (yli vrk) pois
-            $data[$k] = array_values(array_filter((array) $list, fn($t) => is_int($t) && $t > $now - 86400));
-            if (!$data[$k]) { unset($data[$k]); }
-        }
-        $mine = $data[$ipHash] ?? [];
-        $all  = $data['_all'] ?? [];
-        if (($mine && $now - max($mine) < IP_GAP) || count($mine) >= IP_PER_DAY || count($all) >= ALL_PER_DAY) {
-            return false;
-        }
-        $data[$ipHash][] = $now;
-        $data['_all'][]  = $now;
-        ftruncate($fp, 0); rewind($fp);
-        fwrite($fp, json_encode($data));
-        fflush($fp);
-        return true;
-    } finally {
-        flock($fp, LOCK_UN);
-        fclose($fp);
-    }
+    return palaute_raja($file, $ipHash, time(), IP_GAP, IP_PER_DAY, ALL_PER_DAY);
 }
 
 /* ---- Tunnus ponnahdusikkunalle ---- */
@@ -139,8 +115,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $last = (int)($_SESSION['palaute_last'] ?? 0);
         if (!$errors && time() - $last < IP_GAP) { $errors['_'] = $P['e_wait']; }
         if (!$errors) {
-            $ipHash = ip_tiiviste('palaute');
-            if (!rate_take($ipHash)) { $errors['_'] = $P['e_wait']; }
+            $raja = rate_take(ip_tiiviste('palaute'));
+            if ($raja !== 'ok') { $errors['_'] = $raja === 'paiva' ? $P['e_day'] : $P['e_wait']; }
         }
 
         if (!$errors) {

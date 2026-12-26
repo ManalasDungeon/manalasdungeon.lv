@@ -1987,7 +1987,7 @@ async function checkForms(mailDir, haveDb) {
   t = (await (await api.get('/palaute?token=1')).json()).token;
   await sleep(3200);
   r = await (await api.post('/palaute', { headers: json, form: { csrf: t, lang: 'fi', name: 'A', msg: 'toinen viesti heti perään' } })).json();
-  rec('palaute', 'lähetysraja estää heti seuraavan viestin', r.ok === false && r.errors && r.errors._);
+  rec('palaute', 'lähetysraja estää heti seuraavan viestin ("odota hetki", ei päivärajan viestiä)', r.ok === false && r.errors && /Odota hetki/.test(r.errors._ || ''), JSON.stringify(r.errors));
   await api.dispose();
 
   /* Vieraskirja */
