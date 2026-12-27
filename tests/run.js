@@ -1273,7 +1273,7 @@ async function checkOhitus(browser) {
   const ctx = await browser.newContext({ viewport: CFG.viewports[Object.keys(CFG.viewports)[0]] });
   const page = await ctx.newPage();
   const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
-    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/pranajama', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
   const viat = [];
   try {
     for (const polku of SIVUT) {
@@ -1302,7 +1302,7 @@ async function checkOhitus(browser) {
    linkit vievät saman sivun kieliversioon ja valitsin näkyy ruudulla (puhelimessakin) ---------- */
 async function checkKielivalitsin(browser) {
   const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
-    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/pranajama', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
   const viat = [];
   for (const [nimi, vp] of [['tietokone', { width: 1366, height: 900 }], ['puhelin', { width: 390, height: 844 }]]) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
@@ -1342,7 +1342,7 @@ async function checkKielivalitsin(browser) {
 /* ---------- 7c1b2. Yhteinen alatunniste: sama tekijänrivi joka sivulla (etusivulla oma tilapalkki) ---------- */
 async function checkAlatunniste(browser) {
   const SIVUT = ['/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
-    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/pranajama', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php'];
   const viat = [];
   for (const [nimi, vp] of [['tietokone', { width: 1366, height: 900 }], ['puhelin', { width: 390, height: 844 }]]) {
     const ctx = await browser.newContext({ viewport: vp, isMobile: nimi === 'puhelin' });
@@ -1375,7 +1375,7 @@ async function checkAlatunniste(browser) {
 /* ---------- 7c1b3. Napautuskohteet puhelimessa vähintään 24 × 24 px (WCAG 2.5.8; tekstin sisäiset linkit poikkeus) ---------- */
 async function checkNapautus(browser) {
   const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
-    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php', '/vitrupe/', '/vitrupe/kuvat.php'];
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/pranajama', '/linkit', '/viesu_gramata', '/palaute', '/privatums', '/404.php', '/vitrupe/', '/vitrupe/kuvat.php'];
   const viat = [];
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await ctx.newPage();
@@ -1403,7 +1403,7 @@ async function checkNapautus(browser) {
 /* ---------- 7c1b4. Hakukone- ja jakotiedot: oma kuvaus (ei pelkkä otsikko), og:description ja og:image jokaisella indeksoitavalla sivulla ---------- */
 async function checkMetat(browser) {
   const SIVUT = ['/', '/portfolio', '/portfolio/statuss', '/cv', '/arhitektura', '/api', '/blogi', '/blogi/1-marraskuinen-aamu', '/celojums',
-    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/linkit', '/viesu_gramata', '/privatums'];
+    '/vidzeme', '/karte', '/hronika', '/statuss', '/joga', '/pranajama', '/linkit', '/viesu_gramata', '/privatums'];
   const viat = [], otsikot = new Map();
   const ctx = await browser.newContext();
   try {
@@ -1576,7 +1576,7 @@ async function checkKomentoAuseklis(browser) {
 /* Komentokeskuksen nappi lepotilassa: sen alla ei saa olla linkkiä, painiketta eikä kenttää (nappi väistyy),
    ja etusivulla se on alapalkin (kello, tilavalo) yläpuolella. Sivut tietokoneen ja puhelimen koossa. */
 async function checkKkVaistaa(browser) {
-  const sivut = ['/', '/api', '/statuss', '/cv', '/portfolio', '/vidzeme', '/joga', '/linkit', '/privatums', '/hronika'];
+  const sivut = ['/', '/api', '/statuss', '/cv', '/portfolio', '/vidzeme', '/joga', '/pranajama', '/linkit', '/privatums', '/hronika'];
   for (const [koko, asetus] of [['tietokone', { viewport: { width: 1366, height: 768 } }], ['puhelin', { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }]]) {
     const ctx = await browser.newContext(asetus);
     const page = await ctx.newPage();
@@ -1750,6 +1750,66 @@ async function checkFlowElpa(browser) {
     finally { await ctx.close(); }
   }
   rec('etusivu', 'Flow-hengitysohjain mahtuu linkkiruudukon oikealle (1280–1920 px)', viat.length === 0, viat.join('; '));
+}
+
+/* Prānājāma-sivu: lootusohjain käynnistyy ja pysähtyy, lootus avautuu sisäänhengityksellä, harjoituksen vaihto
+   päivittää osoitteen, ohjeen ja pidätyskytkimen, yläreuna piiloutuu harjoituksen alkaessa ja palaa kahvasta (puhelin). */
+async function checkPranajama(browser) {
+  for (const [nimi, vp, mob] of [['tietokone', { width: 1366, height: 900 }, false], ['puhelin', { width: 390, height: 844 }, true]]) {
+    const ctx = await browser.newContext({ viewport: vp, isMobile: mob, hasTouch: mob });
+    const page = await ctx.newPage();
+    const jsVirheet = [];
+    page.on('pageerror', e => jsVirheet.push(e.message));
+    const tila = () => page.evaluate(() => {
+      const o = document.querySelector('.pj-ohjain');
+      return { tila: o.dataset.tila, p: +o.style.getPropertyValue('--p'), sana: document.querySelector('.pj-vaihe__sana').textContent,
+        painettu: document.querySelector('.pj-lootus').getAttribute('aria-pressed'), piilo: document.querySelector('.pj-yla').classList.contains('pj-yla--piilo'),
+        kahva: !document.querySelector('.pj-kahva').hidden, kuvio: document.querySelector('.pj-kuvio').textContent,
+        ohjeet: [...document.querySelectorAll('.pj-ohje')].filter(a => !a.hidden).map(a => a.dataset.tek),
+        pid: !document.querySelector('.pj-pidatykset').hidden, url: location.search };
+    });
+    try {
+      await page.goto(ORIGIN + '/pranajama?lang=fi', { waitUntil: 'load' });
+      await page.waitForTimeout(400);
+      const alku = await tila();
+      rec('jooga', `pranayama · ${nimi}: alussa valmis, yläreuna näkyvissä, yksi ohje (dirga)`,
+        alku.tila === 'valmis' && alku.painettu === 'false' && !alku.piilo && !alku.kahva && alku.ohjeet.join() === 'dirga', JSON.stringify(alku));
+
+      await page.click('.pj-lootus');
+      await page.waitForTimeout(1600);
+      const a = await tila();
+      await page.waitForTimeout(1200);
+      const b = await tila();
+      rec('jooga', `pranayama · ${nimi}: lootus käynnistyy, avautuu sisäänhengityksellä ja yläreuna piiloutuu`,
+        a.tila === 'kaynnissa' && a.painettu === 'true' && a.sana === 'Sisään' && b.p > a.p && a.piilo && a.kahva, JSON.stringify([a, b]));
+
+      if (mob) {
+        await page.tap('.pj-kahva');
+        await page.waitForTimeout(500);
+        const k = await tila();
+        rec('jooga', 'pranayama · puhelin: kahva tuo harjoitukset esiin', !k.piilo && !k.kahva, JSON.stringify(k));
+      } else {
+        await page.keyboard.press('Escape');
+        await page.waitForTimeout(200);
+        const e = await tila();
+        rec('jooga', 'pranayama · tietokone: Escape keskeyttää', e.tila === 'tauko' && e.painettu === 'false', JSON.stringify(e));
+        await page.mouse.move(683, 10);
+        await page.waitForTimeout(600);
+      }
+      await page.click('.pj-tek[data-tek="chandra-bhedana"]');
+      await page.waitForTimeout(300);
+      const c1 = await tila();
+      await page.click('.pj-pidatykset');
+      await page.waitForTimeout(100);
+      const c2 = await tila();
+      rec('jooga', `pranayama · ${nimi}: harjoituksen vaihto (osoite, ohje, pidätykset)`,
+        c1.url.includes('t=chandra-bhedana') && c1.ohjeet.join() === 'chandra-bhedana' && c1.tila === 'valmis' && c1.pid
+        && c1.kuvio === '4 · 6' && c2.kuvio === '4 · 4 · 6', JSON.stringify([c1, c2]));
+      rec('jooga', `pranayama · ${nimi}: ei JS-virheitä`, jsVirheet.length === 0, jsVirheet.join('; '));
+    } catch (e) {
+      rec('jooga', `pranayama · ${nimi}`, false, e.message.split('\n')[0]);
+    } finally { await ctx.close(); }
+  }
 }
 
 async function checkKotiIntro(browser) {
@@ -2121,6 +2181,7 @@ if (PREPARE) {
     await checkKotiRuudukko(browser);
     await checkKiinteatPainikkeet(browser);
     await checkFlowElpa(browser);
+    await checkPranajama(browser);
     await checkPalauteKiitos(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);

@@ -28,6 +28,7 @@ module.exports = {
     { name: 'kronikka',    path: '/hronika', contains: ['Manalas Dungeon hronika', 'dienas kopš sākuma'] },
     { name: 'kartta',      path: '/karte', contains: ['Vidzeme dzīvajā kartē', 'Salacgrīva', 'Visi punkti tagad'] },
     { name: 'jooga',       path: '/joga' },
+    { name: 'pranayama',   path: '/pranajama', contains: ['Prānājāma', 'Dīrgha prāṇāyāma'] },
     { name: 'portfolio',   path: '/portfolio' },
     { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },
     { name: 'linkit',      path: '/linkit' },

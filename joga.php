@@ -33,6 +33,7 @@ $TT = [
     'eyebrow' => 'Elpa · kustība · klātbūtne',
     'h1'      => 'Joga',
     'lead'    => 'Jogas vēsture un filozofija — un galvenokārt Core joga, mana pašreizējā mīļākā, kā arī dinamiskā vinyasa, ko praktizēju Heinolas jogas studijā Asana-asema.',
+    'pj'      => ['Prānājāma', 'Prānājāma praksē', 'Pieci elpošanas vingrinājumi ar norādījumiem – dīrgha, sama vritti, udžaji, bhrāmarī un čandra bhedana. Lotoss rāda ritmu.', 'Sākt elpot'],
     'nav'     => ['history' => 'Vēsture', 'philosophy' => 'Filozofija', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko gaisa jogas nodarbībā studijā Asana-asema, Heinolā',
     'credit'  => 'Uzņemts studijā Asana-asema, Heinolā',
@@ -152,6 +153,7 @@ $TT = [
     'eyebrow' => 'Breath · movement · presence',
     'h1'      => 'Yoga',
     'lead'    => 'The history and philosophy of yoga — and above all Core yoga, my current favourite, along with dynamic Vinyasa, both of which I practice at the Asana-asema studio in Heinola.',
+    'pj'      => ['Pranayama', 'Pranayama in practice', 'Five breathing exercises with instructions – dirgha, sama vritti, ujjayi, bhramari and chandra bhedana. The lotus keeps the rhythm.', 'Start breathing'],
     'nav'     => ['history' => 'History', 'philosophy' => 'Philosophy', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko in an aerial yoga class at Asana-asema, Heinola',
     'credit'  => 'Taken at Asana-asema, Heinola',
@@ -271,6 +273,7 @@ $TT = [
     'eyebrow' => 'Hengitys · liike · läsnäolo',
     'h1'      => 'Jooga',
     'lead'    => 'Joogan historiaa ja filosofiaa – ja ennen kaikkea Core-jooga, tämänhetkinen suosikkini, sekä dynaaminen vinyasa, joita harrastan heinolalaisella Asana-asemalla.',
+    'pj'      => ['Pranayama', 'Pranayama käytännössä', 'Viisi hengitysharjoitusta ohjeineen – dirgha, sama vritti, ujjayi, bhramari ja chandra bhedana. Lootus näyttää tahdin.', 'Aloita hengitys'],
     'nav'     => ['history' => 'Historia', 'philosophy' => 'Filosofia', 'vinyasa' => 'Vinyasa', 'core' => 'Core', 'studio' => 'Asana-asema'],
     'photo_alt' => 'Marko ilmajoogatunnilla Asana-asemalla Heinolassa',
     'credit'  => 'Kuvattu Asana-asemalla Heinolassa',
@@ -434,6 +437,7 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
                 <?php foreach ($T['nav'] as $id => $label): ?>
                 <a href="#<?= $id ?>"><?= h($label) ?></a>
                 <?php endforeach; ?>
+                <a class="jg-toc__pj" href="<?= h(page_url('pranajama', $lang)) ?>"><?= h($T['pj'][0]) ?> <span aria-hidden="true">&rarr;</span></a>
             </nav>
         </div>
         <span class="jg-hero__credit"><?= h($T['credit']) ?></span>
@@ -478,6 +482,13 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
                 </li>
                 <?php endforeach; ?>
             </ol>
+
+            <!-- Prānājāma (neljäs osa) käytännössä: oma sivu lootusohjaimella -->
+            <a class="jg-pj" href="<?= h(page_url('pranajama', $lang)) ?>">
+                <svg class="jg-pj__lootus" viewBox="-50 -50 100 100" aria-hidden="true" focusable="false"><path d="M0,18 C-22,19 -39,8 -43,-7 C-27,-9 -10,1 0,18 Z M0,18 C22,19 39,8 43,-7 C27,-9 10,1 0,18 Z M0,18 C-16,10 -26,-7 -24,-23 C-12,-15 -3,-2 0,18 Z M0,18 C16,10 26,-7 24,-23 C12,-15 3,-2 0,18 Z M0,18 C-11,5 -11,-14 0,-31 C11,-14 11,5 0,18 Z"/><path class="jg-pj__vesi" d="M-34,27 Q-17,23 0,27 T34,27"/></svg>
+                <span class="jg-pj__teksti"><span class="jg-pj__otsikko"><?= h($T['pj'][1]) ?></span> <span class="jg-pj__kuvaus"><?= h($T['pj'][2]) ?></span></span>
+                <span class="jg-pj__nappi"><?= h($T['pj'][3]) ?> <span aria-hidden="true">&rarr;</span></span>
+            </a>
         </section>
 
         <!-- ===== Vinyasa ===== -->

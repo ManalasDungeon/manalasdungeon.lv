@@ -25,6 +25,7 @@ const SIVUKARTTA = [
     'karte'         => 'karte.php',
     'hronika'       => 'hronika.php',
     'joga'          => 'joga.php',
+    'pranajama'     => 'pranajama.php',
     'viesu_gramata' => 'viesu_gramata.php',
     'linkit'        => 'linkit.php',
     'privatums'     => 'privatums.php',

@@ -1,0 +1,221 @@
+/* ============================================================
+   Prānājāma — hengitysharjoitukset lootusohjaimella (pranajama.php, pranajama.js)
+   Lootus on sama kuvio kuin etusivun Flow-teeman hengitysohjaimessa, mutta liike tulee
+   JS:n asettamasta muuttujasta --p (0 = kiinni / uloshengitetty, 1 = auki / sisäänhengitetty).
+   ============================================================ */
+
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+
+.pj-body {
+  margin: 0; min-height: 100vh; background: #2a0a12; color: #fbf3ef;
+  font: 400 1.06rem/1.6 "EB Garamond", Georgia, serif; font-variant-numeric: lining-nums;
+}
+
+/* ---------- Tausta: Manan kuva Vidzemen rannikolta, pehmennetty ja viinin sävyyn ---------- */
+.pj-tausta {
+  position: fixed; inset: 0; z-index: -1;
+  background:
+    radial-gradient(ellipse 75% 70% at 62% 50%, rgba(40, 6, 14, .42), rgba(40, 6, 14, .5) 55%, rgba(22, 3, 8, .82)),
+    linear-gradient(90deg, rgba(34, 5, 12, .55), rgba(34, 5, 12, .05) 55%),
+    linear-gradient(rgba(90, 16, 32, .22), rgba(90, 16, 32, .22)),
+    #3a0c16 url("images/pranajama_bg.webp") center 42% / cover no-repeat;
+}
+@media (max-width: 760px) and (orientation: portrait) {
+  .pj-tausta { background-image:
+    radial-gradient(ellipse 90% 55% at 50% 46%, rgba(40, 6, 14, .4), rgba(40, 6, 14, .52) 60%, rgba(22, 3, 8, .84)),
+    linear-gradient(rgba(90, 16, 32, .22), rgba(90, 16, 32, .22)),
+    url("images/pranajama_bg_m.webp"); background-position: center 40%; }
+}
+
+/* ---------- Yläreuna: paluu, harjoitukset, kielivalitsin — piiloutuu ---------- */
+.pj-yla {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 30;
+  display: grid; grid-template-columns: auto 1fr auto; align-items: start; gap: 12px;
+  padding: 14px 16px 30px;
+  background: linear-gradient(rgba(28, 4, 10, .82), rgba(28, 4, 10, .5) 65%, rgba(28, 4, 10, 0));
+  transition: transform .45s cubic-bezier(.2, .7, .2, 1), opacity .45s;
+}
+.pj-yla--piilo:not(:focus-within) { transform: translateY(-105%); opacity: 0; pointer-events: none; }
+.pj-tekniikat { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.pj-tek {
+  display: grid; justify-items: center; min-height: 44px; padding: 6px 15px 7px; border-radius: 999px;
+  color: #fff; text-decoration: none; line-height: 1.15;
+  background: rgba(40, 6, 14, .5); border: 1px solid rgba(255, 255, 255, .28);
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+  transition: background .25s, border-color .25s;
+}
+.pj-tek:hover { background: rgba(158, 48, 57, .7); border-color: rgba(255, 255, 255, .6); }
+.pj-tek[aria-current] { background: var(--md-lippu, #9e3039); border-color: #fff; }
+.pj-tek:focus-visible { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 3px; }
+.pj-tek__nimi { font: 600 .98rem/1.15 "Playfair Display", Georgia, serif; }
+.pj-tek__tr { font-size: .78rem; opacity: .8; }
+
+.pj-kahva {
+  position: fixed; top: 0; left: 50%; z-index: 29; transform: translateX(-50%);
+  min-height: 32px; padding: 3px 16px 7px; border: 1px solid rgba(255, 255, 255, .25); border-top: 0;
+  border-radius: 0 0 14px 14px; background: rgba(40, 6, 14, .72); color: #fff; cursor: pointer;
+  font: 500 .86rem/1.2 "EB Garamond", Georgia, serif; letter-spacing: .04em;
+  -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
+}
+.pj-kahva[hidden] { display: none; }
+.pj-kahva:focus-visible { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  .pj-yla { grid-template-columns: auto auto; justify-content: space-between; padding: 10px 10px 22px; gap: 10px; }
+  .pj-paluu { justify-self: start; }
+  .pj-kieli { justify-self: end; }
+  .pj-harjoitus .pj-eyebrow { font-size: .74rem; letter-spacing: .18em; }
+  .pj-body .pj-harjoitus { padding-top: 124px; }
+  .pj-tekniikat { grid-column: 1 / -1; grid-row: 2; flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto;
+    scrollbar-width: none; margin: 0 -10px; padding: 2px 10px; }
+  .pj-tekniikat::-webkit-scrollbar { display: none; }
+  .pj-tek { flex: none; padding: 5px 13px 6px; }
+}
+
+/* ---------- Harjoitusosa ---------- */
+.pj-harjoitus {
+  min-height: 100vh; min-height: 100svh; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 104px 18px 36px; text-align: center;
+}
+/* Puhelin ja kapea näyttö: otsikko → lootus → säätimet → johdantoteksti (lootus näkyy heti) */
+.pj-johdanto { display: contents; }
+.pj-eyebrow, .pj-otsikko { order: 1; }
+.pj-ohjain { order: 2; }
+.pj-lead { order: 3; }
+/* Leveä näyttö: johdanto vasemmalla, lootus oikealla */
+@media (min-width: 1000px) and (min-height: 600px) {
+  .pj-harjoitus { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); align-items: center; align-content: center;
+    column-gap: clamp(24px, 5vw, 90px); max-width: 1320px; margin: 0 auto; padding: 96px clamp(28px, 5vw, 72px) 40px; text-align: left; }
+  .pj-johdanto { display: block; }
+  .pj-johdanto .pj-lead { max-width: 40ch; margin-left: 0; font-size: 1.14rem; }
+  .pj-ohjain { margin-top: 0; }
+}
+.pj-eyebrow { margin: 0; font-size: .82rem; letter-spacing: .32em; text-transform: uppercase; color: var(--md-kulta, #e4c77a); }
+.pj-otsikko { margin: .1em 0 0; font: 600 clamp(2rem, 4.4vw, 3.1rem)/1.1 "Playfair Display", Georgia, serif; color: #fff; }
+.pj-lead { max-width: 46ch; margin: 1.2em auto 0; opacity: .9; }
+
+.pj-ohjain { --p: .3; --puoli: 0; display: grid; justify-items: center; margin-top: .9rem; width: 100%; text-align: center; }
+.pj-tekniikka { margin: 0; display: grid; line-height: 1.15; }
+.pj-tekniikka__nimi { font: 600 clamp(1.4rem, 2.6vw, 1.85rem)/1.15 "Playfair Display", Georgia, serif; color: #fff; }
+.pj-tekniikka__tr { font-size: 1rem; font-weight: 400; font-style: italic; opacity: .85; }
+.pj-kuvio { margin: .35em 0 0; font-size: .88rem; letter-spacing: .3em; color: var(--md-kulta, #e4c77a); min-height: 1.4em; }
+
+/* Lootus = käynnistys- ja taukopainike */
+.pj-lootus {
+  --koko: clamp(200px, min(52vmin, 42vh), 340px);
+  display: grid; place-items: center; width: var(--koko); height: var(--koko);
+  margin: calc(var(--koko) * .1) auto calc(var(--koko) * .08); padding: 0; border: 0; border-radius: 50%;
+  background: none; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  filter: drop-shadow(0 0 14px rgba(46, 7, 14, .55)) drop-shadow(0 0 2px rgba(46, 7, 14, .6));
+}
+.pj-lootus:focus-visible { outline: 3px solid var(--md-kulta, #e4c77a); outline-offset: calc(var(--koko) * .12); }
+.pj-lootus > * { grid-area: 1 / 1; border-radius: 50%; pointer-events: none; }
+.pj-lootus__rengas {
+  width: 100%; height: 100%; border: 3px solid rgba(255, 255, 255, .9);
+  transform: scale(calc(.62 + .38 * var(--p))); opacity: calc(.55 + .45 * var(--p));
+}
+.pj-lootus__rengas:nth-child(2) { border: 5px solid var(--md-lippu, #9e3039); transform: scale(calc(.52 + .34 * var(--p))); opacity: 1; }
+.pj-lootus__rengas:nth-child(3) { border-color: rgba(255, 255, 255, .55); transform: scale(calc(.72 + .44 * var(--p))); opacity: calc(.2 + .5 * var(--p)); }
+.pj-lootus__ydin {
+  width: 58%; height: 58%;
+  background: radial-gradient(circle, rgba(255, 255, 255, .95) 0 22%, rgba(196, 80, 90, .85) 52%, rgba(158, 48, 57, 0) 72%);
+  transform: translateX(calc(var(--puoli) * 12%)) scale(calc(.7 + .55 * var(--p)));
+}
+.pj-lootus__kukka { width: 46%; height: 46%; border-radius: 0; overflow: visible; z-index: 1;
+  filter: drop-shadow(0 2px 6px rgba(46, 7, 14, .45)); }
+.pj-lootus__kukka path { fill: rgba(255, 255, 255, .96); stroke: var(--md-lippu, #9e3039); stroke-width: 1.8; stroke-linejoin: round; }
+.pj-lootus__kukka .l-sisa path { fill: #fdeef0; }
+.pj-lootus__kukka .l-keski path:first-child { fill: #fff; }
+.pj-lootus__kukka .l-suoni { fill: none; stroke-width: 1.1; opacity: .55; }
+.pj-lootus__kukka .l-vesi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .85; }
+.pj-lootus__kukka g { transform-box: view-box; transform-origin: 0 18px; }
+.pj-lootus__kukka .l-ulko.l-v { transform: rotate(calc(14deg - 20deg * var(--p))); }
+.pj-lootus__kukka .l-ulko.l-o { transform: rotate(calc(-14deg + 20deg * var(--p))); }
+.pj-lootus__kukka .l-sisa.l-v { transform: rotate(calc(9deg - 13deg * var(--p))); }
+.pj-lootus__kukka .l-sisa.l-o { transform: rotate(calc(-9deg + 13deg * var(--p))); }
+.pj-lootus__kukka .l-keski { transform: scale(calc(.94 + .12 * var(--p))); }
+/* Bhrāmarī: hurina näkyy lootuksen värinänä ja uloimman renkaan väreilynä */
+.pj-ohjain[data-humina] .pj-lootus__kukka { animation: pj-humina .08s linear infinite alternate; }
+.pj-ohjain[data-humina] .pj-lootus__rengas:nth-child(3) { animation: pj-vare 1.1s ease-out infinite; }
+@keyframes pj-humina { from { translate: -.7px .3px; } to { translate: .7px -.3px; } }
+@keyframes pj-vare { from { border-width: 3px; } 50% { border-width: 6px; } to { border-width: 3px; } }
+
+/* Vaiheen nimi, alateksti ja sekunnit (kiinteä korkeus: teksti ei siirrä sivua) */
+.pj-vaihe { display: grid; justify-items: center; gap: 4px; min-height: 5.4em; margin: 0; }
+.pj-vaihe__sana {
+  font-weight: 600; letter-spacing: .32em; text-transform: uppercase; color: #fff;
+  padding: .42em .5em .42em .82em; border-radius: 20px; background: rgba(110, 20, 32, .72);
+}
+.pj-ohjain[data-tila="valmis"] .pj-vaihe__sana,
+.pj-ohjain[data-tila="tauko"] .pj-vaihe__sana { text-transform: none; letter-spacing: .02em; padding: .42em 1em; font-style: italic; }
+.pj-vaihe__osa { min-height: 1.4em; font-style: italic; opacity: .9; }
+.pj-vaihe__luku { min-height: 1.3em; font: 600 1.5rem/1.2 "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; }
+.pj-ilmoitus { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; margin: 0; }
+
+/* Säätimet */
+.pj-saadot { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 10px 26px; margin-top: .3rem; }
+.pj-tahti { display: flex; align-items: center; gap: 10px; }
+.pj-nappi {
+  width: 40px; height: 40px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .35);
+  background: rgba(40, 6, 14, .5); color: #fff; font: 500 1.25rem/1 "EB Garamond", Georgia, serif; cursor: pointer;
+}
+.pj-nappi:hover:not(:disabled) { background: var(--md-lippu, #9e3039); }
+.pj-nappi:disabled { opacity: .4; cursor: default; }
+.pj-nappi:focus-visible { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 2px; }
+.pj-tahti__arvo { display: grid; line-height: 1.15; min-width: 8.5em; }
+.pj-tahti__otsikko { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.pj-tahti__s { font: 600 1.1rem/1.2 "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; }
+
+.pj-pidatykset { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; position: relative; }
+.pj-pidatykset[hidden] { display: none; }
+.pj-pidatykset__k { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pj-kytkin { width: 38px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .45);
+  position: relative; transition: background .25s; }
+.pj-kytkin::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .25s; }
+.pj-pidatykset__k:checked + .pj-kytkin { background: var(--md-lippu, #9e3039); }
+.pj-pidatykset__k:checked + .pj-kytkin::after { transform: translateX(16px); }
+.pj-pidatykset__k:focus-visible + .pj-kytkin { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 2px; }
+
+.pj-mittari { display: flex; gap: 18px; margin: 0; opacity: .85; }
+.pj-mittari b { font-weight: 600; font-variant-numeric: tabular-nums; }
+.pj-ohjeeseen { display: inline-block; margin-top: 1.1rem; padding: 4px 2px; color: #fff; opacity: .82; text-decoration: none;
+  border-bottom: 1px solid rgba(255, 255, 255, .45); }
+.pj-ohjeeseen:hover { opacity: 1; }
+
+/* ---------- Ohjeet ---------- */
+.pj-ohjeet { max-width: 780px; margin: 0 auto; padding: 24px 18px 56px; scroll-margin-top: 20px; }
+.pj-ohje {
+  margin: 0 0 22px; padding: 28px clamp(20px, 4vw, 42px) 30px; border-radius: 22px;
+  background: rgba(251, 247, 240, .95); color: #2b211c; box-shadow: 0 18px 50px rgba(20, 2, 6, .4);
+}
+.pj-ohje[hidden] { display: none; }
+.pj-ohje__nimi { margin: 0; font: 600 1.75rem/1.2 "Playfair Display", Georgia, serif; color: var(--md-viini, #9e1b32); }
+.pj-ohje__nimi small { display: block; font: italic 400 1.05rem/1.4 "EB Garamond", Georgia, serif; color: #6b5a50; }
+.pj-ohje__lead { margin: .7em 0 0; font-size: 1.1rem; }
+.pj-ohje__h { margin: 1.3em 0 .5em; font-size: .8rem; letter-spacing: .2em; text-transform: uppercase; color: var(--md-viini, #9e1b32); }
+.pj-askeleet { list-style: none; counter-reset: pj; margin: 0; padding: 0; display: grid; gap: .65em; }
+.pj-askeleet li { counter-increment: pj; display: grid; grid-template-columns: 2em 1fr; gap: .7em; align-items: start; }
+.pj-askeleet li::before {
+  content: counter(pj); display: grid; place-items: center; width: 1.9em; height: 1.9em; border-radius: 50%;
+  background: var(--md-viini, #9e1b32); color: #fff; font: 600 .9rem/1 "Playfair Display", Georgia, serif;
+}
+.pj-tiedot { display: grid; gap: 14px; margin: 1.5em 0 0; padding-top: 1.1em; border-top: 1px solid #e6dccb; }
+@media (min-width: 640px) { .pj-tiedot { grid-template-columns: 1fr 1fr; } }
+.pj-tiedot dt { font-size: .78rem; letter-spacing: .18em; text-transform: uppercase; color: var(--md-viini, #9e1b32); font-weight: 600; }
+.pj-tiedot dd { margin: .2em 0 0; }
+.pj-turva { max-width: 62ch; margin: 30px auto 0; padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .25);
+  text-align: center; font-size: .98rem; opacity: .9; }
+
+/* ---------- Alatunniste ---------- */
+.pj-ala { padding: 26px 20px 34px; text-align: center; background: rgba(22, 3, 8, .72); }
+.pj-ala__kuva { margin: 0 0 12px; font-size: .9rem; opacity: .72; }
+.pj-ala__linkki { display: inline-block; margin-bottom: 14px; padding: 8px 18px; border-radius: 999px; color: #fff; text-decoration: none;
+  border: 1px solid rgba(255, 255, 255, .35); }
+.pj-ala__linkki:hover { background: var(--md-lippu, #9e3039); }
+
+@media print {
+  .pj-tausta, .pj-yla, .pj-kahva, .pj-harjoitus { display: none; }
+  .pj-body { background: #fff; color: #000; }
+  .pj-ohje[hidden] { display: block; }
+}

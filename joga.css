@@ -237,6 +237,28 @@ html { scroll-behavior: smooth; }
 .jg-limb__name { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.2rem; color: var(--lv-ink); }
 .jg-limb__text { font-size: .93rem; color: #5a4c41; line-height: 1.5; }
 
+/* Linkki pranayama-sivulle (lootusohjain) */
+.jg-pj {
+  display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 1.1rem 1.4rem; margin-top: 1.6rem;
+  padding: 1.2rem 1.5rem; border-radius: 20px; text-decoration: none; color: #fff;
+  background: linear-gradient(120deg, var(--lv-red-dark), var(--lv-red)); box-shadow: 0 12px 30px rgba(110,18,35,.25);
+  transition: transform .2s, box-shadow .2s;
+}
+.jg-pj:hover { transform: translateY(-2px); box-shadow: 0 16px 36px rgba(110,18,35,.35); }
+.jg-pj__lootus { width: 64px; height: 64px; overflow: visible; }
+.jg-pj__lootus path { fill: rgba(255,255,255,.95); stroke: var(--lv-red-dark); stroke-width: 1.8; stroke-linejoin: round; }
+.jg-pj__lootus .jg-pj__vesi { fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; opacity: .8; }
+.jg-pj__teksti { display: grid; gap: .15rem; }
+.jg-pj__otsikko { font-family: 'Playfair Display', 'Playfair Display Fallback', serif; font-weight: 700; font-size: 1.25rem; }
+.jg-pj__kuvaus { font-size: .95rem; opacity: .9; line-height: 1.5; }
+.jg-pj__nappi { padding: .55rem 1.1rem; border-radius: 30px; border: 1px solid rgba(255,255,255,.6); font-weight: 700; font-size: .92rem; white-space: nowrap; }
+.jg-pj:hover .jg-pj__nappi { background: rgba(255,255,255,.16); }
+.jg-toc a.jg-toc__pj { border-color: #fff; background: rgba(158,48,57,.55); }
+@media (max-width: 640px) {
+  .jg-pj { grid-template-columns: auto 1fr; }
+  .jg-pj__nappi { grid-column: 1 / -1; justify-self: start; }
+}
+
 /* Vinyasa */
 .jg-vinyasa {
   background: var(--lv-linen); border-radius: 24px; border: 1px solid var(--lv-line);

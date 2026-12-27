@@ -13,7 +13,7 @@ final class KielivalitsinTest extends TestCase
 {
     /** Pääsivuston sivut, joilla on kielivalitsin. */
     private const SIVUT = ['index.php', 'portfolio.php', 'arhitektura.php', 'tapaus.php', 'cv.php', 'api.php', 'statuss.php',
-        'blogi.php', 'zina.php', 'celojums.php', 'vidzeme.php', 'karte.php', 'hronika.php', 'joga.php', 'linkit.php',
+        'blogi.php', 'zina.php', 'celojums.php', 'vidzeme.php', 'karte.php', 'hronika.php', 'joga.php', 'pranajama.php', 'linkit.php',
         'viesu_gramata.php', 'privatums.php', 'palaute.php', '404.php'];
 
     public function testMerkinta(): void

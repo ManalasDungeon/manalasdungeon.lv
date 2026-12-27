@@ -14,17 +14,17 @@ final class YhtenaisyysTest extends TestCase
     /** sivu => ilme */
     private const VARIT = ['index.php' => null, 'portfolio.php' => 'viini', 'tapaus.php' => 'viini', 'arhitektura.php' => 'viini',
         'cv.php' => 'viini', 'blogi.php' => 'viini', 'zina.php' => 'viini', 'celojums.php' => 'viini', 'vidzeme.php' => 'viini',
-        'karte.php' => 'viini', 'joga.php' => 'viini', 'privatums.php' => 'viini', '404.php' => 'viini', 'viesu_gramata.php' => 'viini',
+        'karte.php' => 'viini', 'joga.php' => 'viini', 'pranajama.php' => 'viini', 'privatums.php' => 'viini', '404.php' => 'viini', 'viesu_gramata.php' => 'viini',
         'palaute.php' => 'viini', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'api.php' => 'paate', 'statuss.php' => 'paate'];
 
     /** sivu => paluupainikkeen muunnelma */
     private const PALUU = ['blogi.php' => 'tumma', 'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma',
-        'karte.php' => 'tumma', 'joga.php' => 'tumma', 'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma',
+        'karte.php' => 'tumma', 'joga.php' => 'tumma', 'pranajama.php' => 'tumma', 'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma',
         'cv.php' => 'vaalea', 'privatums.php' => 'vaalea'];
 
     /** sivu => alatunnisteen muunnelma (etusivulla oma tilapalkki) */
     private const ALA = ['portfolio.php' => 'tumma', 'tapaus.php' => 'tumma', 'arhitektura.php' => 'tumma', 'blogi.php' => 'tumma',
-        'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma', 'karte.php' => 'tumma', 'joga.php' => 'tumma',
+        'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma', 'karte.php' => 'tumma', 'joga.php' => 'tumma', 'pranajama.php' => 'tumma',
         'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'palaute.php' => 'tumma', '404.php' => 'tumma',
         'cv.php' => 'vaalea', 'privatums.php' => 'vaalea', 'api.php' => 'paate', 'statuss.php' => 'paate'];
 
