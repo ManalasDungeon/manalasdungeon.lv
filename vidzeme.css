@@ -164,7 +164,7 @@
   color: var(--lv-ink); text-decoration: none; font-weight: 600; font-size: .98rem;
   border-bottom: 1px solid transparent; transition: color .18s, border-color .18s;
 }
-.vz-links a::after { content: '↗'; font-size: .78em; color: var(--lv-amber); opacity: .7; }
+.vz-links a::after { content: '\2197\FE0E'; font-size: .78em; color: var(--lv-amber); opacity: .7; }
 .vz-links a:hover { color: var(--lv-red); border-color: var(--lv-amber-light); }
 
 /* ---------- Footer ---------- */

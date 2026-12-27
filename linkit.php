@@ -191,7 +191,7 @@ $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (Link
                             <span class="lk-link__label"><?= h($label) ?></span>
                             <span class="lk-link__sub"><?= h($sub) ?></span>
                         </span>
-                        <span class="lk-link__arrow" aria-hidden="true"><?= $ext ? '↗' : '→' ?></span>
+                        <span class="lk-link__arrow" aria-hidden="true"><?= $ext ? '↗&#xFE0E;' : '→' ?></span>
                     </a>
                 </li>
                 <?php endforeach; ?>

@@ -207,7 +207,7 @@
           + (c2 != null ? ', ' + T.codes[saa(c2)[0]].toLowerCase() : '') + (lahin.wind[i] != null ? ' · ' + T.tuuli.toLowerCase() + ' ' + Math.round(lahin.wind[i]) + ' m/s' : '')));
       }
       var lk = el('p', { 'class': 'kt-kortti__linkit' });
-      lk.appendChild(el('a', { 'class': 'kt-kortti__linkki', href: v.url, target: '_blank', rel: 'noopener' }, T.virallinen + ' ↗'));
+      lk.appendChild(el('a', { 'class': 'kt-kortti__linkki', href: v.url, target: '_blank', rel: 'noopener' }, T.virallinen + ' \u2197\uFE0E'));
       lk.appendChild(el('a', { 'class': 'kt-kortti__linkki', href: cfg.linkit.muut.replace(/#.*$/, '') }, 'Vidzeme →'));
       sis.push(lk);
       sis.forEach(function (e) { kortti.appendChild(e); });

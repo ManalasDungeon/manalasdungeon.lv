@@ -228,7 +228,7 @@
   }
   function merkki(k) {
     if (k.merkki) return k.merkki;
-    if (k.laji === 'toiminto') return { saa: '☀', tila: '◉', uutiset: '✦', kieli: 'Aa', linkki: '↗', hiukkaset: '✧', kopioi: '⧉', auseklis: '✶' }[k.toiminto] || '›';
+    if (k.laji === 'toiminto') return { saa: '☀', tila: '◉', uutiset: '✦', kieli: 'Aa', linkki: '\u2197\uFE0E', hiukkaset: '✧', kopioi: '⧉', auseklis: '✶' }[k.toiminto] || '›';
     if (k.laji === 'tapaus') return '◆';
     if (k.laji === 'uutinen') return '✦';
     return '›';

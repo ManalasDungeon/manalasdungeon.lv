@@ -379,7 +379,7 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
             <?php foreach ($links as $lnk): $isNews = !empty($lnk['ts']); $koko = $lnk['koko'] ?? ''; ?>
             <a class="link<?= $koko !== '' ? ' link--' . $koko : '' ?><?= $isNews ? ' link--news' : '' ?><?= !empty($lnk['kuva']) ? ' link--kuva' : '' ?><?= !empty($lnk['kuvio']) ? ' link--' . $lnk['kuvio'] : '' ?>" href="<?= e($lnk['url']) ?>" style="--n:<?= $ruutuN++ ?><?= !empty($lnk['kuva']) ? '; --kuva:url(' . e(asset($lnk['kuva'])) . ')' : '' ?>"<?= $isNews ? ' data-zina-ts="' . (int)$lnk['ts'] . '"' : '' ?><?php if (!empty($lnk['detail'])): ?> data-detail="1" data-detail-text="<?= e($lnk['detail']) ?>"<?php endif; ?>>
                 <span class="link__icon" aria-hidden="true"><?= $lnk['icon'] ?></span>
-                <span class="link__arrow" aria-hidden="true">&#8599;</span>
+                <span class="link__arrow" aria-hidden="true"><svg viewBox="0 0 16 16"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></span>
                 <span class="link__text">
                     <span class="link__label"><?= e($lnk['label']) ?></span>
                     <span class="link__sub"><?= e($lnk['sub']) ?></span>

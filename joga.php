@@ -610,8 +610,8 @@ $ogImage = jakokuva_ulkoinen('images/joga_og.jpg');   // GitHubin kautta (Linked
                 <p class="jg-studio__welcome"><?= h($T['welcome']) ?></p>
                 <p class="jg-studio__addr"><span><?= h($T['addr_label']) ?></span> <?= h($STUDIO['addr']) ?></p>
                 <div class="jg-studio__btns">
-                    <a class="jg-btn jg-btn--primary" href="<?= h($STUDIO['site']) ?>" target="_blank" rel="noopener"><?= h($T['btn_site']) ?> <span aria-hidden="true">↗</span></a>
-                    <a class="jg-btn" href="<?= h($STUDIO['classes']) ?>" target="_blank" rel="noopener"><?= h($T['btn_classes']) ?> <span aria-hidden="true">↗</span></a>
+                    <a class="jg-btn jg-btn--primary" href="<?= h($STUDIO['site']) ?>" target="_blank" rel="noopener"><?= h($T['btn_site']) ?> <span aria-hidden="true">↗&#xFE0E;</span></a>
+                    <a class="jg-btn" href="<?= h($STUDIO['classes']) ?>" target="_blank" rel="noopener"><?= h($T['btn_classes']) ?> <span aria-hidden="true">↗&#xFE0E;</span></a>
                 </div>
             </div>
         </section>

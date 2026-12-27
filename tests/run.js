@@ -1703,11 +1703,36 @@ async function checkKotiRuudukko(browser) {
   }
 }
 
+/* Etusivun kiinteät yläkulman painikkeet (jooga, kielivalitsin) eivät peitä korttia eikä linkkiruutuja
+   sivun ollessa ylhäällä: tabletti pysty- ja vaakasuunnassa sekä kapeahko tietokone (27.12. iPad-havainto). */
+async function checkKiinteatPainikkeet(browser) {
+  const osumat = [];
+  for (const [w, h] of [[1148, 680], [1024, 700], [820, 1100], [768, 1000], [390, 750], [1366, 768]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/?lang=lv', { waitUntil: 'load' });
+      await page.waitForTimeout(1800);   /* ruutujen tuloanimaatio */
+      osumat.push(...(await page.evaluate((koko) => {
+        const bx = (e) => e.getBoundingClientRect();
+        const k = [...document.querySelectorAll('.kv--kiintea, .yoga-btn')];
+        const s = [...document.querySelectorAll('.wrap > .card, .links .link, .links__group')];
+        const o = [];
+        for (const a of k) for (const b of s) { const p = bx(a), q = bx(b);
+          if (p.left < q.right && p.right > q.left && p.top < q.bottom && p.bottom > q.top) o.push(koko + ': ' + a.className.split(' ')[0] + ' × ' + b.className.split(' ').slice(0, 2).join('.')); }
+        return k.length === 2 ? o : [koko + ': painikkeet puuttuvat'];
+      }, w + 'x' + h)));
+    } catch (e) { osumat.push(w + 'x' + h + ': ' + e.message.split('\n')[0]); }
+    finally { await ctx.close(); }
+  }
+  rec('etusivu', 'yläkulman painikkeet eivät peitä korttia eivätkä linkkiruutuja (tabletti, tietokone, puhelin)', osumat.length === 0, osumat.join('; '));
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
     return { luokka: document.documentElement.className.trim(), kortti: +getComputedStyle(c).opacity,
-      kortinX: Math.round(c.getBoundingClientRect().left), intro: getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5,
+      kortinX: Math.round(c.getBoundingClientRect().left), intro: !!i && getComputedStyle(i).display !== 'none' && +getComputedStyle(i).opacity > 0.5,   /* 27.12. alkaen ilman ?intro-parametria ei aloitusnäkymää lainkaan */
       vieritys: getComputedStyle(document.body).overflowY,
       zimet: [...document.querySelectorAll('.koti-kaari .kaari__z')].filter((z) => { const r = z.getBoundingClientRect();
         return r.width > 20 && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && +getComputedStyle(z).opacity > 0.5; }).length };
@@ -2070,6 +2095,7 @@ if (PREPARE) {
     await checkKomentoAuseklis(browser);
     await checkKotiIntro(browser);
     await checkKotiRuudukko(browser);
+    await checkKiinteatPainikkeet(browser);
     await checkPalauteKiitos(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);
