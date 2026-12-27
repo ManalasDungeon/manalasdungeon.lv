@@ -44,6 +44,21 @@ const PJ_TEKNIIKAT = [
     ]],
 ];
 
+/**
+ * Iltaohjelma (10 min): neljä vaihetta peräkkäin; lootus vaihtaa vaihetta, kun vaiheen aika on täynnä ja
+ * meneillään oleva hengitys päättyy. 'tek' viittaa PJ_TEKNIIKAT-harjoitukseen tai ohjelman omaan rytmiin
+ * (nadi = vuorosierainhengitys ilman pidätyksiä, pitka = pidennetty uloshengitys, rytmi valittavissa).
+ */
+const PJ_ILTA = [
+    ['tek' => 'dirga', 'min' => 2],
+    ['tek' => 'nadi', 'min' => 3, 'vaiheet' => [
+        ['k' => 'in', 's' => 4, 'osa' => 'vasen', 'puoli' => -1], ['k' => 'out', 's' => 6, 'osa' => 'oikea', 'puoli' => 1],
+        ['k' => 'in', 's' => 4, 'osa' => 'oikea', 'puoli' => 1], ['k' => 'out', 's' => 6, 'osa' => 'vasen', 'puoli' => -1],
+    ]],
+    ['tek' => 'pitka', 'min' => 3, 'rytmit' => [[4, 8], [4, 6], [3, 6]]],
+    ['tek' => 'bhramari', 'min' => 2],
+];
+
 /* ---- Käännökset ---- */
 $TT = [
   'lv' => [
@@ -135,6 +150,39 @@ $TT = [
         'huom' => 'Ja tev ir zems asinsspiediens, esi saaukstējies vai garastāvoklis ir nomākts, labāk izvēlies citu vingrinājumu.',
         'osat' => ['sisaan' => ['kreisā nāss'], 'ulos' => ['labā nāss']],
       ],
+    ],
+    'ilta' => [
+      'nav' => 'Vakara programma', 'nav_tr' => '10 min', 'tr' => '10 minūtes pirms miega',
+      'intro' => 'Šī 10 minūšu vakara programma ir veidota tā, lai pakāpeniski palēninātu sirdsdarbību, atbrīvotu dienas sasprindzinājumu un aktivizētu parasimpātisko nervu sistēmu (atpūtas un atjaunošanās sistēmu). Vingrinājumu vari darīt, sēžot uz gultas malas, uz spilvena uz grīdas vai pat guļot uz muguras – galvenais, lai mugurkauls paliek garš, bet atslābināts.',
+      'vaiheet' => [
+        ['otsikko' => 'Nomierināšanās un trīsdaļīgā elpa (Dīrgha)',
+         'lead' => 'Ļauj dienas apgriezieniem norimt. Novieto vienu roku uz vēdera, otru uz krūtīm.',
+         'kohdat' => [['Fāze', 'Mierīgi ieelpo caur degunu tā, lai vispirms paceļas vēders, tad sāni un beigās krūšu augšdaļa.'],
+                      ['Izelpa', 'Ļauj gaisam maigi izplūst no augšas uz leju. Ar katru izelpu ļauj pleciem un žoklim noslīdēt mazliet zemāk.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Līdzsvarojošā mainīgo nāšu elpa (Nāḍī śodhana)',
+         'lead' => 'Šī tehnika nomierina domu plūsmu un līdzsvaro nervu sistēmas darbību.',
+         'kohdat' => [['Pirkstu novietojums', 'Novieto labās rokas īkšķi pie labās nāss un zeltnesi pie kreisās (rādītājpirksts un vidējais pirksts var būt pret plaukstu vai viegli starp uzacīm).']],
+         'rytmi' => ['Aizver labo nāsi un ieelpo caur kreiso (4 skaites).', 'Aizver kreiso nāsi, atver labo un izelpo caur labo (4–6 skaites).',
+                     'Ieelpo caur labo (4 skaites).', 'Aizver labo, atver kreiso un izelpo caur kreiso (4–6 skaites).'],
+         'loppu' => 'Turpini šo mierīgo apli, neaizturot elpu.'],
+        ['otsikko' => 'Nervu sistēmas nomierināšana ar pagarinātu izelpu',
+         'lead' => 'Garāka izelpa ķermenim tieši pasaka, ka ir droši atpūsties.',
+         'kohdat' => [['Ritms', 'Ieelpo 4 skaitēs. Izelpo 8 skaitēs.'],
+                      ['Padoms', 'Ja 8 skaites šķiet par garu vai rada sasprindzinājumu, izmanto attiecību 4–6 vai 3–6. Galvenais, lai izelpa ir maiga un kontrolēta no sākuma līdz beigām, nevis steidzīga.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Kamenes elpa (Bhrāmarī)',
+         'lead' => 'Noslēdz praksi ar maigu skaņas vibrāciju, kas nomierina pārāk aktīvu prātu.',
+         'kohdat' => [['Fāze', 'Ieelpo caur degunu. Izelpas laikā turi lūpas viegli kopā (zobi nedaudz atvirzīti) un izdod vienmērīgu, zemu „mmm” dūkoņu, līdz gaiss dabiski beidzas.'],
+                      ['Papildu iedarbība', 'Ja vēlies, viegli aizver auss ejas ar īkšķiem un pārējos pirkstus novieto uz acīm – tad ārpasaule pilnīgi paliek malā un vibrācija galvā jūtama skaidrāk.'],
+                      ['Noslēgums', 'Kad pēdējā dūkoņa beidzas, nolaid rokas, dažas reizes elpo pilnīgi brīvi savā ritmā un dodies tieši gulēt.']],
+         'rytmi' => [], 'loppu' => ''],
+      ],
+      'rytmi_h' => 'Ritms', 'min' => 'min',
+      'nadi' => ['nimi' => 'Nāḍī śodhana', 'osat' => ['vasen' => ['kreisā nāss'], 'oikea' => ['labā nāss']]],
+      'pitka' => ['nimi' => 'Pagarināta izelpa'],
+      'ui' => ['jaljella' => 'Atlicis', 'seuraava' => 'Nākamais', 'rytmi' => 'Izelpa (3. solis)', 'eteneminen' => 'Programmas norise', 'malja' => 'Dziedošā bļoda',
+               'alusta' => 'Sākt programmu no jauna', 'valmis' => 'Arlabunakti', 'valmis_osa' => 'Nolaid rokas, dažas reizes elpo brīvi un dodies gulēt.'],
     ],
     'kuva' => 'Fons: Vidzemes piekraste, foto Marko Nakari',
   ],
@@ -228,6 +276,39 @@ $TT = [
         'osat' => ['sisaan' => ['left nostril'], 'ulos' => ['right nostril']],
       ],
     ],
+    'ilta' => [
+      'nav' => 'Evening programme', 'nav_tr' => '10 min', 'tr' => '10 minutes before sleep',
+      'intro' => 'This 10-minute evening programme is designed to slow your heart rate gradually, release the tensions of the day and activate the parasympathetic nervous system (the rest-and-recover system). You can practise sitting on the edge of the bed, on a cushion on the floor or even lying on your back – what matters most is that your spine stays long but relaxed.',
+      'vaiheet' => [
+        ['otsikko' => 'Settling down and three-part breath (Dirgha)',
+         'lead' => 'Let the day’s momentum slow down. Place one hand on your belly and the other on your chest.',
+         'kohdat' => [['Phase', 'Breathe in calmly through your nose so that first the belly rises, then the ribs and finally the upper chest.'],
+                      ['Exhale', 'Let the air flow out softly from top to bottom. Let your shoulders and jaw drop a little lower with every exhale.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Balancing alternate nostril breathing (Nadi Shodhana)',
+         'lead' => 'This technique calms the stream of thoughts and evens out the nervous system.',
+         'kohdat' => [['Finger position', 'Bring your right thumb to the right nostril and your ring finger to the left nostril (the index and middle fingers can rest against the palm or lightly between the eyebrows).']],
+         'rytmi' => ['Close the right nostril and inhale through the left (4 counts).', 'Close the left nostril, open the right and exhale through the right (4–6 counts).',
+                     'Inhale through the right (4 counts).', 'Close the right, open the left and exhale through the left (4–6 counts).'],
+         'loppu' => 'Continue this calm cycle without holding the breath.'],
+        ['otsikko' => 'Calming the nervous system with a longer exhale',
+         'lead' => 'A longer exhale tells the body directly that it is safe to rest.',
+         'kohdat' => [['Rhythm', 'Inhale for 4 counts. Exhale for 8 counts.'],
+                      ['Tip', 'If 8 counts feels too long or creates tension, use a ratio of 4–6 or 3–6. What matters most is that the exhale is soft and controlled from start to finish, never rushed.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Bumblebee breath (Bhramari)',
+         'lead' => 'End the practice with a gentle sound vibration that quiets an overactive mind.',
+         'kohdat' => [['Phase', 'Inhale through your nose. As you exhale, keep your lips lightly together (teeth slightly apart) and let out a steady, low “mmm” hum until the air runs out naturally.'],
+                      ['Extra effect', 'If you like, gently close your ear canals with your thumbs and rest the other fingers over your eyes, so the outside world fades away completely and the vibration is felt more clearly in your head.'],
+                      ['Finish', 'When the last hum ends, lower your hands, take a few completely free breaths at your own pace and go straight to sleep.']],
+         'rytmi' => [], 'loppu' => ''],
+      ],
+      'rytmi_h' => 'Rhythm', 'min' => 'min',
+      'nadi' => ['nimi' => 'Nāḍī śodhana', 'osat' => ['vasen' => ['left nostril'], 'oikea' => ['right nostril']]],
+      'pitka' => ['nimi' => 'Longer exhale'],
+      'ui' => ['jaljella' => 'Remaining', 'seuraava' => 'Next', 'rytmi' => 'Exhale (step 3)', 'eteneminen' => 'Programme progress', 'malja' => 'Singing bowl',
+               'alusta' => 'Start the programme again', 'valmis' => 'Good night', 'valmis_osa' => 'Lower your hands, take a few free breaths and go to sleep.'],
+    ],
     'kuva' => 'Background: the Vidzeme coast, photo by Marko Nakari',
   ],
   'fi' => [
@@ -320,6 +401,39 @@ $TT = [
         'osat' => ['sisaan' => ['vasen sierain'], 'ulos' => ['oikea sierain']],
       ],
     ],
+    'ilta' => [
+      'nav' => 'Iltaohjelma', 'nav_tr' => '10 min', 'tr' => '10 minuuttia ennen unta',
+      'intro' => 'Tämä 10 minuutin iltaohjelma on rakennettu niin, että se hidastaa sykettä asteittain, vapauttaa päivän jännityksiä ja aktivoi parasympaattista hermostoa (lepo- ja palautumisjärjestelmää). Voit tehdä harjoituksen sängyn reunalla istuen, tyynyn päällä lattialla tai jopa selinmakuulla – tärkeintä on, että selkäranka pysyy pitkänä mutta rentona.',
+      'vaiheet' => [
+        ['otsikko' => 'Laskeutuminen ja kolmiosainen hengitys (Dirga)',
+         'lead' => 'Anna päivän kierrosten laskea. Aseta toinen käsi vatsan päälle ja toinen rintakehälle.',
+         'kohdat' => [['Vaihe', 'Hengitä nenän kautta rauhallisesti sisään niin, että ensin nousee vatsa, sitten kyljet ja lopuksi rintakehän yläosa.'],
+                      ['Uloshengitys', 'Päästä ilma virtaamaan pehmeästi ulos ylhäältä alas. Anna hartioiden ja leuan pudota hieman alemmas jokaisella uloshengityksellä.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Tasapainottava vuorosierainhengitys (Nadi Shodhana)',
+         'lead' => 'Tämä tekniikka rauhoittaa ajatusten virtaa ja tasaa hermoston toimintaa.',
+         'kohdat' => [['Sormiote', 'Voit tuoda oikean käden peukalon oikealle sieraimelle ja nimettömän vasemmalle sieraimelle (etu- ja keskisormi voivat olla kämmentä vasten tai kevyesti kulmakarvojen välissä).']],
+         'rytmi' => ['Sulje oikea sierain ja hengitä sisään vasemmasta (4 laskua).', 'Sulje vasen sierain, avaa oikea ja hengitä ulos oikeasta (4–6 laskua).',
+                     'Hengitä sisään oikeasta (4 laskua).', 'Sulje oikea, avaa vasen ja hengitä ulos vasemmasta (4–6 laskua).'],
+         'loppu' => 'Jatka tätä rauhallista kiertoa ilman hengityksen pidättämistä.'],
+        ['otsikko' => 'Hermoston rauhoitus pidennetyllä uloshengityksellä',
+         'lead' => 'Pidempi uloshengitys kertoo keholle suoraan, että on turvallista levätä.',
+         'kohdat' => [['Rytmi', 'Hengitä sisään 4 laskun ajan. Hengitä ulos 8 laskun ajan.'],
+                      ['Vinkki', 'Jos 8 laskua tuntuu liian pitkältä tai aiheuttaa jännitystä, käytä suhdetta 4–6 tai 3–6. Tärkeintä on, että uloshengitys on pehmeä ja hallittu alusta loppuun, ei kiireinen.']],
+         'rytmi' => [], 'loppu' => ''],
+        ['otsikko' => 'Kimalaisen hengitys (Bhramari)',
+         'lead' => 'Päätä harjoitus lempeään äänivärähtelyyn, joka vaimentaa ylikierroksilla käyvän mielen.',
+         'kohdat' => [['Vaihe', 'Hengitä sisään nenän kautta. Uloshengityksellä pidä huulet kevyesti yhdessä (hampaat hieman irti toisistaan) ja päästä tasaista, matalaa ”mmm”-huminaa, kunnes ilma loppuu luonnollisesti.'],
+                      ['Lisäteho', 'Voit halutessasi sulkea korvakäytävät kevyesti peukaloilla ja laskea muut sormet silmien päälle, jolloin ulkomaailma jää täysin sivuun ja värähtely tuntuu selkeämmin pään alueella.'],
+                      ['Lopetus', 'Kun viimeinen humina päättyy, laske kädet alas, hengitä muutaman kerran täysin vapaasti omaan tahtiisi ja siirry suoraan nukkumaan.']],
+         'rytmi' => [], 'loppu' => ''],
+      ],
+      'rytmi_h' => 'Rytmi', 'min' => 'min',
+      'nadi' => ['nimi' => 'Nāḍī śodhana', 'osat' => ['vasen' => ['vasen sierain'], 'oikea' => ['oikea sierain']]],
+      'pitka' => ['nimi' => 'Pidennetty uloshengitys'],
+      'ui' => ['jaljella' => 'Jäljellä', 'seuraava' => 'Seuraavaksi', 'rytmi' => 'Uloshengitys (vaihe 3)', 'eteneminen' => 'Ohjelman eteneminen', 'malja' => 'Äänimalja',
+               'alusta' => 'Aloita ohjelma alusta', 'valmis' => 'Hyvää yötä', 'valmis_osa' => 'Laske kädet alas, hengitä muutaman kerran vapaasti ja siirry nukkumaan.'],
+    ],
     'kuva' => 'Tausta: Vidzemen rannikko, kuva Marko Nakari',
   ],
 ];
@@ -327,7 +441,9 @@ $T = $TT[$lang];
 
 /* ---- Valittu harjoitus (?t=), oletus ensimmäinen ---- */
 $aktiivinen = (string) ($_GET['t'] ?? '');
-if (!isset(PJ_TEKNIIKAT[$aktiivinen])) { $aktiivinen = array_key_first(PJ_TEKNIIKAT); }
+if (!isset(PJ_TEKNIIKAT[$aktiivinen]) && $aktiivinen !== 'ilta') { $aktiivinen = array_key_first(PJ_TEKNIIKAT); }
+$ohjelmassa = $aktiivinen === 'ilta';
+$I = $T['ilta'];
 
 /** Rytmin lyhyt merkintä, esim. "4 · 4 · 4 · 4" (pidätykset mukana, jos ne ovat käytössä oletuksena). */
 function pj_kuvio(array $tek): string
@@ -351,9 +467,26 @@ foreach (PJ_TEKNIIKAT as $id => $tek) {
     }
     $jsTek[$id] = ['nimi' => $tek['nimi'], 'tr' => $T['tek'][$id]['tr'], 'pidatykset' => $tek['pidatykset'], 'vaiheet' => $vaiheet, 'url' => pj_url($lang, $id)];
 }
-$jsData = json_encode(['tek' => $jsTek, 'ui' => $T['ui']], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
+$iltaVaiheet = [];
+foreach (PJ_ILTA as $i => $v) {
+    if (isset(PJ_TEKNIIKAT[$v['tek']])) {
+        $tek = $jsTek[$v['tek']];
+    } else {
+        $vv = [];
+        foreach ($v['vaiheet'] ?? [] as $x) {
+            $x['osat'] = isset($x['osa']) ? ($I[$v['tek']]['osat'][$x['osa']] ?? []) : [];
+            unset($x['osa']);
+            $vv[] = $x;
+        }
+        $tek = ['nimi' => $I[$v['tek']]['nimi'], 'pidatykset' => null, 'vaiheet' => $vv];
+    }
+    $iltaVaiheet[] = ['otsikko' => $I['vaiheet'][$i]['otsikko'], 'min' => $v['min'], 'tek' => $tek, 'rytmit' => $v['rytmit'] ?? null];
+}
+$jsIlta = ['nimi' => $I['nav'], 'tr' => $I['tr'], 'url' => pj_url($lang, 'ilta'), 'vaiheet' => $iltaVaiheet, 'ui' => $I['ui']];
+$jsData = json_encode(['tek' => $jsTek, 'ui' => $T['ui'], 'ilta' => $jsIlta], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT);
 $joogaUrl = page_url('joga', $lang);
-$valittu = PJ_TEKNIIKAT[$aktiivinen];
+$valittu = $ohjelmassa ? ['nimi' => $I['nav'], 'pidatykset' => null, 'vaiheet' => []] : PJ_TEKNIIKAT[$aktiivinen];
+$iltaMin = array_sum(array_column(PJ_ILTA, 'min'));
 $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (LinkedIn)
 ?>
 <!DOCTYPE html>
@@ -401,6 +534,10 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
                 <span class="pj-tek__tr"><?= h($T['tek'][$id]['tr']) ?></span>
             </a>
             <?php endforeach; ?>
+            <a class="pj-tek pj-tek--ohjelma" href="<?= h(pj_url($lang, 'ilta')) ?>" data-tek="ilta"<?= $ohjelmassa ? ' aria-current="page"' : '' ?>>
+                <span class="pj-tek__nimi"><span aria-hidden="true">&#9790;</span> <?= h($I['nav']) ?></span>
+                <span class="pj-tek__tr"><?= h($I['nav_tr']) ?></span>
+            </a>
         </nav>
         <?= kielivalitsin($lang, fn(string $lg): string => pj_url($lg, $aktiivinen === array_key_first(PJ_TEKNIIKAT) ? '' : $aktiivinen), 'tumma', 'pj-kieli') ?>
     </header>
@@ -420,10 +557,10 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
 
             <div class="pj-ohjain" data-tila="valmis">
                 <h2 class="pj-tekniikka">
-                    <span class="pj-tekniikka__nimi" lang="sa-Latn"><?= h($valittu['nimi']) ?></span>
-                    <span class="pj-tekniikka__tr"><?= h($T['tek'][$aktiivinen]['tr']) ?></span>
+                    <span class="pj-tekniikka__nimi"<?= $ohjelmassa ? '' : ' lang="sa-Latn"' ?>><?= h($valittu['nimi']) ?></span>
+                    <span class="pj-tekniikka__tr"><?= h($ohjelmassa ? $I['tr'] : $T['tek'][$aktiivinen]['tr']) ?></span>
                 </h2>
-                <p class="pj-kuvio" aria-hidden="true"><?= h(pj_kuvio($valittu)) ?></p>
+                <p class="pj-kuvio" aria-hidden="true"><?= h($ohjelmassa ? implode(' + ', array_column(PJ_ILTA, 'min')) . ' ' . $I['min'] : pj_kuvio($valittu)) ?></p>
 
                 <button class="pj-lootus" type="button" aria-pressed="false" aria-label="<?= h($T['ui']['start']) ?>" aria-describedby="pj-vaihe">
                     <span class="pj-lootus__rengas"></span><span class="pj-lootus__rengas"></span><span class="pj-lootus__rengas"></span>
@@ -445,8 +582,24 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
                 </p>
                 <p class="pj-ilmoitus" role="status" aria-live="polite"></p>
 
+                <div class="pj-ohjelma"<?= $ohjelmassa ? '' : ' hidden' ?>>
+                    <progress class="pj-ohjelma__eteneminen" max="1" value="0" aria-label="<?= h($I['ui']['eteneminen']) ?>"></progress>
+                    <p class="pj-ohjelma__tiedot"><span><?= h($I['ui']['jaljella']) ?> <b class="pj-ohjelma__jaljella"><?= $iltaMin ?>:00</b></span>
+                        <span class="pj-ohjelma__seuraava"></span></p>
+                    <div class="pj-rytmi" role="group" aria-label="<?= h($I['ui']['rytmi']) ?>">
+                        <span class="pj-rytmi__otsikko"><?= h($I['ui']['rytmi']) ?></span>
+                        <?php foreach (PJ_ILTA[2]['rytmit'] as $n => $r): ?>
+                        <button class="pj-rytmi__nappi" type="button" data-rytmi="<?= $n ?>" aria-pressed="<?= $n === 0 ? 'true' : 'false' ?>"><?= $r[0] ?>–<?= $r[1] ?></button>
+                        <?php endforeach; ?>
+                    </div>
+                    <label class="pj-malja">
+                        <input type="checkbox" class="pj-malja__k" checked>
+                        <span class="pj-kytkin" aria-hidden="true"></span> <?= h($I['ui']['malja']) ?>
+                    </label>
+                </div>
+
                 <div class="pj-saadot">
-                    <div class="pj-tahti" role="group" aria-label="<?= h($T['ui']['tempo']) ?>">
+                    <div class="pj-tahti" role="group" aria-label="<?= h($T['ui']['tempo']) ?>"<?= $ohjelmassa ? ' hidden' : '' ?>>
                         <button class="pj-nappi" type="button" data-tahti="-1" aria-label="<?= h($T['ui']['shorter']) ?>">&minus;</button>
                         <span class="pj-tahti__arvo"><span class="pj-tahti__otsikko"><?= h($T['ui']['tempo']) ?></span> <output class="pj-tahti__s"></output></span>
                         <button class="pj-nappi" type="button" data-tahti="1" aria-label="<?= h($T['ui']['longer']) ?>">+</button>
@@ -455,7 +608,7 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
                         <input type="checkbox" class="pj-pidatykset__k"<?= $valittu['pidatykset'] ? ' checked' : '' ?>>
                         <span class="pj-kytkin" aria-hidden="true"></span> <?= h($T['ui']['holds']) ?>
                     </label>
-                    <p class="pj-mittari"><span><?= h($T['ui']['round']) ?> <b class="pj-mittari__kierros">0</b></span> <span><?= h($T['ui']['elapsed']) ?> <b class="pj-mittari__aika">0:00</b></span></p>
+                    <p class="pj-mittari"<?= $ohjelmassa ? ' hidden' : '' ?>><span><?= h($T['ui']['round']) ?> <b class="pj-mittari__kierros">0</b></span> <span><?= h($T['ui']['elapsed']) ?> <b class="pj-mittari__aika">0:00</b></span></p>
                 </div>
 
                 <a class="pj-ohjeeseen" href="#ohje"><?= h($T['ui']['guide']) ?> <span aria-hidden="true">&#8964;</span></a>
@@ -480,6 +633,26 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
                 </dl>
             </article>
             <?php endforeach; ?>
+            <article class="pj-ohje pj-ohje--ohjelma" id="ohje-ilta" data-tek="ilta"<?= $ohjelmassa ? ' data-valittu' : '' ?>>
+                <h2 class="pj-ohje__nimi"><?= h($I['nav']) ?> <small><?= h($I['tr']) ?></small></h2>
+                <p class="pj-ohje__lead"><?= h($I['intro']) ?></p>
+                <?php foreach ($I['vaiheet'] as $i => $v): ?>
+                <section class="pj-ilta">
+                    <h3 class="pj-ilta__h"><span class="pj-ilta__nro"><?= $i + 1 ?></span> <?= h($v['otsikko']) ?> <span class="pj-ilta__min">– <?= PJ_ILTA[$i]['min'] ?> <?= h($I['min']) ?></span></h3>
+                    <p><?= h($v['lead']) ?></p>
+                    <?php foreach ($v['kohdat'] as [$otsikko, $teksti]): ?>
+                    <p><strong><?= h($otsikko) ?>:</strong> <?= h($teksti) ?></p>
+                    <?php endforeach; ?>
+                    <?php if ($v['rytmi']): ?>
+                    <p><strong><?= h($I['rytmi_h']) ?>:</strong></p>
+                    <ol class="pj-ilta__rytmi">
+                        <?php foreach ($v['rytmi'] as $r): ?><li><?= h($r) ?></li><?php endforeach; ?>
+                    </ol>
+                    <?php endif; ?>
+                    <?php if ($v['loppu'] !== ''): ?><p><?= h($v['loppu']) ?></p><?php endif; ?>
+                </section>
+                <?php endforeach; ?>
+            </article>
             <p class="pj-turva"><?= h($T['safety']) ?></p>
         </section>
     </main>
