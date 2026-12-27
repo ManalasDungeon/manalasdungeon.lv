@@ -1728,6 +1728,30 @@ async function checkKiinteatPainikkeet(browser) {
   rec('etusivu', 'yläkulman painikkeet eivät peitä korttia eivätkä linkkiruutuja (tabletti, tietokone, puhelin)', osumat.length === 0, osumat.join('; '));
 }
 
+/* Flow-teeman hengitysohjain (.flow-elpa, ≥ 1240 px) mahtuu kokonaan linkkiruudukon oikealle puolelle
+   ja näkymään myös kapeimmalla tietokoneella (27.12.: ruudukko vei tilaa, ohjain jäi reunaan). */
+async function checkFlowElpa(browser) {
+  const viat = [];
+  for (const [w, h] of [[1280, 720], [1366, 768], [1440, 900], [1920, 1080]]) {
+    const ctx = await browser.newContext({ viewport: { width: w, height: h } });
+    const page = await ctx.newPage();
+    try {
+      await page.goto(ORIGIN + '/?lang=fi&flowpreview', { waitUntil: 'load' });
+      await page.waitForTimeout(2800);   /* flow-nousu alkaa 1 s viiveellä ja kestää 1,6 s */
+      const m = await page.evaluate(() => {
+        const e = document.querySelector('.flow-elpa'), l = document.querySelector('.links');
+        if (!e || !l || getComputedStyle(e).display === 'none') return null;
+        const a = e.getBoundingClientRect(), c = l.getBoundingClientRect(), u = (a.width * .16) / 2;   /* uloin rengas 1,16 × koko */
+        return { vasen: a.left - u - c.right, oikea: innerWidth - (a.right + u), koko: Math.round(a.width) };
+      });
+      if (!m) viat.push(w + ': ei näy');
+      else if (m.vasen < 8 || m.oikea < 8 || m.koko < 170) viat.push(w + ': ' + JSON.stringify(m));
+    } catch (e) { viat.push(w + ': ' + e.message.split('\n')[0]); }
+    finally { await ctx.close(); }
+  }
+  rec('etusivu', 'Flow-hengitysohjain mahtuu linkkiruudukon oikealle (1280–1920 px)', viat.length === 0, viat.join('; '));
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
@@ -2096,6 +2120,7 @@ if (PREPARE) {
     await checkKotiIntro(browser);
     await checkKotiRuudukko(browser);
     await checkKiinteatPainikkeet(browser);
+    await checkFlowElpa(browser);
     await checkPalauteKiitos(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);

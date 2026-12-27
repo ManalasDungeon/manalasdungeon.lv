@@ -129,8 +129,8 @@ body.flow .yoga-btn:hover{background:var(--red); border-color:#fff}
 .flow-elpa{display:none}
 @media (min-width:1240px){
   .flow-elpa{
-    --koko:clamp(220px, 22vw, 340px);
     --kortti:var(--md-sisalto);
+    --koko:clamp(180px, calc((100vw - var(--kortti)) * .7), 340px);   /* uloin rengas 1,16 × koko mahtuu ruudukon oikealle */
     display:grid; place-items:center; position:fixed; z-index:1;
     width:var(--koko); height:var(--koko); top:50%; left:calc((100vw + var(--kortti)) / 2);
     transform:translate(-50%,-50%); pointer-events:none;
