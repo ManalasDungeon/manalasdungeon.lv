@@ -7,4 +7,4 @@
 header('Content-Type: text/plain; charset=UTF-8');
 header('Cache-Control: public, max-age=3600');
 header('Accept-Ranges: none');
-echo "User-agent: *\nAllow: /\n\nSitemap: https://manalasdungeon.lv/vitrupe/sitemap.xml\nSitemap: https://manalasdungeon.lv/sitemap.xml\n";
+echo "User-agent: *\nAllow: /\n\nSitemap: https://manalasdungeon.lv/sitemap.xml\n";   // Vitrupen sivukartta siirtyi manāsvietās.lv:lle

@@ -1,31 +1,12 @@
 # =========================================================================
-# manalasdungeon.lv/vitrupe/ — .htaccess
-# Siistit kieliosoitteet + pakotettu HTTPS.
+# manalasdungeon.lv/vitrupe/ — Vitrupe siirtyi manāsvietās.lv:lle 28.12.2026
+# Kaikki osoitteet (myös /vitrupe/en/, /vitrupe/fi/kuvat.php ja kuvat) ohjautuvat pysyvästi samaan
+# polkuun uudella sivustolla; kysely (?lang=, ?revontulet) säilyy. Tämän kansion RewriteEngine On
+# korvaa juuren säännöt, joten ohjaus on täällä.
+# Säädata (data/laiks.json, data/vidzeme.json) jää tähän kansioon: laika_dati.py kirjoittaa sen,
+# ja API, kartta ja manāsvietās.lv lukevat sen tiedostona; HTTP-osoite (data/) toimii kuten ennen.
 # =========================================================================
 
 RewriteEngine On
-RewriteBase /vitrupe/
-
-# 0) Pakota HTTPS + ei-www.
-
-RewriteCond %{HTTPS} off [OR]
-RewriteCond %{HTTP_HOST} ^www\. [NC]
-RewriteRule ^ https://manalasdungeon.lv%{REQUEST_URI} [R=301,L]
-
-# 1) Kieliprefiksin (en/fi) alla pyydetyt kuvat/tyylit/skriptit oikeisiin kansioihin
-RewriteRule ^(en|fi)/(images|css|js|audio)/(.+)$ $2/$3 [L]
-
-# 2) Kieliprefiksilla varustettu etusivu:  /en/  ->  index.php?lang=en
-RewriteRule ^(en|fi)/?$ index.php?lang=$1 [L,QSA]
-
-# 3) Kieliprefiksilla varustetut sivut:  /en/kuvat.php  ->  kuvat.php?lang=en
-#    (kattaa automaattisesti kuvat.php, kuvat2.php, kuvat3.php, kaikki uudet .php-sivut)
-RewriteRule ^(en|fi)/([A-Za-z0-9_-]+\.php)$ $2?lang=$1 [L,QSA]
-
-# 4) Vanhat .html-galleriaosoitteet uusiin .php-sivuihin (SEO: 301)
-Redirect 301 /vitrupe/kuvat.html   /vitrupe/kuvat.php
-Redirect 301 /vitrupe/kuvat2.html  /vitrupe/kuvat2.php
-Redirect 301 /vitrupe/kuvat3.html  /vitrupe/kuvat3.php
-
-# Hakemiston oletussivu
-DirectoryIndex index.php index.html
+RewriteRule ^data/ - [L]
+RewriteRule ^(.*)$ https://xn--mansviets-7bbf.lv/vitrupe/$1 [R=301,L]

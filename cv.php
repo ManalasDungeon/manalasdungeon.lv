@@ -50,7 +50,7 @@ $C = [
       ['Seifs — šifrēta ziņojumapmaiņas lietotne', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal protokols',
        'Android lietotne ar pilnīgu šifrēšanu (E2E), grupu ziņām, FCM paziņojumiem, biometrisko bloķēšanu un trīs valodām; PHP serveris ar Ed25519 parakstītiem pieprasījumiem.', null],
       ['Vitrupes Pludmale — tūrisma vietne', 'PHP, Bootstrap 5, .htaccess',
-       'Trīsvalodu vietne ar SEO (hreflang, sitemap), galeriju un pieejamības uzlabojumiem; Bootstrap 4 → 5 migrācija samazināja JS apjomu no 252 KB līdz 80 KB.', 'vitrupe/'],
+       'Trīsvalodu vietne ar SEO (hreflang, sitemap), galeriju un pieejamības uzlabojumiem; Bootstrap 4 → 5 migrācija samazināja JS apjomu no 252 KB līdz 80 KB.', MV_URL . 'vitrupe/'],
       ['Manalan Kirjasto — bibliotēkas sistēma', 'PHP, JavaScript, MySQL, C# WinForms',
        'Studiju noslēguma darbs (Vamia): tīmekļa un darbvirsmas versija, PHPUnit testi, drošības labojumi un automātiska grāmatu atgriešana ar cron.', null],
       ['Maa on voimaa — vēja enerģija reāllaikā', 'PHP, JavaScript, Chart.js, Fingrid API',
@@ -115,7 +115,7 @@ $C = [
       ['Seifs — encrypted messaging app', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal protocol',
        'An Android app with end-to-end encryption, group messages, FCM notifications, biometric lock and three languages; a PHP server with Ed25519-signed requests.', null],
       ['Vitrupes Pludmale — travel website', 'PHP, Bootstrap 5, .htaccess',
-       'A trilingual site with SEO (hreflang, sitemap), a gallery and accessibility improvements; migrating from Bootstrap 4 to 5 cut the JavaScript from 252 KB to 80 KB.', 'vitrupe/'],
+       'A trilingual site with SEO (hreflang, sitemap), a gallery and accessibility improvements; migrating from Bootstrap 4 to 5 cut the JavaScript from 252 KB to 80 KB.', MV_URL . 'vitrupe/'],
       ['Manalan Kirjasto — library system', 'PHP, JavaScript, MySQL, C# WinForms',
        'Final project of my studies (Vamia): web and desktop versions, PHPUnit tests, security fixes and automatic returns with cron.', null],
       ['Maa on voimaa — wind power in real time', 'PHP, JavaScript, Chart.js, Fingrid API',
@@ -180,7 +180,7 @@ $C = [
       ['Seifs (Sinetti) — salattu viestisovellus', 'Kotlin, Jetpack Compose, PHP/MySQL, Signal-protokolla',
        'Android-sovellus päästä päähän -salauksella, ryhmäviesteillä, FCM-ilmoituksilla, biometrisellä lukituksella ja kolmella kielellä; PHP-palvelin Ed25519-allekirjoitetuin pyynnöin.', null],
       ['Vitrupes Pludmale — matkailusivusto', 'PHP, Bootstrap 5, .htaccess',
-       'Kolmikielinen sivusto hakukoneoptimoinnilla (hreflang, sivukartta), galerialla ja saavutettavuusparannuksilla; siirto Bootstrap 4:stä 5:een pienensi JavaScriptin 252 kt:sta 80 kt:hen.', 'vitrupe/'],
+       'Kolmikielinen sivusto hakukoneoptimoinnilla (hreflang, sivukartta), galerialla ja saavutettavuusparannuksilla; siirto Bootstrap 4:stä 5:een pienensi JavaScriptin 252 kt:sta 80 kt:hen.', MV_URL . 'vitrupe/'],
       ['Manalan Kirjasto — kirjastojärjestelmä', 'PHP, JavaScript, MySQL, C# WinForms',
        'Opintojen opinnäytetyö (Vamia): verkko- ja työpöytäversio, PHPUnit-testit, tietoturvakorjaukset ja automaattinen palautus cronilla.', null],
       ['Maa on voimaa — tuulivoima reaaliajassa', 'PHP, JavaScript, Chart.js, Fingrid API',
@@ -212,7 +212,8 @@ $T = $C[$lang];
 $cvUrl  = static fn(string $lg): string => page_url('cv', $lg);
 $pdfUrl = '/pdf/Marko_Nakari_CV_' . strtoupper($lang) . '.pdf';
 $pdfOk  = is_file(__DIR__ . $pdfUrl);
-$link   = static fn(string $p): string => SITE_URL . $p . ($lang === SITE_DEFAULT_LANG || str_ends_with($p, '/') ? '' : '?lang=' . $lang);
+$link   = static fn(string $p): string => str_starts_with($p, 'https://') ? $p   // toisen sivuston osoite sellaisenaan
+                                        : SITE_URL . $p . ($lang === SITE_DEFAULT_LANG || str_ends_with($p, '/') ? '' : '?lang=' . $lang);
 $ld     = henkilo_ld($lang) + ['mainEntityOfPage' => $cvUrl($lang)];
 ?>
 <!DOCTYPE html>

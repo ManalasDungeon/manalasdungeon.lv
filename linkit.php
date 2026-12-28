@@ -108,7 +108,7 @@ $icons = [
   'mail' => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/></svg>',
 ];
 
-$vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
+$vitrupeUrl = MV_URL . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');   // manāsvietās.lv
 
 /* [id tilastoon (link_click), otsikko, alarivi, osoite, ikoni, ulkoinen?] */
 $GROUPS = [

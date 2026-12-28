@@ -28,8 +28,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import virhevahti as vv  # noqa: E402  (sähköposti ja vastaanottaja samasta paikasta)
 
 SITE = os.environ.get("LINKKIVAHTI_SITE", "https://manalasdungeon.lv/")
-SITEMAPS = ["sitemap.xml", "vitrupe/sitemap.xml"]
-OMAT = {"manalasdungeon.lv", "www.manalasdungeon.lv"}
+# manāsvietās.lv (henkilökohtaiset sivut, siirretty 12/2026): sen sivujen ulkoiset linkit valvotaan täältä
+SITEMAPS = ["sitemap.xml", "https://xn--mansviets-7bbf.lv/sitemap.xml", "https://xn--mansviets-7bbf.lv/vitrupe/sitemap.xml"]
+OMAT = {"manalasdungeon.lv", "www.manalasdungeon.lv", "xn--mansviets-7bbf.lv"}
 UA = "Mozilla/5.0 (compatible; manalasdungeon-linkkivahti/1.0; +https://manalasdungeon.lv/)"
 AIKARAJA = 15
 VALI = 0.5            # sekuntia pyyntöjen välillä (ei kuormiteta kenenkään palvelinta)

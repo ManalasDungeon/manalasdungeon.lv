@@ -48,7 +48,8 @@ class Ajo(unittest.TestCase):
     def test_rikkinainen_raportoidaan_sivuineen(self):
         vale = Vale({
             "https://manalasdungeon.lv/sitemap.xml": (200, SIVUKARTTA),
-            "https://manalasdungeon.lv/vitrupe/sitemap.xml": (404, ""),
+            "https://xn--mansviets-7bbf.lv/sitemap.xml": (404, ""),
+            "https://xn--mansviets-7bbf.lv/vitrupe/sitemap.xml": (404, ""),
             "https://manalasdungeon.lv/vidzeme": (200, VIDZEME),
             "https://manalasdungeon.lv/cv?lang=fi&x=1": (200, CV),
             "https://vanha.example.lv/sivu": (404, ""),

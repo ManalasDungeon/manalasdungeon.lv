@@ -270,7 +270,7 @@ $T = $C[$lang];
 function pf_url(string $lg): string { return page_url('portfolio', $lg); }
 $q          = $lang === $default ? '' : '?lang=' . $lang;
 $homeUrl    = $base . $q;
-$vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
+$vitrupeUrl = MV_URL . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');   // manāsvietās.lv
 $vidzemeUrl = page_url('vidzeme', $lang);   // manāsvietās.lv
 $jogaUrl    = page_url('joga', $lang);   // manāsvietās.lv
 $archUrl    = $base . 'arhitektura' . $q;

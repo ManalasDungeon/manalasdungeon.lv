@@ -168,7 +168,7 @@ MARINE_HOURLY_URL = "https://marine-api.open-meteo.com/v1/marine?" + urllib.pars
     "forecast_hours": 25,
 })
 
-USER_AGENT = "VitrupesPludmale/1.0 (+https://manalasdungeon.lv/vitrupe/)"
+USER_AGENT = "VitrupesPludmale/1.0 (+https://xn--mansviets-7bbf.lv/vitrupe/)"
 
 
 # --- Apufunktiot -----------------------------------------------------------

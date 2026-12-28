@@ -209,7 +209,7 @@ function hronika_tapahtumat(?array $kasvu, string $lang): array
 /** Tapahtuman linkki kielen mukaan (tyhjä = ei linkkiä). */
 function hronika_linkki(string $l, string $lang): string
 {
-    $vitrupe = 'https://manalasdungeon.lv/vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
+    $vitrupe = MV_URL . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');   // manāsvietās.lv
     return match (true) {
         $l === '' => '',
         $l === 'koti' => SITE_URL . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang),

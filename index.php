@@ -116,7 +116,7 @@ function purl(string $lg): string { return page_url('', $lg); }
 $portfolioUrl = page_url('portfolio', $lang);
 $cvUrl        = page_url('cv', $lang);
 $archUrl      = page_url('arhitektura', $lang);
-$vitrupeUrl   = $base . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');   // Vitrupella kieli polussa
+$vitrupeUrl   = MV_URL . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');   // manāsvietās.lv; Vitrupella kieli polussa
 $blogUrl      = page_url('blogi', $lang);
 $vidzemeUrl   = page_url('vidzeme', $lang);
 $jogaUrl      = page_url('joga', $lang);

@@ -36,10 +36,7 @@ module.exports = {
       contains: ['Marko Nakari', 'Portfolio'] },
     { name: 'latvija18',   path: '/?lv18preview=1', noindex: true, langs: false, visual: false },
     { name: 'samhain',     path: '/samhain.php',    noindex: true, langs: false, visual: false, h1: false },
-    { name: 'vitrupe',         path: '/vitrupe/',          langPrefix: '/vitrupe/', visual: false },
-    { name: 'vitrupe-galleria', path: '/vitrupe/kuvat.php', langPrefix: '/vitrupe/' },
-    { name: 'vitrupe-galleria2', path: '/vitrupe/kuvat2.php', langPrefix: '/vitrupe/' },
-    { name: 'vitrupe-galleria3', path: '/vitrupe/kuvat3.php', langPrefix: '/vitrupe/' },
+    // Vitrupe siirretty manāsvietās.lv:lle 28.12.2026 (testataan siellä; täällä 301-ohjaus vitrupe/.htaccessissa)
     { name: 'passkey-kirjautuminen', path: '/passkey/login.php', noindex: true, langs: false, visual: false },
   ],
   /* Ylläpitosivujen pitää ohjata kirjautumiseen ilman passkeytä */

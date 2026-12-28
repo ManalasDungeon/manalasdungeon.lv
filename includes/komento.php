@@ -82,7 +82,7 @@ function komento_sivut(): array
 function komento_hakemisto(string $lang): array
 {
     $i = ['lv' => 0, 'en' => 1, 'fi' => 2][$lang] ?? 0;
-    $vitrupe = 'https://manalasdungeon.lv/vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');
+    $vitrupe = MV_URL . 'vitrupe/' . ($lang === 'lv' ? '' : $lang . '/');   // manāsvietās.lv
     $kohteet = [];
 
     // Toiminnot: ensin, koska tyhjä haku näyttää ne ylimpänä
