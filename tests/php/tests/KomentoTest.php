@@ -34,7 +34,6 @@ final class KomentoTest extends TestCase
         $h = komento_hakemisto('en');
         $idt = array_column($h['kohteet'], 'id');
         foreach (CLEAN_PAGES as $sivu) {
-            if ($sivu === 'rss') { continue; }                                    // RSS on toiminto
             $this->assertContains('sivu-' . $sivu, $idt, $sivu);
         }
         foreach ($h['kohteet'] as $k) {
