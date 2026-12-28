@@ -56,9 +56,16 @@ function asset(string $path): string
  */
 const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'hronika', 'joga', 'karte', 'linkit', 'palaute', 'portfolio', 'pranajama',
                      'privatums', 'rss', 'statuss', 'vidzeme', 'viesu_gramata', 'api'];
+/** Henkilökohtainen sivusto manāsvietās.lv (IDN, punycode). */
+const MV_URL = 'https://xn--mansviets-7bbf.lv/';
+/** manāsvietās.lv:lle siirretyt sivut: linkit vievät suoraan sinne, .htaccess ohjaa vanhat osoitteet 301:llä. */
+const SIIRRETYT = ['joga', 'pranajama'];
 function page_url(string $file, string $lang): string
 {
     $sivu = preg_replace('/\.php$/', '', $file);
+    if (in_array($sivu, SIIRRETYT, true)) {
+        return MV_URL . $sivu . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
+    }
     if (in_array($sivu, CLEAN_PAGES, true)) $file = $sivu;
     return SITE_URL . $file . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
 }

@@ -11,6 +11,10 @@ RewriteCond %{HTTPS} off [OR]
 RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://manalasdungeon.lv%{REQUEST_URI} [R=301,L]
 
+# ----- manāsvietās.lv:lle siirretyt sivut (28.12.2026): pysyvä ohjaus, kieli (?lang=) ja harjoitus (?t=) säilyvät -----
+# Sama lista: includes/bootstrap.php SIIRRETYT.
+RewriteRule ^(joga|pranajama)(\.php)?/?$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+
 # ----- Siistit osoitteet -----
 # Sivut ilman .php-päätettä: https://manalasdungeon.lv/blogi  (kieliversiot ?lang=en / ?lang=fi)
 # Sama lista on includes/bootstrap.php:n CLEAN_PAGES-vakiossa ja testien reitittimessä.

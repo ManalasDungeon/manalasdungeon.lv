@@ -18,8 +18,10 @@ final class SivustoTest extends TestCase
     public static function osoitteet(): array
     {
         return [
-            'siisti osoite, oletuskieli'     => ['joga', 'lv', 'https://manalasdungeon.lv/joga'],
-            'vanha .php-muoto siistitään'     => ['joga.php', 'lv', 'https://manalasdungeon.lv/joga'],
+            'siisti osoite, oletuskieli'     => ['blogi', 'lv', 'https://manalasdungeon.lv/blogi'],
+            'vanha .php-muoto siistitään'     => ['blogi.php', 'lv', 'https://manalasdungeon.lv/blogi'],
+            'siirretty manāsvietās.lv:lle'   => ['joga', 'lv', 'https://xn--mansviets-7bbf.lv/joga'],
+            'siirretty, .php ja kieli'       => ['pranajama.php', 'fi', 'https://xn--mansviets-7bbf.lv/pranajama?lang=fi'],
             'muu kieli parametrina'          => ['cv', 'fi', 'https://manalasdungeon.lv/cv?lang=fi'],
             'etusivu'                        => ['', 'en', 'https://manalasdungeon.lv/?lang=en'],
             'tuntematon sivu pitää päätteen' => ['zina.php', 'lv', 'https://manalasdungeon.lv/zina.php'],

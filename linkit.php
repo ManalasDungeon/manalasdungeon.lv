@@ -124,7 +124,7 @@ $GROUPS = [
     ['vidzeme',  $T['vidzeme'], $T['vidzeme_sub'], $base . 'vidzeme' . $q,    'map',   false],
     ['karte',    $T['karte'],   $T['karte_sub'],   $base . 'karte' . $q,      'pin',   false],
     ['hronika',  $T['hronika'], $T['hronika_sub'], $base . 'hronika' . $q,    'scroll', false],
-    ['yoga',     $T['yoga'],    $T['yoga_sub'],    $base . 'joga' . $q,       'lotus', false],
+    ['yoga',     $T['yoga'],    $T['yoga_sub'],    page_url('joga', $lang),  'lotus', false],
     ['vitrupe',  $T['vitrupe'], $T['vitrupe_sub'], $vitrupeUrl,                   'wave',  false],
     ['birdgame', $T['bird'],    $T['bird_sub'],    $base . 'birdgame/',           'bird',  false],
     ['library',  $T['lib'],     $T['lib_sub'],     $base . 'verkkokirjasto/',     'lib',   false],

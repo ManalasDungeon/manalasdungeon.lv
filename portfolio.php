@@ -272,7 +272,7 @@ $q          = $lang === $default ? '' : '?lang=' . $lang;
 $homeUrl    = $base . $q;
 $vitrupeUrl = $base . 'vitrupe/' . ($lang === $default ? '' : $lang . '/');
 $vidzemeUrl = $base . 'vidzeme' . $q;
-$jogaUrl    = $base . 'joga' . $q;
+$jogaUrl    = page_url('joga', $lang);   // manāsvietās.lv
 $archUrl    = $base . 'arhitektura' . $q;
 $statusUrl  = $base . 'statuss' . $q;
 $apiUrl     = $base . 'api' . $q;

@@ -27,8 +27,7 @@ module.exports = {
     { name: 'vidzeme',     path: '/vidzeme' },
     { name: 'kronikka',    path: '/hronika', contains: ['Manalas Dungeon hronika', 'dienas kopš sākuma'] },
     { name: 'kartta',      path: '/karte', contains: ['Vidzeme dzīvajā kartē', 'Salacgrīva', 'Visi punkti tagad'] },
-    { name: 'jooga',       path: '/joga' },
-    { name: 'pranayama',   path: '/pranajama', contains: ['Prānājāma', 'Dīrgha prāṇāyāma'] },
+    // Joga ja Prānājāma siirretty manāsvietās.lv:lle 28.12.2026 (testataan siellä; täällä 301-ohjaus)
     { name: 'portfolio',   path: '/portfolio' },
     { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },
     { name: 'linkit',      path: '/linkit' },

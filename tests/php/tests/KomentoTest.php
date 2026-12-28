@@ -41,7 +41,7 @@ final class KomentoTest extends TestCase
             $this->assertNotSame('', $k['otsikko']);
             $this->assertContains($k['laji'], ['sivu', 'toiminto', 'tapaus']);
             if (isset($k['url'])) {
-                $this->assertMatchesRegularExpression('#^https://manalasdungeon\.lv/#', $k['url'], $k['id']);
+                $this->assertMatchesRegularExpression('#^https://(manalasdungeon\.lv|xn--mansviets-7bbf\.lv)/#', $k['url'], $k['id']);   // siirretyt sivut: manāsvietās.lv
                 $this->assertStringContainsString('lang=en', $k['url'] . (str_contains($k['url'], '/vitrupe/en/') ? 'lang=en' : ''), $k['id']);
             }
             if ($k['laji'] === 'toiminto') {
