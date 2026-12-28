@@ -8,7 +8,7 @@ require_once __DIR__ . '/includes/bootstrap.php';   // yhteiset apufunktiot, kie
 $lang = site_lang();
 function pr_url(string $lg): string { return page_url('privatums', $lg); }
 
-const PR_UPDATED = '2026-12-24';
+const PR_UPDATED = '2026-12-28';
 $CONTACT = 'marko.nakari(at)inbox.lv';
 
 $TT = [
@@ -34,9 +34,8 @@ $TT = [
         'Ja nosūtāt atsauksmi, jūsu vārds, ziņa un (ja to norādāt) e-pasta adrese tiek nosūtīti uz manu e-pastu. Tie netiek publicēti un netiek glabāti datubāzē. E-pastu glabāju tikai tik ilgi, cik nepieciešams, lai atbildētu.',
         'Lai aizsargātu veidlapu no surogātpasta, uz 24 stundām tiek saglabāts jūsu IP adreses jaucējkods (hash). Tas tiek aprēķināts ar slepenu atslēgu, tāpēc no tā nevar atjaunot IP adresi.',
       ]],
-      ['Viesu grāmata', [
-        'Viesu grāmatā tiek saglabāts jūsu vārds, ziņa un (ja to norādāt) saite. Ieraksts tiek publicēts tikai pēc tam, kad esmu to apstiprinājis. Surogātpasta aizsardzībai kopā ar ierakstu uz 24 stundām tiek saglabāts IP adreses jaucējkods (aprēķināts ar slepenu atslēgu); pēc tam tas tiek dzēsts.',
-        'Ja vēlaties, lai jūsu ieraksts tiktu labots vai dzēsts, rakstiet man.',
+      ['Viesu grāmata, ziņas un Vitrupe', [
+        'Viesu grāmata, ziņas, ceļojumu blogs un Vitrupes lapas ir pārceltas uz manu personīgo vietni manāsvietās.lv. To datu apstrāde ir aprakstīta tās privātuma lapā: https://manāsvietās.lv/privatums.',
       ]],
       ['Servera žurnāli un drošība', [
         'Hostinga pakalpojumu sniedzējs nano.lv savos servera žurnālos saglabā tehniskus datus (IP adresi, laiku, lapu, pārlūku), lai vietne darbotos un būtu droša. Ja pārlūks bloķē kādu vietnes skriptu, tas nosūta tehnisku drošības ziņojumu (lapa un bloķētā adrese). Juridiskais pamats ir leģitīmās intereses — vietnes drošība un darbība.',
@@ -45,7 +44,7 @@ $TT = [
     'cookies_h'  => 'Sīkdatnes un pārlūka krātuve',
     'cookies_th' => ['Nosaukums', 'Mērķis', 'Glabāšanas laiks'],
     'cookies' => [
-      ['PHPSESSID', 'Veidlapu aizsardzība (atsauksme, viesu grāmata), nepieciešama', 'līdz pārlūka aizvēršanai'],
+      ['PHPSESSID', 'Atsauksmju veidlapas aizsardzība, nepieciešama', 'līdz pārlūka aizvēršanai'],
       ['lv18_seen, samhain_seen', 'Svētku apsveikums sākumlapā parādīts tikai vienreiz', '1 diena'],
       ['zina_seen_ts', 'Jaunāko ziņu atzīme sākumlapā pazūd, kad tās ir izlasītas (pārlūka krātuvē, nevis sīkdatne)', 'līdz izdzēšanai'],
       ['kartite_…', 'Aizvērta svētku kartīte sākumlapā vairs netiek rādīta (pārlūka krātuvē, nevis sīkdatne)', 'līdz izdzēšanai'],
@@ -75,9 +74,8 @@ $TT = [
         'If you send feedback, your name, message and (if you give it) email address are sent to my email. They are not published or stored in a database. I keep the email only as long as needed to reply.',
         'To protect the form from spam, a hash of your IP address is kept for 24 hours. It is calculated with a secret key, so the IP address cannot be recovered from it.',
       ]],
-      ['Guestbook', [
-        'The guestbook stores your name, message and (if you give it) a link. An entry is published only after I approve it. For spam protection, a hash of your IP address (calculated with a secret key) is stored with the entry for 24 hours and then deleted.',
-        'If you would like your entry corrected or deleted, write to me.',
+      ['Guestbook, news and Vitrupe', [
+        'The guestbook, the news, the travel blog and the Vitrupe pages have moved to my personal website manāsvietās.lv. How their data is processed is described on its privacy page: https://manāsvietās.lv/privatums.',
       ]],
       ['Server logs and security', [
         'The hosting provider nano.lv keeps technical data (IP address, time, page, browser) in its server logs to run and secure the site. If a browser blocks one of the site’s scripts, it sends a technical security report (the page and the blocked address). The legal basis is legitimate interest in the site’s security and operation.',
@@ -86,7 +84,7 @@ $TT = [
     'cookies_h'  => 'Cookies and browser storage',
     'cookies_th' => ['Name', 'Purpose', 'Kept for'],
     'cookies' => [
-      ['PHPSESSID', 'Form protection (feedback, guestbook), necessary', 'until the browser closes'],
+      ['PHPSESSID', 'Feedback form protection, necessary', 'until the browser closes'],
       ['lv18_seen, samhain_seen', 'A holiday greeting on the home page is shown only once', '1 day'],
       ['zina_seen_ts', 'The new-post badge on the home page disappears once you have read the news (browser storage, not a cookie)', 'until deleted'],
       ['kartite_…', 'A holiday card on the home page stays closed once you close it (browser storage, not a cookie)', 'until deleted'],
@@ -116,9 +114,8 @@ $TT = [
         'Jos lähetät palautetta, nimesi, viestisi ja (jos annat sen) sähköpostiosoitteesi lähetetään sähköpostiini. Niitä ei julkaista eikä tallenneta tietokantaan. Säilytän viestin vain niin kauan kuin vastaaminen vaatii.',
         'Roskapostin estämiseksi IP-osoitteesi tiiviste säilytetään 24 tuntia. Se lasketaan salaisella avaimella, joten IP-osoitetta ei voi palauttaa siitä.',
       ]],
-      ['Vieraskirja', [
-        'Vieraskirjaan tallennetaan nimesi, viestisi ja (jos annat sen) linkki. Merkintä julkaistaan vasta, kun olen hyväksynyt sen. Roskapostin estämiseksi merkinnän yhteyteen tallennetaan 24 tunniksi IP-osoitteen tiiviste (laskettu salaisella avaimella), joka sen jälkeen poistetaan.',
-        'Jos haluat merkintäsi korjattavan tai poistettavan, kirjoita minulle.',
+      ['Vieraskirja, uutiset ja Vitrupe', [
+        'Vieraskirja, uutiset, matkablogi ja Vitrupen sivut ovat siirtyneet henkilökohtaiselle sivustolleni manāsvietās.lv. Niiden tietojen käsittely on kerrottu sen tietosuojasivulla: https://manāsvietās.lv/privatums.',
       ]],
       ['Palvelinlokit ja tietoturva', [
         'Palveluntarjoaja nano.lv tallentaa palvelinlokeihin teknisiä tietoja (IP-osoite, aika, sivu, selain) sivuston toimintaa ja tietoturvaa varten. Jos selain estää jonkin sivuston skriptin, se lähettää teknisen tietoturvailmoituksen (sivu ja estetty osoite). Oikeusperuste on oikeutettu etu eli sivuston tietoturva ja toiminta.',
@@ -127,7 +124,7 @@ $TT = [
     'cookies_h'  => 'Evästeet ja selaimen tallennustila',
     'cookies_th' => ['Nimi', 'Tarkoitus', 'Säilytysaika'],
     'cookies' => [
-      ['PHPSESSID', 'Lomakkeiden suojaus (palaute, vieraskirja), välttämätön', 'kunnes selain suljetaan'],
+      ['PHPSESSID', 'Palautelomakkeen suojaus, välttämätön', 'kunnes selain suljetaan'],
       ['lv18_seen, samhain_seen', 'Etusivun juhlapäivätervehdys näytetään vain kerran', '1 päivä'],
       ['zina_seen_ts', 'Etusivun uutismerkki katoaa, kun olet lukenut uutiset (selaimen tallennustila, ei eväste)', 'kunnes poistetaan'],
       ['kartite_…', 'Suljettu juhlakortti ei enää näy etusivulla (selaimen tallennustila, ei eväste)', 'kunnes poistetaan'],
