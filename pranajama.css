@@ -188,16 +188,20 @@ html { scroll-behavior: smooth; }
 .pj-tahti__otsikko { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
 .pj-tahti__s { font: 600 1.1rem/1.2 "Playfair Display", Georgia, serif; font-variant-numeric: tabular-nums; }
 
-.pj-pidatykset, .pj-malja { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; position: relative; }
+.pj-pidatykset, .pj-malja, .pj-valinta { display: inline-flex; align-items: center; gap: 9px; min-height: 40px; cursor: pointer; position: relative; -webkit-tap-highlight-color: transparent; }
 .pj-pidatykset[hidden] { display: none; }
-.pj-pidatykset__k, .pj-malja__k { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.pj-pidatykset__k, .pj-malja__k, .pj-valinta__k { position: absolute; inset: 0; margin: 0; opacity: 0; width: 100%; height: 100%; cursor: pointer; }
 .pj-kytkin { width: 38px; height: 22px; border-radius: 11px; background: rgba(255, 255, 255, .22); border: 1px solid rgba(255, 255, 255, .45);
   position: relative; transition: background .25s; }
 .pj-kytkin::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: #fff; transition: transform .25s; }
-.pj-pidatykset__k:checked + .pj-kytkin, .pj-malja__k:checked + .pj-kytkin { background: var(--md-lippu, #9e3039); }
-.pj-pidatykset__k:checked + .pj-kytkin::after, .pj-malja__k:checked + .pj-kytkin::after { transform: translateX(16px); }
-.pj-pidatykset__k:focus-visible + .pj-kytkin, .pj-malja__k:focus-visible + .pj-kytkin { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 2px; }
+.pj-pidatykset__k:checked + .pj-kytkin, .pj-malja__k:checked + .pj-kytkin, .pj-valinta__k:checked + .pj-kytkin { background: var(--md-lippu, #9e3039); }
+.pj-pidatykset__k:checked + .pj-kytkin::after, .pj-malja__k:checked + .pj-kytkin::after, .pj-valinta__k:checked + .pj-kytkin::after { transform: translateX(16px); }
+.pj-pidatykset__k:focus-visible + .pj-kytkin, .pj-malja__k:focus-visible + .pj-kytkin, .pj-valinta__k:focus-visible + .pj-kytkin { outline: 2px solid var(--md-kulta, #e4c77a); outline-offset: 2px; }
 
+.pj-aani { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 4px 16px; }
+.pj-aani__otsikko { font-size: .74rem; letter-spacing: .16em; text-transform: uppercase; opacity: .78; }
+.pj-aani__huom { width: 100%; max-width: 34ch; font-size: .85rem; font-style: italic; opacity: .8; }
+.pj-aani__huom[hidden] { display: none; }
 .pj-mittari { display: flex; gap: 18px; margin: 0; opacity: .85; }
 .pj-mittari b { font-weight: 600; font-variant-numeric: tabular-nums; }
 .pj-ohjeeseen { display: inline-block; margin-top: 1.1rem; padding: 4px 2px; color: #fff; opacity: .82; text-decoration: none;

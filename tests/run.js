@@ -1851,6 +1851,35 @@ async function checkPranajamaIlta(browser) {
   } finally { await ctx.close(); }
 }
 
+/* Pranayaman ääniopastus silmät kiinni harjoitteluun: Puhe sanoo vaiheen ja dirghan osat sivun kielellä
+   (selaimen puhe korvataan nauhurilla), Aalto käynnistyy ilman virheitä ja kytkimet muistetaan. */
+async function checkPranajamaAani(browser) {
+  const ctx = await browser.newContext({ viewport: { width: 1366, height: 900 } });
+  const page = await ctx.newPage();
+  const jsVirheet = [];
+  page.on('pageerror', e => jsVirheet.push(e.message));
+  await page.addInitScript(() => {
+    window.__puhe = [];
+    const aani = { lang: 'fi-FI', name: 'testi' };
+    Object.defineProperty(window, 'speechSynthesis', { configurable: true, value: {
+      speak(u) { if (u.text.trim()) window.__puhe.push(u.text + '|' + u.lang); }, cancel() {}, getVoices() { return [aani]; }, addEventListener() {} } });
+  });
+  try {
+    await page.goto(ORIGIN + '/pranajama?lang=fi', { waitUntil: 'load' });
+    await page.click('label:has([data-aani="puhe"])');
+    await page.click('label:has([data-aani="aalto"])');
+    await page.click('.pj-lootus');
+    await page.waitForTimeout(3400);
+    const r = await page.evaluate(() => ({ puhe: window.__puhe.slice(), muisti: [localStorage.getItem('md-pj-puhe'), localStorage.getItem('md-pj-aalto')],
+      huom: !document.querySelector('.pj-aani__huom').hidden }));
+    rec('jooga', 'pranayama · ääniopastus: puhe sanoo vaiheen ja dirghan osat suomeksi, aalto käynnistyy, valinnat muistetaan',
+      r.puhe[0] === 'Sisään, vatsa|fi-FI' && r.puhe.includes('kyljet|fi-FI') && r.muisti.join() === '1,1' && !r.huom && jsVirheet.length === 0,
+      JSON.stringify(r) + ' ' + jsVirheet.join('; '));
+  } catch (e) {
+    rec('jooga', 'pranayama · ääniopastus', false, e.message.split('\n')[0]);
+  } finally { await ctx.close(); }
+}
+
 async function checkKotiIntro(browser) {
   const tila = (page) => page.evaluate(() => {
     const c = document.querySelector('.card'), i = document.querySelector('.koti-intro');
@@ -2222,6 +2251,7 @@ if (PREPARE) {
     await checkFlowElpa(browser);
     await checkPranajama(browser);
     await checkPranajamaIlta(browser);
+    await checkPranajamaAani(browser);
     await checkPalauteKiitos(browser);
     await checkKkVaistaa(browser);
     await checkKotiKello(browser);

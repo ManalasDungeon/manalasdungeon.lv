@@ -76,6 +76,7 @@ $TT = [
       'tempo' => 'Elpas garums', 'shorter' => 'Īsāka elpa', 'longer' => 'Garāka elpa',
       'holds' => 'Aiztures', 'round' => 'Aplis', 'elapsed' => 'Laiks', 'guide' => 'Norādījumi',
       'nav' => 'Elpošanas vingrinājumi', 'show_nav' => 'Rādīt vingrinājumus',
+      'aani' => 'Skaņas vadība', 'aalto' => 'Vilnis', 'puhe' => 'Balss', 'puhe_ei' => 'Šajā ierīcē nav latviešu valodas balss, tāpēc tiek izmantota noklusējuma balss.',
     ],
     'ohje_h' => 'Kā to darīt', 'vaikutus' => 'Iedarbība', 'huom' => 'Ievēro',
     'safety' => 'Elpo vienmēr bez piepūles. Ja sāk reibt galva vai kļūst neērti, atgriezies pie parastas elpošanas. Grūtniecības laikā, kā arī sirds un asinsspiediena slimību gadījumā izlaid aiztures un vajadzības gadījumā konsultējies ar ārstu vai jogas skolotāju.',
@@ -201,6 +202,7 @@ $TT = [
       'tempo' => 'Breath length', 'shorter' => 'Shorter breath', 'longer' => 'Longer breath',
       'holds' => 'Holds', 'round' => 'Round', 'elapsed' => 'Time', 'guide' => 'Instructions',
       'nav' => 'Breathing exercises', 'show_nav' => 'Show exercises',
+      'aani' => 'Audio guide', 'aalto' => 'Wave', 'puhe' => 'Voice', 'puhe_ei' => 'This device has no English voice, so the default voice is used.',
     ],
     'ohje_h' => 'How to do it', 'vaikutus' => 'Effect', 'huom' => 'Note',
     'safety' => 'Never force the breath. If you feel dizzy or uncomfortable, return to normal breathing. During pregnancy and with heart or blood pressure conditions, leave out the holds and, if needed, ask a doctor or a yoga teacher.',
@@ -326,6 +328,7 @@ $TT = [
       'tempo' => 'Hengityksen pituus', 'shorter' => 'Lyhyempi hengitys', 'longer' => 'Pidempi hengitys',
       'holds' => 'Pidätykset', 'round' => 'Kierros', 'elapsed' => 'Aika', 'guide' => 'Ohje',
       'nav' => 'Hengitysharjoitukset', 'show_nav' => 'Näytä harjoitukset',
+      'aani' => 'Ääniopastus', 'aalto' => 'Aalto', 'puhe' => 'Puhe', 'puhe_ei' => 'Tässä laitteessa ei ole suomenkielistä puheääntä, joten käytössä on oletusääni.',
     ],
     'ohje_h' => 'Näin teet sen', 'vaikutus' => 'Vaikutus', 'huom' => 'Huomioi',
     'safety' => 'Hengitä aina pakottamatta. Jos alkaa huimata tai olo käy epämukavaksi, palaa tavalliseen hengitykseen. Raskauden aikana sekä sydän- ja verenpainesairauksissa jätä pidätykset pois ja kysy tarvittaessa lääkäriltä tai joogaopettajalta.',
@@ -608,6 +611,12 @@ $ogImage = jakokuva_ulkoinen('images/pranajama_og.jpg');   // GitHubin kautta (L
                         <input type="checkbox" class="pj-pidatykset__k"<?= $valittu['pidatykset'] ? ' checked' : '' ?>>
                         <span class="pj-kytkin" aria-hidden="true"></span> <?= h($T['ui']['holds']) ?>
                     </label>
+                    <div class="pj-aani" role="group" aria-label="<?= h($T['ui']['aani']) ?>">
+                        <span class="pj-aani__otsikko"><?= h($T['ui']['aani']) ?></span>
+                        <label class="pj-valinta"><input type="checkbox" class="pj-valinta__k" data-aani="aalto"><span class="pj-kytkin" aria-hidden="true"></span> <?= h($T['ui']['aalto']) ?></label>
+                        <label class="pj-valinta"><input type="checkbox" class="pj-valinta__k" data-aani="puhe"><span class="pj-kytkin" aria-hidden="true"></span> <?= h($T['ui']['puhe']) ?></label>
+                        <span class="pj-aani__huom" hidden><?= h($T['ui']['puhe_ei']) ?></span>
+                    </div>
                     <p class="pj-mittari"<?= $ohjelmassa ? ' hidden' : '' ?>><span><?= h($T['ui']['round']) ?> <b class="pj-mittari__kierros">0</b></span> <span><?= h($T['ui']['elapsed']) ?> <b class="pj-mittari__aika">0:00</b></span></p>
                 </div>
 
