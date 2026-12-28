@@ -9,36 +9,25 @@ use PHPUnit\Framework\TestCase;
 /** includes/tilasto.php: mitkä osoitteet ja pyynnöt kävijälaskuri hyväksyy. */
 final class TilastoTest extends TestCase
 {
-    /** Julkaistut päivitykset tässä testissä: 1 ja 12. */
-    private static function julkaistu(int $id): bool
-    {
-        return in_array($id, [1, 12], true);
-    }
-
     /** @return array<string, array{string, ?string}> */
     public static function polut(): array
     {
         return [
             'etusivu'                    => ['/', '/'],
             'index.php'                  => ['/index.php', '/'],
-            'siisti sivu'                => ['/joga', '/joga'],
-            'vanha .php'                 => ['/blogi.php', '/blogi'],
+            'siisti sivu'                => ['/cv', '/cv'],
+            'vanha .php'                 => ['/cv.php', '/cv'],
             'kauttaviiva lopussa'        => ['/cv/', '/cv'],
             'isot kirjaimet'             => ['/PORTFOLIO', '/portfolio'],
-            'kyselyosa ei kuulu kohteeseen' => ['/joga?lang=fi&utm_source=x', '/joga'],
-            'päivitys + otsikko'         => ['/blogi/12-novembra-pedeja-lapa', '/blogi/12'],
-            'päivitys pelkällä numerolla' => ['/blogi/1', '/blogi/1'],
-            'julkaisematon päivitys'     => ['/blogi/3-luonnos', null],
-            'Vitrupe'                    => ['/vitrupe/', '/vitrupe/'],
-            'Vitrupe kieliversio'        => ['/vitrupe/en/kuvat2.php', '/vitrupe/kuvat2'],
-            'Vitrupe index'              => ['/vitrupe/fi/index.php', '/vitrupe/'],
+            'kyselyosa ei kuulu kohteeseen' => ['/cv?lang=fi&utm_source=x', '/cv'],
+            'blogi siirtyi manāsvietās.lv:lle' => ['/blogi/12-novembra-pedeja-lapa', null],
+            'Vitrupe siirtyi manāsvietās.lv:lle' => ['/vitrupe/en/kuvat2.php', null],
+            'jooga siirtyi manāsvietās.lv:lle' => ['/joga', null],
             'verkkokirjasto'             => ['/verkkokirjasto/kirjasto.php', '/verkkokirjasto/kirjasto'],
             'palautelomaketta ei lasketa' => ['/palaute', null],
-            'RSS:ää ei lasketa'          => ['/rss', null],
             'ylläpitoa ei lasketa'       => ['/blogi_admin.php', null],
             'tuntematon sivu'            => ['/wp-login.php', null],
             'hakemistonousu'             => ['/../db_config.php', null],
-            'tuntematon Vitrupe-sivu'    => ['/vitrupe/en/admin.php', null],
             'liian pitkä'                => ['/' . str_repeat('a', 200), null],
             'tyhjä'                      => ['', null],
         ];
@@ -47,7 +36,7 @@ final class TilastoTest extends TestCase
     #[DataProvider('polut')]
     public function testPolku(string $polku, ?string $odotettu): void
     {
-        self::assertSame($odotettu, tilasto_polku($polku, self::julkaistu(...)));
+        self::assertSame($odotettu, tilasto_polku($polku));
     }
 
     /** @return array<string, array{string, bool}> */

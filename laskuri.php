@@ -25,14 +25,8 @@ $veids  = ($_POST['t'] ?? '') === 'tapahtuma' ? 'tapahtuma' : 'sivu';
 
 require __DIR__ . '/db_config.php';
 
-$zinaOlemassa = static function (int $id): bool {
-    $q = db()->prepare("SELECT 1 FROM zinas WHERE id = ? AND publicets = 1 AND kategorija = 'zina'");
-    $q->execute([$id]);
-    return (bool)$q->fetchColumn();
-};
-
 if ($veids === 'sivu') {
-    $objekts = tilasto_polku((string)($_POST['p'] ?? ''), $zinaOlemassa);
+    $objekts = tilasto_polku((string)($_POST['p'] ?? ''));
 } else {
     $nimi   = (string)($_POST['n'] ?? '');
     $kohde  = strtolower((string)($_POST['c'] ?? ''));

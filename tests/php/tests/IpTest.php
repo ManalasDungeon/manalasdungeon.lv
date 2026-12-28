@@ -23,7 +23,7 @@ final class IpTest extends TestCase
     public function testVanhaaKiinteaaSuolaaEiKayteta(): void
     {
         $juuri = dirname(__DIR__, 3);
-        foreach (['viesu_gramata.php', 'palaute.php', 'csp-raportti.php'] as $f) {
+        foreach (['palaute.php', 'csp-raportti.php'] as $f) {   // vieraskirja: manāsvietās.lv
             $koodi = (string) file_get_contents($juuri . '/' . $f);
             $this->assertStringNotContainsString("REMOTE_ADDR'] ?? '') . '|", $koodi, $f);
             $this->assertStringContainsString('ip_tiiviste(', $koodi, $f);

@@ -3,7 +3,8 @@
    2) Lintupeli-/kirjasto-linkin selostuskortti (avaus/sulku). */
 
 /* 1) Näytä Ziņas-linkin päiväysmerkki vain, jos kävijä ei ole vielä avannut
-      uusinta ziņaa. blogi.php tallentaa viimeksi nähdyn aikaleiman. */
+      uusinta ziņaa. Blogi on manāsvietās.lv:llä (eri sivuston selaintallennus), joten
+      nähdyksi merkitään linkkiä klikatessa. */
 (function () {
   'use strict';
   var news = document.querySelector('.link--news');

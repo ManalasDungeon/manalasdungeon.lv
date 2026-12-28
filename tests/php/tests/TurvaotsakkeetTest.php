@@ -96,13 +96,4 @@ final class TurvaotsakkeetTest extends TestCase
         self::assertArrayNotHasKey('frame-ancestors', array_flip(array_map(static fn(string $r): string => explode(' ', $r)[0], csp_policy('x', false))),
             'Report-Only-tilassa frame-ancestors jätetään pois');
     }
-
-    public function testVitrupenKaytanto(): void
-    {
-        $koodi = (string) file_get_contents(self::juuri() . '/vitrupe/lang.php');
-        self::assertStringContainsString("\"script-src 'self'\"", $koodi);
-        self::assertStringContainsString("\"object-src 'none'\"", $koodi);
-        self::assertStringContainsString("\"frame-ancestors 'self'\"", $koodi);
-        self::assertDoesNotMatchRegularExpression("~script-src[^\"]*unsafe~", $koodi);
-    }
 }

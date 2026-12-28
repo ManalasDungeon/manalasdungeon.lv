@@ -13,7 +13,7 @@ Samalla ajolla Vidzeme-sivun kaupungit (Salacgrīva, Limbaži, Cēsis, Valmiera)
   * Open-Meteo: nykyinen sää + 3 päivän ennuste jokaiselle (yksi pyyntö)
   * LVĢMC-havainto, jos asema on alle ~15 km päässä (Ainaži, Priekuļi)
   * LVĢMC-jokiasemat: Gaujan ja Salacan vedenkorkeus, 24 h muutos ja veden lämpö
--> vidzeme.json (vidzeme.php lukee).
+-> vidzeme.json (API ja manāsvietās.lv:n vidzeme- ja karttasivu lukevat).
 
 Vitrupelle lasketaan lisäksi rantapäivän indeksi 0–10 (beach_index) ja
 revontulivahti (aurora): NOAA SWPC:n Kp-ennuste + Open-Meteon pilvisyys tulevalle yölle.

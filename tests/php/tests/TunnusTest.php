@@ -61,14 +61,6 @@ final class TunnusTest extends TestCase
         $this->assertStringContainsString('fill="url(#' . $m[1] . ')"', $c);
     }
 
-    public function testAuseklisSamaKuinVitrupella(): void
-    {
-        preg_match('/class="tunnus__auseklis"[^>]* d="([^"]+)"/', tunnus_svg(), $m);
-        $this->assertNotSame('', $m[1] ?? '');
-        $vitrupe = (string) file_get_contents(dirname(__DIR__, 3) . '/vitrupe/index.php');
-        $this->assertStringContainsString($m[1], $vitrupe);                          // yhtenäinen ilme: sama tähti
-    }
-
     public function testFaviconJaKuvakkeet(): void
     {
         $juuri = dirname(__DIR__, 3);

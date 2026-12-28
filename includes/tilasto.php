@@ -36,25 +36,18 @@ const TILASTO_TAPAHTUMAT = [
 /**
  * Muuttaa selaimen ilmoittaman polun tilaston kohteeksi tai palauttaa null, jos polkua ei lasketa.
  * Vain sivuston todelliset sivut kelpaavat, joten taulua ei voi täyttää keksityillä osoitteilla.
- *   /index.php → /    /blogi.php → /blogi    /blogi/12-otsikko → /blogi/12
- *   /vitrupe/en/kuvat2.php → /vitrupe/kuvat2    /verkkokirjasto/kirjasto.php → /verkkokirjasto/kirjasto
- * $zinaOlemassa(int $id): bool tarkistaa, että päivitys on julkaistu.
+ *   /index.php → /    /cv.php → /cv    /verkkokirjasto/kirjasto.php → /verkkokirjasto/kirjasto
+ * Blogi, Vitrupe ja muut henkilökohtaiset sivut siirtyivät manāsvietās.lv:lle (12/2026), jossa ei ole kävijälaskuria.
  */
-function tilasto_polku(string $polku, callable $zinaOlemassa): ?string
+function tilasto_polku(string $polku): ?string
 {
     $p = strtolower((string)parse_url($polku, PHP_URL_PATH));
     if ($p === '' || strlen($p) > 120) return null;
 
     if ($p === '/' || $p === '/index.php') return '/';
 
-    if (preg_match('#^/([a-z_]+?)(?:\.php)?/?$#', $p, $m) && in_array($m[1], CLEAN_PAGES, true) && $m[1] !== 'palaute' && $m[1] !== 'rss') {
+    if (preg_match('#^/([a-z_]+?)(?:\.php)?/?$#', $p, $m) && in_array($m[1], CLEAN_PAGES, true) && $m[1] !== 'palaute') {
         return '/' . $m[1];
-    }
-    if (preg_match('#^/blogi/(\d{1,9})(?:-[a-z0-9-]*)?/?$#', $p, $m)) {
-        return $zinaOlemassa((int)$m[1]) ? '/blogi/' . (int)$m[1] : null;
-    }
-    if (preg_match('#^/vitrupe/(?:(?:en|fi)/)?(?:(index|kuvat|kuvat2|kuvat3)(?:\.php)?)?/?$#', $p, $m)) {
-        return '/vitrupe/' . (($m[1] ?? '') === 'index' ? '' : ($m[1] ?? ''));
     }
     if (preg_match('#^/verkkokirjasto/(?:(index|kirjasto|admin_kirjautuminen)\.php)?$#', $p, $m)) {
         return '/verkkokirjasto/' . ($m[1] ?? '');

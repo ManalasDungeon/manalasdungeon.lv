@@ -2,7 +2,7 @@
 /**
  * Viesu grāmatas administrācija — hyväksy / piilota / poista viestejä.
  * Passkey-suojattu (passkey/guard.php): pääsy vain rekisteröidyillä laitteilla.
- * Käyttää samaa db_config.php:tä kuin viesu_gramata.php.
+ * Käyttää samaa tietokantaa kuin vieraskirja (manāsvietās.lv/viesu_gramata lukee tämän sivuston db_config.php:n).
  */
 require __DIR__ . '/passkey/guard.php';
 require __DIR__ . '/db_config.php';

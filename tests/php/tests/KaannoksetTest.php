@@ -58,7 +58,7 @@ final class KaannoksetTest extends TestCase
         $taulukot = self::kolmikieliset();
         $kolme = array_filter($taulukot, static fn(array $t): bool => is_array($t['kielet']['lv'] ?? null)
             && array_key_exists('en', $t['kielet']) && array_key_exists('fi', $t['kielet']));
-        self::assertGreaterThanOrEqual(45, count($kolme), 'jäsennin löytää kolmikieliset taulukot');
+        self::assertGreaterThanOrEqual(35, count($kolme), 'jäsennin löytää kolmikieliset taulukot');   // 12/2026: henkilökohtaiset sivut siirtyivät manāsvietās.lv:lle
         $erot = [];
         foreach ($kolme as $t) {
             foreach (['en', 'fi'] as $k) {
@@ -114,26 +114,6 @@ final class KaannoksetTest extends TestCase
             self::assertEqualsCanonicalizing($ops, array_keys($t[$k]['sum']), "$k: yhteenveto joka operaatiolle");
             self::assertEqualsCanonicalizing($kuvaus, array_keys($t[$k]['dsc']), "$k: kuvaus joka kuvatulle operaatiolle");
             self::assertEqualsCanonicalizing(array_values(array_unique($param)), array_keys($t[$k]['pd']), "$k: parametrit");
-        }
-    }
-
-    public function testVitrupenKielitiedostot(): void
-    {
-        $ylin = static function (string $f): array {
-            $p = new Taulukot((string) file_get_contents($f));
-            $iso = [];
-            foreach ($p->kaikki as $t) {
-                if (count($t['arvot']) >= count($iso)) {
-                    $iso = $t['arvot'];
-                }
-            }
-            return $iso;
-        };
-        $kansio = self::juuri() . '/vitrupe/lang/';
-        $lv = $ylin($kansio . 'lv.php');
-        self::assertGreaterThan(20, count($lv));
-        foreach (['en', 'fi'] as $k) {
-            self::assertSame([], rakenne_erot($lv, $ylin($kansio . $k . '.php'), $k), "vitrupe/lang/$k.php");
         }
     }
 }

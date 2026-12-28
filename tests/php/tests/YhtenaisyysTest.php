@@ -13,19 +13,13 @@ final class YhtenaisyysTest extends TestCase
 {
     /** sivu => ilme */
     private const VARIT = ['index.php' => null, 'portfolio.php' => 'viini', 'tapaus.php' => 'viini', 'arhitektura.php' => 'viini',
-        'cv.php' => 'viini', 'blogi.php' => 'viini', 'zina.php' => 'viini', 'celojums.php' => 'viini', 'vidzeme.php' => 'viini',
-        'karte.php' => 'viini', 'joga.php' => 'viini', 'pranajama.php' => 'viini', 'privatums.php' => 'viini', '404.php' => 'viini', 'viesu_gramata.php' => 'viini',
-        'palaute.php' => 'viini', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'api.php' => 'paate', 'statuss.php' => 'paate'];
+        'cv.php' => 'viini', 'privatums.php' => 'viini', '404.php' => 'viini', 'palaute.php' => 'viini', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'api.php' => 'paate', 'statuss.php' => 'paate'];
 
     /** sivu => paluupainikkeen muunnelma */
-    private const PALUU = ['blogi.php' => 'tumma', 'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma',
-        'karte.php' => 'tumma', 'joga.php' => 'tumma', 'pranajama.php' => 'tumma', 'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma',
-        'cv.php' => 'vaalea', 'privatums.php' => 'vaalea'];
+    private const PALUU = ['hronika.php' => 'tumma', 'cv.php' => 'vaalea', 'privatums.php' => 'vaalea'];
 
     /** sivu => alatunnisteen muunnelma (etusivulla oma tilapalkki) */
-    private const ALA = ['portfolio.php' => 'tumma', 'tapaus.php' => 'tumma', 'arhitektura.php' => 'tumma', 'blogi.php' => 'tumma',
-        'zina.php' => 'tumma', 'celojums.php' => 'tumma', 'vidzeme.php' => 'tumma', 'karte.php' => 'tumma', 'joga.php' => 'tumma', 'pranajama.php' => 'tumma',
-        'viesu_gramata.php' => 'tumma', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'palaute.php' => 'tumma', '404.php' => 'tumma',
+    private const ALA = ['portfolio.php' => 'tumma', 'tapaus.php' => 'tumma', 'arhitektura.php' => 'tumma', 'hronika.php' => 'tumma', 'linkit.php' => 'tumma', 'palaute.php' => 'tumma', '404.php' => 'tumma',
         'cv.php' => 'vaalea', 'privatums.php' => 'vaalea', 'api.php' => 'paate', 'statuss.php' => 'paate'];
 
     private static function juuri(): string
@@ -60,7 +54,7 @@ final class YhtenaisyysTest extends TestCase
         $this->assertSame(['Atpakaļ uz sākumlapu', 'Back to the home page', 'Takaisin etusivulle'],
             [koti_teksti('lv', true), koti_teksti('en', true), koti_teksti('fi', true)]);
         // vanhat rinnakkaiset sanamuodot eivät palaa sivuille
-        foreach (array_keys(self::VARIT) + ['x' => 'palaute_tekstit.php', 'y' => 'includes/karte.php', 'z' => 'includes/hronika.php'] as $sivu) {
+        foreach (array_keys(self::VARIT) + ['x' => 'palaute_tekstit.php', 'z' => 'includes/hronika.php'] as $sivu) {
             $php = (string) file_get_contents(self::juuri() . '/' . $sivu);
             $this->assertDoesNotMatchRegularExpression("~=>\\s*'(←\\s*)?(Sākums|Uz sākumlapu|Atpakaļ uz sākumu|Home page|Back to home|Go to the home page|Etusivulle)'~u",
                 $php, $sivu . ': etusivun linkin teksti tulee koti_teksti():stä');

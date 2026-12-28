@@ -7,12 +7,18 @@ header('X-Frame-Options: SAMEORIGIN');
 header('Referrer-Policy: strict-origin-when-cross-origin');
 header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
 $root = $_SERVER['DOCUMENT_ROOT'];
-/* Ziņas-päivityksen sivu: /blogi/12-otsikko → zina.php?id=12 */
+/* manāsvietās.lv:lle siirretyt sivut (12/2026): .htaccess ja vitrupe/.htaccess ohjaavat 301:llä samaan polkuun */
+$qs = $_SERVER['QUERY_STRING'] ?? '';
+if (preg_match('#^/(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)(\.php)?/?$#', $path, $m)) {
+    header('Location: https://xn--mansviets-7bbf.lv/' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);
+    return true;
+}
 if (preg_match('#^/blogi/([0-9]+)(-[a-z0-9-]*)?/?$#', $path, $m)) {
-    $_GET['id'] = $m[1];
-    $_SERVER['SCRIPT_NAME'] = '/zina.php';
-    chdir($root);
-    require $root . '/zina.php';
+    header('Location: https://xn--mansviets-7bbf.lv/blogi/' . $m[1] . ($m[2] ?? '') . ($qs !== '' ? '?' . $qs : ''), true, 301);
+    return true;
+}
+if (str_starts_with($path, '/vitrupe/') && !str_starts_with($path, '/vitrupe/data/') || $path === '/vitrupe') {
+    header('Location: https://xn--mansviets-7bbf.lv' . ($path === '/vitrupe' ? '/vitrupe/' : $path) . ($qs !== '' ? '?' . $qs : ''), true, 301);
     return true;
 }
 /* robots.txt → robots.php */
@@ -51,9 +57,9 @@ if ($path === '/sitemap.xml') {
     return true;
 }
 
-/* Siistit osoitteet: /blogi → blogi.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
-$siistit = 'api|arhitektura|blogi|celojums|cv|hronika|joga|karte|pranajama|linkit|palaute|portfolio|privatums|rss|statuss|vidzeme|viesu_gramata';
-if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /blogi/ → 301 /blogi
+/* Siistit osoitteet: /cv → cv.php (RewriteRule ^(…)$ $1.php [L,QSA]) */
+$siistit = 'api|arhitektura|cv|hronika|linkit|palaute|portfolio|privatums|statuss';
+if (preg_match('#^/(' . $siistit . ')/$#', $path, $m)) {          // /cv/ → 301 /cv
     $qs = $_SERVER['QUERY_STRING'] ?? '';
     header('Location: /' . $m[1] . ($qs !== '' ? '?' . $qs : ''), true, 301);
     return true;
@@ -68,25 +74,4 @@ if (preg_match('#^/(' . $siistit . ')$#', $path, $m)) {
 if ($path === '/chronicle' || $path === '/chronicle/') { header('Location: https://manalasdungeon.lv/hronika', true, 301); return true; }   // .htaccess
 if ($path === '/') { require $root . '/index.php'; return true; }
 
-/* vitrupe/.htaccess: kieliprefiksit /vitrupe/en/ ja /vitrupe/fi/ */
-if (preg_match('#^/vitrupe/(en|fi)/(images|css|js|audio)/(.+)$#', $path, $m)) {   // resurssit oikeisiin kansioihin
-    $file = $root . '/vitrupe/' . $m[2] . '/' . $m[3];
-    if (!is_file($file)) { http_response_code(404); return true; }
-    $types = ['css' => 'text/css', 'js' => 'application/javascript', 'webp' => 'image/webp', 'jpg' => 'image/jpeg',
-              'png' => 'image/png', 'mp3' => 'audio/mpeg', 'ogg' => 'audio/ogg'];
-    header('Content-Type: ' . ($types[strtolower(pathinfo($file, PATHINFO_EXTENSION))] ?? 'application/octet-stream'));
-    readfile($file);
-    return true;
-}
-if (preg_match('#^/vitrupe/(en|fi)/?$#', $path, $m)) {                             // /vitrupe/en/ -> index.php?lang=en
-    $_GET['lang'] = $m[1];
-    require $root . '/vitrupe/index.php';
-    return true;
-}
-if (preg_match('#^/vitrupe/(en|fi)/([A-Za-z0-9_-]+\.php)$#', $path, $m)) {        // /vitrupe/en/kuvat.php -> kuvat.php?lang=en
-    $_GET['lang'] = $m[1];
-    require $root . '/vitrupe/' . $m[2];
-    return true;
-}
-if ($path === '/vitrupe/' || $path === '/vitrupe') { require $root . '/vitrupe/index.php'; return true; }
 return false;                                         // muut tiedostot sellaisenaan

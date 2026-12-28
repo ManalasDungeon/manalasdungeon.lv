@@ -26,12 +26,7 @@ if ($luvut === null) $valmis();
 require __DIR__ . '/db_config.php';
 
 try {
-    $zinaOlemassa = static function (int $id): bool {
-        $q = db()->prepare("SELECT 1 FROM zinas WHERE id = ? AND publicets = 1 AND kategorija = 'zina'");
-        $q->execute([$id]);
-        return (bool)$q->fetchColumn();
-    };
-    $sivu = tilasto_polku((string)($_POST['p'] ?? ''), $zinaOlemassa);
+    $sivu = tilasto_polku((string)($_POST['p'] ?? ''));
     if ($sivu !== null) {
         vitals_tallenna(db(), $sivu, $luvut);
     }

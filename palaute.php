@@ -161,7 +161,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 /* ---- Oma sivu (ilman JavaScriptiä tai suora osoite) ---- */
 $csrf    = issue_token();
 $homeUrl = 'https://manalasdungeon.lv/' . ($lang === 'lv' ? '' : '?lang=' . $lang);
-$guest   = '<a href="viesu_gramata' . ($lang === 'lv' ? '' : '?lang=' . $lang) . '">' . h($P['guest_in']) . '</a>';
+$guest   = '<a href="' . h(page_url('viesu_gramata', $lang)) . '">' . h($P['guest_in']) . '</a>';   // manāsvietās.lv
 $fieldErr = fn(string $k) => isset($errors[$k]) ? '<p class="fb-err" id="fb-err-' . $k . '">' . h($errors[$k]) . '</p>' : '';
 ?>
 <!DOCTYPE html>

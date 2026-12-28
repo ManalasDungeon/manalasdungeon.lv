@@ -58,7 +58,7 @@ $TT = [
   'request_lead' => 'Katrs pieprasījums iziet cauri .htaccess noteikumiem no augšas uz leju, pirms sāk darboties PHP. Secība ir svarīga.',
   'request' => [
     ['Viena adrese', 'HTTP un www tiek pāradresēti ar 301 uz vienu kanonisko HTTPS adresi.'],
-    ['Īsas adreses', 'Visām lapām ir adreses bez .php: /blogi iekšēji atver blogi.php; vecā adrese saņem 301 pāradresāciju (tikai GET, lai formu dati nepazūd), un nosacījums novērš cilpu.'],
+    ['Īsas adreses', 'Visām lapām ir adreses bez .php: /portfolio iekšēji atver portfolio.php; vecā adrese saņem 301 pāradresāciju (tikai GET, lai formu dati nepazūd), un nosacījums novērš cilpu.'],
     ['Apstrāde', 'PHP apstrādā lapas; noklusējuma lapa ir index.php.'],
     ['Kešatmiņa', 'CSS, JS un fonti — gads, attēli — nedēļa, HTML — vienmēr svaigs.'],
     ['Saspiešana', 'gzip visiem teksta formātiem: HTML, CSS, JS, JSON, SVG un XML.'],
@@ -191,7 +191,7 @@ $TT = [
   'request_lead' => 'Every request passes the .htaccess rules top to bottom before PHP runs. The order matters.',
   'request' => [
     ['One address', 'HTTP and www get a 301 to one canonical HTTPS address.'],
-    ['Clean URLs', 'Every page has an address without .php: /blogi opens blogi.php internally; the old address gets a 301 (GET only, so form posts are not lost), and a condition prevents a loop.'],
+    ['Clean URLs', 'Every page has an address without .php: /portfolio opens portfolio.php internally; the old address gets a 301 (GET only, so form posts are not lost), and a condition prevents a loop.'],
     ['Handlers', 'PHP handles the pages; the default page is index.php.'],
     ['Browser cache', 'CSS, JS and fonts: a year. Images: a week. HTML: always fresh.'],
     ['Compression', 'gzip for every text format: HTML, CSS, JS, JSON, SVG and XML.'],
@@ -324,7 +324,7 @@ $TT = [
   'request_lead' => 'Jokainen pyyntö kulkee .htaccess-sääntöjen läpi ylhäältä alas ennen kuin PHP käynnistyy. Järjestyksellä on väliä.',
   'request' => [
     ['Yksi osoite', 'HTTP ja www ohjataan 301-ohjauksella yhteen kanoniseen HTTPS-osoitteeseen.'],
-    ['Siistit osoitteet', 'Kaikilla sivuilla on osoite ilman .php-päätettä: /blogi avaa sisäisesti blogi.php:n; vanha osoite saa 301-ohjauksen (vain GET, jotta lomakkeiden lähetykset eivät katoa), ja ehto estää silmukan.'],
+    ['Siistit osoitteet', 'Kaikilla sivuilla on osoite ilman .php-päätettä: /portfolio avaa sisäisesti portfolio.php:n; vanha osoite saa 301-ohjauksen (vain GET, jotta lomakkeiden lähetykset eivät katoa), ja ehto estää silmukan.'],
     ['Käsittely', 'PHP käsittelee sivut; oletussivu on index.php.'],
     ['Välimuisti', 'CSS, JS ja fontit vuoden, kuvat viikon, HTML aina tuoreena.'],
     ['Pakkaus', 'gzip kaikille tekstimuodoille: HTML, CSS, JS, JSON, SVG ja XML.'],

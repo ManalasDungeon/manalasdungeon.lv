@@ -1,11 +1,12 @@
 <?php
 /**
  * includes/zinas.php — Ziņas-päivitysten yhteiset apufunktiot:
- * blogisivu (blogi.php), yksittäisen päivityksen sivu (zina.php), RSS (rss.php) ja sivukartta (sitemap.php).
+ * ylläpito (blogi_admin.php), uutisrajapinta (API), komentokeskus ja jakokortit (og.php). Blogi, uutissivut ja RSS
+ * ovat manāsvietās.lv:llä (siirretty 12/2026, oma kopio tiedostosta); zina_url() antaa sen osoitteen.
  *
- * Päivityksen osoite: https://manalasdungeon.lv/blogi/12-novembra-pedeja-lapa
+ * Päivityksen osoite: https://manāsvietās.lv/blogi/12-novembra-pedeja-lapa
  *   - numero (id) yksilöi päivityksen; otsikosta tehty loppuosa on vain luettavuutta varten,
- *     joten otsikon muuttaminen ei riko vanhoja linkkejä (zina.php ohjaa uuteen muotoon 301:llä).
+ *     joten otsikon muuttaminen ei riko vanhoja linkkejä (manāsvietās.lv:n zina.php ohjaa uuteen muotoon 301:llä).
  */
 
 /** Otsikosta osoitteeseen sopiva osa: diakriitit pois, pienet kirjaimet, väliviivat. */

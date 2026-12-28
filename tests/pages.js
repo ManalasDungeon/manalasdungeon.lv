@@ -3,7 +3,6 @@
  *  db          tarvitsee tietokannan (ohitetaan, jos testitietokantaa ei ole)
  *  noindex     ei vaadita canonical- eikä hreflang-merkintöjä
  *  langs       false = testataan vain oletuskielellä
- *  langPrefix  kieliversiot polkuna (esim. /vitrupe/en/) eikä ?lang=-parametrina
  *  visual      false = ei kuvavertailua (satunnaisia animaatioita, esim. konfetti)
  *  h1          false = aloitussivu ilman h1-otsikkoa
  *  contains    tekstit, joiden pitää näkyä sivulla (oletuskielellä)

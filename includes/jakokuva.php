@@ -18,7 +18,7 @@ const JK_ULKOINEN = 'https://raw.githubusercontent.com/ManalasDungeon/manalasdun
  */
 function jakokuva_sivut(): array
 {
-    $s = ['koti', 'statuss', 'arhitektura', 'cv', 'api', 'vidzeme', 'karte', 'hronika', 'viesu_gramata'];
+    $s = ['koti', 'statuss', 'arhitektura', 'cv', 'api', 'hronika'];   // vidzeme, karte, viesu_gramata: manāsvietās.lv (omat jakokuvat)
     if (function_exists('tapaus_slugit')) {
         foreach (tapaus_slugit() as $t) {
             $s[] = 'case_' . $t;
@@ -67,29 +67,11 @@ function jakokuva_sivu(string $s, string $lang): ?array
             'en' => ['API', 'Public JSON API', 'Status, quality, weather and news — no key, with an OpenAPI description and try-it-now in the browser.'],
             'fi' => ['API', 'Julkinen JSON-rajapinta', 'Tila, laatu, sää ja päivitykset — ei avainta, OpenAPI-kuvaus ja kokeilu suoraan selaimessa.'],
         ],
-        'vidzeme' => [
-            'accent' => '#58a6ff', 'tags' => ['Open-Meteo', 'LVĢMC', 'Python'],
-            'lv' => ['VIDZEME', 'Laikapstākļi un upes Vidzemē', 'Salacgrīva, Limbaži, Cēsis un Valmiera · Gaujas un Salacas ūdens līmenis.'],
-            'en' => ['VIDZEME', 'Weather and rivers in Vidzeme', 'Salacgrīva, Limbaži, Cēsis and Valmiera · water levels of the Gauja and the Salaca.'],
-            'fi' => ['VIDZEME', 'Vidzemen sää ja joet', 'Salacgrīva, Limbaži, Cēsis ja Valmiera · Gaujan ja Salacan vedenkorkeus.'],
-        ],
-        'karte' => [
-            'accent' => '#58a6ff', 'tags' => ['SVG', 'Open-Meteo', 'LVĢMC', 'Natural Earth'],
-            'lv' => ['KARTE', 'Vidzeme dzīvajā kartē', 'Laikapstākļi, jūra un upes vienā kartē — 24 h atpakaļ un 24 h uz priekšu ar laika slīdni.'],
-            'en' => ['MAP', 'Vidzeme on a living map', 'Weather, sea and rivers on one map — 24 h back and 24 h ahead with a time slider.'],
-            'fi' => ['KARTTA', 'Vidzeme elävällä kartalla', 'Sää, meri ja joet yhdellä kartalla — 24 h taaksepäin ja eteenpäin aikaliukurilla.'],
-        ],
         'hronika' => [
             'accent' => '#e3b341', 'tags' => ['git', 'CI', 'PHP', 'JSON'],
             'lv' => ['HRONIKA', 'Manalas Dungeon hronika', 'Vietnes vēsture, ko tā pieraksta pati: pagrieziena punkti no git vēstures un dzīvi skaitļi.'],
             'en' => ['CHRONICLE', 'The Manalas Dungeon Chronicle', 'The site’s history, written by itself: milestones from the git history and live figures.'],
             'fi' => ['KRONIKKA', 'Manalas Dungeonin kronikka', 'Sivuston historia, jonka se kirjoittaa itse: virstanpylväät git-historiasta ja elävät luvut.'],
-        ],
-        'viesu_gramata' => [
-            'accent' => '#d2a8ff', 'tags' => ['PHP', 'MySQL'],
-            'lv' => ['VIESU GRĀMATA', 'Atstāj ziņu', 'Sveiciens, ieteikums vai saite — katrs ieraksts tiek izlasīts.'],
-            'en' => ['GUESTBOOK', 'Leave a message', 'A greeting, a tip or a link — every entry is read.'],
-            'fi' => ['VIERASKIRJA', 'Jätä viesti', 'Tervehdys, vinkki tai linkki — jokainen viesti luetaan.'],
         ],
     ];
     if (str_starts_with($s, 'case_') && function_exists('tapaus')) {

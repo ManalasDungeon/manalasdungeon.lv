@@ -50,12 +50,12 @@ function asset(string $path): string
 }
 
 /**
- * Kanoninen osoite: page_url('joga', 'en') → https://manalasdungeon.lv/joga?lang=en
- * Sivut ovat siistein osoittein ilman .php-päätettä (.htaccess: /joga avaa joga.php:n).
- * Jos kutsussa on vielä vanha muoto 'joga.php', pääte jätetään pois.
+ * Kanoninen osoite: page_url('cv', 'en') → https://manalasdungeon.lv/cv?lang=en
+ * Sivut ovat siistein osoittein ilman .php-päätettä (.htaccess: /cv avaa cv.php:n).
+ * Jos kutsussa on vielä vanha muoto 'cv.php', pääte jätetään pois.
+ * manāsvietās.lv:lle siirretyille sivuille (SIIRRETYT) page_url() antaa uuden sivuston osoitteen.
  */
-const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'hronika', 'joga', 'karte', 'linkit', 'palaute', 'portfolio', 'pranajama',
-                     'privatums', 'rss', 'statuss', 'vidzeme', 'viesu_gramata', 'api'];
+const CLEAN_PAGES = ['arhitektura', 'cv', 'hronika', 'linkit', 'palaute', 'portfolio', 'privatums', 'statuss', 'api'];
 /** Henkilökohtainen sivusto manāsvietās.lv (IDN, punycode). */
 const MV_URL = 'https://xn--mansviets-7bbf.lv/';
 /** manāsvietās.lv:lle siirretyt sivut: linkit vievät suoraan sinne, .htaccess ohjaa vanhat osoitteet 301:llä. */
@@ -421,5 +421,3 @@ require_once __DIR__ . '/henkilo.php';
 
 // Manalas Dungeon -tunnus: tunnus_svg() — includes/tunnus.php
 require_once __DIR__ . '/tunnus.php';
-// Tietokantakatkon "palaa pian" -sivu (503) tietokantaa käyttäville sivuille: katko_suoja()
-require_once __DIR__ . '/katko.php';

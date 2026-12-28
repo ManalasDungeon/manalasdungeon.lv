@@ -105,7 +105,7 @@ class Kokonaisajo(unittest.TestCase):
         self.palvelin.server_close()
 
     def aja(self):
-        with mock.patch.object(va, "SIVUSTO", self.url), mock.patch.object(va, "YRITYSVALI", 0), \
+        with mock.patch.object(va, "SIVUSTO", self.url), mock.patch.object(va, "MV", self.url), mock.patch.object(va, "YRITYSVALI", 0), \
              mock.patch.dict(os.environ, {"GITHUB_ACTIONS": "", "GITHUB_STEP_SUMMARY": ""}), \
              mock.patch("builtins.print"):
             tulokset = va.aja()
@@ -120,7 +120,7 @@ class Kokonaisajo(unittest.TestCase):
         del self.sivut["/blogi"]
         tulokset, koodi = self.aja()
         self.assertEqual(koodi, 1)
-        self.assertEqual([t[0] for t in tulokset if not t[1]], ["/blogi"])
+        self.assertEqual([t[0] for t in tulokset if not t[1]], ["mv:/blogi"])
 
 
 if __name__ == "__main__":

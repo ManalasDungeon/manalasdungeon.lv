@@ -31,7 +31,7 @@ PIENI = {
     "includes/apu.php": "<?php\n/* lukee data/laiks.json */\nfunction saa_data(): ?array { $f = __DIR__ . '/../vitrupe/data/laiks.json'; return null; }\n"
                         "function kaari(): int { return saa_data() ? 1 : 0; }\n",
     "includes/osa.php": "<?php\n// tämä kommentti mainitsee laiks.json mutta ei lue sitä\n$x = kaari();\n",
-    "vitrupe/index.php": "<?php\ninclude __DIR__ . '/../includes/osa.php';\n",
+    "hronika.php": "<?php\ninclude __DIR__ . '/includes/osa.php';\n",
     "portfolio.php": "<?php\nrequire_once __DIR__ . '/includes/apu.php';  // laiks.json vain kommentissa\necho 1;\n",
 }
 
@@ -56,7 +56,7 @@ class Pieni(unittest.TestCase):
 
     def test_sivu_lukee_apufunktion_kautta_mutta_ei_kommentista(self):
         d = tv.build(self.juuri)
-        self.assertIn(["laiks.json", "/vitrupe/"], d["edges"])                        # include -> kaari() -> saa_data()
+        self.assertIn(["laiks.json", "/hronika"], d["edges"])                         # include -> kaari() -> saa_data()
         self.assertNotIn("/portfolio", [p["id"] for p in d["pages"]])                 # vain kommentissa / funktion rungossa
 
     def test_paaohjelma_kirjoittaa_ja_ei_kaadu(self):
@@ -71,7 +71,7 @@ class OikeaKoodi(unittest.TestCase):
 
     def test_sivuston_tietovirrat(self):
         d = tv.build(JUURI)
-        for e in (["lvgmc", "laika_dati"], ["laika_dati", "vidzeme.json"], ["vidzeme.json", "/vidzeme"],
+        for e in (["lvgmc", "laika_dati"], ["laika_dati", "vidzeme.json"], ["vidzeme.json", "/api/v1"], ["laiks.json", "/"],
                   ["github", "github_aktiivisuus"], ["github.json", "/portfolio"], ["laatu.json", "/portfolio"],
                   ["laatu.json", "/arhitektura"], ["kasvu.json", "/arhitektura"], ["git", "kasvu"],
                   ["ci_testimaarat", "github"], ["tietovirta.json", "/arhitektura"],
