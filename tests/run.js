@@ -341,8 +341,8 @@ async function checkProtected(api) {
 async function checkZinas(api, haveDb) {
   if (haveDb) {
     let r = await api.get(ORIGIN + '/blogi/1', { maxRedirects: 0 });
-    rec('ziņas', 'lyhyt osoite /blogi/1 ohjaa otsikolliseen osoitteeseen (301)',
-        r.status() === 301 && (r.headers()['location'] || '').endsWith('/blogi/1-marraskuinen-aamu'), `HTTP ${r.status()} ${r.headers()['location'] || ''}`);
+    rec('ziņas', 'lyhyt osoite /blogi/1 ohjaa otsikolliseen osoitteeseen manāsvietās.lv:llä (301)',
+        r.status() === 301 && (r.headers()['location'] || '') === 'https://xn--mansviets-7bbf.lv/blogi/1-marraskuinen-aamu', `HTTP ${r.status()} ${r.headers()['location'] || ''}`);
     r = await api.get(ORIGIN + '/blogi/3-piilotettu-luonnos', { maxRedirects: 0 });
     rec('ziņas', 'julkaisematon luonnos ei näy omalla osoitteellaan (404)', r.status() === 404, `HTTP ${r.status()}`);
     r = await api.get(ORIGIN + '/blogi/4', { maxRedirects: 0 });
@@ -351,8 +351,8 @@ async function checkZinas(api, haveDb) {
     rec('ziņas', 'tyhjä arkistokuukausi näyttää ilmoituksen', r.status() === 200 && (await r.text()).includes('Šajā mēnesī ziņu nav'));
     r = await api.get(ORIGIN + '/sitemap.xml');
     let x = await r.text();
-    rec('ziņas', 'sivukartta sisältää päivitykset ja CV:n, ei luonnoksia',
-        r.status() === 200 && x.includes('/blogi/1-marraskuinen-aamu') && x.includes('manalasdungeon.lv/cv<') && !x.includes('piilotettu'),
+    rec('ziņas', 'sivukartta sisältää CV:n; blogi ja sen päivitykset ovat manāsvietās.lv:n sivukartassa',
+        r.status() === 200 && !x.includes('/blogi') && !x.includes('viesu_gramata') && x.includes('manalasdungeon.lv/cv<'),
         `HTTP ${r.status()}`);
     r = await api.get(ORIGIN + '/rss');
     x = await r.text();

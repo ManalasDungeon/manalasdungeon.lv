@@ -120,7 +120,7 @@ $GROUPS = [
   ],
   $T['g_site'] => [
     ['home',     $T['home'],    $T['home_sub'],    $base . $q,                    'home',  false],
-    ['blog',     $T['blog'],    $T['blog_sub'],    $base . 'blogi' . $q,      'news',  false],
+    ['blog',     $T['blog'],    $T['blog_sub'],    page_url('blogi', $lang),  'news',  false],
     ['vidzeme',  $T['vidzeme'], $T['vidzeme_sub'], page_url('vidzeme', $lang), 'map',   false],
     ['karte',    $T['karte'],   $T['karte_sub'],   page_url('karte', $lang),   'pin',   false],
     ['hronika',  $T['hronika'], $T['hronika_sub'], $base . 'hronika' . $q,    'scroll', false],
@@ -128,7 +128,7 @@ $GROUPS = [
     ['vitrupe',  $T['vitrupe'], $T['vitrupe_sub'], $vitrupeUrl,                   'wave',  false],
     ['birdgame', $T['bird'],    $T['bird_sub'],    $base . 'birdgame/',           'bird',  false],
     ['library',  $T['lib'],     $T['lib_sub'],     $base . 'verkkokirjasto/',     'lib',   false],
-    ['guestbook',$T['guest'],   $T['guest_sub'],   $base . 'viesu_gramata' . $q, 'pen', false],
+    ['guestbook',$T['guest'],   $T['guest_sub'],   page_url('viesu_gramata', $lang), 'pen', false],
   ],
 ];
 $ogImage = jakokuva_ulkoinen('images/linkit_og.jpg');   // GitHubin kautta (LinkedIn)

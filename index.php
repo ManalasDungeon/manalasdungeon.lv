@@ -121,7 +121,7 @@ $blogUrl      = page_url('blogi', $lang);
 $vidzemeUrl   = page_url('vidzeme', $lang);
 $jogaUrl      = page_url('joga', $lang);
 $tripUrl      = page_url('celojums', $lang);
-$guestUrl   = 'viesu_gramata' . ($lang === 'lv' ? '' : '?lang=' . $lang);
+$guestUrl   = page_url('viesu_gramata', $lang);   // manāsvietās.lv
 $fbUrl      = 'palaute' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 /* Palautelomakkeen tekstit (sama tiedosto kuin palaute.php:ssä) */
 $P = (require __DIR__ . '/palaute_tekstit.php')[$lang];

@@ -33,7 +33,7 @@ function zina_slug(string $otsikko): string
 function zina_url(array $r, string $lang = SITE_DEFAULT_LANG): string
 {
     $slug = zina_slug((string)$r['virsraksts']);
-    return SITE_URL . 'blogi/' . (int)$r['id'] . ($slug !== '' ? '-' . $slug : '')
+    return MV_URL . 'blogi/' . (int)$r['id'] . ($slug !== '' ? '-' . $slug : '')   // blogi siirtyi manāsvietās.lv:lle 28.12.2026
          . ($lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang);
 }
 

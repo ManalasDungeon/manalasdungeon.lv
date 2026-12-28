@@ -13,17 +13,7 @@
 module.exports = {
   pages: [
     { name: 'etusivu',     path: '/',                  db: true },
-    { name: 'uutiset',     path: '/blogi',         db: true,
-      contains: ['Marraskuinen aamu', 'Testiuutinen kaksi'],
-      notContains: ['Piilotettu luonnos'], notInHtml: ['<script>alert(1)</script>', '<b>ei saa</b>'] },
-    { name: 'uutinen',     path: '/blogi/1-marraskuinen-aamu', db: true,
-      contains: ['Marraskuinen aamu', 'Testiuutinen kaksi'] },          // oma sivu + linkki vanhempaan päivitykseen
-    { name: 'uutisarkisto', path: '/blogi?kk=2026-11', db: true, noindex: true, langs: false,
-      contains: ['Marraskuinen aamu', 'Novembris 2026'], notContains: ['Piilotettu luonnos'] },
-    { name: 'matkablogi',  path: '/celojums',      db: true, contains: ['Valmiera'] },
-    { name: 'vieraskirja', path: '/viesu_gramata', db: true,
-      contains: ['Terveisiä Heinolasta'],
-      notContains: ['Tämä odottaa hyväksyntää'], notInHtml: ['<img src=x onerror'] },
+    // Blogi, uutissivut, matkablogi ja vieraskirja siirretty manāsvietās.lv:lle 28.12.2026 (testataan siellä; täällä 301-ohjaus)
     { name: 'kronikka',    path: '/hronika', contains: ['Manalas Dungeon hronika', 'dienas kopš sākuma'] },
     // Joga ja Prānājāma siirretty manāsvietās.lv:lle 28.12.2026 (testataan siellä; täällä 301-ohjaus)
     { name: 'portfolio',   path: '/portfolio' },

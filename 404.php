@@ -44,9 +44,9 @@ $q = $lang === SITE_DEFAULT_LANG ? '' : '?lang=' . $lang;
     <p class="nf-lead"><?= h($T['lead']) ?></p>
     <p><a class="nf-btn" href="/<?= h($q) ?>"><?= h($T['home']) ?> →</a></p>
     <nav class="nf-links" aria-label="<?= h($T['title']) ?>">
-      <a href="/blogi<?= h($q) ?>"><?= h($T['news']) ?></a>
+      <a href="<?= h(page_url('blogi', $lang)) ?>"><?= h($T['news']) ?></a>
       <a href="<?= h(page_url('vidzeme', $lang)) ?>"><?= h($T['vidz']) ?></a>
-      <a href="/viesu_gramata<?= h($q) ?>"><?= h($T['guest']) ?></a>
+      <a href="<?= h(page_url('viesu_gramata', $lang)) ?>"><?= h($T['guest']) ?></a>
     </nav>
     <?= kielivalitsin($lang, static fn(string $lg): string => '?lang=' . $lg, 'tumma', 'nf-langs') ?>
   </main>

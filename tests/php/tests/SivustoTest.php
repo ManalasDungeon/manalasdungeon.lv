@@ -18,12 +18,15 @@ final class SivustoTest extends TestCase
     public static function osoitteet(): array
     {
         return [
-            'siisti osoite, oletuskieli'     => ['blogi', 'lv', 'https://manalasdungeon.lv/blogi'],
-            'vanha .php-muoto siistitään'     => ['blogi.php', 'lv', 'https://manalasdungeon.lv/blogi'],
+            'siisti osoite, oletuskieli'     => ['hronika', 'lv', 'https://manalasdungeon.lv/hronika'],
+            'vanha .php-muoto siistitään'     => ['hronika.php', 'lv', 'https://manalasdungeon.lv/hronika'],
             'siirretty manāsvietās.lv:lle'   => ['joga', 'lv', 'https://xn--mansviets-7bbf.lv/joga'],
             'siirretty, .php ja kieli'       => ['pranajama.php', 'fi', 'https://xn--mansviets-7bbf.lv/pranajama?lang=fi'],
             'Vidzeme siirretty'              => ['vidzeme', 'en', 'https://xn--mansviets-7bbf.lv/vidzeme?lang=en'],
             'kartta siirretty'               => ['karte', 'lv', 'https://xn--mansviets-7bbf.lv/karte'],
+            'blogi siirretty'                => ['blogi', 'fi', 'https://xn--mansviets-7bbf.lv/blogi?lang=fi'],
+            'matkablogi siirretty'           => ['celojums.php', 'en', 'https://xn--mansviets-7bbf.lv/celojums?lang=en'],
+            'vieraskirja siirretty'          => ['viesu_gramata', 'lv', 'https://xn--mansviets-7bbf.lv/viesu_gramata'],
             'muu kieli parametrina'          => ['cv', 'fi', 'https://manalasdungeon.lv/cv?lang=fi'],
             'etusivu'                        => ['', 'en', 'https://manalasdungeon.lv/?lang=en'],
             'tuntematon sivu pitää päätteen' => ['zina.php', 'lv', 'https://manalasdungeon.lv/zina.php'],

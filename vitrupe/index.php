@@ -64,7 +64,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
         <a class="lv-ikoni" href="#karte">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 43s13-13.5 13-24a13 13 0 1 0-26 0c0 10.5 13 24 13 24z"/><circle cx="24" cy="19" r="5"/></svg>
           <span><?= t('index.cta_map') ?></span></a>
-        <a class="lv-ikoni" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>">
+        <a class="lv-ikoni" href="https://xn--mansviets-7bbf.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>">
           <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 12c-5-4-12-4-17-2v28c5-2 12-2 17 2 5-4 12-4 17-2V10c-5-2-12-2-17 2z"/><path d="M24 12v28"/></svg>
           <span><?= t('index.qk_guestbook') ?></span></a>
       </div>
@@ -179,7 +179,7 @@ $og_image   = $BASE . 'images/ranta1.jpg';
         </div>
         <div class="lv-links reveal">
           <a class="lv-gb-image lv-gb-image--contain" href="https://tedijs.lv/" aria-label="Tedijs"><img src="images/tedijs.webp" alt="Tedijs" loading="lazy" width="344" height="188"></a>
-          <a class="lv-gb-image" href="https://manalasdungeon.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/t/viesu_gramata.webp" srcset="<?= e(kuva_srcset('viesu_gramata')) ?>" sizes="(min-width: 992px) 563px, 92vw" width="800" height="450" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
+          <a class="lv-gb-image" href="https://xn--mansviets-7bbf.lv/viesu_gramata?no=vitrupe<?= $lang !== 'lv' ? '&amp;lang=' . $lang : '' ?>" aria-label="<?= e(t('nav.guestbook')) ?>"><img src="images/t/viesu_gramata.webp" srcset="<?= e(kuva_srcset('viesu_gramata')) ?>" sizes="(min-width: 992px) 563px, 92vw" width="800" height="450" alt="<?= e(t('nav.guestbook')) ?>" loading="lazy" decoding="async"></a>
         </div>
       </div>
     </section>

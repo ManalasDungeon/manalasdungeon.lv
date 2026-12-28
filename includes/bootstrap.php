@@ -59,7 +59,7 @@ const CLEAN_PAGES = ['arhitektura', 'blogi', 'celojums', 'cv', 'hronika', 'joga'
 /** Henkilökohtainen sivusto manāsvietās.lv (IDN, punycode). */
 const MV_URL = 'https://xn--mansviets-7bbf.lv/';
 /** manāsvietās.lv:lle siirretyt sivut: linkit vievät suoraan sinne, .htaccess ohjaa vanhat osoitteet 301:llä. */
-const SIIRRETYT = ['joga', 'pranajama', 'vidzeme', 'karte'];
+const SIIRRETYT = ['joga', 'pranajama', 'vidzeme', 'karte', 'blogi', 'celojums', 'viesu_gramata', 'rss'];
 function page_url(string $file, string $lang): string
 {
     $sivu = preg_replace('/\.php$/', '', $file);

@@ -38,9 +38,9 @@ final class ZinasTest extends TestCase
     public function testUrl(): void
     {
         $r = ['id' => 12, 'virsraksts' => 'Novembra pēdējā lapa'];
-        self::assertSame('https://manalasdungeon.lv/blogi/12-novembra-pedeja-lapa', zina_url($r));
-        self::assertSame('https://manalasdungeon.lv/blogi/12-novembra-pedeja-lapa?lang=fi', zina_url($r, 'fi'));
-        self::assertSame('https://manalasdungeon.lv/blogi/7', zina_url(['id' => '7', 'virsraksts' => '✶']));
+        self::assertSame('https://xn--mansviets-7bbf.lv/blogi/12-novembra-pedeja-lapa', zina_url($r));
+        self::assertSame('https://xn--mansviets-7bbf.lv/blogi/12-novembra-pedeja-lapa?lang=fi', zina_url($r, 'fi'));
+        self::assertSame('https://xn--mansviets-7bbf.lv/blogi/7', zina_url(['id' => '7', 'virsraksts' => '✶']));
     }
 
     public function testHtmlSuojaaJaMuotoilee(): void

@@ -12,8 +12,9 @@ RewriteCond %{HTTP_HOST} ^www\. [NC]
 RewriteRule ^ https://manalasdungeon.lv%{REQUEST_URI} [R=301,L]
 
 # ----- manāsvietās.lv:lle siirretyt sivut (28.12.2026): pysyvä ohjaus, kieli (?lang=) ja harjoitus (?t=) säilyvät -----
-# Sama lista: includes/bootstrap.php SIIRRETYT.
-RewriteRule ^(joga|pranajama|vidzeme|karte)(\.php)?/?$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+# Sama lista: includes/bootstrap.php SIIRRETYT. Blogin päivitykset: /blogi/12-otsikko → sama osoite uudella sivustolla.
+RewriteRule ^(joga|pranajama|vidzeme|karte|blogi|celojums|viesu_gramata|rss)(\.php)?/?$ https://xn--mansviets-7bbf.lv/$1 [R=301,L,QSA]
+RewriteRule ^blogi/([0-9]+)(-[a-z0-9-]*)?/?$ https://xn--mansviets-7bbf.lv/blogi/$1$2 [R=301,L,QSA]
 
 # ----- Siistit osoitteet -----
 # Sivut ilman .php-päätettä: https://manalasdungeon.lv/blogi  (kieliversiot ?lang=en / ?lang=fi)
