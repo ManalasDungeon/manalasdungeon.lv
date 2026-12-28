@@ -22,6 +22,8 @@ final class SivustoTest extends TestCase
             'vanha .php-muoto siistitään'     => ['blogi.php', 'lv', 'https://manalasdungeon.lv/blogi'],
             'siirretty manāsvietās.lv:lle'   => ['joga', 'lv', 'https://xn--mansviets-7bbf.lv/joga'],
             'siirretty, .php ja kieli'       => ['pranajama.php', 'fi', 'https://xn--mansviets-7bbf.lv/pranajama?lang=fi'],
+            'Vidzeme siirretty'              => ['vidzeme', 'en', 'https://xn--mansviets-7bbf.lv/vidzeme?lang=en'],
+            'kartta siirretty'               => ['karte', 'lv', 'https://xn--mansviets-7bbf.lv/karte'],
             'muu kieli parametrina'          => ['cv', 'fi', 'https://manalasdungeon.lv/cv?lang=fi'],
             'etusivu'                        => ['', 'en', 'https://manalasdungeon.lv/?lang=en'],
             'tuntematon sivu pitää päätteen' => ['zina.php', 'lv', 'https://manalasdungeon.lv/zina.php'],

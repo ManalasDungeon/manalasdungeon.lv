@@ -24,9 +24,7 @@ module.exports = {
     { name: 'vieraskirja', path: '/viesu_gramata', db: true,
       contains: ['Terveisiä Heinolasta'],
       notContains: ['Tämä odottaa hyväksyntää'], notInHtml: ['<img src=x onerror'] },
-    { name: 'vidzeme',     path: '/vidzeme' },
     { name: 'kronikka',    path: '/hronika', contains: ['Manalas Dungeon hronika', 'dienas kopš sākuma'] },
-    { name: 'kartta',      path: '/karte', contains: ['Vidzeme dzīvajā kartē', 'Salacgrīva', 'Visi punkti tagad'] },
     // Joga ja Prānājāma siirretty manāsvietās.lv:lle 28.12.2026 (testataan siellä; täällä 301-ohjaus)
     { name: 'portfolio',   path: '/portfolio' },
     { name: 'cv',          path: '/cv', contains: ['Marko Nakari', 'Vamia', 'Heinolas pilsētas bibliotēka'] },

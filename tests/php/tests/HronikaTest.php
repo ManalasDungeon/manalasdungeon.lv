@@ -33,7 +33,7 @@ final class HronikaTest extends TestCase
         $this->assertSame(['map', 'tests500'], array_column($h[3]['tapahtumat'], 'key'));
         $this->assertSame('Elävä kartta', $h[3]['tapahtumat'][0]['otsikko']);
         $this->assertSame('caacfc8', $h[3]['tapahtumat'][0]['sha']);
-        $this->assertSame('https://manalasdungeon.lv/karte?lang=fi', $h[3]['tapahtumat'][0]['url']);
+        $this->assertSame('https://xn--mansviets-7bbf.lv/karte?lang=fi', $h[3]['tapahtumat'][0]['url']);
         $this->assertSame('', $h[3]['tapahtumat'][1]['sha']);
         $this->assertSame(['2026-04', '2026-09'], array_column(hronika_tapahtumat(null, 'lv'), 'kk'));   // ilman dataa vain kiinteät alut
     }

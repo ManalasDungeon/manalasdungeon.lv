@@ -121,8 +121,8 @@ $GROUPS = [
   $T['g_site'] => [
     ['home',     $T['home'],    $T['home_sub'],    $base . $q,                    'home',  false],
     ['blog',     $T['blog'],    $T['blog_sub'],    $base . 'blogi' . $q,      'news',  false],
-    ['vidzeme',  $T['vidzeme'], $T['vidzeme_sub'], $base . 'vidzeme' . $q,    'map',   false],
-    ['karte',    $T['karte'],   $T['karte_sub'],   $base . 'karte' . $q,      'pin',   false],
+    ['vidzeme',  $T['vidzeme'], $T['vidzeme_sub'], page_url('vidzeme', $lang), 'map',   false],
+    ['karte',    $T['karte'],   $T['karte_sub'],   page_url('karte', $lang),   'pin',   false],
     ['hronika',  $T['hronika'], $T['hronika_sub'], $base . 'hronika' . $q,    'scroll', false],
     ['yoga',     $T['yoga'],    $T['yoga_sub'],    page_url('joga', $lang),  'lotus', false],
     ['vitrupe',  $T['vitrupe'], $T['vitrupe_sub'], $vitrupeUrl,                   'wave',  false],
