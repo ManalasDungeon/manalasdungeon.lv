@@ -7,6 +7,11 @@
 # ja API, kartta ja manāsvietās.lv lukevat sen tiedostona; HTTP-osoite (data/) toimii kuten ennen.
 # =========================================================================
 
+# Kohde rakennetaan REQUEST_URIsta eikä RewriteRulen $1:stä: tuotannon palvelimella (nginx + LiteSpeed)
+# $1-ohjaus päätyi uuden sivuston 404-sivulle esim. osoitteesta /vitrupe/en/kuvat.php (29.12.), vaikka sama
+# polku toimii uudella sivustolla suoraan. REQUEST_URI on aina koko polku. Kysely siirtyy mukana.
+
 RewriteEngine On
-RewriteRule ^data/ - [L]
-RewriteRule ^(.*)$ https://xn--mansviets-7bbf.lv/vitrupe/$1 [R=301,L]
+RewriteCond %{REQUEST_URI} ^/vitrupe/data/
+RewriteRule ^ - [L]
+RewriteRule ^ https://xn--mansviets-7bbf.lv%{REQUEST_URI} [R=301,L]
