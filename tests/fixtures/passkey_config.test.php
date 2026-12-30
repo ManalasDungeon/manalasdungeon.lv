@@ -52,5 +52,6 @@ return [
     'admin_pages' => [
         'Vieraskirjan hallinta' => '/viesu_admin.php',
         'Ziņas & Ceļojums'      => '/blogi_admin.php',
+        'Pastkartes (manāsvietās.lv)' => '/vestules_admin.php',
     ],
 ];

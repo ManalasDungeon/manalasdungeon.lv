@@ -1722,6 +1722,23 @@ async function checkPasskey(mailDir, haveDb) {
     rec('passkey', 'sähköposti-ilmoitus jokaisesta lisäyksestä ja poistosta (ei kirjautumisesta)',
         lisays === 2 && poisto === 1 && uudet.length === 3, `lisäys ${lisays}, poisto ${poisto}, viestejä ${uudet.length}`);
 
+    // 6a. manāsvietās.lv:n pastkortit: lista passkeyn takana, teksti ei HTML:ää, tilan vaihto 303:lla, postivaroitus
+    await page.goto(BASE + '/vestules_admin.php');                       // luo taulun, jos sitä ei vielä ole
+    dbQuery("DELETE FROM vestules");
+    dbQuery("INSERT INTO vestules (vards, epasts, temats, teksts, lapa, vieta, lat, lon, atbilde, valoda, izveidots, pasts) VALUES ('Anna', 'anna@example.lv', 'vieta', '<b>Tūjas</b> klints', 'karte', 'Tūja', 57.4950, 24.4200, 1, 'fi', NOW(), 0)");
+    await page.goto(BASE + '/vestules_admin.php');
+    const vp = await page.evaluate(() => ({
+      nimi: document.querySelector('.vp-karte .gb-name')?.textContent, html: !!document.querySelector('.vp-teksts b'),
+      tagit: [...document.querySelectorAll('.vp-karte .vp-tag')].map((e) => e.textContent).join('|'),
+      osm: document.querySelector('.vp-info a[href*="openstreetmap"]')?.getAttribute('href') || '',
+      varoitus: !!document.querySelector('.gb-msg-err'), linkki: !!document.querySelector('.pk-links, .vp-nav a[href="/viesu_admin.php"]') }));
+    rec('passkey', 'pastkartes: kortti näkyy passkeyn takana (teksti ei HTML:ää, aihe, vastaustoive, paikka, postivaroitus)',
+      vp.nimi === 'Anna' && !vp.html && vp.tagit === 'Vietas ieteikums|Vēlas atbildi|E-pasts nav nosūtīts' && vp.osm.includes('mlat=57.4950') && vp.varoitus && vp.linkki, JSON.stringify(vp));
+    await Promise.all([page.waitForNavigation(), page.click('.vp-karte button[value="atbildets"]')]);
+    const tila = dbQuery("SELECT statuss FROM vestules WHERE vards = 'Anna'");
+    rec('passkey', 'pastkartes: "Atbildēta" vaihtaa tilan ja palaa listaan (303)', tila === 'atbildets' && page.url().includes('z=atbildets') && !(await page.$('.vp-karte')), `${tila} ${page.url()}`);
+    dbQuery("DELETE FROM vestules");
+
     // 6. Galleria: linkki hallintasivulta, ylläpito aukeaa passkeyllä ja uloskirjautuminen toimii
     await page.goto(BASE + '/passkey/manage.php');
     const gLinkki = await page.$('.pk-links a[href="/galleria/admin/"]');

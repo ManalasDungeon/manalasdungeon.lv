@@ -1,0 +1,15 @@
+/* Pastkaršu ylläpito (vestules_admin.php): viesu_gramata.css + viesu_admin.css -pohjan päälle. */
+.vp-nav { display: flex; gap: .5rem; align-items: center; flex-wrap: wrap; }
+.vp-cilnes { display: flex; gap: .4rem; flex-wrap: wrap; margin: 0 0 1.4rem; }
+.vp-cilnes a { text-decoration: none; color: var(--lv-red); border: 2px solid var(--lv-line); border-radius: 30px; padding: .35rem 1rem; font-weight: 600; }
+.vp-cilnes a[aria-current] { background: var(--lv-red); border-color: var(--lv-red); color: #fff; }
+.vp-cilnes span { font-weight: 400; }
+.vp-meta { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; margin: .4rem 0 .6rem; }
+.vp-tag { font-size: .8rem; font-weight: 700; border-radius: 20px; padding: .15rem .65rem; background: rgba(158, 27, 50, .09); color: var(--lv-red); }
+.vp-tag--atb { background: rgba(47, 125, 79, .12); color: var(--gb-ok); }
+.vp-tag--kl { background: var(--lv-red); color: #fff; }
+.vp-val { font-size: .8rem; opacity: .7; }
+.vp-teksts { white-space: normal; overflow-wrap: anywhere; }
+.vp-info { list-style: none; margin: .6rem 0 0; padding: 0; font-size: .92rem; }
+.vp-info li { margin: .15rem 0; overflow-wrap: anywhere; }
+.vp-info a { color: var(--lv-red); }

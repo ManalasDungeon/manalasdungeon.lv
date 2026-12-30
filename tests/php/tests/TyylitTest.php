@@ -24,7 +24,7 @@ final class TyylitTest extends TestCase
         '#e3b341' => '--md-meripihka',
     ];
     /** Omat ilmeensä pitävät tiedostot: juhlateemat ja ylläpitosivut (eivät lataa yhteinen.css:ää). */
-    private const OHITETTAVAT = ['yhteinen.css', 'syntymapaiva.css', 'itsenaisyys.css', 'blogi_admin.css', 'tilastot.css', 'viesu_admin.css', 'fonts.css'];
+    private const OHITETTAVAT = ['yhteinen.css', 'syntymapaiva.css', 'itsenaisyys.css', 'blogi_admin.css', 'tilastot.css', 'viesu_admin.css', 'vestules_admin.css', 'fonts.css'];
 
     /** @return array<string, string> muuttuja => arvo */
     private static function muuttujat(): array
