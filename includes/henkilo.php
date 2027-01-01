@@ -33,7 +33,7 @@ function henkilo_ld(string $lang): array
         'knowsLanguage' => ['fi', 'en', 'lv', 'sv'],
         'knowsAbout'    => ['PHP', 'MySQL', 'JavaScript', 'Kotlin', 'C#', 'Python', 'WebAuthn',
                             'Web security', 'Web accessibility', 'Android', '.NET'],
-        'sameAs'        => ['https://github.com/ManalasDungeon', 'https://www.linkedin.com/in/manalainen'],
+        'sameAs'        => ['https://github.com/ManalasDungeon', 'https://www.linkedin.com/in/manalainen', MV_URL],
     ];
 }
 

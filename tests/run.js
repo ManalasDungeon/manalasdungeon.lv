@@ -348,6 +348,13 @@ async function checkZinas(api, haveDb) {
   const x = await sm.text();
   rec('siirretyt', 'sivukartta sisältää CV:n eikä siirrettyjä sivuja', sm.status() === 200 && x.includes('manalasdungeon.lv/cv<') &&
       !/\/(blogi|celojums|viesu_gramata|joga|pranajama|vidzeme|karte|vitrupe)/.test(x), `HTTP ${sm.status()}`);
+  /* etusivun Personīgi-otsikossa linkki henkilökohtaiselle sivustolle samalla kielellä; Person-tiedoissa sameAs */
+  for (const [lang, odotus] of [['lv', MV], ['fi', MV + '?lang=fi']]) {
+    const e = await (await api.get(ORIGIN + '/' + (lang === 'lv' ? '' : '?lang=' + lang))).text();
+    const m = e.match(/<h2 class="links__group" id="ryhma-personal">[\s\S]*?<a class="links__site" href="([^"]+)"[^>]*>manāsvietās\.lv/);
+    rec('siirretyt', `etusivu · ${lang}: Personīgi-otsikossa linkki manāsvietās.lv:lle`, !!m && m[1] === odotus, m ? m[1] : 'ei linkkiä');
+    if (lang === 'lv') rec('siirretyt', 'etusivun Person-tiedoissa sameAs manāsvietās.lv', /"sameAs":\s*\[[^\]]*"https:\\?\/\\?\/xn--mansviets-7bbf\.lv\\?\/"/.test(e), '');
+  }
   const rb = await (await api.get(ORIGIN + '/robots.txt')).text();
   rec('siirretyt', 'robots.txt: vain oma sivukartta (Vitrupen sivukartta on manāsvietās.lv:llä)', !rb.includes('vitrupe') && rb.includes('Sitemap: https://manalasdungeon.lv/sitemap.xml'), rb);
   for (const l of ['LV', 'EN', 'FI']) {

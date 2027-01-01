@@ -122,6 +122,7 @@ $vidzemeUrl   = page_url('vidzeme', $lang);
 $jogaUrl      = page_url('joga', $lang);
 $tripUrl      = page_url('celojums', $lang);
 $guestUrl   = page_url('viesu_gramata', $lang);   // manāsvietās.lv
+$mvUrl      = MV_URL . ($lang === 'lv' ? '' : '?lang=' . $lang);   // henkilökohtainen sivusto, Personīgi-otsikon linkki
 $fbUrl      = 'palaute' . ($lang === 'lv' ? '' : '?lang=' . $lang);
 /* Palautelomakkeen tekstit (sama tiedosto kuin palaute.php:ssä) */
 $P = (require __DIR__ . '/palaute_tekstit.php')[$lang];
@@ -375,7 +376,8 @@ $ld = ['@context' => 'https://schema.org', '@graph' => [sivusto_ld(),
 
         <nav class="links" aria-label="<?= e($L['g_work']) ?> / <?= e($L['g_personal']) ?>">
             <?php $ruutuN = 0; foreach ($linkGroups as $grp => $links): ?>
-            <h2 class="links__group" id="ryhma-<?= $grp ?>"><?= e($L['g_' . $grp]) ?></h2>
+            <h2 class="links__group" id="ryhma-<?= $grp ?>"><?= e($L['g_' . $grp]) ?><?php if ($grp === 'personal'): ?>
+                <a class="links__site" href="<?= e($mvUrl) ?>" lang="lv">manāsvietās.lv<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 11.5l7-7M6 4.5h5.5V10"/></svg></a><?php endif; ?></h2>
             <?php foreach ($links as $lnk): $isNews = !empty($lnk['ts']); $koko = $lnk['koko'] ?? ''; ?>
             <a class="link<?= $koko !== '' ? ' link--' . $koko : '' ?><?= $isNews ? ' link--news' : '' ?><?= !empty($lnk['kuva']) ? ' link--kuva' : '' ?><?= !empty($lnk['kuvio']) ? ' link--' . $lnk['kuvio'] : '' ?>" href="<?= e($lnk['url']) ?>" style="--n:<?= $ruutuN++ ?><?= !empty($lnk['kuva']) ? '; --kuva:url(' . e(asset($lnk['kuva'])) . ')' : '' ?>"<?= $isNews ? ' data-zina-ts="' . (int)$lnk['ts'] . '"' : '' ?><?php if (!empty($lnk['detail'])): ?> data-detail="1" data-detail-text="<?= e($lnk['detail']) ?>"<?php endif; ?>>
                 <span class="link__icon" aria-hidden="true"><?= $lnk['icon'] ?></span>

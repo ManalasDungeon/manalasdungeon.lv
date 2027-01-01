@@ -180,6 +180,13 @@ body::after{
 }
 .links__group:first-child{margin-top:0}
 .links__group::after{content:""; flex:1; height:1px; background:linear-gradient(90deg, rgba(var(--gold-rgb),.4), rgba(var(--gold-rgb),0))}
+/* Personīgi-otsikon perässä linkki henkilökohtaiselle sivustolle (viivan jälkeen) */
+.links__group::after{order:1}
+.links__site{order:2; display:inline-flex; align-items:center; gap:4px; min-height:24px; padding:2px 0;
+  text-transform:none; letter-spacing:.03em; font-size:.8rem; font-weight:600; color:var(--gold-bright);
+  text-decoration:underline; text-decoration-color:rgba(var(--gold-rgb),.45); text-underline-offset:3px}
+.links__site:hover, .links__site:focus-visible{text-decoration-color:currentColor}
+.links__site svg{width:12px; height:12px; fill:none; stroke:currentColor; stroke-width:1.6}
 .link{
   position:relative; isolation:isolate; overflow:hidden;
   display:flex; flex-direction:column; gap:10px;
